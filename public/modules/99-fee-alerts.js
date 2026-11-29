@@ -143,3 +143,27 @@
     }catch(e){ done = false; }
   }, 1200);
 })();
+
+/* A parent who has paid should not keep seeing an old red "Fee overdue" alert in the bell. The bell list is hidden of fee alerts
+   once the student's fees show nothing owing (it only ever hides; nothing is deleted, and it never hides when the fee data has not loaded). */
+(function(){
+  if(window.__feeBellClean || typeof window.fetch !== 'function') return; window.__feeBellClean = true;
+  const real = window.fetch.bind(window);
+  window.fetch = async function(input, init){
+    const res = await real(input, init);
+    try{
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if(method !== 'GET' || !/\/api\/notifications(\?|$)/.test(url)) return res;
+      if(typeof currentUser === 'undefined' || !currentUser || (currentUser.role !== 'Student' && currentUser.role !== 'Parent')) return res;
+      const s = typeof myProfileStudent === 'function' ? myProfileStudent() : null;
+      if(!s || typeof window.feeDueSnapshot !== 'function' || window.feeDueSnapshot(s)) return res; // still owes, or data not ready: leave as is
+      if(typeof payments === 'undefined' || !Array.isArray(payments) || !payments.length) return res;
+      const rows = await res.clone().json();
+      if(!Array.isArray(rows)) return res;
+      const kept = rows.filter(n => !(n && /^Fee (due|overdue)$/.test(String(n.title || '')) && !n.read));
+      if(kept.length === rows.length) return res;
+      return new Response(JSON.stringify(kept), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }catch(e){ return res; }
+  };
+})();

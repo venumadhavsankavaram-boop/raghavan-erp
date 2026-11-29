@@ -71,4 +71,9 @@ test('Message Log has a Delivery report for fee and student notices, for the off
   assert.ok(ui.includes('function cmDeliveryReport') && ui.includes("fetch('/api/comms-delivery'") && ui.includes('<th>Delivery</th>'));
   assert.ok(ui.includes("['Admin', 'Principal', 'Accountant'].includes(currentUser.role)") && ui.includes("titles.push('Fee due', 'Fee overdue')"));
 });
+test('a parent who has paid no longer sees the old Fee due / Fee overdue alert in the bell', () => {
+  const m = rd('public/modules/99-fee-alerts.js');
+  assert.ok(m.includes('__feeBellClean') && m.includes('Fee (due|overdue)') && m.includes('window.feeDueSnapshot(s)) return res'));
+  assert.ok(!rd('public/index.html').includes('Opens a WhatsApp message pre-filled with a fee reminder'));
+});
 done('fee-alerts');
