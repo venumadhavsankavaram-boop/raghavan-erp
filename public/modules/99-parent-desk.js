@@ -20,7 +20,7 @@
   }
   const toast = m => { try{ showToast(m); }catch(e){} };
 
-  const S = { q: '', picked: '', active: '', kids: [], notes: [], inputs: [], concerns: null, busy: false };
+  const S = { q: '', picked: '', active: '', kids: [], notes: [], inputs: [], concerns: null, rems: [], busy: false };
   const isMgr = () => ['Admin', 'Principal'].includes(role());
 
   function css(){
@@ -69,14 +69,15 @@
     S.kids = familyOf(s); S.picked = s.id; if(!S.kids.some(k => k.id === S.active)) S.active = s.id;
     const ids = S.kids.map(k => k.id).join(',');
     const jobs = [ensureDataLoaded('payments', loadPaymentsData), ensureDataLoaded('attendanceRecords', loadAttendanceRecordsData), ensureDataLoaded('examResults', loadExamResultsData)];
-    const [notes, concerns, msgs, inputs] = await Promise.all([
+    const [notes, concerns, msgs, inputs, rems] = await Promise.all([
       api('GET', '/api/parent-desk/notes?studentIds=' + encodeURIComponent(ids)).catch(() => []),
       fetch('/api/concerns/inbox').then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('/api/comms-messages').then(r => r.ok ? r.json() : []).catch(() => []),
       isMgr() ? api('GET', '/api/teacher-inputs?studentIds=' + encodeURIComponent(ids)).catch(() => []) : Promise.resolve([]),
+      api('GET', '/api/parent-reminders?studentIds=' + encodeURIComponent(ids)).catch(() => []),
     ]);
     await Promise.all(jobs).catch(() => {});
-    S.notes = Array.isArray(notes) ? notes : []; S.inputs = Array.isArray(inputs) ? inputs : []; S.concerns = concerns; S.msgs = Array.isArray(msgs) ? msgs : [];
+    S.notes = Array.isArray(notes) ? notes : []; S.inputs = Array.isArray(inputs) ? inputs : []; S.rems = Array.isArray(rems) ? rems : []; S.concerns = concerns; S.msgs = Array.isArray(msgs) ? msgs : [];
   }
   async function pick(id){
     const s = students.find(x => x.id === id); if(!s) return;
@@ -151,26 +152,57 @@
         <div style="text-align:right"><div style="opacity:.7">${kids.length > 1 ? 'Whole family owes' : 'Owes'}</div><div class="pd-big" style="color:${fam > 0 ? '#c0213f' : '#136b3a'}">${money(fam)}</div>
         <div class="pd-act" style="justify-content:flex-end">${ph ? `<a class="btn btn-secondary btn-sm" href="tel:${ph}">📞 Call</a><a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a>` : ''}<button class="btn btn-ghost btn-sm" data-do="profile">Full profile</button></div></div></div>
       ${kids.length > 1 ? `<div class="pd-fam">${kids.map(k => `<button class="${k.id === s.id ? 'on' : ''}" data-kid="${esc(k.id)}"><b>${esc(k.firstName)}</b> · ${esc(k.className)}-${esc(k.section)}<br>${dueBadge(k)}</button>`).join('')}</div>` : ''}
-      <div class="pd-grid">${feeCard(s)}${attCard(s)}${marksCard(s)}${msgCard(kids)}${noteCard(kids, s)}${inputCard(kids, s)}</div>`;
+      <div class="pd-grid">${feeCard(s)}${attCard(s)}${marksCard(s)}${msgCard(kids)}${noteCard(kids, s)}${remindCard(kids, s)}${inputCard(kids, s)}</div>`;
     out.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { S.active = b.dataset.kid; drawFamily(); });
     out.querySelectorAll('[data-card]').forEach(b => b.onclick = () => openCard(s, b.dataset.card));
     out.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeNote(b.dataset.close));
     out.querySelectorAll('[data-do]').forEach(b => b.onclick = () => doAction(b.dataset.do, s));
     const save = $('pdSave'); if(save) save.onclick = () => saveNote(s);
     out.querySelectorAll('[data-withdraw]').forEach(b => b.onclick = () => withdrawInput(b.dataset.withdraw));
+    out.querySelectorAll('[data-remidea]').forEach(b => b.onclick = () => { const t = $('pdRemText'); if(t) t.value = REM_IDEAS[Number(b.dataset.remidea)].replace(/\{name\}/g, s.firstName); });
+    out.querySelectorAll('[data-remcancel]').forEach(b => b.onclick = () => cancelReminder(b.dataset.remcancel));
+    const rs = $('pdRemSend'); if(rs) rs.onclick = () => sendReminder(s);
     const snd = $('pdInSend'); if(snd) snd.onclick = () => sendInput(s);
   }
 
+
+  /* ---------- reminders to the parent ---------- */
+  const REM_IDEAS = ['Please clear the pending fee at the school office.', 'Please meet the class teacher this week about ' + '{name}.', 'Please send {name} to school regularly and on time.', 'Please help {name} revise at home this week.'];
+  function remindCard(kids, s){
+    const mine = S.rems.filter(x => kids.some(k => k.id === x.studentId)).slice(0, 8);
+    const chip = x => x.status === 'sent' ? (x.recipients ? '<span class="pd-badge pd-ok">Sent</span>' : '<span class="pd-badge pd-warn">No parent login — not delivered</span>') : x.status === 'scheduled' ? '<span class="pd-badge pd-warn">Scheduled</span>' : '<span class="pd-badge" style="background:#eee;color:#666">Cancelled</span>';
+    return `<div class="pd-card"><h4>🔔 Remind the parent <small style="font-weight:400;opacity:.7">· reaches only ${esc(s.firstName)}'s family</small></h4>
+      <div class="pd-act" style="margin-bottom:6px">${REM_IDEAS.map((t, i) => `<button class="btn btn-ghost btn-sm" data-remidea="${i}">${esc(['Fee due', 'Meet teacher', 'Attendance', 'Study at home'][i])}</button>`).join('')}</div>
+      <textarea id="pdRemText" rows="3" maxlength="500" placeholder="Short message the parent will see in the app" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line,#cfd6e6);font:inherit"></textarea>
+      <div class="pd-act" style="margin-top:6px;align-items:center"><label style="font-size:.85rem">Send on <input type="date" id="pdRemOn" min="${today()}" style="padding:5px"></label><small style="opacity:.7">leave empty to send now</small><button class="btn btn-primary btn-sm" id="pdRemSend">Send reminder</button></div>
+      ${mine.length ? mine.map(x => `<div class="pd-note ${x.status === 'sent' ? 'closed' : ''}">${chip(x)} <small>${x.status === 'scheduled' ? 'for ' + esc(dmy(x.sendOn)) : esc(dmy(String(x.sentAt || x.createdAt).slice(0, 10)))} · ${esc(x.by)}</small><br>${esc(x.text)}${x.status === 'scheduled' ? ` <button class="btn btn-ghost btn-sm" data-remcancel="${esc(x.id)}">Cancel</button>` : ''}</div>`).join('') : ''}</div>`;
+  }
+  async function sendReminder(s){
+    if(S.busy) return; const text = ($('pdRemText') || {}).value || ''; const on = ($('pdRemOn') || {}).value || '';
+    if(!text.trim()){ toast('Please write the reminder.'); return; }
+    S.busy = true;
+    try{
+      const r = await api('POST', '/api/parent-reminders', { studentId: s.id, text, sendOn: on });
+      S.rems.unshift(r.reminder); S.notes.unshift(r.note);
+      toast(r.scheduled ? 'Scheduled for ' + dmy(on) + '.' : r.recipients ? 'Sent to ' + r.recipients + ' parent login' + (r.recipients === 1 ? '' : 's') + '.' : 'This family has no parent login yet, so nothing reached an app. Use the WhatsApp button.');
+      drawFamily();
+    }catch(e){ toast(e.message); }
+    S.busy = false;
+  }
+  async function cancelReminder(id){
+    try{ const n = await api('PUT', '/api/parent-reminders/' + encodeURIComponent(id) + '/cancel', {}); S.rems = S.rems.map(x => x.id === id ? n : x); drawFamily(); }
+    catch(e){ toast(e.message); }
+  }
 
   /* ---------- inputs for the child's teachers (Admin / Principal only) ---------- */
   function teacherChoices(s){
     const out = [];
     try{
       const ct = staffList.find(st => st.classTeacherClass === s.className && st.classTeacherSection === s.section && staffIsActive(st));
-      if(ct) out.push({ id: ct.id, label: 'Class Teacher — ' + ct.firstName + ' ' + ct.lastName });
+      if(ct) out.push({ id: ct.id, label: 'Class Teacher — ' + ct.firstName + ' ' + ct.lastName, noLogin: !ct.linkedUserId });
       subjectsList.filter(sub => sub.className === s.className).forEach(sub => subjectStaffForSection(sub, s.section).forEach(id => {
         const st = staffList.find(x => x.id === id && staffIsActive(x));
-        if(st && !out.some(o => o.id === st.id)) out.push({ id: st.id, label: sub.name + ' — ' + st.firstName + ' ' + st.lastName });
+        if(st && !out.some(o => o.id === st.id)) out.push({ id: st.id, label: sub.name + ' — ' + st.firstName + ' ' + st.lastName, noLogin: !st.linkedUserId });
       }));
     }catch(e){}
     return out;
@@ -183,7 +215,8 @@
     const chip = i => i.status === 'withdrawn' ? '<span class="pd-badge" style="background:#eee;color:#666">Withdrawn</span>' : i.status === 'done' ? '<span class="pd-badge pd-ok">Done</span>' : i.status === 'seen' ? '<span class="pd-badge pd-warn">Seen</span>' : '<span class="pd-badge pd-due">Not seen yet</span>';
     return `<div class="pd-card" style="grid-column:1/-1"><h4>🎯 Input for ${esc(s.firstName)}'s teachers <small style="font-weight:400;opacity:.7">· only the teachers you tick, the Admin and the Principal can read this</small></h4>
       <div class="pd-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div style="display:grid;gap:6px">
-        ${opts.length ? opts.map(o => `<label style="font-size:.9rem"><input type="checkbox" class="pdTeach" value="${esc(o.id)}"> ${esc(o.label)}</label>`).join('') : '<p style="margin:0;opacity:.7">No class or subject teacher is assigned for this class yet.</p>'}
+        ${opts.length ? opts.map(o => `<label style="font-size:.9rem"><input type="checkbox" class="pdTeach" value="${esc(o.id)}"> ${esc(o.label)}${o.noLogin ? ' <span class="pd-badge pd-warn" title="Create a login for this teacher in Staff so they can see it">no login yet</span>' : ''}</label>`).join('') : '<p style="margin:0;opacity:.7">No class or subject teacher is assigned for this class yet.</p>'}
+        ${opts.some(o => o.noLogin) ? '<small style="opacity:.8">A teacher marked “no login yet” cannot see the input until you create their login (Staff → the teacher → Create login).</small>' : ''}
         <select id="pdInKind">${Object.keys(KIND_LABEL).map(k => `<option value="${k}">${KIND_LABEL[k]}</option>`).join('')}</select>
         <textarea id="pdInText" rows="3" placeholder="What should the teacher do or watch for, to help ${esc(s.firstName)}?" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line,#cfd6e6);font:inherit"></textarea>
         <button class="btn btn-primary btn-sm" id="pdInSend"${opts.length ? '' : ' disabled'}>Send to the ticked teachers</button></div>
@@ -202,7 +235,7 @@
     S.busy = true;
     try{
       const r = await api('POST', '/api/teacher-inputs', { studentId: s.id, staffIds, kind: $('pdInKind').value, text });
-      S.inputs = r.inputs.concat(S.inputs); toast('Sent to ' + r.inputs.length + ' teacher' + (r.inputs.length === 1 ? '' : 's') + '.'); drawFamily();
+      S.inputs = r.inputs.concat(S.inputs); toast(r.noLogin && r.noLogin.length ? 'Saved, but ' + r.noLogin.join(', ') + ' has no login yet and will not see it.' : 'Sent to ' + r.inputs.length + ' teacher' + (r.inputs.length === 1 ? '' : 's') + '.'); drawFamily();
     }catch(e){ toast(e.message); }
     S.busy = false;
   }

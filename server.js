@@ -4672,7 +4672,7 @@ app.post('/api/teacher-inputs', async (req, res) => {
     const st = await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE id = ${studentId} AND deleted_at IS NULL`;
     if (!st.length) return res.status(404).json({ error: 'Student not found.' });
     const kid = st[0]; const kidName = `${kid.last_name} ${kid.first_name}`.trim();
-    const made = [], skipped = [];
+    const made = [], skipped = [], noLogin = [];
     for (const staffId of staffIds) {
       const sr = await sql`SELECT id, first_name, last_name FROM staff WHERE id = ${staffId}`;
       if (!sr.length) { skipped.push(staffId); continue; }
@@ -4682,11 +4682,13 @@ app.post('/api/teacher-inputs', async (req, res) => {
                 VALUES (${id}, ${studentId}, ${kidName}, ${kid.class_name}, ${kid.section}, ${staffId}, ${staffName}, ${kind}, ${text}, ${req.authUser.id}, ${req.authUser.name})`;
       const row = await sql`SELECT * FROM teacher_inputs WHERE id = ${id}`;
       made.push(shapeInput(row[0]));
-      getStaffUserId(staffId).then(uid => uid ? sendPushToUser(uid, { title: `Input about ${kidName}`, body: `${req.authUser.name}: ${text.slice(0, 120)}`, tag: 'teacher-input', url: '/?view=myday' }) : null).catch(() => {});
+      const uid = await getStaffUserId(staffId).catch(() => null);
+      if (!uid) noLogin.push(staffName);
+      else sendPushToUser(uid, { title: `Input about ${kidName}`, body: `${req.authUser.name}: ${text.slice(0, 120)}`, tag: 'teacher-input', url: '/?view=myday' }).catch(() => {});
     }
     if (!made.length) return res.status(400).json({ error: 'Could not find those teachers.' });
     auditNote(req.authUser.name, req.authUser.role, 'POST', 'teacher-inputs', studentId, `input to ${made.length} teacher(s)`, null);
-    return res.status(201).json({ inputs: made, skipped });
+    return res.status(201).json({ inputs: made, skipped, noLogin });
   } catch (err) { console.error('teacher input create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.get('/api/teacher-inputs', async (req, res) => {
@@ -4747,6 +4749,96 @@ app.put('/api/teacher-inputs/:id', async (req, res) => {
     return res.status(200).json(shapeInput(out[0]));
   } catch (err) { console.error('teacher input update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
+
+
+// ---------- Parent Desk: reminders to the parent ----------
+// The office writes a short reminder (fee due, meeting, a child's study support ...) that reaches ONLY that child's family: the app bell
+// and phone alert of the parent logins linked to the child. It can go now or on a chosen date (sent from 9 am, never at the morning peak).
+// Each one is also written into the child's desk log, so the office can see what the family was told. Nothing is sent without someone
+// pressing the button here.
+let _remTable = false;
+async function remEnsureTable() {
+  if (_remTable) return;
+  await sql`CREATE TABLE IF NOT EXISTS parent_reminders (
+    id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, student_name TEXT, text TEXT NOT NULL, send_on DATE NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'scheduled', recipients INT NOT NULL DEFAULT 0, sent_at DATETIME NULL,
+    created_by VARCHAR(191), created_by_name TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`;
+  await createIndexIfMissing('idx_parent_reminders_student', 'parent_reminders', 'student_id');
+  _remTable = true;
+}
+function shapeReminder(r) {
+  return { id: r.id, studentId: r.student_id, studentName: r.student_name, text: r.text, status: r.status, recipients: Number(r.recipients) || 0,
+    sendOn: r.send_on ? (r.send_on instanceof Date ? r.send_on.toISOString().slice(0, 10) : String(r.send_on).slice(0, 10)) : '',
+    sentAt: r.sent_at || null, by: r.created_by_name || '', createdAt: r.created_at };
+}
+async function deliverReminder(r) {
+  const uids = [...new Set(await getStudentContactUserIds(r.student_id))];
+  for (const uid of uids) await sendPushToUser(uid, { title: 'Message from the school office', body: `${r.student_name}: ${r.text}`.slice(0, 400), tag: 'desk-reminder', url: '/' });
+  await sql`UPDATE parent_reminders SET status = 'sent', sent_at = now(), recipients = ${uids.length} WHERE id = ${r.id}`;
+  return uids.length;
+}
+app.post('/api/parent-reminders', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await remEnsureTable(); await deskEnsureTable();
+    const b = req.body || {};
+    const studentId = String(b.studentId || '').slice(0, 191);
+    const text = String(b.text || '').replace(/\u0000/g, '').trim().slice(0, 500);
+    const sendOn = /^\d{4}-\d{2}-\d{2}$/.test(String(b.sendOn || '')) ? String(b.sendOn) : '';
+    if (!studentId || !text) return res.status(400).json({ error: 'Please write the reminder for the parent.' });
+    const st = await sql`SELECT id, first_name, last_name FROM students WHERE id = ${studentId} AND deleted_at IS NULL`;
+    if (!st.length) return res.status(404).json({ error: 'Student not found.' });
+    const kidName = `${st[0].last_name} ${st[0].first_name}`.trim();
+    const id = 'pr_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+    const later = sendOn && sendOn > todayInSchoolTz();
+    await sql`INSERT INTO parent_reminders (id, student_id, student_name, text, send_on, status, created_by, created_by_name)
+              VALUES (${id}, ${studentId}, ${kidName}, ${text}, ${sendOn || null}, 'scheduled', ${req.authUser.id}, ${req.authUser.name})`;
+    let row = (await sql`SELECT * FROM parent_reminders WHERE id = ${id}`)[0];
+    let recipients = 0;
+    if (!later) { recipients = await deliverReminder(row); row = (await sql`SELECT * FROM parent_reminders WHERE id = ${id}`)[0]; }
+    const nid = 'dn_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+    const logText = (later ? `Reminder to parent scheduled for ${sendOn}: ` : 'Reminder sent to parent: ') + text;
+    await sql`INSERT INTO parent_desk_notes (id, student_id, kind, text, status, created_by, created_by_name) VALUES (${nid}, ${studentId}, 'note', ${logText}, 'closed', ${req.authUser.id}, ${req.authUser.name})`;
+    auditNote(req.authUser.name, req.authUser.role, 'POST', 'parent-reminders', id, later ? 'reminder scheduled' : 'reminder sent', null);
+    const note = (await sql`SELECT * FROM parent_desk_notes WHERE id = ${nid}`)[0];
+    return res.status(201).json({ reminder: shapeReminder(row), note: shapeDeskNote(note), recipients, scheduled: !!later });
+  } catch (err) { console.error('parent reminder create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.get('/api/parent-reminders', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await remEnsureTable();
+    const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
+    if (!ids.length) return res.status(200).json([]);
+    const ph = ids.map((_, i) => `$${i + 1}`).join(', ');
+    const rows = await sql.query(`SELECT * FROM parent_reminders WHERE student_id IN (${ph}) ORDER BY created_at DESC LIMIT 100`, ids);
+    return res.status(200).json(rows.map(shapeReminder));
+  } catch (err) { console.error('parent reminders read error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/parent-reminders/:id/cancel', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await remEnsureTable();
+    const rows = await sql`SELECT * FROM parent_reminders WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Not found.' });
+    if (rows[0].status !== 'scheduled') return res.status(400).json({ error: 'Only a reminder that has not been sent yet can be cancelled.' });
+    await sql`UPDATE parent_reminders SET status = 'cancelled' WHERE id = ${req.params.id}`;
+    const out = await sql`SELECT * FROM parent_reminders WHERE id = ${req.params.id}`;
+    return res.status(200).json(shapeReminder(out[0]));
+  } catch (err) { console.error('parent reminder cancel error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+async function parentReminderTick() {
+  try {
+    const hour = Number(new Date().toLocaleString('en-GB', { timeZone: SCHOOL_TZ, hour: '2-digit', hour12: false })) % 24;
+    if (hour < 9) return;
+    await remEnsureTable();
+    const due = await sql`SELECT * FROM parent_reminders WHERE status = 'scheduled' AND send_on IS NOT NULL AND send_on <= ${todayInSchoolTz()} LIMIT 50`;
+    for (const r of due) await deliverReminder(r);
+  } catch (e) { console.error('parent reminder tick failed:', e && e.message); }
+}
+setInterval(parentReminderTick, 30 * 60 * 1000);
+setTimeout(parentReminderTick, 200 * 1000);
 
 
 // ---------- Notification triggers: fee payment, attendance, marks ----------

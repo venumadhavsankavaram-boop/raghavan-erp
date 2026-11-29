@@ -45,6 +45,19 @@ test('inputs nobody opened for 3 days show in the attention card and the 9 am su
   assert.ok(server.includes('unreadInputs') && server.includes("status = 'sent' AND created_at <"));
   assert.ok(attn.includes('c.unreadInputs'));
 });
+test('a reminder to the parent reaches only that child\'s family, is logged, and is never sent by itself', () => {
+  const post = route('post', '/api/parent-reminders');
+  assert.ok(post.includes('deskGuard(req, res)') && post.includes('deliverReminder(row)') && post.includes('INSERT INTO parent_desk_notes'));
+  assert.ok(!post.includes('notifyUsersByRole'));
+  assert.ok(/async function deliverReminder[\s\S]*?getStudentContactUserIds\(r\.student_id\)[\s\S]*?sendPushToUser\(uid/.test(server));
+  assert.ok(server.includes('parentReminderTick') && /parentReminderTick[\s\S]*?hour < 9\) return/.test(server));
+  assert.ok(route('put', '/api/parent-reminders/:id/cancel').includes("status !== 'scheduled'"));
+  assert.ok(mod.includes('remindCard') && mod.includes('data-remcancel'));
+});
+test('the desk warns when a chosen teacher has no login to receive an input', () => {
+  assert.ok(route('post', '/api/teacher-inputs').includes('noLogin'));
+  assert.ok(mod.includes('no login yet') && mod.includes('linkedUserId'));
+});
 test('the screen finds a family by name, admission number, parent or phone and is wired into the page', () => {
   for (const k of ['fatherName', 'motherName', 'admissionNo', 'fatherPhone', 'getFamilyIds', "switchView('parentdesk')", 'computePendingFeeRows', 'computeAttendanceStats']) assert.ok(mod.includes(k), k);
   assert.ok(index.includes('modules/99-parent-desk.js'));
