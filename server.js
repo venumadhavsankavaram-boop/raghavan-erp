@@ -1828,6 +1828,7 @@ app.post('/api/alumni-submit', async (req, res) => {
     list.push({ id: 'as' + now.toString(36) + Math.random().toString(36).slice(2, 6), name, batch, now: nowDoing, quote, contact, at: new Date(now).toISOString() });
     await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('alumni-submissions', ${JSON.stringify(list)}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
     rec.push(now); alumniHits.set(ip, rec); alumniGlobal.n++; if (alumniHits.size > 5000) alumniHits.clear();
+    alertOffice({ title: 'New alumni story to review', body: `${name} (batch ${batch})${nowDoing ? ' · ' + nowDoing : ''}`, tag: 'alumni-new', url: '/?view=websitegallery' });
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('alumni-submit error:', err);
@@ -4490,6 +4491,67 @@ async function notifyUsersByRole(roles, payload) {
   const rows = await sql`SELECT id FROM users WHERE role IN (${roles})`;
   for (const row of rows) await sendPushToUser(row.id, payload);
 }
+
+// ---------- "Don't miss anything" alerts for the office ----------
+// A new website enquiry or alumni story alerts Admin + Principal at once (app bell + phone alert). Nothing here ever blocks or
+// fails the visitor's submission: the alert is fire-and-forget. A daily summary at 9 am lists whatever is still waiting.
+function alertOffice(payload) {
+  notifyUsersByRole(['Admin', 'Principal'], payload).catch(e => console.error('office alert failed:', e && e.message));
+}
+async function readKvList(key) {
+  try {
+    const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+    let v = r.length ? r[0].value : []; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = []; } }
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+async function attentionCounts() {
+  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, oldestEnquiryDays: 0 };
+  try {
+    const q = await sql`SELECT created_at FROM admission_inquiries WHERE status IS NULL OR status = '' OR status = 'New'`;
+    const now = Date.now();
+    q.forEach(r => { const age = now - new Date(r.created_at).getTime(); out.enquiriesNew++; if (age > 86400000) out.enquiriesOld++; out.oldestEnquiryDays = Math.max(out.oldestEnquiryDays, Math.floor(age / 86400000)); });
+  } catch (e) {}
+  out.alumni = (await readKvList('alumni-submissions')).length;
+  try { const u = await sql`SELECT COUNT(*) AS c FROM upi_claims WHERE status = 'submitted'`; out.upi = Number(u[0] && u[0].c) || 0; } catch (e) {}
+  out.approvals = (await readKvList('pending-approvals')).filter(x => x && x.status === 'Pending').length;
+  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals;
+  return out;
+}
+app.get('/api/attention', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!['Admin', 'Principal'].includes(req.authUser.role)) return res.status(200).json({ total: 0 });
+    return res.status(200).json(await attentionCounts());
+  } catch (err) { console.error('attention error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+function attentionSummaryLine(c) {
+  const bits = [];
+  if (c.enquiriesNew) bits.push(`${c.enquiriesNew} new enquir${c.enquiriesNew === 1 ? 'y' : 'ies'}${c.enquiriesOld ? ' (' + c.enquiriesOld + ' waiting over a day)' : ''}`);
+  if (c.alumni) bits.push(`${c.alumni} alumni stor${c.alumni === 1 ? 'y' : 'ies'} to review`);
+  if (c.upi) bits.push(`${c.upi} UPI payment${c.upi === 1 ? '' : 's'} to verify`);
+  if (c.approvals) bits.push(`${c.approvals} approval${c.approvals === 1 ? '' : 's'} pending`);
+  return bits.join(' · ');
+}
+let lastAttentionDigestDate = '';
+async function attentionDigestTick() {
+  try {
+    const today = todayInSchoolTz();
+    if (lastAttentionDigestDate === today) return;
+    const hour = Number(new Date().toLocaleString('en-GB', { timeZone: SCHOOL_TZ, hour: '2-digit', hour12: false })) % 24;
+    if (hour < 9) return;
+    lastAttentionDigestDate = today;
+    const c = await attentionCounts(); if (!c.total) return;
+    const users = await sql`SELECT id FROM users WHERE role IN ('Admin', 'Principal') AND deleted_at IS NULL`;
+    for (const u of users) {
+      if (!(await insertNotificationEventIfNew('u:' + u.id, 'attention_digest', today))) continue;
+      await sendPushToUser(u.id, { title: 'Waiting for you', body: attentionSummaryLine(c), tag: 'attention-digest', url: '/?view=dashboard' });
+    }
+  } catch (e) { console.error('attention digest failed:', e && e.message); }
+}
+setInterval(attentionDigestTick, 30 * 60 * 1000);
+setTimeout(attentionDigestTick, 150 * 1000);
+
 
 // ---------- Notification triggers: fee payment, attendance, marks ----------
 // Called (fire-and-forget — never awaited by the request that triggered
@@ -9559,9 +9621,13 @@ app.all('/api/:resource', async (req, res) => {
     // / handleHybrid below) but reads far more clearly in the audit trail
     // under its own verb than lumped in with ordinary edits.
     const auditMethod = (req.method === 'PUT' && req.query.restore === '1') ? 'RESTORE' : req.method;
+    const newEnquiry = resource === 'admission-inquiries' && req.method === 'POST' && req.body && typeof req.body === 'object' ? { id: String(req.body.id || ''), student: String(req.body.studentName || '').slice(0, 80), parent: String(req.body.parentName || '').slice(0, 80), phone: String(req.body.parentPhone || '').slice(0, 40), grade: String(req.body.applyingGrade || '').slice(0, 40) } : null;
     res.on('finish', () => {
       if (res.statusCode >= 400) return;
       auditNote(actorName, actorRole, auditMethod, resource, recordId ? String(recordId) : null, null, null);
+      if (newEnquiry && newEnquiry.id) insertNotificationEventIfNew('inq', 'enquiry_alert', newEnquiry.id).then(isNew => {
+        if (isNew) alertOffice({ title: 'New admission enquiry', body: `${newEnquiry.student}${newEnquiry.grade ? ' · ' + newEnquiry.grade : ''} — parent ${newEnquiry.parent}${newEnquiry.phone ? ', ' + newEnquiry.phone : ''}`, tag: 'enquiry-new', url: '/?view=websiteinquiries' });
+      }).catch(() => {});
     });
   }
   try {

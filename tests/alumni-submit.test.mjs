@@ -13,12 +13,12 @@ const mod = fs.readFileSync(path.join(root, 'public/modules/20f-website-content.
 const block = src.slice(src.indexOf('// ---------- Alumni: share your story'), src.indexOf('// ---------- Voucher register tables'));
 assert.ok(block.length > 500, 'alumni block found');
 function make() {
-  const routes = {}; const store = { list: [] };
+  const routes = {}; const store = { list: [] }; const alerts = [];
   const sql = async (strings, ...vals) => { const q = strings.join('?'); if (/SELECT value/.test(q)) return store.list.length ? [{ value: JSON.stringify(store.list) }] : []; if (/INSERT INTO kv_store/.test(q)) { store.list = JSON.parse(vals[0]); return []; } return []; };
   const app = { post: (p, h) => (routes[p] = h) };
-  vm.runInNewContext(block, { app, sql, Map, Date, Math, String, JSON, Array, console });
+  vm.runInNewContext(block, { app, sql, alertOffice: p => alerts.push(p), Map, Date, Math, String, JSON, Array, console });
   const call = async (body, ip = '1.1.1.1') => { let out, code = 200; const res = { status(c) { code = c; return res; }, json(v) { out = v; } }; await routes['/api/alumni-submit']({ body, headers: { 'x-forwarded-for': ip }, socket: {} }, res); return { code, out }; };
-  return { call, store };
+  return { call, store, alerts };
 }
 const good = { name: 'Ravi Kumar', batch: '2012', now: 'Engineer', quote: 'Study hard', contact: '9999999999' };
 test('a valid story is saved as pending with contact', async () => { const c = make(); const r = await c.call(good); assert.equal(r.code, 201); assert.equal(c.store.list.length, 1); assert.equal(c.store.list[0].contact, '9999999999'); });
@@ -38,4 +38,8 @@ test('ERP request card compares the name with school student records', () => {
   assert.match(run([{ firstName: 'Ravi', lastName: 'Kumar', className: '10th', status: 'Inactive' }], { name: 'kumar  RAVI' }), /Found in school records: Ravi Kumar \(10th, Inactive\)/);
   assert.match(run([{ firstName: 'Sita', lastName: 'Devi' }], { name: 'Ravi Kumar' }), /Not found/);
 });
-await done('alumni-submit');
+await test('the office is alerted once for a saved story, and never for a refused or bot one', async () => {
+  const c = make(); await c.call(good); assert.equal(c.alerts.length, 1); assert.match(c.alerts[0].body, /Ravi Kumar \(batch 2012\)/);
+  await c.call({ ...good, name: '' }); await c.call({ ...good, website: 'bot' }); assert.equal(c.alerts.length, 1);
+});
+done('alumni-submit');
