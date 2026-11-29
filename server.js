@@ -6265,6 +6265,58 @@ app.post('/api/fee-reminders/send-now', async (req, res) => {
     return res.status(500).json({ error: 'Something went wrong on the server.' });
   }
 });
+// Delivery check for the office: of these students' families, who has a login, who actually received an alert with one of these
+// titles in their app bell, who has opened it, and whose phone can receive alerts. Read-only; Admin / Principal / Accountant only.
+app.post('/api/comms-delivery', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!['Admin', 'Principal', 'Accountant'].includes(req.authUser.role)) return res.status(403).json({ error: 'Only the office can view this.' });
+    const b = req.body || {};
+    const ids = [...new Set((Array.isArray(b.studentIds) ? b.studentIds : []).map(String))].slice(0, 5000);
+    const titles = (Array.isArray(b.titles) ? b.titles : []).map(t => String(t).slice(0, 200)).slice(0, 10);
+    if (!ids.length || !titles.length) return res.status(400).json({ error: 'Need students and the notice title.' });
+    const want = new Set(ids);
+    const userRows = await sql`SELECT id, linked_student_id, sibling_ids FROM users WHERE deleted_at IS NULL AND ((linked_student_id IS NOT NULL AND linked_student_id <> '') OR (sibling_ids IS NOT NULL AND sibling_ids <> ''))`;
+    const byStudent = new Map(); // student id -> login ids
+    const add = (sid, uid) => { if (!want.has(sid)) return; if (!byStudent.has(sid)) byStudent.set(sid, new Set()); byStudent.get(sid).add(uid); };
+    userRows.forEach(u => { if (u.linked_student_id) add(String(u.linked_student_id), u.id); parseSibs(u.sibling_ids).forEach(x => add(x, u.id)); });
+    const allUsers = [...new Set([...byStudent.values()].flatMap(v => [...v]))];
+    const notif = new Map(); // login id -> { got, read, last }
+    const dev = new Set();
+    const CH = 400;
+    for (let i = 0; i < allUsers.length; i += CH) {
+      const part = allUsers.slice(i, i + CH);
+      const ph = part.map((_, k) => `$${k + 1}`).join(', ');
+      const tph = titles.map((_, k) => `$${part.length + k + 1}`).join(', ');
+      const n = await sql.query(`SELECT user_id, read_at, created_at FROM user_notifications WHERE user_id IN (${ph}) AND title IN (${tph})`, [...part, ...titles]);
+      n.forEach(r => { const o = notif.get(r.user_id) || { got: 0, read: 0, last: null }; o.got++; if (r.read_at) o.read++; if (!o.last || r.created_at > o.last) o.last = r.created_at; notif.set(r.user_id, o); });
+      const d = await sql.query(`SELECT DISTINCT user_id FROM push_subscriptions WHERE user_id IN (${ph})`, part);
+      d.forEach(r => dev.add(r.user_id));
+    }
+    const out = { students: ids.length, withLogin: 0, received: 0, opened: 0, phoneReady: 0, noLogin: [], loginButNoAlert: [], last: null };
+    const nameOf = new Map();
+    const need = ids.filter(id => !byStudent.has(id) || ![...byStudent.get(id)].some(u => notif.has(u)));
+    if (need.length) {
+      const ph = need.slice(0, 600).map((_, k) => `$${k + 1}`).join(', ');
+      (await sql.query(`SELECT id, first_name, last_name, class_name, section FROM students WHERE id IN (${ph})`, need.slice(0, 600))).forEach(r => nameOf.set(String(r.id), `${r.last_name} ${r.first_name} (${r.class_name}${r.section ? '-' + r.section : ''})`));
+    }
+    for (const id of ids) {
+      const users = byStudent.has(id) ? [...byStudent.get(id)] : [];
+      if (!users.length) { out.noLogin.push(nameOf.get(id) || id); continue; }
+      out.withLogin++;
+      const got = users.map(u => notif.get(u)).filter(Boolean);
+      if (!got.length) { out.loginButNoAlert.push(nameOf.get(id) || id); }
+      else { out.received++; if (got.some(g => g.read > 0)) out.opened++; got.forEach(g => { if (!out.last || g.last > out.last) out.last = g.last; }); }
+      if (users.some(u => dev.has(u))) out.phoneReady++;
+    }
+    out.noLoginCount = out.noLogin.length; out.loginButNoAlertCount = out.loginButNoAlert.length;
+    out.noLogin = out.noLogin.slice(0, 40); out.loginButNoAlert = out.loginButNoAlert.slice(0, 40);
+    return res.status(200).json(out);
+  } catch (err) {
+    console.error('comms delivery error:', err);
+    return res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
 // Fans a Communications ("Notice Board") message out to the actual logins
 // its audience resolves to, replacing the old behavior where every
 // "In-App" message was simply readable by every Student/Parent regardless

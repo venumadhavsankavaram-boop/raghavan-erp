@@ -60,4 +60,10 @@ test('the family alert is amber before the due date, red after it, deep red afte
   assert.equal(urgent.tier, 'urgent'); assert.equal(urgent.days, 61);
   assert.equal(run({ totalPendingOutstanding: 0, pendingRows: [] }, '2026-12-01'), null);
 });
+test('the office can check delivery per family: login, alert received, opened, phone ready (read-only, office roles only)', () => {
+  const r = server.slice(server.indexOf("app.post('/api/comms-delivery'"), server.indexOf('// Fans a Communications'));
+  assert.ok(r.includes("['Admin', 'Principal', 'Accountant'].includes(req.authUser.role)") && r.includes('user_notifications') && r.includes('push_subscriptions'));
+  assert.ok(r.includes('loginButNoAlert') && r.includes('noLogin') && r.includes('opened') && r.includes('phoneReady'));
+  assert.ok(!/INSERT|UPDATE|DELETE/.test(r));
+});
 done('fee-alerts');
