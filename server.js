@@ -4506,7 +4506,7 @@ async function readKvList(key) {
   } catch (e) { return []; }
 }
 async function attentionCounts() {
-  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, followUps: 0, oldestEnquiryDays: 0 };
+  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, followUps: 0, unreadInputs: 0, oldestEnquiryDays: 0 };
   try {
     const q = await sql`SELECT created_at FROM admission_inquiries WHERE status IS NULL OR status = '' OR status = 'New'`;
     const now = Date.now();
@@ -4516,7 +4516,9 @@ async function attentionCounts() {
   try { const u = await sql`SELECT COUNT(*) AS c FROM upi_claims WHERE status = 'submitted'`; out.upi = Number(u[0] && u[0].c) || 0; } catch (e) {}
   out.approvals = (await readKvList('pending-approvals')).filter(x => x && x.status === 'Pending').length;
   try { await deskEnsureTable(); const f = await sql`SELECT COUNT(*) AS c FROM parent_desk_notes WHERE status = 'open' AND follow_up IS NOT NULL AND follow_up <= ${todayInSchoolTz()}`; out.followUps = Number(f[0] && f[0].c) || 0; } catch (e) {}
-  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals + out.followUps;
+  // inputs sent to a teacher that nobody has opened for 3 days
+  try { await inputEnsureTable(); const cut = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 19).replace('T', ' '); const u = await sql`SELECT COUNT(*) AS c FROM teacher_inputs WHERE status = 'sent' AND created_at < ${cut}`; out.unreadInputs = Number(u[0] && u[0].c) || 0; } catch (e) {}
+  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals + out.followUps + out.unreadInputs;
   return out;
 }
 app.get('/api/attention', async (req, res) => {
@@ -4532,6 +4534,7 @@ function attentionSummaryLine(c) {
   if (c.alumni) bits.push(`${c.alumni} alumni stor${c.alumni === 1 ? 'y' : 'ies'} to review`);
   if (c.upi) bits.push(`${c.upi} UPI payment${c.upi === 1 ? '' : 's'} to verify`);
   if (c.followUps) bits.push(`${c.followUps} parent follow-up${c.followUps === 1 ? '' : 's'} due`);
+  if (c.unreadInputs) bits.push(`${c.unreadInputs} teacher input${c.unreadInputs === 1 ? '' : 's'} unread for 3 days`);
   if (c.approvals) bits.push(`${c.approvals} approval${c.approvals === 1 ? '' : 's'} pending`);
   return bits.join(' · ');
 }
@@ -4704,9 +4707,25 @@ app.get('/api/teacher-inputs/mine', async (req, res) => {
     const me = await getMyStaffRow(req.authUser.id);
     if (!me) return res.status(200).json([]);
     await inputEnsureTable();
-    const rows = await sql`SELECT * FROM teacher_inputs WHERE staff_id = ${me.id} ORDER BY (status = 'done'), created_at DESC LIMIT 100`;
+    const rows = await sql`SELECT * FROM teacher_inputs WHERE staff_id = ${me.id} AND status <> 'withdrawn' ORDER BY (status = 'done'), created_at DESC LIMIT 100`;
     return res.status(200).json(rows.map(shapeInput));
   } catch (err) { console.error('teacher inputs mine error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Admin / Principal can withdraw an input written by mistake. It is hidden from the teacher at once but kept (struck through) in the
+// management history, so the record stays honest.
+app.put('/api/teacher-inputs/:id/withdraw', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can withdraw an input.' });
+    await inputEnsureTable();
+    const rows = await sql`SELECT * FROM teacher_inputs WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Not found.' });
+    if (rows[0].status === 'done') return res.status(400).json({ error: 'The teacher has already completed this one.' });
+    await sql`UPDATE teacher_inputs SET status = 'withdrawn' WHERE id = ${req.params.id}`;
+    auditNote(req.authUser.name, req.authUser.role, 'PUT', 'teacher-inputs', req.params.id, 'input withdrawn', null);
+    const out = await sql`SELECT * FROM teacher_inputs WHERE id = ${req.params.id}`;
+    return res.status(200).json(shapeInput(out[0]));
+  } catch (err) { console.error('teacher input withdraw error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 // Only the teacher the input was written for can mark it seen or done (and reply).
 app.put('/api/teacher-inputs/:id', async (req, res) => {
@@ -4715,7 +4734,7 @@ app.put('/api/teacher-inputs/:id', async (req, res) => {
     const me = await getMyStaffRow(req.authUser.id);
     await inputEnsureTable();
     const rows = await sql`SELECT * FROM teacher_inputs WHERE id = ${req.params.id}`;
-    if (!rows.length || !me || rows[0].staff_id !== me.id) return res.status(404).json({ error: 'Not found.' });
+    if (!rows.length || !me || rows[0].staff_id !== me.id || rows[0].status === 'withdrawn') return res.status(404).json({ error: 'Not found.' });
     const b = req.body || {}; const r0 = rows[0];
     if (b.status === 'seen') {
       if (r0.status === 'sent') await sql`UPDATE teacher_inputs SET status = 'seen', seen_at = now() WHERE id = ${r0.id}`;

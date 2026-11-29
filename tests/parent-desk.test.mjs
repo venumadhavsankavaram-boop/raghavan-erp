@@ -34,6 +34,17 @@ test('the teacher box on the desk is shown to Admin / Principal only, and a teac
   assert.ok(/function inputCard\(kids, s\)\{\s*if\(!isMgr\(\)\) return ''/.test(mod));
   assert.ok(mod.includes("role() !== 'Teacher'") && mod.includes("/api/teacher-inputs/mine") && mod.includes("view-myday"));
 });
+test('a mistaken input can be withdrawn by management only, vanishes for the teacher, and stays in the history', () => {
+  const w = route('put', '/api/teacher-inputs/:id/withdraw');
+  assert.ok(w.includes('MANAGEMENT_ROLES.includes(req.authUser.role)') && w.includes("status = 'withdrawn'") && !w.includes('DELETE'));
+  assert.ok(route('get', '/api/teacher-inputs/mine').includes("status <> 'withdrawn'"));
+  assert.ok(route('put', '/api/teacher-inputs/:id').includes("=== 'withdrawn'"));
+  assert.ok(mod.includes('data-withdraw'));
+});
+test('inputs nobody opened for 3 days show in the attention card and the 9 am summary', () => {
+  assert.ok(server.includes('unreadInputs') && server.includes("status = 'sent' AND created_at <"));
+  assert.ok(attn.includes('c.unreadInputs'));
+});
 test('the screen finds a family by name, admission number, parent or phone and is wired into the page', () => {
   for (const k of ['fatherName', 'motherName', 'admissionNo', 'fatherPhone', 'getFamilyIds', "switchView('parentdesk')", 'computePendingFeeRows', 'computeAttendanceStats']) assert.ok(mod.includes(k), k);
   assert.ok(index.includes('modules/99-parent-desk.js'));

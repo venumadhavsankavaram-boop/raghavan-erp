@@ -157,6 +157,7 @@
     out.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeNote(b.dataset.close));
     out.querySelectorAll('[data-do]').forEach(b => b.onclick = () => doAction(b.dataset.do, s));
     const save = $('pdSave'); if(save) save.onclick = () => saveNote(s);
+    out.querySelectorAll('[data-withdraw]').forEach(b => b.onclick = () => withdrawInput(b.dataset.withdraw));
     const snd = $('pdInSend'); if(snd) snd.onclick = () => sendInput(s);
   }
 
@@ -179,14 +180,18 @@
     if(!isMgr()) return '';
     const opts = teacherChoices(s);
     const mine = S.inputs.filter(i => kids.some(k => k.id === i.studentId)).slice(0, 15);
-    const chip = i => i.status === 'done' ? '<span class="pd-badge pd-ok">Done</span>' : i.status === 'seen' ? '<span class="pd-badge pd-warn">Seen</span>' : '<span class="pd-badge pd-due">Not seen yet</span>';
+    const chip = i => i.status === 'withdrawn' ? '<span class="pd-badge" style="background:#eee;color:#666">Withdrawn</span>' : i.status === 'done' ? '<span class="pd-badge pd-ok">Done</span>' : i.status === 'seen' ? '<span class="pd-badge pd-warn">Seen</span>' : '<span class="pd-badge pd-due">Not seen yet</span>';
     return `<div class="pd-card" style="grid-column:1/-1"><h4>🎯 Input for ${esc(s.firstName)}'s teachers <small style="font-weight:400;opacity:.7">· only the teachers you tick, the Admin and the Principal can read this</small></h4>
       <div class="pd-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div style="display:grid;gap:6px">
         ${opts.length ? opts.map(o => `<label style="font-size:.9rem"><input type="checkbox" class="pdTeach" value="${esc(o.id)}"> ${esc(o.label)}</label>`).join('') : '<p style="margin:0;opacity:.7">No class or subject teacher is assigned for this class yet.</p>'}
         <select id="pdInKind">${Object.keys(KIND_LABEL).map(k => `<option value="${k}">${KIND_LABEL[k]}</option>`).join('')}</select>
         <textarea id="pdInText" rows="3" placeholder="What should the teacher do or watch for, to help ${esc(s.firstName)}?" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line,#cfd6e6);font:inherit"></textarea>
         <button class="btn btn-primary btn-sm" id="pdInSend"${opts.length ? '' : ' disabled'}>Send to the ticked teachers</button></div>
-      <div>${mine.length ? mine.map(i => `<div class="pd-note ${i.status === 'done' ? 'closed' : ''}"><b>${esc(KIND_LABEL[i.kind] || i.kind)}</b> · ${esc(i.studentName)} → <b>${esc(i.staffName)}</b> ${chip(i)}<br><small>${esc(dmy(String(i.createdAt).slice(0, 10)))} · by ${esc(i.by)}</small><br>${esc(i.text)}${i.reply ? `<br><b>Teacher's reply:</b> ${esc(i.reply)}` : ''}</div>`).join('') : '<p style="opacity:.7;margin:0">No inputs sent yet.</p>'}</div></div></div>`;
+      <div>${mine.length ? mine.map(i => `<div class="pd-note ${i.status === 'done' || i.status === 'withdrawn' ? 'closed' : ''}"><b>${esc(KIND_LABEL[i.kind] || i.kind)}</b> · ${esc(i.studentName)} → <b>${esc(i.staffName)}</b> ${chip(i)}<br><small>${esc(dmy(String(i.createdAt).slice(0, 10)))} · by ${esc(i.by)}</small><br>${esc(i.text)}${i.reply ? `<br><b>Teacher's reply:</b> ${esc(i.reply)}` : ''}${i.status === 'sent' || i.status === 'seen' ? ` <button class="btn btn-ghost btn-sm" data-withdraw="${esc(i.id)}">Withdraw</button>` : ''}</div>`).join('') : '<p style="opacity:.7;margin:0">No inputs sent yet.</p>'}</div></div></div>`;
+  }
+  async function withdrawInput(id){
+    try{ const n = await api('PUT', '/api/teacher-inputs/' + encodeURIComponent(id) + '/withdraw', {}); S.inputs = S.inputs.map(x => x.id === id ? n : x); toast('Withdrawn. The teacher no longer sees it.'); drawFamily(); }
+    catch(e){ toast(e.message); }
   }
   async function sendInput(s){
     if(S.busy) return;
@@ -246,7 +251,7 @@
       const open = list.filter(i => i.status !== 'done'); if(!list.length) return;
       css();
       const d = document.createElement('div'); d.id = 'pdMine'; d.className = 'pd-card'; d.style.cssText = 'margin:0 0 14px;border-left:6px solid #d63a5a';
-      d.innerHTML = `<h4>🎯 Inputs for your students ${open.length ? `<span class="pd-badge pd-due">${open.length} to read</span>` : ''}</h4>` + list.slice(0, 8).map(i =>
+      d.innerHTML = `<h4>🎯 Inputs for your students ${open.length ? `<span class="pd-badge pd-due">${open.length} open</span>` : ''}</h4>` + list.slice(0, 8).map(i =>
         `<div class="pd-note ${i.status === 'done' ? 'closed' : ''}"><b>${esc(KIND_LABEL[i.kind] || i.kind)}</b> · <b>${esc(i.studentName)}</b> (${esc(i.className)}-${esc(i.section)}) · from ${esc(i.by)} · ${esc(dmy(String(i.createdAt).slice(0, 10)))}<br>${esc(i.text)}
         ${i.status === 'done' ? `<br><i>Done${i.reply ? ': ' + esc(i.reply) : ''}</i>` : `<br><input class="pdRep" data-id="${esc(i.id)}" placeholder="Your reply (optional)" style="width:70%;max-width:360px;padding:5px"> <button class="btn btn-primary btn-sm" data-ti-done="${esc(i.id)}">✔ Done</button>`}</div>`).join('');
       v.insertBefore(d, v.firstChild.nextSibling || null);
