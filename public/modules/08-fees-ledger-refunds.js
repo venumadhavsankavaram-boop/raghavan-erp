@@ -1040,6 +1040,10 @@ let refundPaymentId = null;
 
 
   /* --- Notify Parents (WhatsApp click-to-chat, real & functional, no backend needed) --- */
+  let notifyList = [];
+  function feeAlertItem(d){
+    return { studentId: d.student.id, amount: d.total, overdueAmount: d.dueTillToday || 0, nextDue: d.nextDue || '' };
+  }
   function openNotifyModal(scope, singleId){
     let list = computeDefaulters().filter(d => d.overdue || scope === 'single');
     if(scope === 'filtered'){
@@ -1048,17 +1052,51 @@ let refundPaymentId = null;
     }else if(scope === 'single'){
       list = list.filter(d => d.student.id === singleId);
     }
+    notifyList = list;
     const body = document.getElementById('notifyModalBody');
-    body.innerHTML = list.map(d => {
+    // ONE push: each family gets an app alert + phone alert with ITS OWN balance. WhatsApp links stay below for the families you also want to message there.
+    const top = list.length ? `<div class="profile-card" style="background:rgba(24,143,134,0.07); border-left:4px solid var(--teal); margin-bottom:12px;">
+        <p style="font-size:0.86rem; margin:0 0 8px;"><b>${list.length}</b> famil${list.length===1?'y':'ies'} with a balance. One tap sends each of them an <b>app alert and a phone alert</b> showing their own amount due. It also shows as soon as they open the app.</p>
+        <button class="btn btn-primary" id="feeAlertAllBtn" onclick="sendFeeAlerts()">🔔 Send app + phone alert to all ${list.length}</button>
+        <div id="feeAlertResult" style="margin-top:10px; font-size:0.82rem;"></div>
+      </div>` : '';
+    body.innerHTML = top + (list.map(d => {
       const msg = encodeURIComponent(`Dear Parent, this is a reminder from ${schoolInfo.name||'the school'} that a fee balance of ${fmtMoney(d.total)} is due for ${d.student.firstName} ${d.student.lastName} (${d.student.className} - Section ${d.student.section}). Kindly clear the dues at your earliest convenience. Thank you.`);
       const phone = (d.parentPhone||'').replace(/\D/g,'');
       const link = phone ? `https://wa.me/91${phone}?text=${msg}` : '';
       return `<div class="list-manage-row">
         <div><div class="lm-name">${d.student.firstName} ${d.student.lastName}</div><div class="lm-meta">${d.parentPhone||'No phone on file'} · Balance ${fmtMoney(d.total)}</div></div>
-        ${link ? `<a href="${link}" target="_blank" class="btn btn-primary btn-sm">Send WhatsApp</a>` : `<span style="font-size:0.78rem; color:var(--ink-soft);">No phone</span>`}
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="sendFeeAlerts('${d.student.id}')">🔔 App alert</button>
+          ${link ? `<a href="${link}" target="_blank" class="btn btn-primary btn-sm">Send WhatsApp</a>` : `<span style="font-size:0.78rem; color:var(--ink-soft);">No phone</span>`}
+        </div>
       </div>`;
-    }).join('') || `<div class="empty-state"><b>No matching defaulters</b></div>`;
+    }).join('') || `<div class="empty-state"><b>No matching defaulters</b></div>`);
     document.getElementById('notifyModalOverlay').classList.add('open');
+  }
+  async function sendFeeAlerts(onlyId){
+    const list = onlyId ? notifyList.filter(d => d.student.id === onlyId) : notifyList;
+    if(!list.length) return;
+    const box = document.getElementById('feeAlertResult'), btn = document.getElementById('feeAlertAllBtn');
+    if(!onlyId && !await showConfirmDialog('Send an app alert and a phone alert to ' + list.length + ' famil' + (list.length===1?'y':'ies') + ', each showing its own balance? A family already reminded today is skipped.')) return;
+    if(btn) btn.disabled = true;
+    if(box) box.textContent = 'Sending…';
+    try{
+      const res = await fetch('/api/fee-reminders/send-now', { method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()}, body: JSON.stringify({ push:true, items: list.map(feeAlertItem) }) });
+      const r = await res.json().catch(() => ({}));
+      if(!res.ok) throw new Error(r.error || 'The server did not accept it.');
+      const lines = [`✅ <b>${r.alerted}</b> famil${r.alerted===1?'y':'ies'} alerted in the app with their own balance.`];
+      if(r.phoneAlerts !== undefined) lines.push(`🔔 <b>${r.phoneAlerts}</b> also got a phone alert${r.noDeviceCount ? ` (${r.noDeviceCount} have not allowed phone alerts yet; they will still see it the moment they open the app)` : ''}.`);
+      if(r.whatsapp) lines.push(`💬 ${r.whatsapp} WhatsApp message${r.whatsapp===1?'':'s'} sent.`);
+      if(r.alreadyToday) lines.push(`⏭️ ${r.alreadyToday} already reminded today, skipped (so nobody gets two).`);
+      if((r.noLogin||[]).length) lines.push(`⚠️ <b>${r.noLogin.length}</b> have no app login yet, so use WhatsApp for: ${r.noLogin.slice(0,8).map(n => String(n).replace(/[<>&]/g,'')).join(', ')}${r.noLogin.length>8?'…':''}`);
+      if(r.skipped) lines.push(`${r.skipped} could not be processed.`);
+      if(box) box.innerHTML = lines.join('<br>');
+      showToast('Fee alerts sent.', 'burst');
+    }catch(e){
+      if(box) box.innerHTML = '<span style="color:#b3261e;">⚠️ Not sent: ' + String(e.message || e).replace(/[<>&]/g,'') + '. Nothing was lost, press the button again.</span>';
+    }
+    if(btn) btn.disabled = false;
   }
   function closeNotifyModal(){
     document.getElementById('notifyModalOverlay').classList.remove('open');

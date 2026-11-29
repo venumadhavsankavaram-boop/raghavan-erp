@@ -6203,6 +6203,68 @@ app.get('/api/notifications/reach', async (req, res) => {
     return res.status(500).json({ error: 'Something went wrong on the server.' });
   }
 });
+// Which of these students can actually receive an app alert (a Student/Parent login linked to them, directly or as a sibling).
+async function studentsWithLogin(studentIds) {
+  const want = [...new Set((studentIds || []).map(String))]; const out = new Set(); if (!want.length) return out;
+  const ph = want.map((_, i) => `$${i + 1}`).join(', ');
+  (await sql.query(`SELECT linked_student_id FROM users WHERE linked_student_id IN (${ph}) AND deleted_at IS NULL`, want)).forEach(r => out.add(String(r.linked_student_id)));
+  const sibs = await sql`SELECT sibling_ids FROM users WHERE sibling_ids IS NOT NULL AND sibling_ids <> '' AND deleted_at IS NULL`;
+  const w = new Set(want); sibs.forEach(r => parseSibs(r.sibling_ids).forEach(x => { if (w.has(x)) out.add(x); }));
+  return out;
+}
+// ONE push, each family its own balance: the Manage Fee "Notify" buttons and the Communications "Fee defaulters" audience both end here.
+// Every family gets (1) a line in its app bell, (2) a phone alert on every device it has allowed, (3) WhatsApp when the school has it set up.
+// The amounts come from the Manage Fee screen the office is looking at (same trust level as the notice broadcast).
+// Without `force`, a family is reminded at most once per day, so a double click never sends twice.
+app.post('/api/fee-reminders/send-now', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!(await checkModuleAccess(req, res, ['managefee']))) return;
+    const b = req.body || {};
+    const items = Array.isArray(b.items) ? b.items.slice(0, 3000) : [];
+    if (!items.length) return res.status(400).json({ error: 'Nobody to remind.' });
+    const force = b.force === true;
+    const today = todayInSchoolTz();
+    const online = razorpayConfigured();
+    const noLogin = [], noDevice = [];
+    let alerted = 0, whatsapp = 0, alreadyToday = 0, phoneAlerts = 0, skipped = 0;
+    for (const it of items) {
+      try {
+        const id = String(it.studentId || ''); const amount = Math.round((Number(it.amount) || 0) * 100) / 100;
+        if (!id || !(amount > 0)) { skipped++; continue; }
+        const rows = await sql`SELECT * FROM students WHERE id = ${id} AND deleted_at IS NULL`;
+        const st = rows[0]; if (!st) { skipped++; continue; }
+        if (!force && !(await insertNotificationEventIfNew(id, 'fee_manual', today))) { alreadyToday++; continue; }
+        const name = `${st.last_name} ${st.first_name}`;
+        const overdue = Math.round((Number(it.overdueAmount) || 0) * 100) / 100;
+        const due = /^\d{4}-\d{2}-\d{2}$/.test(String(it.nextDue || '')) ? dmyServer(it.nextDue) : '';
+        const custom = String(it.message || '').trim().slice(0, 900);
+        const body = custom || (overdue > 0
+          ? `${name}'s fee balance is ${fmtMoneyServer(amount)}, of which ${fmtMoneyServer(overdue)} is overdue. Please pay at the school office${online ? ' or online from the app' : ''}.`
+          : `${name}'s fee balance is ${fmtMoneyServer(amount)}${due ? ', next due on ' + due : ''}. Please pay at the school office${online ? ' or online from the app' : ''}.`);
+        const userIds = await getStudentContactUserIds(id);
+        if (!userIds.length) noLogin.push(name);
+        else {
+          const payload = { title: overdue > 0 ? 'Fee overdue' : 'Fee due', body, tag: 'fee-due', url: '/?view=myprofile' };
+          if (b.push === false) { for (const u of new Set(userIds)) await recordNotification(u, payload); } // app bell only, as chosen
+          else await sendPushToStudent(id, payload);
+          alerted++;
+          const ph = userIds.map((_, i) => `$${i + 1}`).join(', ');
+          const dev = await sql.query(`SELECT COUNT(*) AS c FROM push_subscriptions WHERE user_id IN (${ph})`, userIds);
+          if (Number(dev[0] && dev[0].c) > 0) phoneAlerts++; else noDevice.push(name);
+        }
+        if (whatsappConfigured() && b.whatsapp !== false) {
+          const phone = getStudentParentPhone(st);
+          if (phone) { await sendWhatsAppTemplate(phone, overdue > 0 ? 'FEE_DUE_AFTER' : 'FEE_DUE_BEFORE', [name, fmtMoneyServer(amount), due || dmyServer(today)]); whatsapp++; }
+        }
+      } catch (e) { console.error('fee send-now failed for', it && it.studentId, e); skipped++; }
+    }
+    return res.status(200).json({ ok: true, total: items.length, alerted, phoneAlerts, noLogin, noDeviceCount: noDevice.length, whatsapp, alreadyToday, skipped, webPush: webPushConfigured() });
+  } catch (err) {
+    console.error('fee send-now error:', err);
+    return res.status(500).json({ error: 'Something went wrong on the server.' });
+  }
+});
 // Fans a Communications ("Notice Board") message out to the actual logins
 // its audience resolves to, replacing the old behavior where every
 // "In-App" message was simply readable by every Student/Parent regardless
@@ -6232,6 +6294,7 @@ app.post('/api/notifications/broadcast', async (req, res) => {
       if (studentIds.some(id => !map[id] || !rooms.has(map[id].className + '|' + map[id].section))) return res.status(403).json({ error: TEACHER_NOTICE_MSG });
     }
     const userIds = new Set();
+    let staffNoLogin = 0;
     if (studentIds.length) {
       const placeholders = studentIds.map((_, i) => `$${i + 1}`).join(', ');
       const rows = await sql.query(`SELECT id FROM users WHERE linked_student_id IN (${placeholders})`, studentIds);
@@ -6244,8 +6307,10 @@ app.post('/api/notifications/broadcast', async (req, res) => {
       // the same extra.linkedUserId convention as getMyStaffRow, just in
       // bulk rather than one row at a time.
       const staffRows = await sql`SELECT extra FROM staff WHERE id IN (${staffIds})`;
-      staffRows.forEach(r => { const uid = r.extra && r.extra.linkedUserId; if (uid) userIds.add(uid); });
+      staffRows.forEach(r => { const uid = r.extra && r.extra.linkedUserId; if (uid) userIds.add(uid); else staffNoLogin++; });
     }
+    const covered = await studentsWithLogin(studentIds);
+    const noLoginN = studentIds.filter(id => !covered.has(String(id))).length;
     const wantPush = b.push === true;
     // Optional once-only guard (used by the automatic daily teacher reminders): the
     // same dedupeKey never reaches the same login twice, even if several Admin /
@@ -6258,7 +6323,7 @@ app.post('/api/notifications/broadcast', async (req, res) => {
       else await recordNotification(uid, { title, body, tag: type, url });
       notified++;
     }
-    return res.status(200).json({ ok: true, notified, skipped, resolved: userIds.size, pushed: wantPush });
+    return res.status(200).json({ ok: true, notified, skipped, resolved: userIds.size, pushed: wantPush, studentsWithoutLogin: noLoginN, staffWithoutLogin: staffNoLogin });
   } catch (err) {
     console.error('notifications broadcast error:', err);
     return res.status(500).json({ error: 'Something went wrong on the server.' });
@@ -7509,7 +7574,8 @@ function noticeForStudent(m, s) {
   if (sc === 'class') return m.audienceClass === cls;
   if (sc === 'section') return m.audienceClass === cls && m.audienceSection === sec;
   if (sc === 'individual') return m.individualId === s.id;
-  return false; // staff / teachers / website-only / fee defaulters
+  if (sc === 'defaulters') return Array.isArray(m.recipientIds) && m.recipientIds.includes(s.id); // only the families the office actually sent it to
+  return false; // staff / teachers / website-only
 }
 // Posting a notice to the PUBLIC website needs more than Notice Board access:
 // Admin, Principal, or a role an admin explicitly granted "Publish to Public
@@ -7521,6 +7587,8 @@ async function canPublishToWebsite(role) {
   if (ov && ov.noticeboard_website !== undefined) return !!ov.noticeboard_website.create;
   return role === 'Principal';
 }
+// The list of families a fee notice went to is for the office only; a parent or teacher never receives it.
+function stripRecipients(m) { if (!m || !m.recipientIds) return m; const c = { ...m }; delete c.recipientIds; return c; }
 async function handleCommsMessagesRead(req, res) {
   const rows = await sql.query('SELECT * FROM comms_messages FORCE INDEX (idx_comms_messages_created_at) ORDER BY created_at ASC');
   const all = rows.map(r => hybridToAppShape(r, HYBRID_RESOURCES['comms-messages'].core));
@@ -7534,13 +7602,13 @@ async function handleCommsMessagesRead(req, res) {
   }
   if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
     const student = await getLinkedStudent(req.authUser.id);
-    return res.status(200).json(student ? all.filter(m => noticeForStudent(m, student)) : []);
+    return res.status(200).json(student ? all.filter(m => noticeForStudent(m, student)).map(stripRecipients) : []);
   }
   // A Teacher reads the notices meant for staff (All staff, Teachers only, Everyone) and the ones they sent
   // themselves, not every parent notice or fee reminder in the school.
   if (!MANAGEMENT_ROLES.includes(req.authUser.role)) {
     const mine = String(req.authUser.name || '');
-    return res.status(200).json(all.filter(m => ['allstaff', 'teachers', 'everyone'].includes(m.audienceScope) || /^all staff|^teachers/i.test(String(m.audienceLabel || '')) || (mine && m.sentBy === mine)));
+    return res.status(200).json(all.filter(m => ['allstaff', 'teachers', 'everyone'].includes(m.audienceScope) || /^all staff|^teachers/i.test(String(m.audienceLabel || '')) || (mine && m.sentBy === mine)).map(stripRecipients));
   }
   return res.status(200).json(all);
 }

@@ -166,7 +166,10 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   /* --- Compose --- */
   const COMMS_SCOPES = [['allstudents','All students & parents'],['allstaff','All staff'],['teachers','Teachers only'],['everyone','Everyone'],['class','A class'],['section','A class & section'],['defaulters','Fee defaulters'],['individual','One student']];
   let commsPush = false, commsInApp = true, commsWa = false, commsSent = null;
-  function setCommsScope(k){ commsAudienceScope = k; commsPreparedRecipients = []; const pv = document.getElementById('commsRecipientsPreview'); if(pv) pv.innerHTML = ''; document.querySelectorAll('#commsScopeSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); renderCommsAudienceFields(); }
+  function setCommsScope(k){ commsAudienceScope = k; commsPreparedRecipients = []; const pv = document.getElementById('commsRecipientsPreview'); if(pv) pv.innerHTML = '';
+    // a fee reminder should reach the app and the phone, not only WhatsApp
+    if(k === 'defaulters'){ if(!commsInApp) toggleCommsChannel('inapp'); if(!commsPush) toggleCommsChannel('push'); }
+    document.querySelectorAll('#commsScopeSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); renderCommsAudienceFields(); }
   function toggleCommsChannel(k){
     if(k === 'inapp') commsInApp = !commsInApp; else if(k === 'push') commsPush = !commsPush; else commsWa = !commsWa;
     commsPreparedRecipients = []; const pv = document.getElementById('commsRecipientsPreview'); if(pv) pv.innerHTML = '';
@@ -175,12 +178,23 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   function commsChip(on, icon, title, sub, key){
     return `<button type="button" class="nbx-chip ${on?'on':''}" data-k="${key}" aria-pressed="${on}" onclick="toggleCommsChannel('${key}')"><span class="nbx-chip-ic" aria-hidden="true">${icon}</span><span><b>${title}</b><small>${sub}</small></span><i class="nbx-tick" aria-hidden="true">${on?'✓':''}</i></button>`;
   }
+  function commsReachNote(r){
+    if(r.reachFailed) return '<p class="cm-sub" style="color:#b3261e;"><b>⚠️ The app and phone alerts could not be sent</b> (the message is saved in the log). Check the connection and send again.</p>';
+    const x = r.reach; if(!x) return '';
+    if(r.isFee){
+      const none = (x.noLogin||[]).length;
+      return `<p class="cm-sub">📲 <b>${x.alerted}</b> famil${x.alerted===1?'y':'ies'} alerted in the app with their own balance · 🔔 <b>${x.phoneAlerts}</b> also got a phone alert${x.noDeviceCount? ' ('+x.noDeviceCount+' have not allowed phone alerts yet; they will still see it when they open the app)':''}${none?`<br>⚠️ <b>${none}</b> student${none===1?' has':'s have'} no app login yet (use WhatsApp for them): ${cmEsc((x.noLogin||[]).slice(0,8).join(', '))}${none>8?'…':''}`:''}</p>`;
+    }
+    const none = x.studentsWithoutLogin || 0, sn = x.staffWithoutLogin || 0;
+    return `<p class="cm-sub">📲 <b>${x.notified}</b> login${x.notified===1?'':'s'} alerted${none?` · ⚠️ <b>${none}</b> student${none===1?' has':'s have'} no app login`:''}${sn?` · ⚠️ <b>${sn}</b> staff member${sn===1?' has':'s have'} no app login`:''}</p>`;
+  }
   function renderCommsCompose(body){
     commsPreparedRecipients = [];
     if(commsSent){
       const r = commsSent; commsSent = null;
       body.innerHTML = `<div class="sf-card cm-post cmp-ok"><h3 class="cm-h">✅ Sent to ${r.count} ${r.count === 1 ? 'person' : 'people'}</h3>
         <p class="cm-sub"><b>${cmEsc(r.title)}</b> · ${cmEsc(r.audience)} · ${cmEsc(r.channels.join(' + '))}</p>
+        ${commsReachNote(r)}
         <div class="cmp-btns"><button class="btn btn-primary" onclick="renderCommsCompose(document.getElementById('commsBody'))">✍️ Write another message</button>
         <button class="btn" onclick="switchCommsTab('log')">🗂️ See sent messages</button>
         ${r.inApp && allowedViews().includes('noticeboard') ? `<button class="btn" onclick="switchView('noticeboard')">📌 View on the Notice Board</button>` : ''}</div></div>`;
@@ -223,9 +237,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     const def = noticeTypeByName(typeVal);
     document.getElementById('commsBodyText').value = def ? def.body : '';
     if(typeVal === 'Fee Reminder'){
-      commsAudienceScope = 'defaulters';
-      document.getElementById('commsAudienceScope').value = 'defaulters';
-      renderCommsAudienceFields();
+      setCommsScope('defaulters');
     }
   }
   async function resolveCommsType(selectId, newNameId){
@@ -358,7 +370,8 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     if(!typeName){ showToast('Enter a name for the new heading.'); return; }
     const title = document.getElementById('commsTitle').value.trim();
     const bodyText = document.getElementById('commsBodyText').value.trim();
-    const inApp = commsInApp, push = commsPush, whatsapp = commsWa;
+    const isFee = commsAudienceScope === 'defaulters';
+    const inApp = commsInApp || isFee, push = commsPush, whatsapp = commsWa;   // a fee notice is always kept in the family's app
     const targets = commsPreparedRecipients;
     if(!targets.length){ showToast('Press Review and send first.'); return; }
     const channels = [inApp?'In-App':null, push?'Push':null, whatsapp?'WhatsApp':null].filter(Boolean);
@@ -366,7 +379,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     const record = {
       id:'msg_'+Date.now(), type:typeName, title, body:bodyText, audienceLabel:audienceLabels[commsAudienceScope]||commsAudienceScope,
       audienceScope: commsAudienceScope, audienceClass: commsAudienceClass, audienceSection: commsAudienceSection, individualId: commsIndividualId,
-      channels, toWebsite:false, recipientCount:targets.length, sentBy:currentUser.name, sentDate:new Date().toISOString().slice(0,10),
+      channels, toWebsite:false, recipientCount:targets.length, recipientIds: isFee ? targets.filter(t => t.kind==='student').map(t => t.student.id) : undefined, sentBy:currentUser.name, sentDate:new Date().toISOString().slice(0,10),
     };
     commsMessages.push(record);
     // The message must be saved in the Message Log BEFORE anything goes out. If the server did not take it
@@ -379,20 +392,32 @@ const COMMS_MESSAGES_KEY = "comms-messages";
       showToast('NOT SENT - the message could not be saved on the server, so nothing went out. Check the connection and press Send again.');
       return;
     }
+    // The alerts go out BEFORE the screen says "sent", and the answer is shown honestly: how many families were alerted,
+    // how many have no app login, so a notice is never reported as delivered to people who could not see it.
+    let reach = null, reachFailed = false;
     if(inApp || push){
       const studentIds = targets.filter(t => t.kind==='student').map(t => t.student.id);
       const staffIds = targets.filter(t => t.kind==='staff').map(t => t.staff.id);
-      if(studentIds.length || staffIds.length){
-        fetch('/api/notifications/broadcast', {
-          method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()},
-          body: JSON.stringify({ title, body:bodyText, type:'circular', url:'/?view=myprofile', studentIds, staffIds, push }),
-        }).catch(err => console.error('notification broadcast failed:', err));
-      }
+      try{
+        let r;
+        if(isFee){
+          // ONE push: every family gets its OWN balance and its own name in the alert.
+          r = await fetch('/api/fee-reminders/send-now', { method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()},
+            body: JSON.stringify({ force:true, whatsapp:false, push, items: targets.filter(t => t.kind==='student').map(t => {
+              let m = commsPersonalize(bodyText, t);
+              if(!m.includes(fmtMoney(t.dueAmount))) m += '\n\nBalance due for ' + t.student.lastName + ' ' + t.student.firstName + ': ' + fmtMoney(t.dueAmount);   // every family always sees ITS OWN amount
+              return { studentId:t.student.id, amount:t.dueAmount, message:m }; }) }) });
+        }else if(studentIds.length || staffIds.length){
+          r = await fetch('/api/notifications/broadcast', { method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()},
+            body: JSON.stringify({ title, body:bodyText, type:'circular', url:'/?view=myprofile', studentIds, staffIds, push }) });
+        }
+        if(r && r.ok) reach = await r.json(); else if(r) reachFailed = true;
+      }catch(err){ console.error('notification send failed:', err); reachFailed = true; }
     }
     if(whatsapp){
       renderCommsWhatsAppQueue(record, targets, bodyText);
     }else{
-      commsSent = { count: targets.length, title, audience: record.audienceLabel, channels: channels.map(c => c === 'In-App' ? 'In the app' : c === 'Push' ? 'Phone alert' : c), inApp };
+      commsSent = { count: targets.length, title, audience: record.audienceLabel, channels: channels.map(c => c === 'In-App' ? 'In the app' : c === 'Push' ? 'Phone alert' : c), inApp, reach, reachFailed, isFee };
       showToast('Message sent.', 'burst');
       renderCommsCompose(document.getElementById('commsBody'));
     }

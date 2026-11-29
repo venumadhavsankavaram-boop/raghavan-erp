@@ -23,6 +23,7 @@ function nbxVisibleToStudent(n, s){
   if(sc === 'class') return n.audienceClass === s.className;
   if(sc === 'section') return n.audienceClass === s.className && n.audienceSection === s.section;
   if(sc === 'individual') return n.individualId === s.id;
+  if(sc === 'defaulters') return Array.isArray(n.recipientIds) && n.recipientIds.includes(s.id);
   return false;
 }
 function nbxIsWebsite(n){
