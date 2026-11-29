@@ -1,0 +1,45 @@
+// Parent Desk: one screen per family, a front-office log, and inputs for a child's teachers that only that teacher and management can read.   Run:  node tests/parent-desk.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test, done } from './helpers.mjs';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+const server = rd('server.js'), mod = rd('public/modules/99-parent-desk.js'), index = rd('public/index.html'), attn = rd('public/modules/99-attention.js');
+const route = (verb, p) => { const i = server.indexOf(`app.${verb}('${p}'`); assert.ok(i > -1, p); return server.slice(i, server.indexOf('\n});\n', i)); };
+test('the desk log is for the office only, never deletes, and checks the student exists', () => {
+  assert.ok(/async function deskGuard[\s\S]*?\['Admin', 'Principal', 'Accountant', 'Office Assistant'\]/.test(server));
+  for (const [v, p] of [['get', '/api/parent-desk/notes'], ['post', '/api/parent-desk/notes'], ['put', '/api/parent-desk/notes/:id']]) assert.ok(route(v, p).includes('deskGuard(req, res)'), p);
+  assert.ok(!server.includes("app.delete('/api/parent-desk"));
+  assert.ok(route('post', '/api/parent-desk/notes').includes('deleted_at IS NULL'));
+});
+test('only Admin or Principal can send or read inputs for teachers', () => {
+  assert.ok(route('post', '/api/teacher-inputs').includes('MANAGEMENT_ROLES.includes(req.authUser.role)'));
+  assert.ok(route('get', '/api/teacher-inputs').includes('MANAGEMENT_ROLES.includes(req.authUser.role)'));
+});
+test('a teacher sees and answers only inputs written for their own staff record', () => {
+  const mine = route('get', '/api/teacher-inputs/mine');
+  assert.ok(mine.includes('getMyStaffRow(req.authUser.id)') && mine.includes('WHERE staff_id = ${me.id}'));
+  const put = route('put', '/api/teacher-inputs/:id');
+  assert.ok(put.includes('getMyStaffRow') && put.includes('rows[0].staff_id !== me.id') && put.includes("status(404)"));
+});
+test('each chosen teacher gets their own copy and their own alert, and nobody else is alerted', () => {
+  const post = route('post', '/api/teacher-inputs');
+  assert.ok(post.includes('for (const staffId of staffIds)') && post.includes('getStaffUserId(staffId)') && post.includes('sendPushToUser(uid'));
+  assert.ok(!post.includes('notifyUsersByRole'));
+  assert.ok(route('put', '/api/teacher-inputs/:id').includes('notifyUsersByRole(MANAGEMENT_ROLES'));
+});
+test('the teacher box on the desk is shown to Admin / Principal only, and a teacher gets a card on My Day', () => {
+  assert.ok(/function inputCard\(kids, s\)\{\s*if\(!isMgr\(\)\) return ''/.test(mod));
+  assert.ok(mod.includes("role() !== 'Teacher'") && mod.includes("/api/teacher-inputs/mine") && mod.includes("view-myday"));
+});
+test('the screen finds a family by name, admission number, parent or phone and is wired into the page', () => {
+  for (const k of ['fatherName', 'motherName', 'admissionNo', 'fatherPhone', 'getFamilyIds', "switchView('parentdesk')", 'computePendingFeeRows', 'computeAttendanceStats']) assert.ok(mod.includes(k), k);
+  assert.ok(index.includes('modules/99-parent-desk.js'));
+});
+test('a follow-up that has come due shows in the attention card and the 9 am summary', () => {
+  assert.ok(server.includes("follow_up <= ${todayInSchoolTz()}") && server.includes('parent follow-up'));
+  assert.ok(attn.includes("go: 'parentdesk'"));
+});
+done('parent-desk');

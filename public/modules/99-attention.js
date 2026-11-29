@@ -1,4 +1,4 @@
-/* "Needs your attention" card for the Admin / Principal dashboard: new website enquiries and alumni stories waiting for review.
+/* "Needs your attention" card for the Admin / Principal dashboard: new website enquiries, alumni stories waiting for review and parent follow-ups that have come due (Parent Desk log).
    (UPI payments to verify already have their own card, and approvals have the bell.) It refreshes while the dashboard is open, and the same
    items also arrive as app + phone alerts the moment they happen and as a 9 am summary — see alertOffice() / attentionDigestTick() in server.js. */
 (function(){
@@ -13,6 +13,7 @@
       const old = $('attnCard'); if(old) old.remove();
       const items = [];
       if(c.enquiriesNew) items.push({ n: c.enquiriesNew, t: 'new admission enquir' + (c.enquiriesNew === 1 ? 'y' : 'ies'), late: c.enquiriesOld, go: 'websiteinquiries' });
+      if(c.followUps) items.push({ n: c.followUps, t: 'parent follow-up' + (c.followUps === 1 ? '' : 's') + ' due', go: 'parentdesk' });
       if(c.alumni) items.push({ n: c.alumni, t: 'alumni stor' + (c.alumni === 1 ? 'y' : 'ies') + ' to review', go: 'websitegallery' });
       if(!items.length) return;
       const d = document.createElement('div'); d.id = 'attnCard'; d.className = 'profile-card';

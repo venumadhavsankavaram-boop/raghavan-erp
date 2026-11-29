@@ -4506,7 +4506,7 @@ async function readKvList(key) {
   } catch (e) { return []; }
 }
 async function attentionCounts() {
-  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, oldestEnquiryDays: 0 };
+  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, followUps: 0, oldestEnquiryDays: 0 };
   try {
     const q = await sql`SELECT created_at FROM admission_inquiries WHERE status IS NULL OR status = '' OR status = 'New'`;
     const now = Date.now();
@@ -4515,7 +4515,8 @@ async function attentionCounts() {
   out.alumni = (await readKvList('alumni-submissions')).length;
   try { const u = await sql`SELECT COUNT(*) AS c FROM upi_claims WHERE status = 'submitted'`; out.upi = Number(u[0] && u[0].c) || 0; } catch (e) {}
   out.approvals = (await readKvList('pending-approvals')).filter(x => x && x.status === 'Pending').length;
-  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals;
+  try { await deskEnsureTable(); const f = await sql`SELECT COUNT(*) AS c FROM parent_desk_notes WHERE status = 'open' AND follow_up IS NOT NULL AND follow_up <= ${todayInSchoolTz()}`; out.followUps = Number(f[0] && f[0].c) || 0; } catch (e) {}
+  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals + out.followUps;
   return out;
 }
 app.get('/api/attention', async (req, res) => {
@@ -4530,6 +4531,7 @@ function attentionSummaryLine(c) {
   if (c.enquiriesNew) bits.push(`${c.enquiriesNew} new enquir${c.enquiriesNew === 1 ? 'y' : 'ies'}${c.enquiriesOld ? ' (' + c.enquiriesOld + ' waiting over a day)' : ''}`);
   if (c.alumni) bits.push(`${c.alumni} alumni stor${c.alumni === 1 ? 'y' : 'ies'} to review`);
   if (c.upi) bits.push(`${c.upi} UPI payment${c.upi === 1 ? '' : 's'} to verify`);
+  if (c.followUps) bits.push(`${c.followUps} parent follow-up${c.followUps === 1 ? '' : 's'} due`);
   if (c.approvals) bits.push(`${c.approvals} approval${c.approvals === 1 ? '' : 's'} pending`);
   return bits.join(' · ');
 }
@@ -4551,6 +4553,181 @@ async function attentionDigestTick() {
 }
 setInterval(attentionDigestTick, 30 * 60 * 1000);
 setTimeout(attentionDigestTick, 150 * 1000);
+
+// ---------- Parent Desk: the front-office log ----------
+// When a parent comes or calls, the office writes down what was asked and what was said (kind: call / visit / complaint / note),
+// optionally with a follow-up date. Every entry is kept (never deleted, only closed) so the next person sees the history.
+// Open follow-ups that have come due are counted in the "needs your attention" card and the 9 am summary.
+const DESK_KINDS = ['call', 'visit', 'complaint', 'note'];
+let _deskTable = false;
+async function deskEnsureTable() {
+  if (_deskTable) return;
+  await sql`CREATE TABLE IF NOT EXISTS parent_desk_notes (
+    id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, kind VARCHAR(20) NOT NULL, text TEXT NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'open', follow_up DATE NULL, created_by VARCHAR(191), created_by_name TEXT,
+    closed_by_name TEXT, closed_at DATETIME NULL, close_note TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`;
+  await createIndexIfMissing('idx_parent_desk_notes_student', 'parent_desk_notes', 'student_id');
+  await createIndexIfMissing('idx_parent_desk_notes_status', 'parent_desk_notes', 'status');
+  _deskTable = true;
+}
+function shapeDeskNote(r) {
+  return { id: r.id, studentId: r.student_id, kind: r.kind, text: r.text, status: r.status,
+    followUp: r.follow_up ? (r.follow_up instanceof Date ? r.follow_up.toISOString().slice(0, 10) : String(r.follow_up).slice(0, 10)) : '',
+    by: r.created_by_name || '', closedBy: r.closed_by_name || '', closeNote: r.close_note || '', closedAt: r.closed_at || null, createdAt: r.created_at };
+}
+async function deskGuard(req, res) {
+  if (!req.authUser) { res.status(401).json({ error: 'Not signed in.' }); return false; }
+  if (!['Admin', 'Principal', 'Accountant', 'Office Assistant'].includes(req.authUser.role)) { res.status(403).json({ error: 'Only the office can use the Parent Desk.' }); return false; }
+  return await checkModuleAccess(req, res, ['admissions']);
+}
+app.get('/api/parent-desk/notes', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await deskEnsureTable();
+    const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
+    if (!ids.length) return res.status(200).json([]);
+    const ph = ids.map((_, i) => `$${i + 1}`).join(', ');
+    const rows = await sql.query(`SELECT * FROM parent_desk_notes WHERE student_id IN (${ph}) ORDER BY created_at DESC LIMIT 300`, ids);
+    return res.status(200).json(rows.map(shapeDeskNote));
+  } catch (err) { console.error('desk notes read error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/parent-desk/notes', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await deskEnsureTable();
+    const b = req.body || {};
+    const studentId = String(b.studentId || '').slice(0, 191);
+    const kind = DESK_KINDS.includes(b.kind) ? b.kind : 'note';
+    const text = String(b.text || '').replace(/\u0000/g, '').trim().slice(0, 2000);
+    const follow = /^\d{4}-\d{2}-\d{2}$/.test(String(b.followUp || '')) ? String(b.followUp) : null;
+    if (!studentId || !text) return res.status(400).json({ error: 'Please write what was discussed.' });
+    const st = await sql`SELECT id FROM students WHERE id = ${studentId} AND deleted_at IS NULL`;
+    if (!st.length) return res.status(404).json({ error: 'Student not found.' });
+    const id = 'dn_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+    await sql`INSERT INTO parent_desk_notes (id, student_id, kind, text, status, follow_up, created_by, created_by_name)
+              VALUES (${id}, ${studentId}, ${kind}, ${text}, 'open', ${follow}, ${req.authUser.id}, ${req.authUser.name})`;
+    const rows = await sql`SELECT * FROM parent_desk_notes WHERE id = ${id}`;
+    auditNote(req.authUser.name, req.authUser.role, 'POST', 'parent-desk', id, 'desk ' + kind, null);
+    return res.status(201).json(shapeDeskNote(rows[0]));
+  } catch (err) { console.error('desk notes create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Close (or re-open) an entry. The text itself is never edited or removed, so the history stays trustworthy.
+app.put('/api/parent-desk/notes/:id', async (req, res) => {
+  try {
+    if (!(await deskGuard(req, res))) return;
+    await deskEnsureTable();
+    const b = req.body || {};
+    const rows = await sql`SELECT * FROM parent_desk_notes WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Not found.' });
+    if (b.status === 'closed') {
+      await sql`UPDATE parent_desk_notes SET status = 'closed', closed_by_name = ${req.authUser.name}, closed_at = now(), close_note = ${String(b.closeNote || '').trim().slice(0, 500)} WHERE id = ${req.params.id}`;
+    } else if (b.status === 'open') {
+      await sql`UPDATE parent_desk_notes SET status = 'open', closed_by_name = NULL, closed_at = NULL, close_note = NULL WHERE id = ${req.params.id}`;
+    } else return res.status(400).json({ error: 'Nothing to change.' });
+    const out = await sql`SELECT * FROM parent_desk_notes WHERE id = ${req.params.id}`;
+    return res.status(200).json(shapeDeskNote(out[0]));
+  } catch (err) { console.error('desk notes update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Parent Desk: inputs for a child's teachers ----------
+// Admin / Principal write guidance about a child ("give her extra practice in maths", "she needs encouragement") for the specific
+// teacher(s) they choose. An input is stored once PER teacher and is visible only to that teacher and to Admin / Principal: no other
+// teacher, office role, parent or student can read it. The teacher gets an alert, marks it seen / done and can reply; the reply alerts management.
+const INPUT_KINDS = ['academic', 'behaviour', 'attendance', 'encouragement'];
+let _inputTable = false;
+async function inputEnsureTable() {
+  if (_inputTable) return;
+  await sql`CREATE TABLE IF NOT EXISTS teacher_inputs (
+    id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, student_name TEXT, class_name VARCHAR(60), section VARCHAR(30),
+    staff_id VARCHAR(191) NOT NULL, staff_name TEXT, kind VARCHAR(20) NOT NULL, text TEXT NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'sent',
+    created_by VARCHAR(191), created_by_name TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    seen_at DATETIME NULL, done_at DATETIME NULL, reply TEXT
+  )`;
+  await createIndexIfMissing('idx_teacher_inputs_staff', 'teacher_inputs', 'staff_id');
+  await createIndexIfMissing('idx_teacher_inputs_student', 'teacher_inputs', 'student_id');
+  _inputTable = true;
+}
+function shapeInput(r) {
+  return { id: r.id, studentId: r.student_id, studentName: r.student_name, className: r.class_name, section: r.section, staffId: r.staff_id, staffName: r.staff_name,
+    kind: r.kind, text: r.text, status: r.status, by: r.created_by_name || '', createdAt: r.created_at, seenAt: r.seen_at || null, doneAt: r.done_at || null, reply: r.reply || '' };
+}
+// Management sends and sees every input; each teacher sees only their own (matched through their linked staff record).
+app.post('/api/teacher-inputs', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can send inputs to teachers.' });
+    await inputEnsureTable();
+    const b = req.body || {};
+    const studentId = String(b.studentId || '').slice(0, 191);
+    const kind = INPUT_KINDS.includes(b.kind) ? b.kind : 'academic';
+    const text = String(b.text || '').replace(/\u0000/g, '').trim().slice(0, 2000);
+    const staffIds = [...new Set((Array.isArray(b.staffIds) ? b.staffIds : []).map(x => String(x).slice(0, 191)).filter(Boolean))].slice(0, 12);
+    if (!studentId) return res.status(400).json({ error: 'Choose a student.' });
+    if (!staffIds.length) return res.status(400).json({ error: 'Choose at least one teacher.' });
+    if (!text) return res.status(400).json({ error: 'Please write the input for the teacher.' });
+    const st = await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE id = ${studentId} AND deleted_at IS NULL`;
+    if (!st.length) return res.status(404).json({ error: 'Student not found.' });
+    const kid = st[0]; const kidName = `${kid.last_name} ${kid.first_name}`.trim();
+    const made = [], skipped = [];
+    for (const staffId of staffIds) {
+      const sr = await sql`SELECT id, first_name, last_name FROM staff WHERE id = ${staffId}`;
+      if (!sr.length) { skipped.push(staffId); continue; }
+      const staffName = `${sr[0].first_name || ''} ${sr[0].last_name || ''}`.trim();
+      const id = 'ti_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+      await sql`INSERT INTO teacher_inputs (id, student_id, student_name, class_name, section, staff_id, staff_name, kind, text, created_by, created_by_name)
+                VALUES (${id}, ${studentId}, ${kidName}, ${kid.class_name}, ${kid.section}, ${staffId}, ${staffName}, ${kind}, ${text}, ${req.authUser.id}, ${req.authUser.name})`;
+      const row = await sql`SELECT * FROM teacher_inputs WHERE id = ${id}`;
+      made.push(shapeInput(row[0]));
+      getStaffUserId(staffId).then(uid => uid ? sendPushToUser(uid, { title: `Input about ${kidName}`, body: `${req.authUser.name}: ${text.slice(0, 120)}`, tag: 'teacher-input', url: '/?view=myday' }) : null).catch(() => {});
+    }
+    if (!made.length) return res.status(400).json({ error: 'Could not find those teachers.' });
+    auditNote(req.authUser.name, req.authUser.role, 'POST', 'teacher-inputs', studentId, `input to ${made.length} teacher(s)`, null);
+    return res.status(201).json({ inputs: made, skipped });
+  } catch (err) { console.error('teacher input create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.get('/api/teacher-inputs', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Not available for this account.' });
+    await inputEnsureTable();
+    const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
+    if (!ids.length) return res.status(200).json([]);
+    const ph = ids.map((_, i) => `$${i + 1}`).join(', ');
+    const rows = await sql.query(`SELECT * FROM teacher_inputs WHERE student_id IN (${ph}) ORDER BY created_at DESC LIMIT 300`, ids);
+    return res.status(200).json(rows.map(shapeInput));
+  } catch (err) { console.error('teacher inputs read error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.get('/api/teacher-inputs/mine', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const me = await getMyStaffRow(req.authUser.id);
+    if (!me) return res.status(200).json([]);
+    await inputEnsureTable();
+    const rows = await sql`SELECT * FROM teacher_inputs WHERE staff_id = ${me.id} ORDER BY (status = 'done'), created_at DESC LIMIT 100`;
+    return res.status(200).json(rows.map(shapeInput));
+  } catch (err) { console.error('teacher inputs mine error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Only the teacher the input was written for can mark it seen or done (and reply).
+app.put('/api/teacher-inputs/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const me = await getMyStaffRow(req.authUser.id);
+    await inputEnsureTable();
+    const rows = await sql`SELECT * FROM teacher_inputs WHERE id = ${req.params.id}`;
+    if (!rows.length || !me || rows[0].staff_id !== me.id) return res.status(404).json({ error: 'Not found.' });
+    const b = req.body || {}; const r0 = rows[0];
+    if (b.status === 'seen') {
+      if (r0.status === 'sent') await sql`UPDATE teacher_inputs SET status = 'seen', seen_at = now() WHERE id = ${r0.id}`;
+    } else if (b.status === 'done') {
+      const reply = String(b.reply || '').replace(/\u0000/g, '').trim().slice(0, 1000);
+      await sql`UPDATE teacher_inputs SET status = 'done', done_at = now(), seen_at = COALESCE(seen_at, now()), reply = ${reply} WHERE id = ${r0.id}`;
+      notifyUsersByRole(MANAGEMENT_ROLES, { title: `Teacher update on ${r0.student_name}`, body: `${r0.staff_name}: ${reply ? reply.slice(0, 120) : 'marked your input as done.'}`, tag: 'teacher-input-done', url: '/?view=parentdesk' }).catch(() => {});
+    } else return res.status(400).json({ error: 'Nothing to change.' });
+    const out = await sql`SELECT * FROM teacher_inputs WHERE id = ${r0.id}`;
+    return res.status(200).json(shapeInput(out[0]));
+  } catch (err) { console.error('teacher input update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 
 
 // ---------- Notification triggers: fee payment, attendance, marks ----------
