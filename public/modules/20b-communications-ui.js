@@ -38,9 +38,66 @@ function paintCmLog(){
   tb.innerHTML = rows.map(m => `<tr>
     <td>${cmEsc(m.sentDate)}</td><td><span class="cm-type">${cmEsc(m.type)}</span></td>
     <td><b>${cmEsc(m.title)}</b></td><td>${cmEsc(m.audienceLabel)}</td><td>${cmEsc(m.recipientCount)}</td>
-    <td>${(m.channels || []).map(c => `<span class="sf-badge sf-badge--upcoming">${cmEsc(c)}</span>`).join(' ')}</td><td>${cmEsc(m.sentBy)}</td></tr>`).join('');
+    <td>${(m.channels || []).map(c => `<span class="sf-badge sf-badge--upcoming">${cmEsc(c)}</span>`).join(' ')}</td><td>${cmEsc(m.sentBy)}</td>
+    <td>${cmDeliveryCan(m) ? `<button type="button" class="btn btn-sm" onclick="cmDeliveryReport('${cmEsc(m.id)}')">📊 Delivery</button>` : '<span style="color:var(--ink-soft);">—</span>'}</td></tr>`).join('');
   document.getElementById('cmLogEmpty').innerHTML = rows.length ? '' : '<div class="empty-state"><b>No messages found</b>Sent messages will be listed here.</div>';
   const n = document.getElementById('cmLogShown'); if(n) n.textContent = `${rows.length} shown`;
+}
+/* ---------- Delivery report: did each family actually get it? ---------- */
+const CM_DELIVERY_SCOPES = ['allstudents', 'everyone', 'class', 'section', 'individual', 'defaulters'];
+function cmDeliveryCan(m){
+  return ['Admin', 'Principal', 'Accountant'].includes(currentUser.role) && CM_DELIVERY_SCOPES.includes(m.audienceScope)
+    && (m.channels || []).some(c => c === 'In-App' || c === 'Push');
+}
+async function cmDeliveryStudentIds(m){
+  const act = students.filter(s => isActive(s));
+  const sc = m.audienceScope;
+  if(sc === 'allstudents' || sc === 'everyone') return { ids: act.map(s => s.id) };
+  if(sc === 'class') return { ids: act.filter(s => s.className === m.audienceClass).map(s => s.id) };
+  if(sc === 'section') return { ids: act.filter(s => s.className === m.audienceClass && s.section === m.audienceSection).map(s => s.id) };
+  if(sc === 'individual') return { ids: m.individualId ? [m.individualId] : [] };
+  if(sc === 'defaulters'){
+    if(Array.isArray(m.recipientIds) && m.recipientIds.length) return { ids: m.recipientIds };
+    await ensureDataLoaded('payments', loadPaymentsData);   // an older fee notice did not save its list: use the families that owe today
+    return { ids: computeDefaulters().map(d => d.student.id), approx: true };
+  }
+  return { ids: [] };
+}
+async function cmDeliveryReport(id){
+  const m = commsMessages.find(x => x.id === id); if(!m) return;
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99980;background:rgba(15,20,30,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:var(--surface,#fff);color:var(--ink,#1c2430);max-width:520px;width:100%;max-height:88vh;overflow:auto;border-radius:16px;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,0.35);';
+  const close = () => ov.remove();
+  ov.addEventListener('click', e => { if(e.target === ov) close(); });
+  card.innerHTML = '<p style="margin:0;">Checking delivery…</p>';
+  ov.appendChild(card); document.body.appendChild(ov);
+  const row = (icon, label, n, total, note) => `<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border,#e5e8ee);"><span>${icon}</span><span style="flex:1;">${label}${note ? `<small style="display:block;color:var(--ink-soft,#5b6675);">${note}</small>` : ''}</span><b>${n}</b><span style="color:var(--ink-soft,#5b6675);font-size:0.8rem;">of ${total}</span></div>`;
+  const names = (t, list, n) => n ? `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:600;">${t} (${n})</summary><div style="font-size:0.84rem;margin-top:6px;line-height:1.5;">${list.map(cmEsc).join('<br>')}${n > list.length ? '<br>…' : ''}</div></details>` : '';
+  try{
+    const { ids, approx } = await cmDeliveryStudentIds(m);
+    if(!ids.length){ card.innerHTML = '<p>Nobody to check for this message.</p><button class="btn" id="cmDlvClose">Close</button>'; card.querySelector('#cmDlvClose').onclick = close; return; }
+    const titles = [m.title]; if(m.audienceScope === 'defaulters') titles.push('Fee due', 'Fee overdue');
+    const res = await fetch('/api/comms-delivery', { method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()}, body: JSON.stringify({ studentIds: ids, titles }) });
+    const r = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(r.error || 'The server did not answer.');
+    const t = r.students;
+    card.innerHTML = `<h3 style="margin:0 0 2px;">📊 Delivery: ${cmEsc(m.title)}</h3>
+      <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-soft,#5b6675);">${cmEsc(m.sentDate)} · ${cmEsc(m.audienceLabel)}${approx ? ' · <i>this older notice did not save its list, so this checks the families that owe fees today</i>' : ''}</p>
+      ${row('👪', 'Family has an app login', r.withLogin, t)}
+      ${row('📲', 'Alert is in their app', r.received, t, 'Shown in the bell the moment they open the app')}
+      ${row('👀', 'Has opened the alert', r.opened, t, 'Opened it from the bell or from a phone alert')}
+      ${row('🔔', 'Phone can receive alerts', r.phoneReady, t, 'Allowed notifications on their own phone')}
+      ${names('No app login: use WhatsApp for these', r.noLogin || [], r.noLoginCount || 0)}
+      ${names('Has a login but the alert is missing', r.loginButNoAlert || [], r.loginButNoAlertCount || 0)}
+      <p style="margin:12px 0 0;font-size:0.76rem;color:var(--ink-soft,#5b6675);">Counts alerts with this title, so an earlier notice with the same title is included.</p>
+      <div style="margin-top:12px;"><button class="btn btn-primary" id="cmDlvClose">Close</button></div>`;
+    card.querySelector('#cmDlvClose').onclick = close;
+  }catch(e){
+    card.innerHTML = '<p style="color:#b3261e;">Could not check delivery: ' + cmEsc(String(e.message || e)) + '</p><button class="btn" id="cmDlvClose">Close</button>';
+    card.querySelector('#cmDlvClose').onclick = close;
+  }
 }
 function renderCommsLog(body){
   cmLogSearch = '';
@@ -59,7 +116,7 @@ function renderCommsLog(body){
       <span class="iv-count" id="cmLogShown"></span>
     </div>
     <div class="sf-card"><div class="table-wrap" style="overflow-x:auto;">
-      <table class="iv-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Audience</th><th>Recipients</th><th>Channels</th><th>Sent by</th></tr></thead><tbody id="cmLogRows"></tbody></table>
+      <table class="iv-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Audience</th><th>Recipients</th><th>Channels</th><th>Sent by</th><th>Delivery</th></tr></thead><tbody id="cmLogRows"></tbody></table>
       <div id="cmLogEmpty"></div>
     </div></div>`;
   paintCmLog();

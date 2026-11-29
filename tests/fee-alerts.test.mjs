@@ -66,4 +66,9 @@ test('the office can check delivery per family: login, alert received, opened, p
   assert.ok(r.includes('loginButNoAlert') && r.includes('noLogin') && r.includes('opened') && r.includes('phoneReady'));
   assert.ok(!/INSERT|UPDATE|DELETE/.test(r));
 });
+test('Message Log has a Delivery report for fee and student notices, for the office only', () => {
+  const ui = rd('public/modules/20b-communications-ui.js');
+  assert.ok(ui.includes('function cmDeliveryReport') && ui.includes("fetch('/api/comms-delivery'") && ui.includes('<th>Delivery</th>'));
+  assert.ok(ui.includes("['Admin', 'Principal', 'Accountant'].includes(currentUser.role)") && ui.includes("titles.push('Fee due', 'Fee overdue')"));
+});
 done('fee-alerts');
