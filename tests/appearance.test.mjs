@@ -65,4 +65,9 @@ test('page wiring: scripts loaded in order, Admin-only sidebar entry and view', 
   assert.ok(index.indexOf('skins-core.js') < index.indexOf('<style>') && index.includes('modules/99-appearance.js'));
   assert.ok(/isAdmin\(\)/.test(mod) && mod.includes("switchView('appearance')") && mod.includes('/api/ui-theme'));
 });
+test('style ids and class names used by the Appearance page are not used by any other module', () => {
+  const others = fs.readdirSync(path.join(root, 'public/modules')).filter(f => f !== '99-appearance.js').map(f => rd('public/modules/' + f)).join('\n') + index;
+  assert.ok(!others.includes('sknCss') && !/\.skn-card|\.skn-grid/.test(others));
+  assert.ok(!/ap-card|apCss/.test(mod));
+});
 done();
