@@ -151,6 +151,10 @@ function tacBuildModel(){
   const staffById = new Map(staffList.map(s => [s.id, s]));
   const secStudents = new Map();
   students.forEach(s => { if(isActive(s)){ const k = classSecKey(s.className, s.section); (secStudents.get(k) || secStudents.set(k, []).get(k)).push(s.id); } });
+  // Final Submit: a sheet the teacher has submitted. If students were still blank (no mark, not marked Absent) at that moment or since, the sheet is NOT done: it stays on the list as "Submitted with N blank" and the teacher is reminded.
+  const finIdx = new Map();
+  try{ (typeof marksFinalList !== 'undefined' && marksFinalList || []).forEach(f => finIdx.set(f.examId + '|' + f.className + '|' + f.section + '|' + f.subject, f)); }catch(_){}
+  if(typeof marksFinalList !== 'undefined' && marksFinalList === null && typeof marksFinalLoad === 'function') marksFinalLoad().catch(() => {});
   const resIdx = new Map();
   examResults.forEach(r => { resIdx.set(r.examId + '|' + r.studentId + '|' + r.subject, r); });
 
@@ -174,7 +178,8 @@ function tacBuildModel(){
           const expected = ids.length;
           const due = subj.date || exam.endDate || exam.startDate || '';
           const complete = entered >= expected;
-          const upcoming = !complete && entered === 0 && !!due && due > today;
+          const fin = finIdx.get(exam.id + '|' + cls + '|' + sec + '|' + subj.name) || null;
+          const upcoming = !complete && entered === 0 && !!due && due > today && !fin;
           const status = complete ? 'complete' : upcoming ? 'upcoming' : entered === 0 ? 'notstarted' : 'partial';
           const overdue = (!complete && due && due < today) ? tacDayDiff(due, today) : 0;
           const teacherIds = tacTeachersForTask(cls, sec, subj.name, subj);
@@ -183,6 +188,7 @@ function tacBuildModel(){
             examId: exam.id, examName: exam.name, cls, sec, level: tacLevelOf(cls),
             subject: subj.name, max: subj.maxMarks, expected, entered, absent, intPending,
             due, status, overdue, dueToday: !complete && due === today,
+            submitted: !!fin, submittedBy: fin ? fin.by : '', submittedAt: fin ? fin.at : '', gaps: fin ? Math.max(0, expected - entered) : 0, awaitingSubmit: complete && !fin,
             teacherIds, unassigned: teacherIds.length === 0,
             pending: !complete && !upcoming,
           });
@@ -288,6 +294,7 @@ function tacLoadData(){
   return Promise.all([
     loadInboxConcerns(), loadInboxSubmissions(),
     reloadDataset('examResults', loadExamResultsData),
+    (typeof marksFinalLoad === 'function' ? marksFinalLoad() : Promise.resolve()),
     reloadDataset('attendanceRecords', loadAttendanceRecordsData),
     reloadDataset('staffAttendanceRecords', loadStaffAttendance),
   ]);
@@ -382,7 +389,7 @@ function tacOpenSheet(examId, cls, sec){
   renderExamBody();
 }
 function tacReminderText(tm){
-  const items = tm.pending.slice().sort((a, b) => b.overdue - a.overdue).map(t => `${t.cls} ${t.sec} – ${t.subject} (${t.examName}, ${t.entered}/${t.expected})`);
+  const items = tm.pending.slice().sort((a, b) => b.overdue - a.overdue).map(t => t.submitted && t.gaps ? `${t.cls} ${t.sec} – ${t.subject} (${t.examName}): you pressed Final Submit but ${t.gaps} student${t.gaps === 1 ? ' has' : 's have'} no mark and ${t.gaps === 1 ? 'is' : 'are'} not marked Absent` : `${t.cls} ${t.sec} – ${t.subject} (${t.examName}, ${t.entered}/${t.expected})`);
   let body = `Marks entry pending for ${items.length} sheet${items.length === 1 ? '' : 's'}: ` + items.join('; ');
   if(body.length > 380) body = body.slice(0, 377) + '…';
   return body + '. Please complete it today.';
@@ -477,7 +484,8 @@ function tacBar(pct, tone){
 }
 function tacPill(kind, text, icon){ return `<span class="tac-pill tac-p-${kind}">${icon ? tacIcon(icon, 12) : ''}${tacEsc(text)}</span>`; }
 function tacStatusPill(t){
-  if(t.status === 'complete') return tacPill('ok', 'Complete', 'check');
+  if(t.status === 'complete') return t.submitted ? tacPill('ok', 'Submitted', 'check') : tacPill('ok', 'Complete · not submitted yet', 'clock');
+  if(t.submitted && t.gaps) return tacPill('bad', 'Submitted with ' + t.gaps + ' blank', 'alert');
   if(t.status === 'upcoming') return tacPill('mute', 'Upcoming', 'cal');
   if(t.overdue > 0) return tacPill('bad', (t.status === 'notstarted' ? 'Not started' : 'Partial') + ' · ' + t.overdue + 'd overdue', 'alert');
   if(t.dueToday) return tacPill('warn', (t.status === 'notstarted' ? 'Not started' : 'Partial') + ' · due today', 'clock');

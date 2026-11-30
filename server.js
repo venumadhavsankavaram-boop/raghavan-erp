@@ -9734,12 +9734,23 @@ app.all('/api/marks-finalized', async (req, res) => {
       }
       const dup = await sql`SELECT 1 AS x FROM marks_finalized WHERE exam_id = ${examId} AND class_name = ${className} AND section = ${section} AND subject = ${subject} LIMIT 1`;
       if (dup.length) return res.status(200).json({ ok: true, already: true });
+      // Count the blanks ourselves (never trust the browser): active students of this class-section with no mark and not marked Absent.
+      let blankNames = [];
+      try {
+        const blankRows = await sql`SELECT s.first_name, s.last_name FROM students s WHERE s.deleted_at IS NULL AND (s.status IS NULL OR s.status = '' OR s.status = 'Active') AND s.class_name = ${className} AND s.section = ${section}
+          AND NOT EXISTS (SELECT 1 FROM exam_results r WHERE r.exam_id = ${examId} AND r.student_id = s.id AND r.subject = ${subject} AND (r.absent = true OR r.marks IS NOT NULL)) ORDER BY s.first_name`;
+        blankNames = blankRows.map(r => ((r.first_name || '') + ' ' + (r.last_name || '')).trim());
+      } catch (e) { blankNames = null; }
+      if (blankNames && blankNames.length && u.role === 'Teacher') {
+        return res.status(409).json({ error: blankNames.length + ' student(s) have no mark and are not marked Absent (' + blankNames.slice(0, 6).join(', ') + (blankNames.length > 6 ? ', …' : '') + '). Enter each mark or mark Absent, then Final Submit.' });
+      }
       const id = 'mf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      const blanks = Number.isFinite(Number(b.blanks)) ? Math.max(0, Math.round(Number(b.blanks))) : null;
+      const blanks = blankNames ? blankNames.length : (Number.isFinite(Number(b.blanks)) ? Math.max(0, Math.round(Number(b.blanks))) : null);
       await sql`INSERT INTO marks_finalized (id, exam_id, class_name, section, subject, finalized_by, finalized_by_id, finalized_role, blanks)
         VALUES (${id}, ${examId}, ${className}, ${section}, ${subject}, ${u.name}, ${String(u.id)}, ${u.role}, ${blanks})`;
       auditNote(u.name, u.role, 'NOTE', 'marks-finalized', id, 'Final Submit: exam ' + examId + ', ' + className + '-' + section + ', ' + subject + (blanks ? ' (' + blanks + ' blank)' : ''), null);
-      return res.status(201).json({ ok: true });
+      if (blanks) alertOffice({ title: 'Marks Final Submitted with blanks', body: u.name + ' Final Submitted ' + subject + ' for ' + className + '-' + section + ' but ' + blanks + ' student(s) have no mark and are not marked Absent.', tag: 'marks-final-blank', url: '/?view=staffactivity' });
+      return res.status(201).json({ ok: true, blanks });
     }
     if (req.method === 'DELETE') {
       if (!LOCK_OVERRIDE_ROLES.includes(u.role)) return res.status(403).json({ error: 'Only the Admin or Principal can re-open a Final Submitted subject.' });

@@ -251,8 +251,15 @@
     const exam = examDefs.find(e => e.id === examCurrentExamId);
     if(!exam) return;
     const list = students.filter(s => s.className===examCurrentClass && s.section===examCurrentSection && isActive(s));
-    const missing = list.filter(s => !examResults.find(r => r.examId===exam.id && r.studentId===s.id && r.subject===subjName));
+    const subjDef = (typeof getExamSubjects === 'function' ? getExamSubjects(exam, examCurrentClass, examCurrentSection) : []).find(x => x.name === subjName);
+    const split = !!(subjDef && typeof subjInternalMax === 'function' && subjInternalMax(subjDef) > 0);
+    const missing = list.filter(s => { const r = examResults.find(r => r.examId===exam.id && r.studentId===s.id && r.subject===subjName); if(!r) return true; if(r.absent == 1 || r.absent === true) return false; if(r.marks === null || r.marks === undefined || r.marks === '') return true; return split && r.written != null && r.internal == null; });
     const entered = list.length - missing.length;
+    if(missing.length && !(typeof corrIsApprover === 'function' && corrIsApprover())){
+      // A teacher cannot Final Submit while anyone has no mark and is not marked Absent: the sheet would look finished when it is not.
+      await showConfirmDialog('Final Submit is not possible yet.\n\n' + missing.length + ' student(s) in ' + subjName + ' have NO mark and are NOT marked Absent:\n' + missing.slice(0, 10).map(s => '• ' + (s.firstName || '') + ' ' + (s.lastName || '')).join('\n') + (missing.length > 10 ? '\n• …and ' + (missing.length - 10) + ' more' : '') + '\n\nPlease enter each mark, or tick Absent, then press Final Submit again.', { title: 'Marks still missing', okText: 'OK, I will complete them', cancelText: 'Close' });
+      return;
+    }
     let msg = 'Final Submit ' + subjName + ' for ' + examCurrentClass + ' — Section ' + examCurrentSection + ' (' + exam.name + ')?\n\n' + entered + ' of ' + list.length + ' students have a mark or are marked Absent.';
     if(missing.length) msg += '\n⚠ ' + missing.length + ' student(s) have NO mark yet: ' + missing.slice(0, 6).map(s => s.firstName).join(', ') + (missing.length > 6 ? ' …' : '') + '.\nYou can still add their marks later, but the marks already entered cannot be changed.';
     else msg += '\nAfter this, the entered marks cannot be changed by you.';

@@ -265,7 +265,7 @@
     return td.items.map(it => {
       if(it.kind === 'marks'){
         const t = it.t;
-        return `<div class="nc-todo ${it.tone}"><div><b>Enter marks — ${e(t.cls)} ${e(t.sec)} · ${e(t.subject)}</b><div class="nc-sm">${e(t.examName)} · ${t.entered}/${t.expected} entered${t.overdue > 0 ? ' · <span style="color:#b00020">' + t.overdue + ' day' + (t.overdue === 1 ? '' : 's') + ' overdue</span>' : t.dueToday ? ' · due today' : ''}</div></div><button class="btn btn-primary btn-sm" onclick="closeNotificationCenter(); tacOpenSheet('${String(t.examId).replace(/'/g, "\\'")}','${String(t.cls).replace(/'/g, "\\'")}','${String(t.sec).replace(/'/g, "\\'")}')">Open</button></div>`;
+        return `<div class="nc-todo ${it.tone}"><div><b>Enter marks — ${e(t.cls)} ${e(t.sec)} · ${e(t.subject)}</b><div class="nc-sm">${e(t.examName)} · ${t.entered}/${t.expected} entered${t.submitted && t.gaps ? ' · <b>Final Submitted but ' + t.gaps + ' blank: enter the mark or mark Absent</b>' : ''}${t.overdue > 0 ? ' · <span style="color:#b00020">' + t.overdue + ' day' + (t.overdue === 1 ? '' : 's') + ' overdue</span>' : t.dueToday ? ' · due today' : ''}</div></div><button class="btn btn-primary btn-sm" onclick="closeNotificationCenter(); tacOpenSheet('${String(t.examId).replace(/'/g, "\\'")}','${String(t.cls).replace(/'/g, "\\'")}','${String(t.sec).replace(/'/g, "\\'")}')">Open</button></div>`;
       }
       if(it.kind === 'att') return `<div class="nc-todo ${it.tone}"><div><b>Mark attendance — ${e(it.h.cls)} ${e(it.h.sec)}</b><div class="nc-sm">${e(tacHrSummary(it.h))}</div></div><button class="btn btn-primary btn-sm" onclick="closeNotificationCenter(); switchView('attendance')">Open</button></div>`;
       if(it.kind === 'subs') return `<div class="nc-todo warn"><div><b>${it.n} student submission${it.n === 1 ? '' : 's'} to review</b></div><button class="btn btn-primary btn-sm" onclick="closeNotificationCenter(); switchView('inbox')">Open</button></div>`;
@@ -277,7 +277,7 @@
   function ncDigest(tm){
     const parts = [];
     if(tm.pending && tm.pending.length){
-      const items = tm.pending.slice().sort((a, b) => b.overdue - a.overdue).map(t => `${t.cls} ${t.sec} – ${t.subject} (${t.examName}, ${t.entered}/${t.expected})`);
+      const items = tm.pending.slice().sort((a, b) => b.overdue - a.overdue).map(t => t.submitted && t.gaps ? `${t.cls} ${t.sec} – ${t.subject} (${t.examName}): Final Submitted but ${t.gaps} student${t.gaps === 1 ? ' has' : 's have'} no mark and ${t.gaps === 1 ? 'is' : 'are'} not marked Absent` : `${t.cls} ${t.sec} – ${t.subject} (${t.examName}, ${t.entered}/${t.expected})`);
       parts.push(`Marks entry pending for ${items.length} sheet${items.length === 1 ? '' : 's'}: ` + items.join('; '));
     }
     if(tm.homeroom && ['none','partial'].includes(tm.homeroom.state)) parts.push(`Attendance not completed for ${tm.homeroom.cls} ${tm.homeroom.sec} (${tacHrSummary(tm.homeroom)})`);
