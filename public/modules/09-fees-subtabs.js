@@ -805,6 +805,37 @@ const ATTENDANCE_KEY = "attendance-records";
         <button class="btn btn-primary" onclick="saveAttSettings()">Save Settings</button>
       </div>
     `;
+    attWatchCard(body);
+  }
+  /* Reminders for unmarked classes: teacher reminder, Principal alert, morning summary (server job; Admin sets the times). */
+  async function attWatchCard(body){
+    try{
+      if(!currentUser || !['Admin','Principal'].includes(currentUser.role)) return;
+      const r = await fetch('/api/attendance-watch', { cache:'no-store' }); if(!r.ok) return; const w = await r.json();
+      const canEdit = currentUser.role === 'Admin';
+      const box = document.createElement('div'); box.className = 'profile-card'; box.id = 'attWatchCard'; box.style.cssText = 'max-width:420px;margin-top:14px;';
+      box.innerHTML = `<h4>Reminders for unmarked classes</h4>
+        <p style="font-size:.84rem;color:var(--ink-soft);margin:0 0 10px;">On working days (not holidays), the class teacher gets a reminder if their class is still unmarked, the Admin and Principal get one alert listing the classes still unmarked, and then one summary of the morning. Each goes out at most once a day.</p>
+        <label style="display:flex;gap:6px;align-items:center;margin-bottom:10px;"><input type="checkbox" id="awOn" ${w.enabled ? 'checked' : ''} ${canEdit ? '' : 'disabled'}> Send these reminders</label>
+        <div style="display:grid;gap:8px;">
+          <label>Reminder to the class teacher at <input type="time" class="input" id="awNudge" value="${w.nudge}" ${canEdit ? '' : 'disabled'} style="width:auto;"></label>
+          <label>Alert to the Principal for classes still unmarked at <input type="time" class="input" id="awEsc" value="${w.escalate}" ${canEdit ? '' : 'disabled'} style="width:auto;"></label>
+          <label>Summary of the morning at <input type="time" class="input" id="awSum" value="${w.summary}" ${canEdit ? '' : 'disabled'} style="width:auto;"></label>
+        </div>
+        ${canEdit ? '<button class="btn btn-primary" style="margin-top:12px;" id="awSave">Save reminders</button>' : '<p style="font-size:.8rem;margin:10px 0 0;">Only the Admin can change these.</p>'}`;
+      body.appendChild(box);
+      const sv = document.getElementById('awSave');
+      if(sv) sv.onclick = async () => {
+        sv.disabled = true;
+        try{
+          const res = await fetch('/api/attendance-watch', { method:'PUT', headers: Object.assign({ 'Content-Type':'application/json' }, typeof actorHeaders === 'function' ? actorHeaders() : {}),
+            body: JSON.stringify({ enabled: document.getElementById('awOn').checked, nudge: document.getElementById('awNudge').value, escalate: document.getElementById('awEsc').value, summary: document.getElementById('awSum').value }) });
+          const j = await res.json().catch(() => ({})); if(!res.ok) throw new Error(j.error || 'Could not save.');
+          showToast('Attendance reminders saved.', 'burst');
+        }catch(e){ showToast(e.message); }
+        sv.disabled = false;
+      };
+    }catch(e){}
   }
   function attMdPicker(id, md){
     const [m, d] = String(md).split('-').map(Number);

@@ -4593,6 +4593,115 @@ async function attentionDigestTick() {
 setInterval(attentionDigestTick, 30 * 60 * 1000);
 setTimeout(attentionDigestTick, 150 * 1000);
 
+// ---------- Attendance watch: nudge unmarked classes, tell the Principal, send a morning summary ----------
+// Marking itself is unchanged. On a working day (not a holiday) a class counts as "unmarked" until at least one of its students has an
+// attendance record for today. Three steps, each at most once a day: (1) a reminder to that class's class teacher, (2) one alert to
+// Admin + Principal listing the classes still unmarked, (3) a one-line summary for Admin + Principal. Times are set by the Admin.
+const ATT_WATCH_DEFAULTS = { enabled: true, nudge: '09:15', escalate: '09:45', summary: '10:00' };
+const hhmmOk = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+function sanitizeAttWatch(b) {
+  b = b || {}; const o = Object.assign({}, ATT_WATCH_DEFAULTS);
+  if (typeof b.enabled === 'boolean') o.enabled = b.enabled;
+  for (const k of ['nudge', 'escalate', 'summary']) if (hhmmOk(b[k])) o[k] = b[k];
+  return o;
+}
+async function readAttWatch() {
+  try {
+    const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'attendance-watch'`;
+    let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+    return sanitizeAttWatch(v);
+  } catch (e) { return Object.assign({}, ATT_WATCH_DEFAULTS); }
+}
+app.get('/api/attendance-watch', async (req, res) => {
+  try {
+    if (!req.authUser || !['Admin', 'Principal'].includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can see this.' });
+    return res.status(200).json(await readAttWatch());
+  } catch (err) { return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/attendance-watch', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const b = req.body || {};
+    for (const k of ['nudge', 'escalate', 'summary']) if (b[k] !== undefined && !hhmmOk(b[k])) return res.status(400).json({ error: 'Please give times like 09:15.' });
+    const o = sanitizeAttWatch(b);
+    if (!(o.nudge < o.escalate && o.escalate < o.summary)) return res.status(400).json({ error: 'The reminder must come first, then the Principal alert, then the summary.' });
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('attendance-watch', ${JSON.stringify(o)}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    auditNote(req.authUser.name, req.authUser.role, 'SETTING', 'attendance-watch', null, o.enabled ? `attendance reminders ${o.nudge} / ${o.escalate} / ${o.summary}` : 'attendance reminders switched off', clientIp(req));
+    return res.status(200).json(o);
+  } catch (err) { console.error('attendance-watch error:', err); return res.status(500).json({ error: 'Could not save.' }); }
+});
+// Pure: who has and has not been marked today. Exported shape is easy to test.
+function attendanceDayReport(students, records) {
+  const byStudent = new Map(); records.forEach(r => byStudent.set(r.student_id, String(r.status || '')));
+  const classes = new Map();
+  students.forEach(st => {
+    const k = st.class_name + '|' + st.section;
+    const c = classes.get(k) || { className: st.class_name, section: st.section, total: 0, marked: 0, present: 0, absent: 0 };
+    c.total++;
+    if (byStudent.has(st.id)) { c.marked++; const v = byStudent.get(st.id); if (v === 'Present' || v === 'Late') c.present++; else if (v === 'Absent') c.absent++; }
+    classes.set(k, c);
+  });
+  const list = [...classes.values()];
+  const unmarked = list.filter(c => c.marked === 0);
+  const done = list.filter(c => c.marked > 0);
+  return { classes: list, unmarked, markedClasses: done.length, total: done.reduce((a, c) => a + c.total, 0), present: done.reduce((a, c) => a + c.present, 0), absent: done.reduce((a, c) => a + c.absent, 0) };
+}
+function attendanceWatchStage(nowHHMM, cfg) {
+  if (nowHHMM >= '13:00') return null;
+  if (nowHHMM >= cfg.summary) return 'summary';
+  if (nowHHMM >= cfg.escalate) return 'escalate';
+  if (nowHHMM >= cfg.nudge) return 'nudge';
+  return null;
+}
+async function attendanceWatchTick() {
+  try {
+    const cfg = await readAttWatch(); if (!cfg.enabled) return;
+    const day = todayInSchoolTz();
+    const nowHHMM = new Date().toLocaleTimeString('en-GB', { timeZone: SCHOOL_TZ, hour: '2-digit', minute: '2-digit', hour12: false }).replace(/^24/, '00');
+    const stage = attendanceWatchStage(nowHHMM, cfg); if (!stage) return;
+    // working day? (the Attendance settings' working days, default Monday to Saturday) and not a holiday
+    let wd = [1, 2, 3, 4, 5, 6];
+    try { const r = await sql`SELECT working_days FROM attendance_settings WHERE id = 1`; if (r.length) { let v = r[0].working_days; if (typeof v === 'string') v = JSON.parse(v); if (Array.isArray(v) && v.length) wd = v.map(Number); } } catch (e) {}
+    const dow = new Date(day + 'T12:00:00Z').getUTCDay();
+    if (!wd.includes(dow)) return;
+    const hol = await sql`SELECT id FROM holidays WHERE date = ${day} LIMIT 1`; if (hol.length) return;
+    const studs = await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    if (!studs.length) return;
+    const recs = await sql`SELECT student_id, status FROM attendance_records WHERE date = ${day}`;
+    const rep = attendanceDayReport(studs, recs);
+    const staffRows = await sql`SELECT id, first_name, last_name, status, extra FROM staff`;
+    const teacherOf = {};
+    staffRows.forEach(st => { let ex = st.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
+      if (ex.classTeacherClass && ex.classTeacherSection && (!st.status || String(st.status).toLowerCase() === 'active')) teacherOf[ex.classTeacherClass + '|' + ex.classTeacherSection] = { name: `${st.first_name || ''} ${st.last_name || ''}`.trim(), uid: ex.linkedUserId || null }; });
+    const label = c => `${c.className}-${c.section}`;
+    if (stage === 'nudge') {
+      for (const c of rep.unmarked) {
+        const t = teacherOf[c.className + '|' + c.section]; if (!t || !t.uid) continue;
+        if (!(await insertNotificationEventIfNew('u:' + t.uid, 'att_nudge', day + '|' + label(c)))) continue;
+        await sendPushToUser(t.uid, { title: 'Attendance not marked yet', body: `Please mark attendance for ${label(c)}. It takes a minute.`, tag: 'att-nudge', url: '/?view=attendance' });
+      }
+      return;
+    }
+    if (stage === 'escalate' || stage === 'summary') {
+      if (stage === 'escalate' && rep.unmarked.length && await insertNotificationEventIfNew('office', 'att_escalate', day)) {
+        const bits = rep.unmarked.map(c => { const t = teacherOf[c.className + '|' + c.section]; return `${label(c)} (${t ? t.name : 'no class teacher set'})`; });
+        alertOffice({ title: `${rep.unmarked.length} class${rep.unmarked.length === 1 ? '' : 'es'} not marked yet`, body: (bits.join(', ') + (rep.markedClasses === 0 ? '. If today is a school holiday, add it under Holidays.' : '')).slice(0, 380), tag: 'att-escalate', url: '/?view=attendance' });
+      }
+      if (stage === 'summary') {
+        const users = await sql`SELECT id FROM users WHERE role IN ('Admin', 'Principal') AND deleted_at IS NULL`;
+        const pct = rep.total ? Math.round(rep.present * 100 / rep.total) : 0;
+        const body = rep.markedClasses ? `${rep.present} of ${rep.total} present (${pct}%), ${rep.absent} absent.` + (rep.unmarked.length ? ` Not marked: ${rep.unmarked.map(label).join(', ')}.` : ' All classes marked.') : 'No class has marked attendance yet.';
+        for (const u of users) {
+          if (!(await insertNotificationEventIfNew('u:' + u.id, 'att_summary', day))) continue;
+          await sendPushToUser(u.id, { title: 'Attendance summary', body: body.slice(0, 380), tag: 'att-summary', url: '/?view=attendance' });
+        }
+      }
+    }
+  } catch (e) { console.error('attendance watch failed:', e && e.message); }
+}
+setInterval(attendanceWatchTick, 5 * 60 * 1000);
+setTimeout(attendanceWatchTick, 200 * 1000);
+
 // ---------- Parent Desk: the front-office log ----------
 // When a parent comes or calls, the office writes down what was asked and what was said (kind: call / visit / complaint / note),
 // optionally with a follow-up date. Every entry is kept (never deleted, only closed) so the next person sees the history.
