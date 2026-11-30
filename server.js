@@ -2412,8 +2412,8 @@ const HYBRID_RESOURCES = {
 // Mirrors ROLE_VIEWS in index.html — keep the two in sync. This is the
 // fallback used whenever a role has no saved override for a given module.
 const SERVER_ROLE_VIEWS = {
-  Admin: ['dashboard','admissions','managefee','attendance','exams','subjects','promotransfer','result','staff','accounting','announcements','inbox','noticeboard','websiteinquiries','websitegallery','contactvendor','reports','inventory','timetable','syllabus','transport','library','hostel','scouts','setup'],
-  Principal: ['dashboard','admissions','managefee','attendance','exams','subjects','promotransfer','result','staff','accounting','announcements','inbox','noticeboard','websiteinquiries','websitegallery','contactvendor','reports','inventory','timetable','syllabus','transport','library','hostel','scouts','setup'],
+  Admin: ['dashboard','parentdesk','admissions','managefee','attendance','exams','subjects','promotransfer','result','staff','accounting','announcements','inbox','noticeboard','websiteinquiries','websitegallery','contactvendor','reports','inventory','timetable','syllabus','transport','library','hostel','scouts','setup'],
+  Principal: ['dashboard','parentdesk','admissions','managefee','attendance','exams','subjects','promotransfer','result','staff','accounting','announcements','inbox','noticeboard','websiteinquiries','websitegallery','contactvendor','reports','inventory','timetable','syllabus','transport','library','hostel','scouts','setup'],
   Accountant: ['dashboard','admissions','managefee','accounting','reports','inventory','transport'],
   'Office Assistant': ['admissions'],
   Teacher: ['admissions','attendance','exams','subjects','result','timetable','syllabus','library','scouts','announcements','noticeboard','inbox'],
@@ -4615,14 +4615,33 @@ function shapeDeskNote(r) {
     followUp: r.follow_up ? (r.follow_up instanceof Date ? r.follow_up.toISOString().slice(0, 10) : String(r.follow_up).slice(0, 10)) : '',
     by: r.created_by_name || '', closedBy: r.closed_by_name || '', closeNote: r.close_note || '', closedAt: r.closed_at || null, createdAt: r.created_at };
 }
-async function deskGuard(req, res) {
+// Parent Desk permissions. Roles & Permissions has a "Parent Desk" module with sub-permissions (parentdesk_fees, _academics, _messages,
+// _log, _remind, _inputs). Admin is always allowed. Everyone else follows their saved role (view/create/edit/delete per sub-permission);
+// a sub-permission not saved yet follows the Parent Desk row itself, and a role with no saved setting follows SERVER_ROLE_VIEWS
+// (Admin and Principal only). Student and Parent logins never get in.
+function deskAllows(role, override, sub, action) {
+  if (role === 'Admin') return true;
+  if (role === 'Student' || role === 'Parent') return false;
+  const key = 'parentdesk_' + sub;
+  if (override && override[key] !== undefined) return !!override[key][action];
+  if (override && override.parentdesk !== undefined) {
+    const p = override.parentdesk || {};
+    if (action === 'view') return !!(p.view || p.create || p.edit || p.delete || p.print || p.approve);
+    return !!p[action];
+  }
+  return (SERVER_ROLE_VIEWS[role] || []).includes('parentdesk');
+}
+async function deskGuard(req, res, sub, action) {
   if (!req.authUser) { res.status(401).json({ error: 'Not signed in.' }); return false; }
-  if (!['Admin', 'Principal', 'Accountant', 'Office Assistant'].includes(req.authUser.role)) { res.status(403).json({ error: 'Only the office can use the Parent Desk.' }); return false; }
-  return await checkModuleAccess(req, res, ['admissions']);
+  const override = await getRoleOverride(req.authUser.role);
+  if (!deskAllows(req.authUser.role, override, sub || 'log', action || 'view')) {
+    res.status(403).json({ error: 'You do not have permission for this part of the Parent Desk. The Admin can allow it in Roles & Permissions.' }); return false;
+  }
+  return true;
 }
 app.get('/api/parent-desk/notes', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'log', 'view'))) return;
     await deskEnsureTable();
     const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
     if (!ids.length) return res.status(200).json([]);
@@ -4633,7 +4652,7 @@ app.get('/api/parent-desk/notes', async (req, res) => {
 });
 app.post('/api/parent-desk/notes', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'log', 'create'))) return;
     await deskEnsureTable();
     const b = req.body || {};
     const studentId = String(b.studentId || '').slice(0, 191);
@@ -4654,7 +4673,7 @@ app.post('/api/parent-desk/notes', async (req, res) => {
 // Close (or re-open) an entry. The text itself is never edited or removed, so the history stays trustworthy.
 app.put('/api/parent-desk/notes/:id', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'log', 'edit'))) return;
     await deskEnsureTable();
     const b = req.body || {};
     const rows = await sql`SELECT * FROM parent_desk_notes WHERE id = ${req.params.id}`;
@@ -4695,7 +4714,7 @@ function shapeInput(r) {
 app.post('/api/teacher-inputs', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
-    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can send inputs to teachers.' });
+    if (!(await deskGuard(req, res, 'inputs', 'create'))) return;
     await inputEnsureTable();
     const b = req.body || {};
     const studentId = String(b.studentId || '').slice(0, 191);
@@ -4730,7 +4749,7 @@ app.post('/api/teacher-inputs', async (req, res) => {
 app.get('/api/teacher-inputs', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
-    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Not available for this account.' });
+    if (!(await deskGuard(req, res, 'inputs', 'view'))) return;
     await inputEnsureTable();
     const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
     if (!ids.length) return res.status(200).json([]);
@@ -4754,7 +4773,7 @@ app.get('/api/teacher-inputs/mine', async (req, res) => {
 app.put('/api/teacher-inputs/:id/withdraw', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
-    if (!MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can withdraw an input.' });
+    if (!(await deskGuard(req, res, 'inputs', 'delete'))) return;
     await inputEnsureTable();
     const rows = await sql`SELECT * FROM teacher_inputs WHERE id = ${req.params.id}`;
     if (!rows.length) return res.status(404).json({ error: 'Not found.' });
@@ -4816,7 +4835,7 @@ async function deliverReminder(r) {
 }
 app.post('/api/parent-reminders', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'remind', 'create'))) return;
     await remEnsureTable(); await deskEnsureTable();
     const b = req.body || {};
     const studentId = String(b.studentId || '').slice(0, 191);
@@ -4843,7 +4862,7 @@ app.post('/api/parent-reminders', async (req, res) => {
 });
 app.get('/api/parent-reminders', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'remind', 'view'))) return;
     await remEnsureTable();
     const ids = [...new Set(String(req.query.studentIds || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 20);
     if (!ids.length) return res.status(200).json([]);
@@ -4854,7 +4873,7 @@ app.get('/api/parent-reminders', async (req, res) => {
 });
 app.put('/api/parent-reminders/:id/cancel', async (req, res) => {
   try {
-    if (!(await deskGuard(req, res))) return;
+    if (!(await deskGuard(req, res, 'remind', 'delete'))) return;
     await remEnsureTable();
     const rows = await sql`SELECT * FROM parent_reminders WHERE id = ${req.params.id}`;
     if (!rows.length) return res.status(404).json({ error: 'Not found.' });
@@ -8010,6 +8029,7 @@ function noticeForStudent(m, s) {
   }
   if (sc === 'allstudents' || sc === 'everyone') return true;
   if (sc === 'class') return m.audienceClass === cls;
+  if (sc === 'classes') return Array.isArray(m.audienceClasses) && m.audienceClasses.includes(cls);
   if (sc === 'section') return m.audienceClass === cls && m.audienceSection === sec;
   if (sc === 'individual') return m.individualId === s.id;
   if (sc === 'defaulters') return Array.isArray(m.recipientIds) && m.recipientIds.includes(s.id); // only the families the office actually sent it to
@@ -8202,9 +8222,13 @@ async function teacherNoticeOk(userId, m) {
   const rooms = await teacherNoticeRooms(userId);
   const sc = m.audienceScope;
   if (sc === 'section') return rooms.has(m.audienceClass + '|' + m.audienceSection);
-  if (sc === 'class') { const secs = [...rooms].filter(r => r.split('|')[0] === m.audienceClass); if (!secs.length) return false;
-    const all = await sql`SELECT DISTINCT section FROM students WHERE class_name = ${m.audienceClass} AND deleted_at IS NULL`;
-    return all.every(r => rooms.has(m.audienceClass + '|' + r.section)); }
+  // A whole class (or several) is allowed only when the teacher teaches every section of each class.
+  const wholeClassOk = async cls => { const secs = [...rooms].filter(r => r.split('|')[0] === cls); if (!secs.length) return false;
+    const all = await sql`SELECT DISTINCT section FROM students WHERE class_name = ${cls} AND deleted_at IS NULL`;
+    return all.every(r => rooms.has(cls + '|' + r.section)); };
+  if (sc === 'class') return await wholeClassOk(m.audienceClass);
+  if (sc === 'classes') { const list = Array.isArray(m.audienceClasses) ? m.audienceClasses.map(String) : []; if (!list.length) return false;
+    for (const c of list) if (!(await wholeClassOk(c))) return false; return true; }
   if (sc === 'individual') { const map = await studentClassMap([m.individualId].filter(Boolean)); const c = map[m.individualId]; return !!c && rooms.has(c.className + '|' + c.section); }
   return false; // all students, all staff, everyone, fee defaulters, website
 }

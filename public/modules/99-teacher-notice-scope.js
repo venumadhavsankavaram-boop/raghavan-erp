@@ -23,19 +23,20 @@
     if(!sel) return;
     Array.from(sel.options).forEach(o => { if(o.value && !keep(o.value, o.textContent)) o.remove(); });
   }
+  window.teacherClassFilter = list => { if(!isT()) return list; const mine = new Set([...rooms()].map(x => x.split('|')[0])); return list.filter(c => mine.has(c)); };
   function tick(){
     if(!isT()) return;
     const r = rooms();
     const classes = new Set([...r].map(x => x.split('|')[0]));
     const secsOf = c => new Set([...r].filter(x => x.split('|')[0] === c).map(x => x.split('|')[1]));
-    // Communications > Compose
-    const sc = document.getElementById('commsAudienceScope');
-    if(sc){
-      ['allstudents', 'allstaff', 'defaulters'].forEach(v => { const o = sc.querySelector('option[value="' + v + '"]'); if(o) o.remove(); });
-      if(typeof commsAudienceScope !== 'undefined' && ['allstudents', 'allstaff', 'defaulters'].includes(commsAudienceScope)){
-        commsAudienceScope = 'section'; sc.value = 'section'; try{ renderCommsAudienceFields(); }catch(e){}
-      }
+    // Communications > Compose: only the choices a Teacher is allowed to use (the server refuses the rest)
+    const seg = document.getElementById('commsScopeSeg');
+    if(seg){
+      ['allstudents', 'allstaff', 'teachers', 'everyone', 'defaulters'].forEach(v => { const o = seg.querySelector('button[data-k="' + v + '"]'); if(o) o.remove(); });
+      if(typeof commsAudienceScope !== 'undefined' && ['allstudents', 'allstaff', 'teachers', 'everyone', 'defaulters'].includes(commsAudienceScope)){ try{ setCommsScope('section'); }catch(e){} }
     }
+    const ticks = document.getElementById('commsClassTicks');
+    if(ticks) Array.from(ticks.querySelectorAll('button[data-c]')).forEach(b => { if(!classes.has(b.dataset.c)) b.remove(); });
     trimSelect(document.getElementById('commsClassSel'), v => classes.has(v));
     const cs = document.getElementById('commsSectionSel');
     if(cs){ const c = (typeof commsAudienceClass !== 'undefined' && commsAudienceClass) || ''; trimSelect(cs, v => !c || secsOf(c).has(v)); }

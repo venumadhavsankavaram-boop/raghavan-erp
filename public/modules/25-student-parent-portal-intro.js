@@ -89,6 +89,7 @@ let myProfileTab = 'notifications';
       case 'allstudents': return true;
       case 'allstaff': return false;
       case 'class': return m.audienceClass === s.className;
+      case 'classes': return Array.isArray(m.audienceClasses) && m.audienceClasses.includes(s.className);
       case 'section': return m.audienceClass === s.className && m.audienceSection === s.section;
       case 'individual': return m.individualId === s.id;
       case 'defaulters': return computeDefaulters().some(d => d.student.id === s.id);

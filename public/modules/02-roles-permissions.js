@@ -53,6 +53,13 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'promo_transfer', label:'Transfer Students', icon:'🔁', category:'Academics', parent:'promotransfer', isNew:true },
     { key:'promo_approvals', label:'Approve Requests', icon:'✅', category:'Academics', parent:'promotransfer', isNew:true },
 
+    { key:'parentdesk',  label:'Parent Desk (also needs Manage Student: View)', icon:'🧑‍🏫', category:'Communication' },
+    { key:'parentdesk_fees',      label:'Fees card: dues and recent payments (needs Manage Fee to collect)', icon:'💰', category:'Communication', parent:'parentdesk', isNew:true, viewOnly:true },
+    { key:'parentdesk_academics', label:'Attendance and marks cards', icon:'📅', category:'Communication', parent:'parentdesk', isNew:true, viewOnly:true },
+    { key:'parentdesk_messages',  label:'Messages card: parent inbox and notices sent to the family', icon:'✉️', category:'Communication', parent:'parentdesk', isNew:true, viewOnly:true },
+    { key:'parentdesk_log',       label:'Desk log: calls, visits, complaints (Create = add, Edit = mark done)', icon:'📒', category:'Communication', parent:'parentdesk', isNew:true },
+    { key:'parentdesk_remind',    label:'Remind the parent (Create = send or schedule, Delete = cancel)', icon:'🔔', category:'Communication', parent:'parentdesk', isNew:true },
+    { key:'parentdesk_inputs',    label:'Inputs to teachers (Create = send, Delete = withdraw)', icon:'🎯', category:'Communication', parent:'parentdesk', isNew:true },
     { key:'announcements', label:'Communications',    icon:'📣', category:'Communication' },
     { key:'comms_compose',  label:'Compose & Send',    icon:'✍️', category:'Communication', parent:'announcements', isNew:true },
     { key:'comms_log',      label:'Message Log',       icon:'🗂️', category:'Communication', parent:'announcements', isNew:true },
@@ -344,6 +351,8 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   function getSyllabusTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'syllabus', action); }
   const PROMOTRANSFER_SUBMODULE_KEYS = ['promo_promote','promo_section','promo_transfer','promo_approvals'];
   function getPromoTransferTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'promotransfer', action); }
+  const PARENTDESK_SUBMODULE_KEYS = ['parentdesk_fees','parentdesk_academics','parentdesk_messages','parentdesk_log','parentdesk_remind','parentdesk_inputs'];
+  function getParentDeskAccess(role, sub, action){ return getSubModuleAccess(role, 'parentdesk_' + sub, 'parentdesk', action); }
   const COMMS_SUBMODULE_KEYS = ['comms_compose','comms_log'];
   function getCommsTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'announcements', action); }
   const NOTICEBOARD_SUBMODULE_KEYS = ['noticeboard_post','noticeboard_headings','noticeboard_website'];
@@ -408,6 +417,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
       syllabus: SYLLABUS_SUBMODULE_KEYS,
       promotransfer: PROMOTRANSFER_SUBMODULE_KEYS,
       announcements: COMMS_SUBMODULE_KEYS,
+      parentdesk: PARENTDESK_SUBMODULE_KEYS,
       noticeboard: NOTICEBOARD_SUBMODULE_KEYS,
       dashboard: DASHBOARD_SUBMODULE_KEYS,
       managefee: MANAGEFEE_SUBMODULE_KEYS,
