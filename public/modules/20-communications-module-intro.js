@@ -408,6 +408,8 @@ const COMMS_MESSAGES_KEY = "comms-messages";
       audienceScope: commsAudienceScope, audienceClasses: commsAudienceScope === 'classes' ? commsAudienceClasses.slice() : undefined, audienceClass: commsAudienceClass, audienceSection: commsAudienceSection, individualId: commsIndividualId,
       channels, toWebsite:false, recipientCount:targets.length, recipientIds: isFee ? targets.filter(t => t.kind==='student').map(t => t.student.id) : undefined, sentBy:currentUser.name, sentDate:new Date().toISOString().slice(0,10),
     };
+    // Roles whose messages need approval (set by the Admin) do not send: the message waits for the Admin or Principal (99-message-approval.js).
+    if(typeof commsHoldIfNeeded === 'function' && await commsHoldIfNeeded(record, targets, { isFee, push, whatsapp, bodyText })) return;
     commsMessages.push(record);
     // The message must be saved in the Message Log BEFORE anything goes out. If the server did not take it
     // (connection dropped, server busy, session ended), stop: nothing is sent and the person is told plainly,

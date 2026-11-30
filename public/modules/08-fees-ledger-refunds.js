@@ -1085,6 +1085,7 @@ let refundPaymentId = null;
       const res = await fetch('/api/fee-reminders/send-now', { method:'POST', headers:{'Content-Type':'application/json', ...actorHeaders()}, body: JSON.stringify({ push:true, items: list.map(feeAlertItem) }) });
       const r = await res.json().catch(() => ({}));
       if(!res.ok) throw new Error(r.error || 'The server did not accept it.');
+      if(r.held){ if(box) box.innerHTML = '🕒 <b>Waiting for approval.</b> Nothing has gone to the families yet. The Admin or Principal will approve it, and you will be told.'; showToast('Sent for approval. Nothing has gone out yet.'); if(btn) btn.disabled = false; return; }
       const lines = [`✅ <b>${r.alerted}</b> famil${r.alerted===1?'y':'ies'} alerted in the app with their own balance.`];
       if(r.phoneAlerts !== undefined) lines.push(`🔔 <b>${r.phoneAlerts}</b> also got a phone alert${r.noDeviceCount ? ` (${r.noDeviceCount} have not allowed phone alerts yet; they will still see it the moment they open the app)` : ''}.`);
       if(r.whatsapp) lines.push(`💬 ${r.whatsapp} WhatsApp message${r.whatsapp===1?'':'s'} sent.`);

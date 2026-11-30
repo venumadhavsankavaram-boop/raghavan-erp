@@ -15,6 +15,7 @@
       if(c.enquiriesNew) items.push({ n: c.enquiriesNew, t: 'new admission enquir' + (c.enquiriesNew === 1 ? 'y' : 'ies'), late: c.enquiriesOld, go: 'websiteinquiries' });
       if(c.followUps) items.push({ n: c.followUps, t: 'parent follow-up' + (c.followUps === 1 ? '' : 's') + ' due', go: 'parentdesk' });
       if(c.unreadInputs) items.push({ n: c.unreadInputs, t: 'teacher input' + (c.unreadInputs === 1 ? '' : 's') + ' unread for 3 days', go: 'parentdesk' });
+      if(c.heldMessages) items.push({ n: c.heldMessages, t: 'message' + (c.heldMessages === 1 ? '' : 's') + ' waiting for approval', go: 'announcements' });
       if(c.alumni) items.push({ n: c.alumni, t: 'alumni stor' + (c.alumni === 1 ? 'y' : 'ies') + ' to review', go: 'websitegallery' });
       if(!items.length) return;
       const d = document.createElement('div'); d.id = 'attnCard'; d.className = 'profile-card';

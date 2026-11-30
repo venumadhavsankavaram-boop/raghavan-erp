@@ -1299,6 +1299,11 @@ app.use(async (req, res, next) => {
     }
     return next();
   }
+  // An approved held message is sent by the server itself, through the normal route, as the approver. Only this process knows the token
+  // and only a loopback caller is believed.
+  if (req.headers['x-replay-token'] && req.headers['x-replay-token'] === REPLAY_TOKEN && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(String(req.socket && req.socket.remoteAddress || ''))) {
+    try { req.authUser = JSON.parse(Buffer.from(String(req.headers['x-replay-user'] || ''), 'base64').toString('utf8')); req.__approvedReplay = true; return next(); } catch (_) { return res.status(400).json({ error: 'Bad replay.' }); }
+  }
   try {
     const token = parseCookies(req).sid;
     if (!token) return res.status(401).json({ error: 'Not logged in.' });
@@ -4542,7 +4547,7 @@ async function readKvList(key) {
   } catch (e) { return []; }
 }
 async function attentionCounts() {
-  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, followUps: 0, unreadInputs: 0, oldestEnquiryDays: 0 };
+  const out = { enquiriesNew: 0, enquiriesOld: 0, alumni: 0, upi: 0, approvals: 0, followUps: 0, unreadInputs: 0, heldMessages: 0, oldestEnquiryDays: 0 };
   try {
     const q = await sql`SELECT created_at FROM admission_inquiries WHERE status IS NULL OR status = '' OR status = 'New'`;
     const now = Date.now();
@@ -4554,7 +4559,8 @@ async function attentionCounts() {
   try { await deskEnsureTable(); const f = await sql`SELECT COUNT(*) AS c FROM parent_desk_notes WHERE status = 'open' AND follow_up IS NOT NULL AND follow_up <= ${todayInSchoolTz()}`; out.followUps = Number(f[0] && f[0].c) || 0; } catch (e) {}
   // inputs sent to a teacher that nobody has opened for 3 days
   try { await inputEnsureTable(); const cut = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 19).replace('T', ' '); const u = await sql`SELECT COUNT(*) AS c FROM teacher_inputs WHERE status = 'sent' AND created_at < ${cut}`; out.unreadInputs = Number(u[0] && u[0].c) || 0; } catch (e) {}
-  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals + out.followUps + out.unreadInputs;
+  try { await heldEnsureTable(); const hm = await sql`SELECT COUNT(*) AS c FROM held_messages WHERE status = 'pending'`; out.heldMessages = Number(hm[0] && hm[0].c) || 0; } catch (e) {}
+  out.total = out.enquiriesNew + out.alumni + out.upi + out.approvals + out.followUps + out.unreadInputs + out.heldMessages;
   return out;
 }
 app.get('/api/attention', async (req, res) => {
@@ -4571,6 +4577,7 @@ function attentionSummaryLine(c) {
   if (c.upi) bits.push(`${c.upi} UPI payment${c.upi === 1 ? '' : 's'} to verify`);
   if (c.followUps) bits.push(`${c.followUps} parent follow-up${c.followUps === 1 ? '' : 's'} due`);
   if (c.unreadInputs) bits.push(`${c.unreadInputs} teacher input${c.unreadInputs === 1 ? '' : 's'} unread for 3 days`);
+  if (c.heldMessages) bits.push(`${c.heldMessages} message${c.heldMessages === 1 ? '' : 's'} waiting for approval`);
   if (c.approvals) bits.push(`${c.approvals} approval${c.approvals === 1 ? '' : 's'} pending`);
   return bits.join(' · ');
 }
@@ -4702,6 +4709,155 @@ async function attendanceWatchTick() {
 setInterval(attendanceWatchTick, 5 * 60 * 1000);
 setTimeout(attendanceWatchTick, 200 * 1000);
 
+// ---------- Messages from some roles wait for the Admin or Principal ----------
+// Which roles need approval is a school setting (default: Office Assistant). When one of them sends a notice, a fee reminder or a
+// reminder to a parent, nothing goes out: it is held in a queue, Admin and Principal are alerted, and on approval the server sends it
+// through the same route as the approver. Rejecting sends nothing. Admin and Principal themselves are never held.
+const REPLAY_TOKEN = crypto.randomBytes(24).toString('hex');
+let _maCache = { at: 0, roles: ['Office Assistant'] };
+const MA_NEVER = ['Admin', 'Principal', 'Student', 'Parent'];
+async function messageApprovalRoles(fresh) {
+  if (!fresh && Date.now() - _maCache.at < 20000) return _maCache.roles;
+  let roles = ['Office Assistant'];
+  try {
+    const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'message-approval'`;
+    let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+    if (v && Array.isArray(v.roles)) roles = v.roles.map(String).filter(x => x && !MA_NEVER.includes(x)).slice(0, 30);
+  } catch (e) {}
+  _maCache = { at: Date.now(), roles };
+  return roles;
+}
+async function needsMessageApproval(req) {
+  if (!req.authUser || req.__approvedReplay || MA_NEVER.includes(req.authUser.role)) return false;
+  return (await messageApprovalRoles()).includes(req.authUser.role);
+}
+let _heldReady = false;
+async function heldEnsureTable() {
+  if (_heldReady) return;
+  await sql`CREATE TABLE IF NOT EXISTS held_messages (
+    id VARCHAR(191) PRIMARY KEY, kind VARCHAR(30), path VARCHAR(120), summary TEXT, detail TEXT, recipients INT DEFAULT 0, payload LONGTEXT,
+    requested_by VARCHAR(191), requested_by_name TEXT, requested_by_role VARCHAR(60), status VARCHAR(20) DEFAULT 'pending',
+    decided_by_name TEXT, decided_at DATETIME NULL, decision_note TEXT, error TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`;
+  _heldReady = true;
+}
+function shapeHeld(r) {
+  return { id: r.id, kind: r.kind, summary: r.summary, detail: r.detail || '', recipients: Number(r.recipients) || 0, status: r.status, by: r.requested_by_name || '', byRole: r.requested_by_role || '',
+    decidedBy: r.decided_by_name || '', decidedAt: r.decided_at || null, note: r.decision_note || '', error: r.error || '', createdAt: r.created_at };
+}
+async function storeHeld(req, kind, path, summary, detail, recipients, payload) {
+  await heldEnsureTable();
+  const id = 'hm_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+  await sql`INSERT INTO held_messages (id, kind, path, summary, detail, recipients, payload, requested_by, requested_by_name, requested_by_role)
+            VALUES (${id}, ${kind}, ${path}, ${String(summary).slice(0, 300)}, ${String(detail || '').slice(0, 2000)}, ${Number(recipients) || 0}, ${JSON.stringify(payload)}, ${req.authUser.id}, ${req.authUser.name}, ${req.authUser.role})`;
+  alertOffice({ title: 'A message is waiting for your approval', body: `${req.authUser.name} (${req.authUser.role}): ${String(summary).slice(0, 200)}`, tag: 'held-message', url: '/?view=dashboard' });
+  auditNote(req.authUser.name, req.authUser.role, 'POST', 'held-messages', id, 'message held for approval: ' + String(summary).slice(0, 120), null);
+  return id;
+}
+// Used at the top of a send route: returns true when the message was held (the response is already sent).
+async function holdMessage(req, res, kind, summary, count) {
+  if (!(await needsMessageApproval(req))) return false;
+  const b = req.body || {};
+  const detail = String(b.body || b.text || '');
+  const id = await storeHeld(req, kind, req.path, summary, detail, count, { method: req.method, path: req.path, body: b });
+  res.status(202).json({ held: true, id, message: 'Not sent yet. It is waiting for the Admin or Principal to approve.' });
+  return true;
+}
+app.get('/api/message-approval', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    return res.status(200).json({ needs: await needsMessageApproval(req), roles: await messageApprovalRoles() });
+  } catch (err) { return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/message-approval', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const roles = [...new Set((Array.isArray((req.body || {}).roles) ? req.body.roles : []).map(x => String(x).slice(0, 60)).filter(x => x && !MA_NEVER.includes(x)))].slice(0, 30);
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('message-approval', ${JSON.stringify({ roles })}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    _maCache = { at: Date.now(), roles };
+    auditNote(req.authUser.name, req.authUser.role, 'SETTING', 'message-approval', null, roles.length ? 'messages need approval from: ' + roles.join(', ') : 'no role needs approval for messages', clientIp(req));
+    return res.status(200).json({ roles });
+  } catch (err) { console.error('message-approval error:', err); return res.status(500).json({ error: 'Could not save.' }); }
+});
+// The Compose screen of a role that needs approval sends the finished message here instead of sending it.
+app.post('/api/held-messages', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!(await checkModuleAccess(req, res, ['announcements']))) return;
+    if (!(await needsMessageApproval(req))) return res.status(400).json({ error: 'Your messages do not need approval. Send it directly.' });
+    const b = req.body || {}; const rec = b.record || {};
+    const title = String(rec.title || '').trim().slice(0, 200), body = String(rec.body || '').trim().slice(0, 2000);
+    if (!title || !body) return res.status(400).json({ error: 'Missing title or message.' });
+    const studentIds = Array.isArray(b.studentIds) ? b.studentIds.filter(Boolean).slice(0, 5000) : [];
+    const staffIds = Array.isArray(b.staffIds) ? b.staffIds.filter(Boolean).slice(0, 5000) : [];
+    if (!studentIds.length && !staffIds.length) return res.status(400).json({ error: 'Nobody to send to.' });
+    const record = Object.assign({}, rec, { title, body, channels: (Array.isArray(rec.channels) ? rec.channels : []).filter(c => c === 'In-App' || c === 'Push'), toWebsite: false, sentBy: req.authUser.name });
+    const id = await storeHeld(req, 'comms', '/api/comms-messages', `Message: ${title.slice(0, 120)} to ${String(record.audienceLabel || 'selected people').slice(0, 80)}`, body, studentIds.length + staffIds.length,
+      { record, studentIds, staffIds, push: !!b.push });
+    return res.status(202).json({ held: true, id });
+  } catch (err) { console.error('held message error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.get('/api/held-messages', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    await heldEnsureTable();
+    const mgr = MANAGEMENT_ROLES.includes(req.authUser.role);
+    const rows = mgr ? await sql`SELECT * FROM held_messages ORDER BY (status = 'pending') DESC, created_at DESC LIMIT 60`
+      : await sql`SELECT * FROM held_messages WHERE requested_by = ${req.authUser.id} ORDER BY created_at DESC LIMIT 30`;
+    return res.status(200).json(rows.map(shapeHeld));
+  } catch (err) { console.error('held list error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+async function replayAs(user, method, path, body) {
+  const r = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, body: JSON.stringify(body || {}) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok, status: r.status, json: j };
+}
+const _heldInFlight = new Set();
+app.put('/api/held-messages/:id/decide', async (req, res) => {
+  try {
+    if (!req.authUser || !MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can approve messages.' });
+    await heldEnsureTable();
+    const rows = await sql`SELECT * FROM held_messages WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Not found.' });
+    const h = rows[0]; if (h.status !== 'pending') return res.status(400).json({ error: 'This one has already been ' + h.status + '.' });
+    const decision = (req.body || {}).decision === 'approve' ? 'approve' : (req.body || {}).decision === 'reject' ? 'reject' : '';
+    if (!decision) return res.status(400).json({ error: 'Choose approve or reject.' });
+    const note = String((req.body || {}).note || '').trim().slice(0, 300);
+    let payload = h.payload; if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch (e) { payload = {}; } }
+    const me = { id: req.authUser.id, role: req.authUser.role, name: req.authUser.name };
+    if (decision === 'approve') {
+      // claim it first so a double click cannot send twice
+      if (_heldInFlight.has(h.id)) return res.status(400).json({ error: 'This one is being sent right now.' });
+      _heldInFlight.add(h.id);
+      let result;
+      try {
+        if (h.kind === 'comms') {
+          const rec = Object.assign({}, payload.record, { approvedBy: me.name, approvedAt: new Date().toISOString().slice(0, 10), sentDate: new Date().toISOString().slice(0, 10) });
+          result = await replayAs(me, 'POST', '/api/comms-messages', rec);
+          if (result.ok && (payload.studentIds.length || payload.staffIds.length) && (rec.channels || []).length) {
+            result = await replayAs(me, 'POST', '/api/notifications/broadcast', { title: rec.title, body: rec.body, type: 'circular', url: '/?view=myprofile', studentIds: payload.studentIds, staffIds: payload.staffIds, push: !!payload.push });
+          }
+        } else {
+          result = await replayAs(me, payload.method || 'POST', payload.path, payload.body);
+        }
+      } catch (e) { result = { ok: false, status: 0, json: { error: e && e.message } }; }
+      if (!result.ok) {
+        _heldInFlight.delete(h.id);
+        await sql`UPDATE held_messages SET status = 'pending', error = ${String((result.json && result.json.error) || 'Could not send.').slice(0, 300)} WHERE id = ${h.id}`;
+        return res.status(502).json({ error: 'It could not be sent: ' + ((result.json && result.json.error) || 'please try again.') });
+      }
+      await sql`UPDATE held_messages SET status = 'approved', decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note}, error = NULL WHERE id = ${h.id}`;
+      _heldInFlight.delete(h.id);
+    } else {
+      await sql`UPDATE held_messages SET status = 'rejected', decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note} WHERE id = ${h.id}`;
+    }
+    auditNote(me.name, me.role, 'PUT', 'held-messages', h.id, `message ${decision === 'approve' ? 'approved and sent' : 'rejected'}: ${String(h.summary).slice(0, 100)}`, clientIp(req));
+    sendPushToUser(h.requested_by, { title: decision === 'approve' ? 'Your message was approved and sent' : 'Your message was not approved', body: `${String(h.summary).slice(0, 160)}${note ? ' — ' + note : ''}`, tag: 'held-decision', url: '/' }).catch(() => {});
+    const out = await sql`SELECT * FROM held_messages WHERE id = ${h.id}`;
+    return res.status(200).json(shapeHeld(out[0]));
+  } catch (err) { _heldInFlight.delete(req.params.id); console.error('held decide error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
 // ---------- Parent Desk: the front-office log ----------
 // When a parent comes or calls, the office writes down what was asked and what was said (kind: call / visit / complaint / note),
 // optionally with a follow-up date. Every entry is kept (never deleted, only closed) so the next person sees the history.
@@ -4824,6 +4980,7 @@ app.post('/api/teacher-inputs', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
     if (!(await deskGuard(req, res, 'inputs', 'create'))) return;
+    if (await holdMessage(req, res, 'input', `Input to teacher(s) about a student: ${String((req.body || {}).text || '').slice(0, 120)}`, ((req.body || {}).staffIds || []).length)) return;
     await inputEnsureTable();
     const b = req.body || {};
     const studentId = String(b.studentId || '').slice(0, 191);
@@ -4945,6 +5102,7 @@ async function deliverReminder(r) {
 app.post('/api/parent-reminders', async (req, res) => {
   try {
     if (!(await deskGuard(req, res, 'remind', 'create'))) return;
+    if (await holdMessage(req, res, 'reminder', `Reminder to a parent: ${String((req.body || {}).text || '').slice(0, 120)}`, 1)) return;
     await remEnsureTable(); await deskEnsureTable();
     const b = req.body || {};
     const studentId = String(b.studentId || '').slice(0, 191);
@@ -6733,6 +6891,7 @@ async function studentsWithLogin(studentIds) {
 app.post('/api/fee-reminders/send-now', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (await holdMessage(req, res, 'fee', 'Fee reminder', ((req.body || {}).items || []).length)) return;
     if (!(await checkModuleAccess(req, res, ['managefee']))) return;
     const b = req.body || {};
     const items = Array.isArray(b.items) ? b.items.slice(0, 3000) : [];
@@ -6844,6 +7003,7 @@ app.post('/api/comms-delivery', async (req, res) => {
 app.post('/api/notifications/broadcast', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (await holdMessage(req, res, 'notice', `Notice: ${String((req.body || {}).title || '').slice(0, 120)}`, ((req.body || {}).studentIds || []).length + ((req.body || {}).staffIds || []).length)) return;
     if (!(await checkModuleAccess(req, res, ['announcements']))) return;
     const b = req.body || {};
     const title = String(b.title || '').trim().slice(0, 200);
@@ -10144,6 +10304,7 @@ app.all('/api/:resource', async (req, res) => {
     // write — everything else for 'students' still goes through the normal
     // 'admissions' gate right below.
     if (resource === 'comms-messages' && req.method === 'GET') return await handleCommsMessagesRead(req, res);
+    if (resource === 'comms-messages' && req.method !== 'GET' && req.authUser && await needsMessageApproval(req)) return res.status(403).json({ error: 'Your messages go to the Admin or Principal for approval first. Use Send for approval on the Compose tab.' });
     if (resource === 'comms-messages' && (req.method === 'POST' || req.method === 'PUT') && req.authUser && req.authUser.role === 'Teacher' && !(await teacherNoticeOk(req.authUser.id, req.body || {}))) {
       return res.status(403).json({ error: TEACHER_NOTICE_MSG });
     }

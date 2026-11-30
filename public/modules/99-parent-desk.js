@@ -194,6 +194,7 @@
     S.busy = true;
     try{
       const r = await api('POST', '/api/parent-reminders', { studentId: s.id, text, sendOn: on });
+      if(r.held){ toast('Sent for approval. The parent has not been messaged yet.'); const t = $('pdRemText'); if(t) t.value = ''; S.busy = false; return; }
       S.rems.unshift(r.reminder); S.notes.unshift(r.note);
       toast(r.scheduled ? 'Scheduled for ' + dmy(on) + '.' : r.recipients ? 'Sent to ' + r.recipients + ' parent login' + (r.recipients === 1 ? '' : 's') + '.' : 'This family has no parent login yet, so nothing reached an app. Use the WhatsApp button.');
       drawFamily();
@@ -246,6 +247,7 @@
     S.busy = true;
     try{
       const r = await api('POST', '/api/teacher-inputs', { studentId: s.id, staffIds, kind: $('pdInKind').value, text });
+      if(r.held){ toast('Sent for approval. The teachers have not been told yet.'); const t = $('pdInText'); if(t) t.value = ''; S.busy = false; return; }
       S.inputs = r.inputs.concat(S.inputs); toast(r.noLogin && r.noLogin.length ? 'Saved, but ' + r.noLogin.join(', ') + ' has no login yet and will not see it.' : 'Sent to ' + r.inputs.length + ' teacher' + (r.inputs.length === 1 ? '' : 's') + '.'); drawFamily();
     }catch(e){ toast(e.message); }
     S.busy = false;
