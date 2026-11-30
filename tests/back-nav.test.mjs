@@ -35,4 +35,17 @@ test('it only wraps switchView: nothing is saved, and it loads after the Parent 
   assert.ok(!/fetch\(|localStorage|XMLHttpRequest/.test(src));
   assert.ok(index.indexOf('99-back-nav.js') > index.indexOf('99-parent-desk.js'));
 });
+test('screens get short fixed names, never the sidebar text mashed together', () => {
+  const t = boot(); t.win.switchView('parentdesk'); t.win.switchView('admissions');
+  assert.ok(/Back · <b>Parent Desk<\/b>/.test(t.bar.innerHTML), t.bar.innerHTML);
+  assert.ok(!/Smart Insights/.test(t.bar.innerHTML));
+});
+test('going straight back to the screen you just left counts as Back: no ping-pong between two screens', () => {
+  const t = boot(); t.win.switchView('parentdesk'); t.win.switchView('admissions'); t.win.switchView('parentdesk');
+  assert.ok(/Dashboard/.test(t.bar.innerHTML), 'stack unwound to the start instead of growing');
+});
+test('leaving Manage Student with Back closes the open profile so it opens on the list next time', () => {
+  assert.ok(/admissionsView === 'profile' && typeof backFromProfile === 'function'\) backFromProfile\(\)/.test(src));
+  assert.ok(/y: y0/.test(src), 'scroll position is remembered per screen');
+});
 done('back-nav');
