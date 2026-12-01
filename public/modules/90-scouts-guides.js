@@ -17,7 +17,7 @@
   const DEFAULT_LEVELS = ['Pravesh (Entry)', 'Pratham Sopan', 'Dwitiya Sopan', 'Tritiya Sopan', 'Rajya Puraskar', 'Rashtrapati Award'];
   const MGR_ROLES = ['Admin', 'Principal'];
   let D = null, loaded = false, tab = 'units', selUnit = '', busy = false;
-  const st = { q: '', cls: '', sec: '', actUnit: '', repUnit: '' };
+  const st = { q: '', cls: '', sec: '', actUnit: '', repUnit: '', sel: new Set() };
 
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const $ = id => document.getElementById(id);
@@ -178,7 +178,8 @@
   function memberPanel(u){
     const members = (u.members || []).map(id => stList().find(s => s.id === id) || { id: id, firstName: '(removed student)' });
     members.sort((a, b) => stName(a).localeCompare(stName(b)));
-    const classes = [...new Set(stList().map(s => s.className).filter(Boolean))];
+    const classes = [...new Set(stList().map(s => s.className).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    const sections = [...new Set(stList().filter(s => !st.cls || s.className === st.cls).map(s => s.section).filter(Boolean))].sort();
     const ed = canEdit(u);
     let h = `<div class="sg-card"><h3>${esc(u.name)} — members</h3>`;
     if(isMgr()){
@@ -193,17 +194,29 @@
     }).join('')}</tbody></table></div>` : '<div class="sg-empty">No members yet.</div>';
     if(ed){
       h += `<h3 style="margin-top:18px;">Add students</h3><p class="sg-sub">A student can be in one unit only. Adding a student here moves them out of any other unit.</p>
-        <div class="sg-row"><div class="f-field"><label>Class</label><select class="input" onchange="sgSetFilter('cls',this.value)"><option value="">All classes</option>${classes.map(c => `<option ${c === st.cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+        <div class="sg-row"><div class="f-field"><label>Class</label><select class="input" onchange="sgSetFilter('cls',this.value)"><option value="">Choose a class</option>${classes.map(c => `<option ${c === st.cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+        <div class="f-field"><label>Section</label><select class="input" onchange="sgSetFilter('sec',this.value)"><option value="">All sections</option>${sections.map(c => `<option ${c === st.sec ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
         <div class="f-field"><label>Search name</label><input class="input" value="${esc(st.q)}" oninput="sgSetFilter('q',this.value,true)" id="sgSearch" placeholder="Type a name"></div></div>
+        <div class="sg-row" style="align-items:center;"><span class="sg-sub" id="sgSelCount" style="margin:0;flex:1 1 auto;">${selText(u)}</span>${btn('soft', 'Tick all shown', 'sgTickShown(true)')}${btn('soft', 'Clear ticks', 'sgTickShown(false)')}</div>
         <div class="sg-scroll" id="sgPool">${poolHtml(u)}</div><div class="sg-actions">${btn('primary', 'Add selected students', "sgAddMembers('" + esc(u.id) + "')")}</div>`;
     }
     return h + '</div>';
   }
-  function poolHtml(u){
+  function poolList(u){
     const q = st.q.trim().toLowerCase();
-    const list = stList().filter(s => live(s) && (u.members || []).indexOf(s.id) < 0 && (!st.cls || s.className === st.cls) && (!q || stName(s).toLowerCase().indexOf(q) >= 0)).sort((a, b) => stName(a).localeCompare(stName(b))).slice(0, 200);
+    if(!st.cls && !q) return null;
+    return stList().filter(s => live(s) && (u.members || []).indexOf(s.id) < 0 && (!st.cls || s.className === st.cls) && (!st.sec || s.section === st.sec) && (!q || stName(s).toLowerCase().indexOf(q) >= 0)).sort((a, b) => stName(a).localeCompare(stName(b)));
+  }
+  function selText(u){
+    const l = u ? poolList(u) : null;
+    return (l ? l.length + ' student' + (l.length === 1 ? '' : 's') + ' shown. ' : '') + st.sel.size + ' ticked.';
+  }
+  function updSelCount(u){ const el = $('sgSelCount'); if(el) el.textContent = selText(u); }
+  function poolHtml(u){
+    const list = poolList(u);
+    if(list === null) return '<div class="sg-empty" style="border:0">Choose a class (and section), or type a name, to list students.</div>';
     if(!list.length) return '<div class="sg-empty" style="border:0">No students match.</div>';
-    return list.map(s => { const o = unitOfStudent(D, s.id); return `<label class="sg-chk"><input type="checkbox" class="sg-pick" value="${esc(s.id)}"> ${esc(stName(s))} <small style="color:var(--ink-soft)">${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}${o ? ' · now in ' + esc(o.name) : ''}</small></label>`; }).join('');
+    return list.slice(0, 400).map(s => { const o = unitOfStudent(D, s.id); return `<label class="sg-chk"><input type="checkbox" class="sg-pick" value="${esc(s.id)}" ${st.sel.has(s.id) ? 'checked' : ''} onchange="sgTick(this)"> ${esc(stName(s))} <small style="color:var(--ink-soft)">${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}${o ? ' · now in ' + esc(o.name) : ''}</small></label>`; }).join('');
   }
 
   function activitiesHtml(){
@@ -304,8 +317,10 @@
 
   /* ---------- actions ---------- */
   const val = id => ($(id) ? $(id).value : '');
-  window.sgPick = id => { selUnit = (selUnit === id) ? '' : id; st.q = ''; st.cls = ''; render(); };
-  window.sgSetFilter = (k, v, keepFocus) => { st[k] = v; if(k === 'q' && $('sgPool')){ const u = D.units.find(x => x.id === selUnit); if(u) $('sgPool').innerHTML = poolHtml(u); return; } render(); };
+  window.sgPick = id => { selUnit = (selUnit === id) ? '' : id; st.q = ''; st.cls = ''; st.sec = ''; st.sel = new Set(); render(); };
+  window.sgTick = el => { if(el.checked) st.sel.add(el.value); else st.sel.delete(el.value); updSelCount(D.units.find(x => x.id === selUnit)); };
+  window.sgTickShown = on => { const u = D.units.find(x => x.id === selUnit); if(!u) return; if(on){ (poolList(u) || []).forEach(x => st.sel.add(x.id)); } else st.sel = new Set(); const p = $('sgPool'); if(p) p.innerHTML = poolHtml(u); updSelCount(u); };
+  window.sgSetFilter = (k, v, keepFocus) => { st[k] = v; if(k === 'cls') st.sec = ''; if(k === 'q' && $('sgPool')){ const u = D.units.find(x => x.id === selUnit); if(u){ $('sgPool').innerHTML = poolHtml(u); updSelCount(u); } return; } render(); };
   window.sgAddUnit = async () => {
     if(!isMgr()) return;
     const name = val('sgName').trim(); if(!name){ toast('Type a name for the unit.'); return; }
@@ -323,9 +338,9 @@
   };
   window.sgAddMembers = async id => {
     const u = D.units.find(x => x.id === id); if(!u || !canEdit(u)) return;
-    const ids = Array.from(document.querySelectorAll('.sg-pick:checked')).map(c => c.value);
+    const ids = Array.from(st.sel);
     if(!ids.length){ toast('Tick at least one student.'); return; }
-    addMembers(D, id, ids); if(await save(ids.length + ' student' + (ids.length === 1 ? '' : 's') + ' added')) render();
+    addMembers(D, id, ids); if(await save(ids.length + ' student' + (ids.length === 1 ? '' : 's') + ' added')){ st.sel = new Set(); render(); }
   };
   window.sgRemoveMember = async (id, sid) => {
     const u = D.units.find(x => x.id === id); if(!u || !canEdit(u)) return;
