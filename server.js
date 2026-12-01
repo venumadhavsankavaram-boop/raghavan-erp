@@ -1760,6 +1760,20 @@ app.get('/api/website-extras', async (req, res) => {
       teachers = Number((await sql`SELECT COUNT(*) AS c FROM staff WHERE (status IS NULL OR status = '' OR status = 'Active') AND LOWER(COALESCE(designation, '')) LIKE '%teach%'`)[0].c) || 0;
     } catch (e) {}
     out.counts = { students, teachers };
+    // Scouts & Guides: only public-safe facts leave here (unit names and head-counts). Never student names or personal BSG IDs.
+    try {
+      const sg = await sql`SELECT value FROM kv_store WHERE \`key\` = 'scouts-guides'`;
+      const d = (sg.length && sg[0].value) || {};
+      const units = Array.isArray(d.units) ? d.units : [];
+      const sgOn = typeof d.enabled === 'boolean' ? d.enabled : units.length > 0;
+      if (!sgOn) out.visible = Object.assign({}, out.visible || {}, { scouts: false });
+      const members = new Set(); units.forEach(u => (Array.isArray(u.members) ? u.members : []).forEach(m => members.add(m)));
+      if (sgOn) out.scouts = Object.assign({}, out.scouts || {}, {
+        units: units.slice(0, 12).map(u => ({ kind: String(u.kind || '').slice(0, 20), name: String(u.name || '').slice(0, 80), regNo: String(u.regNo || '').slice(0, 40), assoc: String(u.assoc || '').slice(0, 80), regYear: String(u.regYear || '').slice(0, 10) })),
+        members: members.size, activities: Array.isArray(d.activities) ? d.activities.length : 0,
+        badges: Array.isArray(d.awards) ? d.awards.length : 0
+      });
+    } catch (e) {}
     // Policy pages (Privacy, Terms, Fee/Refund, Admission): sent only when the school ticked "Show on website" and wrote some text.
     // Plain text only; the website draws it safely. Capped in size so a mistake cannot make this response huge.
     out.policies = {};
