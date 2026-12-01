@@ -4828,7 +4828,9 @@ async function replayAs(user, method, path, body) {
   let lastErr = null;
   for (const base of bases) {
     try {
-      const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(20000) });
+      const opts = { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, signal: AbortSignal.timeout(20000) };
+      if (!/^(GET|HEAD)$/i.test(method)) opts.body = JSON.stringify(body || {});
+      const r = await fetch(base + path, opts);
       let j = null; try { j = await r.json(); } catch (e) {}
       return { ok: r.ok, status: r.status, json: j, via: base === bases[0] ? 'internal' : 'public' };
     } catch (e) { lastErr = e; }
