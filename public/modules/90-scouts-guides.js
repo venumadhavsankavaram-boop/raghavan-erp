@@ -115,8 +115,8 @@
 
   /* ---------- styles + shell ---------- */
   function css(){
-    if($('sgCss')) return;
-    const s = document.createElement('style'); s.id = 'sgCss';
+    if($('scoutsGuidesCss')) return;
+    const s = document.createElement('style'); s.id = 'scoutsGuidesCss';
     s.textContent = `
     .sg-wrap{display:grid;gap:16px}
     .sg-card{background:#fff;border:1px solid var(--border,#e4e1f0);border-radius:16px;padding:18px 20px}
