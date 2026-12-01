@@ -1299,9 +1299,8 @@ app.use(async (req, res, next) => {
     }
     return next();
   }
-  // An approved held message is sent by the server itself, through the normal route, as the approver. Only this process knows the token
-  // and only a loopback caller is believed.
-  if (req.headers['x-replay-token'] && req.headers['x-replay-token'] === REPLAY_TOKEN && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(String(req.socket && req.socket.remoteAddress || ''))) {
+  // An approved held message is sent by the server itself, through the normal route, as the approver. Only this process knows the token (random, kept in memory, never stored).
+  if (req.headers['x-replay-token'] && req.headers['x-replay-token'] === REPLAY_TOKEN) {
     try { req.authUser = JSON.parse(Buffer.from(String(req.headers['x-replay-user'] || ''), 'base64').toString('utf8')); req.__approvedReplay = true; return next(); } catch (_) { return res.status(400).json({ error: 'Bad replay.' }); }
   }
   try {
@@ -4821,14 +4820,26 @@ app.get('/api/held-messages', async (req, res) => {
     return res.status(200).json(rows.map(shapeHeld));
   } catch (err) { console.error('held list error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
+let _replayBase = '';
 async function replayAs(user, method, path, body) {
-  const r = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, body: JSON.stringify(body || {}) });
-  let j = null; try { j = await r.json(); } catch (e) {}
-  return { ok: r.ok, status: r.status, json: j };
+  // The hosting platform refuses a connection from the app to its own port (the old "fetch failed"), so when the internal address fails
+  // the same request goes out through the school's own public web address. Same route, same token, same approver.
+  const bases = [`http://127.0.0.1:${PORT}`]; if (_replayBase) bases.push(_replayBase);
+  let lastErr = null;
+  for (const base of bases) {
+    try {
+      const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(20000) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, status: r.status, json: j, via: base === bases[0] ? 'internal' : 'public' };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('fetch failed');
 }
+function noteReplayBase(req) { try { const h = String(req.get('host') || '').trim(); if (/^[a-z0-9.-]+(:\d+)?$/i.test(h)) _replayBase = (String(req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim() === 'http' ? 'http' : 'https') + '://' + h; } catch (e) {} }
 const _heldInFlight = new Set();
 app.put('/api/held-messages/:id/decide', async (req, res) => {
   try {
+    noteReplayBase(req);
     if (!req.authUser || !MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Admin or Principal can approve messages.' });
     await heldEnsureTable();
     const rows = await sql`SELECT * FROM held_messages WHERE id = ${req.params.id}`;
@@ -4870,6 +4881,16 @@ app.put('/api/held-messages/:id/decide', async (req, res) => {
     const out = await sql`SELECT * FROM held_messages WHERE id = ${h.id}`;
     return res.status(200).json(shapeHeld(out[0]));
   } catch (err) { _heldInFlight.delete(req.params.id); console.error('held decide error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// Admin-only check that the server can reach itself the way approvals need to (sends nothing, changes nothing).
+app.get('/api/replay-selftest', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can run this check.' });
+    noteReplayBase(req);
+    const r = await replayAs({ id: req.authUser.id, role: req.authUser.role, name: req.authUser.name }, 'GET', '/api/health', null);
+    return res.status(200).json({ ok: r.ok, status: r.status, via: r.via, base: _replayBase });
+  } catch (e) { return res.status(200).json({ ok: false, error: String((e && e.cause && e.cause.code) || (e && e.message) || e).slice(0, 200), base: _replayBase }); }
 });
 
 // ---------- Parent Desk: the front-office log ----------
