@@ -8,3 +8,8 @@ for (const [file, cls] of [['public/modules/52-teacher-portal.js', 'tp-on'], ['p
     assert.ok(s.includes('body.' + cls + ' .sidebar{padding-bottom:calc(78px + env(safe-area-inset-bottom)) !important;}'));
   });
 }
+test('teacher bottom bar: Me tab shows the notification count and the dock asks for a refresh', () => {
+  const nc = fs.readFileSync('public/modules/32-notification-center.js', 'utf8');
+  assert.ok(nc.includes('#tpDock button[data-v="myaccount"]') && nc.includes('nc-dock-badge') && nc.includes('window.ncBadgeRefresh = ncBadge'));
+  assert.ok(fs.readFileSync('public/modules/52-teacher-portal.js', 'utf8').includes('window.ncBadgeRefresh'));
+});

@@ -175,6 +175,7 @@
     const items = [['myday', '🏠', 'Home', 'హోమ్'], ['attendance', '📋', 'Attendance', 'హాజరు'], ['exams', '📝', 'Marks', 'మార్కులు'], ['syllabus', '📚', 'Homework', 'హోంవర్క్'], ['myaccount', '👤', 'Me', 'నేను']];
     d.innerHTML = items.map(i => `<button type="button" data-v="${i[0]}" onclick="switchView('${i[0]}')"><span class="d">${i[1]}</span><span class="l">${i[2]}</span></button>`).join('');
     document.body.appendChild(d);
+    try{ if(typeof window.ncBadgeRefresh === 'function') window.ncBadgeRefresh(); }catch(e){}
   }
   function dockActive(view){
     const d = $('tpDock'); if(!d) return;

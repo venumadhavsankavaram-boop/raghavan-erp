@@ -36,6 +36,7 @@
       #sbChip{position:relative;}
       .nc-chip-badge{position:absolute; top:4px; left:38px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#e0245e; color:#fff; font-size:0.68rem; font-weight:700; display:none; align-items:center; justify-content:center; box-shadow:0 0 0 2px #1a1446;}
       .nc-chip-badge.show{display:flex;}
+      #tpDock button{position:relative;} .nc-dock-badge{position:absolute; top:-2px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#e0245e; color:#fff; font-size:0.68rem; font-weight:700; display:none; align-items:center; justify-content:center; box-shadow:0 0 0 2px #fff; line-height:1;} .nc-dock-badge.show{display:flex;}
       #ncMenuBtn .approvals-bell-badge{display:none;} #ncMenuBtn.has .approvals-bell-badge{display:inline-flex;}
       .nc-panel{max-width:620px;} .nc-tabs{display:flex; gap:6px; border-bottom:1px solid #e3e6ee; margin:8px 0 10px;}
       .nc-tab{background:none; border:0; padding:8px 14px; font-weight:600; color:#667; cursor:pointer; border-bottom:3px solid transparent; font:inherit; font-weight:600;}
@@ -89,6 +90,13 @@
     const n = NC.unread + todoN;
     const chip = document.getElementById('ncChipBadge');
     if(chip){ chip.textContent = n > 99 ? '99+' : String(n); chip.classList.toggle('show', n > 0); chip.title = NC.unread + ' unread alert(s)' + (todoN ? ', ' + todoN + ' pending task(s)' : ''); }
+    /* teacher phone: the count also shows on the bottom bar's Me tab, so it is seen without opening the side menu; tapping the red number opens Notifications */
+    const me = document.querySelector('#tpDock button[data-v="myaccount"]');
+    if(me){
+      let db = me.querySelector('.nc-dock-badge');
+      if(!db){ db = document.createElement('span'); db.className = 'nc-dock-badge'; db.setAttribute('role', 'button'); db.setAttribute('aria-label', 'Open notifications'); db.onclick = ev => { ev.stopPropagation(); openNotificationCenter(); }; me.appendChild(db); }
+      db.textContent = n > 99 ? '99+' : String(n); db.classList.toggle('show', n > 0);
+    }
     const mb = document.getElementById('ncMenuBtn'); if(mb) mb.classList.toggle('has', n > 0);
     const mbb = document.getElementById('ncMenuBadge'); if(mbb) mbb.textContent = n > 99 ? '99+' : String(n);
   }
@@ -114,6 +122,7 @@
       if(NC.open && NC.tab === 'alerts') ncRender();
     }catch(_){}
   }
+  window.ncBadgeRefresh = ncBadge;
   window.openNotificationCenter = async function(tab){
     ncEnsureDom();
     NC.open = true; NC.tab = tab || (NC.unread || !isStaffRole() ? 'alerts' : (NC.todo && NC.todo.count ? 'todo' : 'alerts'));
