@@ -16,10 +16,9 @@
     "node": ">=18"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
     "express": "^4.19.2",
-    "light-my-request": "^5.14.0",
     "mysql2": "^3.11.0",
+    "bcryptjs": "^2.4.3",
     "web-push": "^3.6.7"
   }
 }
