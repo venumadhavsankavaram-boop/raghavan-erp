@@ -11,6 +11,8 @@
 (function(){
   'use strict';
   const KEY = 'scouts-guides';
+  // Save on the server (shared kv store), not only in this browser. Without this line the data stayed in one browser's own storage.
+  try{ OBJECT_BACKED_KEYS[KEY] = '/api/kv/' + KEY; }catch(e){}
   const KINDS = ['Scouts', 'Guides', 'Cubs', 'Bulbuls', 'Rovers', 'Rangers'];
   const DEFAULT_LEVELS = ['Pravesh (Entry)', 'Pratham Sopan', 'Dwitiya Sopan', 'Tritiya Sopan', 'Rajya Puraskar', 'Rashtrapati Award'];
   const MGR_ROLES = ['Admin', 'Principal'];
@@ -81,11 +83,24 @@
 
   /* ---------- data ---------- */
   async function load(){
-    try{ D = normalise(await storageGet(KEY, newData())); loaded = true; }catch(e){ D = newData(); loaded = false; }
+    try{
+      D = normalise(await storageGet(KEY, newData())); loaded = true;
+      // Rescue: units entered earlier were kept only in this browser. If the server has none, push this browser's copy up once.
+      if(!D.units.length){
+        try{
+          const raw = localStorage.getItem(KEY); const loc = raw ? normalise(JSON.parse(raw)) : null;
+          if(loc && loc.units && loc.units.length){ D = loc; const ok = await storageSet(KEY, D); toast(ok === false ? 'Scouts & Guides saved only on this device - check your connection and open this page again.' : 'Your earlier Scouts & Guides entries were found on this device and are now saved safely on the server.'); }
+        }catch(e){}
+      }
+    }catch(e){ D = newData(); loaded = false; }
   }
   async function save(msg){
     if(busy) return false; busy = true;
-    try{ await storageSet(KEY, D); if(msg) toast(msg); busy = false; return true; }
+    try{
+      const ok = await storageSet(KEY, D); busy = false;
+      if(ok === false){ toast('NOT saved on the server - please try again.'); return false; }
+      if(msg) toast(msg); return true;
+    }
     catch(e){ busy = false; toast('Could not save. Please try again.'); return false; }
   }
 
