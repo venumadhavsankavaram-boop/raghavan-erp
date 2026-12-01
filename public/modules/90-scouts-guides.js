@@ -85,14 +85,23 @@
   async function load(){
     try{
       D = normalise(await storageGet(KEY, newData())); loaded = true;
-      // Rescue: units entered earlier were kept only in this browser. If the server has none, push this browser's copy up once.
-      if(!D.units.length){
-        try{
+      // Rescue (once per browser): units entered earlier were kept only in this browser. Add any that the server does not have yet.
+      try{
+        if(!localStorage.getItem(KEY + '-rescued')){
           const raw = localStorage.getItem(KEY); const loc = raw ? normalise(JSON.parse(raw)) : null;
-          if(loc && loc.units && loc.units.length){ D = loc; const ok = await storageSet(KEY, D); toast(ok === false ? 'Scouts & Guides saved only on this device - check your connection and open this page again.' : 'Your earlier Scouts & Guides entries were found on this device and are now saved safely on the server.'); }
-        }catch(e){}
-      }
-    }catch(e){ D = newData(); loaded = false; }
+          if(loc && loc.units && loc.units.length){
+            const have = new Set(D.units.map(u => u.id)); const extra = loc.units.filter(u => !have.has(u.id));
+            if(extra.length){
+              D.units = D.units.concat(extra);
+              ['activities', 'awards'].forEach(k => { if(Array.isArray(loc[k])){ D[k] = Array.isArray(D[k]) ? D[k] : []; const ids = new Set(D[k].map(x => x && x.id)); loc[k].forEach(x => { if(x && !ids.has(x.id)) D[k].push(x); }); } });
+              const ok = await storageSet(KEY, D);
+              if(ok !== false){ localStorage.setItem(KEY + '-rescued', '1'); toast('Found ' + extra.length + ' earlier unit' + (extra.length === 1 ? '' : 's') + ' on this device - now saved safely on the server.'); }
+              else toast('Earlier units found on this device but could not be saved yet - open this page again.');
+            } else localStorage.setItem(KEY + '-rescued', '1');
+          }
+        }
+      }catch(e){}
+        }catch(e){ D = newData(); loaded = false; }
   }
   async function save(msg){
     if(busy) return false; busy = true;
