@@ -4822,9 +4822,11 @@ app.get('/api/held-messages', async (req, res) => {
   } catch (err) { console.error('held list error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 async function replayAs(user, method, path, body) {
-  const r = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, body: JSON.stringify(body || {}) });
-  let j = null; try { j = await r.json(); } catch (e) {}
-  return { ok: r.ok, status: r.status, json: j };
+  // Call the app directly inside this process (no network): the hosting sandbox refuses a connection from the app to its own port, which made every approval fail with "fetch failed".
+  const { default: inject } = await import('light-my-request');
+  const r = await inject(app, { method, url: path, remoteAddress: '127.0.0.1', headers: { 'content-type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, payload: JSON.stringify(body || {}) });
+  let j = null; try { j = JSON.parse(r.payload); } catch (e) {}
+  return { ok: r.statusCode >= 200 && r.statusCode < 300, status: r.statusCode, json: j };
 }
 const _heldInFlight = new Set();
 app.put('/api/held-messages/:id/decide', async (req, res) => {
