@@ -5,7 +5,7 @@
 
    Self-contained: it adds its own sidebar button and screen, and wraps switchView so the screen opens
    like any other. Saved under the kv key 'scouts-guides' (module key 'scouts' for permissions).
-   Admin and Principal manage everything. A Teacher only works on the units where they are the leader.
+   Admin and Principal manage everything, and so does any role the Admin gives Create/Edit on this module. A Teacher only works on the units where they are the leader.
    Student / Parent logins never open this screen (they see a view-only card in their own portal).
    ========================================================================== */
 (function(){
@@ -39,9 +39,13 @@
     };
   }
   /* May this person change this unit? Admin / Principal: any unit. Anyone else: only the unit they lead. */
-  function canEditUnit(role, myStaffId, unit){
+  /* A role the Admin has given Create or Edit on Scouts & Guides in Roles & Permissions (explicitly saved,
+     so Teacher's built-in "view" default is never widened) works like Admin / Principal on this screen. */
+  function hasGrant(perms){ return !!perms && (!!perms.create || !!perms.edit); }
+  function isManager(role, perms){ return MGR_ROLES.indexOf(role) >= 0 || hasGrant(perms); }
+  function canEditUnit(role, myStaffId, unit, perms){
     if(!unit) return false;
-    if(MGR_ROLES.indexOf(role) >= 0) return true;
+    if(isManager(role, perms)) return true;
     if(['Teacher', 'Staff'].indexOf(role) < 0) return false;
     return !!myStaffId && unit.leaderStaffId === myStaffId;
   }
@@ -64,14 +68,16 @@
     const u = data.units.find(x => x.id === unitId); if(u) u.members = (u.members || []).filter(m => m !== studentId);
   }
   function unitOfStudent(data, studentId){ return data.units.find(u => (u.members || []).indexOf(studentId) >= 0) || null; }
-  window.SG = { newData, normalise, canEditUnit, unitActivities, attendanceOf, awardsOf, addMembers, removeMember, unitOfStudent, DEFAULT_LEVELS, KINDS };
+  window.SG = { isManager, newData, normalise, canEditUnit, unitActivities, attendanceOf, awardsOf, addMembers, removeMember, unitOfStudent, DEFAULT_LEVELS, KINDS };
 
   /* ---------- who am I ---------- */
   const role = () => (typeof currentUser !== 'undefined' && currentUser) ? currentUser.role : '';
-  const isMgr = () => MGR_ROLES.indexOf(role()) >= 0;
+  const myPerms = () => { try{ const ov = (typeof findRoleOverride === 'function') ? findRoleOverride(role()) : null; return (ov && ov.permissions && ov.permissions.scouts) || null; }catch(e){ return null; } };
+  const isMgr = () => isManager(role(), myPerms());
+  const canDeleteUnit = () => MGR_ROLES.indexOf(role()) >= 0 || !!(myPerms() || {}).delete;
   const myStaff = () => { try{ return staffs().find(s => s.linkedUserId === currentUser.id) || null; }catch(e){ return null; } };
-  const myUnits = () => D.units.filter(u => canEditUnit(role(), (myStaff() || {}).id, u));
-  const canEdit = u => canEditUnit(role(), (myStaff() || {}).id, u);
+  const myUnits = () => D.units.filter(u => canEditUnit(role(), (myStaff() || {}).id, u, myPerms()));
+  const canEdit = u => canEditUnit(role(), (myStaff() || {}).id, u, myPerms());
 
   /* ---------- data ---------- */
   async function load(){
@@ -164,7 +170,7 @@
       const staffOpts = '<option value="">— not assigned —</option>' + staffs().map(s => `<option value="${esc(s.id)}" ${s.id === u.leaderStaffId ? 'selected' : ''}>${esc(((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || s.id)}</option>`).join('');
       h += `<div class="sg-row"><div class="f-field"><label>Unit name</label><input class="input" value="${esc(u.name)}" onchange="sgRenameUnit('${esc(u.id)}',this.value)"></div>
         <div class="f-field"><label>Leader</label><select class="input" onchange="sgSetLeader('${esc(u.id)}',this.value)">${staffOpts}</select></div>
-        <div>${btn('soft', 'Delete unit', "sgDeleteUnit('" + esc(u.id) + "')")}</div></div>`;
+        <div>${canDeleteUnit() ? btn('soft', 'Delete unit', "sgDeleteUnit('" + esc(u.id) + "')") : ''}</div></div>`;
     }
     h += members.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Name</th><th>Class</th><th>Attendance</th><th>Badges</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${members.map(s => {
       const a = attendanceOf(D, u.id, s.id), aw = awardsOf(D, s.id);
@@ -295,7 +301,7 @@
   window.sgRenameUnit = async (id, v) => { if(!isMgr()) return; const u = D.units.find(x => x.id === id); v = String(v || '').trim(); if(!u || !v) return; u.name = v; await save('Saved'); render(); };
   window.sgSetLeader = async (id, v) => { if(!isMgr()) return; const u = D.units.find(x => x.id === id); if(!u) return; u.leaderStaffId = v; await save('Leader saved'); render(); };
   window.sgDeleteUnit = async id => {
-    if(!isMgr()) return; const u = D.units.find(x => x.id === id); if(!u) return;
+    if(!canDeleteUnit()) return; const u = D.units.find(x => x.id === id); if(!u) return;
     if(!window.confirm('Delete the unit "' + u.name + '" with its activities? Badges already awarded stay in the records of the students.')) return;
     D.units = D.units.filter(x => x.id !== id); D.activities = D.activities.filter(a => a.unitId !== id); selUnit = '';
     if(await save('Unit deleted')) render();

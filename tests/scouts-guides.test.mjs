@@ -20,6 +20,16 @@ test('a Teacher can change only the unit they lead', () => {
   assert.ok(!SG.canEditUnit('Teacher', '', unit));
 });
 test('Parent, Student and Accountant roles can never change a unit', () => { ['Parent', 'Student', 'Accountant', 'Office Assistant'].forEach(r => assert.ok(!SG.canEditUnit(r, 'st1', unit))); });
+test('a role given Create or Edit in Roles & Permissions can manage any unit (Office Assistant fix)', () => {
+  assert.ok(SG.canEditUnit('Office Assistant', '', unit, { view: true, create: true, edit: true }));
+  assert.ok(SG.canEditUnit('Office Assistant', '', unit, { view: true, edit: true }));
+  assert.ok(SG.isManager('Office Assistant', { create: true }));
+});
+test('view-only or no saved grant stays read-only', () => {
+  assert.ok(!SG.canEditUnit('Office Assistant', '', unit, { view: true }));
+  assert.ok(!SG.canEditUnit('Office Assistant', '', unit, null));
+  assert.ok(!SG.canEditUnit('Teacher', 'st2', unit, null));
+});
 test('a missing unit is never editable', () => assert.ok(!SG.canEditUnit('Admin', '', null)));
 
 console.log('Members');
