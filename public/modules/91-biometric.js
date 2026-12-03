@@ -1,0 +1,78 @@
+/* Biometric Attendance add-on screen (Staff > Attendance > Biometric Sync tab).
+   Only sent to schools that have the add-on. Replaces the plain punch list with: connection key, auto-mark switch,
+   "match device users to staff" and the recent punches. */
+(function(){
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => { try{ showToast(m); }catch(e){ console.log(m); } };
+  const api = async (url, opt) => {
+    const r = await fetch(url, Object.assign({ credentials: 'include', headers: { 'Content-Type': 'application/json' } }, opt || {}));
+    let d = null; try{ d = await r.json(); }catch(e){}
+    if(!r.ok) throw new Error((d && d.error) || 'Something went wrong.');
+    return d;
+  };
+  let host = null, newKey = '';
+  const fmt = t => { try{ return t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; }catch(e){ return '—'; } };
+
+  async function paint(){
+    if(!host || !host.isConnected) return;
+    host.innerHTML = '<div class="empty-state">Loading…</div>';
+    let st, un, pu;
+    try{ [st, un, pu] = await Promise.all([api('/api/biometric/settings'), api('/api/biometric/unmapped'), api('/api/biometric/punches?limit=60')]); }
+    catch(e){ host.innerHTML = '<div class="empty-state"><b>Could not load</b>' + esc(e.message) + '</div>'; return; }
+    const adm = !!st.isAdmin;
+    const today = new Date().toISOString().slice(0, 10);
+    const staffOpts = un.staff.filter(s => !s.biometricId).map(s => ({ id: s.id, name: s.name }));
+    const unRows = un.unmapped.map(u => {
+      const best = u.suggestions[0];
+      const opts = '<option value="">— choose staff —</option>' + staffOpts.map(s => `<option value="${esc(s.id)}" ${best && best.id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+      return `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
+    }).join('');
+    host.innerHTML = `
+      <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
+        <div class="pay-summary-item"><span>Punches received</span><b>${st.punchCount}</b></div>
+        <div class="pay-summary-item"><span>Latest punch</span><b style="font-size:1rem">${fmt(st.lastPunchAt)}</b></div>
+        <div class="pay-summary-item ${un.unmapped.length ? 'highlight' : ''}"><span>Device users to match</span><b>${un.unmapped.length}</b></div>
+      </div></div>
+      <div class="card" style="padding:16px;margin-bottom:16px;max-width:760px;">
+        <h3 style="margin:0 0 8px">1 · Connection</h3>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">The small helper program on the office computer needs this key to send punches here. ${st.keySet ? 'A key is set.' : '<b>No key yet.</b>'}</p>
+        ${adm ? `<button type="button" class="btn btn-ghost btn-sm" onclick="bioMakeKey()">${st.keySet ? 'Make a new key' : 'Make the key'}</button>` : '<small>Only the Admin can make the key.</small>'}
+        ${newKey ? `<div style="margin-top:10px;padding:10px;border:1px dashed #cb9a2e;border-radius:8px;background:#fffaf0"><b>Copy this key now. It is shown only once.</b><br><code id="bioKeyBox" style="word-break:break-all;user-select:all">${esc(newKey)}</code><br><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="bioCopyKey()">Copy</button> <small>Paste it into the helper's config file. A new key stops the old one from working.</small></div>` : ''}
+      </div>
+      <div class="card" style="padding:16px;margin-bottom:16px;max-width:760px;">
+        <h3 style="margin:0 0 8px">2 · Mark attendance automatically</h3>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">When ON, a staff member with a punch is marked <b>Present</b> for that day, from the start date below. A day the office already marked by hand is never changed. When OFF, punches are only listed here.</p>
+        ${adm ? `<label style="display:inline-flex;gap:8px;align-items:center;margin-right:14px"><input type="checkbox" id="bioAuto" ${st.autoMark ? 'checked' : ''}> Mark automatically</label>
+        <label>Start date <input type="date" class="input" id="bioStart" value="${esc(st.startDate || '')}" max="${today}" style="max-width:170px"></label>
+        <button type="button" class="btn btn-primary btn-sm" onclick="bioSaveSettings()">Save</button>
+        <div style="font-size:.78rem;color:var(--ink-soft);margin-top:6px">Choose the day the device clock was correct. Earlier punches are kept in the list but never mark attendance.</div>`
+        : `<b>${st.autoMark ? 'ON' : 'OFF'}</b>${st.startDate ? ' · from ' + esc(st.startDate) : ''}`}
+      </div>
+      <div class="card" style="padding:16px;margin-bottom:16px;">
+        <h3 style="margin:0 0 8px">3 · Match device users to staff</h3>
+        ${un.unmapped.length ? `<p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">These names are on the device but not yet linked to a staff member. Check the suggestion and click <b>Match</b>.</p>
+        <div class="table-wrap"><table><thead><tr><th>Name on device</th><th>Device ID</th><th>Staff member</th><th></th></tr></thead><tbody>${unRows}</tbody></table></div>`
+        : `<div class="empty-state"><b>Nothing to match</b>${st.punchCount ? 'Every device user is linked to a staff member.' : 'Device users appear here after the helper program runs for the first time.'}</div>`}
+      </div>
+      <div class="dash-section-title"><div><h3>Recent punches</h3></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Device ID</th><th>Staff</th><th>Device</th></tr></thead><tbody>
+      ${pu.length ? pu.map(p => `<tr><td>${fmt(p.punchedAt)}</td><td>${esc(p.deviceUserId)}</td><td>${p.matched ? esc(p.staffName || '—') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not matched</span>'}</td><td>${esc(p.deviceSerial || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty-state"><b>No punches yet</b>They appear here once the helper program starts sending.</div></td></tr>'}
+      </tbody></table></div>`;
+  }
+
+  window.bioRender = function(body){ host = body; newKey = ''; paint(); };
+  window.bioMakeKey = async function(){
+    if(!confirm('Make a new connection key? If a key already exists, the helper program stops working until you paste the new one into it.')) return;
+    try{ const d = await api('/api/biometric/key', { method: 'POST', body: '{}' }); newKey = d.key; paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioCopyKey = function(){ try{ navigator.clipboard.writeText(newKey); toast('Key copied'); }catch(e){ toast('Select the key and copy it.'); } };
+  window.bioSaveSettings = async function(){
+    const auto = document.getElementById('bioAuto').checked, start = document.getElementById('bioStart').value;
+    try{ await api('/api/biometric/settings', { method: 'POST', body: JSON.stringify({ autoMark: auto, startDate: start }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioMatch = async function(deviceUserId){
+    const sel = document.getElementById('bioSel_' + deviceUserId); const staffId = sel && sel.value;
+    if(!staffId){ toast('Choose the staff member first.'); return; }
+    try{ const d = await api('/api/biometric/map', { method: 'POST', body: JSON.stringify({ deviceUserId, staffId }) }); toast('Matched' + (d.marked ? ' · ' + d.marked + ' day(s) marked' : '')); try{ if(typeof loadAllAppData === 'function'){} }catch(e){} paint(); }catch(e){ toast(e.message); }
+  };
+})();

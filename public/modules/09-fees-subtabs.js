@@ -259,6 +259,7 @@ const ATTENDANCE_KEY = "attendance-records";
      and spot any device user IDs that haven't been mapped to a staff
      record yet. --- */
   function renderStaffAttBiometric(body){
+    if(window.bioRender) return window.bioRender(body);   /* the Biometric Attendance add-on's own screen */
     const unmapped = biometricPunchLog.filter(p => !p.matched);
     const mappedCount = staffList.filter(st => staffIsActive(st) && st.biometricId).length;
     const totalActive = staffList.filter(staffIsActive).length;

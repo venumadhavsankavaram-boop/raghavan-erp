@@ -27,8 +27,9 @@ import webpush from 'web-push';
 import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
 import * as scoutsAddon from './addons/scouts-guides.js';
 import * as followupAddon from './addons/followup-hub.js';
+import * as biometricAddon from './addons/biometric.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -1256,6 +1257,7 @@ const PUBLIC_API_ROUTES = [
   // person) — authenticated by its own BIOMETRIC_API_KEY header check
   // inside the route, same pattern as /api/vendor/admission-inquiries above.
   { path: '/api/biometric/punches', methods: ['POST'] },
+  { path: '/api/biometric/users', methods: ['POST'] },
   // Razorpay calls this itself; it is trusted only after its own signature check inside the route.
   { path: '/api/payments/webhook', methods: ['POST'] },
 ];
@@ -7171,106 +7173,8 @@ app.post('/api/notify-user', async (req, res) => {
 // Reads BIOMETRIC_API_KEY from Render's environment — set it on a school's
 // service only once you're actually setting up their device bridge, and
 // give the bridge the same value in its own .env.
-function biometricConfigured() {
-  return !!process.env.BIOMETRIC_API_KEY;
-}
-// Whether this school has biometric attendance turned on at all — checked
-// by the app at boot (loadBiometricStatus in index.html) so it can hide
-// every trace of the feature for a school that hasn't set it up. Requires
-// a real login (unlike the ingestion endpoint below, which the bridge
-// calls with its own API key, not a user session) since this is only ever
-// read by the already-logged-in app itself.
-app.get('/api/biometric/status', async (req, res) => {
-  return res.status(200).json({ enabled: biometricConfigured() });
-});
-// Recent punches, for the Admin's Biometric Sync tab — who's mapped,
-// who isn't, and confirmation the bridge is actually reaching this ERP.
-app.get('/api/biometric/punches', async (req, res) => {
-  try {
-    if (!(await checkModuleAccess(req, res, ['staff', 'attendance']))) return;
-    const limit = Math.min(parseInt(req.query.limit, 10) || 200, 500);
-    const rows = await sql`SELECT * FROM biometric_punches ORDER BY punched_at DESC LIMIT ${limit}`;
-    return res.status(200).json(rows.map(r => ({
-      id: r.id, deviceSerial: r.device_serial, deviceUserId: r.device_user_id,
-      punchedAt: r.punched_at, staffId: r.staff_id, staffName: r.staff_name, matched: r.matched,
-    })));
-  } catch (err) {
-    console.error('biometric punches list error:', err);
-    return res.status(500).json({ error: 'Something went wrong on the server.' });
-  }
-});
-// The bridge's ingestion call. Authenticated by BIOMETRIC_API_KEY, sent as
-// a plain header exactly like the vendor-dashboard's own server-to-server
-// calls above (x-vendor-api-key) — this is a machine calling in from the
-// school's own network, not a person with a login session, so it's listed
-// in PUBLIC_API_ROUTES (POST only) to skip the session-cookie check, and
-// checks this key by hand instead.
-//
-// Body: { deviceSerial, punches: [{ deviceUserId, timestamp }, ...] }.
-// For each punch: matched to a staff member by their Biometric ID (set on
-// the Staff form, stored in staff.extra.biometricId), logged either way,
-// and — only when matched — used to mark that staff member Present for
-// that calendar day, but ONLY if no attendance record already exists for
-// them that day. This is deliberately insert-only, never an overwrite: if
-// the office has already marked (or corrected) that day by hand, biometric
-// sync never silently replaces it. The id scheme (statt_<staffId>_<date>)
-// is shared with the Staff Attendance "Mark" screen's own manual saves
-// (see saveStaffAttendance in index.html), so whichever one gets there
-// first simply wins and the other becomes a no-op.
-app.post('/api/biometric/punches', async (req, res) => {
-  try {
-    if (!biometricConfigured()) {
-      return res.status(501).json({ error: 'Biometric attendance is not set up for this school yet.' });
-    }
-    const key = req.headers['x-biometric-api-key'];
-    if (!key || key !== process.env.BIOMETRIC_API_KEY) {
-      return res.status(401).json({ error: 'Invalid or missing biometric API key.' });
-    }
-    const deviceSerial = String((req.body && req.body.deviceSerial) || 'unknown').slice(0, 100);
-    const punches = Array.isArray(req.body && req.body.punches) ? req.body.punches.slice(0, 2000) : [];
-    let matchedCount = 0;
-    for (const p of punches) {
-      const deviceUserId = p && p.deviceUserId !== undefined && p.deviceUserId !== null ? String(p.deviceUserId).trim() : '';
-      const punchedAt = p && p.timestamp ? new Date(p.timestamp) : null;
-      if (!deviceUserId || !punchedAt || isNaN(punchedAt.getTime())) continue; // skip anything malformed rather than fail the whole batch
-      let staffId = null, staffName = null;
-      const staffRows = await sql`SELECT id, first_name, last_name FROM staff WHERE JSON_UNQUOTE(JSON_EXTRACT(extra, '$.biometricId')) = ${deviceUserId} LIMIT 1`;
-      if (staffRows.length) {
-        staffId = staffRows[0].id;
-        staffName = `${staffRows[0].first_name || ''} ${staffRows[0].last_name || ''}`.trim();
-        matchedCount++;
-      }
-      const punchId = 'biop_' + deviceSerial + '_' + deviceUserId + '_' + punchedAt.toISOString();
-      await sql`
-        INSERT IGNORE INTO biometric_punches (id, device_serial, device_user_id, punched_at, staff_id, staff_name, matched)
-        VALUES (${punchId}, ${deviceSerial}, ${deviceUserId}, ${punchedAt.toISOString()}, ${staffId}, ${staffName}, ${!!staffId})
-      `;
-      if (staffId) {
-        // IST is UTC+5:30 with no DST, so this fixed offset is safe year-round.
-        // Cutoff is 1:00 PM IST — a punch before that is treated as the
-        // morning-session punch, at/after as the afternoon-session punch.
-        // Schools with a different session split can adjust the cutoff hour
-        // (13) below; this only affects auto-marking from biometric punches,
-        // not manual marking in the ERP, which lets staff pick the session
-        // explicitly.
-        const istMs = punchedAt.getTime() + 5.5 * 60 * 60 * 1000;
-        const istDate = new Date(istMs);
-        const dateStr = istDate.toISOString().slice(0, 10);
-        // One-session school: every punch of the day belongs to the single Morning register.
-        const session = (await attendanceIsSingle(dateStr)) ? 'Morning' : (istDate.getUTCHours() < 13 ? 'Morning' : 'Afternoon');
-        const attId = 'statt_' + staffId + '_' + dateStr + '_' + session;
-        await sql`
-          INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status)
-          VALUES (${attId}, ${staffId}, ${dateStr}, ${session}, 'Present')
-        `;
-      }
-    }
-    return res.status(200).json({ ok: true, received: punches.length, matched: matchedCount, unmatched: punches.length - matchedCount });
-  } catch (err) {
-    console.error('biometric punches ingest error:', err);
-    return res.status(500).json({ error: 'Something went wrong on the server.' });
-  }
-});
+// The routes live in addons/biometric.js (an optional add-on: they answer 403 unless the school's plan includes it).
+biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, attendanceIsSingle, crypto, log: console.error });
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET

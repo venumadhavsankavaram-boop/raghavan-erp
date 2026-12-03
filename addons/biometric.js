@@ -1,0 +1,233 @@
+// Biometric Attendance - an OPTIONAL add-on, not part of the standard ERP modules.
+//
+// A school gets it only when the SVM EdTech Admin ticks "Biometric Attendance" under that school's add-ons (the school's own server
+// learns this through the heartbeat; see addonOn() in vendor-reporting.js). Without it every route below answers 403 and the
+// Staff form / Staff Attendance screens show nothing about biometrics.
+//
+// How the data gets here: the school's devices live on the school's own network, so a small "bridge" program on the office PC
+// reads them and PUSHES punches to /api/biometric/punches with a connection key (made by the Admin on the Biometric Sync tab).
+// Punches are always logged. They change Staff Attendance only when the Admin has switched "mark attendance automatically" on,
+// only for days from the chosen start date, and never over a record the office already made by hand.
+export const ADDON = {
+  id: 'biometric',
+  moduleKey: 'biometric',
+  kvKeys: [],
+  scripts: ['91-biometric.js'],
+};
+
+/* ---------- small pure helpers (unit-tested) ---------- */
+export const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const tokens = (s) => normName(s).split(' ').filter(Boolean);
+
+/** 0..1: how well a name on the device matches a staff member's name. Initials count ("LAVANYA D" ~ "Lavanya Devi"). */
+export function nameScore(deviceName, staffName) {
+  const a = tokens(deviceName), b = tokens(staffName);
+  if (!a.length || !b.length) return 0;
+  if (a.join(' ') === b.join(' ')) return 1;
+  let hit = 0;
+  for (const x of a) {
+    if (b.includes(x)) { hit += 1; continue; }
+    if (x.length === 1 && b.some(y => y.startsWith(x))) { hit += 0.6; continue; }
+    if (x.length >= 4 && b.some(y => y.length >= 4 && (y.startsWith(x) || x.startsWith(y)))) { hit += 0.7; continue; }
+  }
+  return Math.min(1, hit / Math.max(a.length, b.length));
+}
+
+/** For each unmapped device user, the best staff matches (score >= 0.5), never a staff member who already has an ID. */
+export function suggest(deviceUsers, staff, limit = 3) {
+  const free = staff.filter(s => !s.biometricId);
+  return deviceUsers.map(u => ({
+    deviceUserId: u.deviceUserId, name: u.name || '',
+    suggestions: free.map(s => ({ id: s.id, name: s.name, score: nameScore(u.name, s.name) })).filter(x => x.score >= 0.5)
+      .sort((p, q) => q.score - p.score).slice(0, limit),
+  }));
+}
+
+/** IST calendar date and hour of a punch (fixed +5:30, no DST). */
+export function istParts(d) {
+  const t = new Date(d.getTime() + 5.5 * 3600 * 1000);
+  return { date: t.toISOString().slice(0, 10), hour: t.getUTCHours() };
+}
+
+/** Should this punch be allowed to change attendance? Not before the start date, not in the future (a wrong device clock). */
+export function punchCountsForAttendance(punchedAt, startDate, now = new Date()) {
+  if (!(punchedAt instanceof Date) || isNaN(punchedAt.getTime())) return false;
+  if (punchedAt.getTime() > now.getTime() + 10 * 60 * 1000) return false;
+  const { date } = istParts(punchedAt);
+  return !!startDate && date >= startDate;
+}
+
+const sha = (crypto, s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const isYmd = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+
+export function installRoutes(app, d) {
+  const { sql, addonOn, checkModuleAccess, attendanceIsSingle, crypto, log } = d;
+  let ready = false;
+  async function ensure() {
+    if (ready) return;
+    await sql`CREATE TABLE IF NOT EXISTS biometric_settings (k VARCHAR(40) PRIMARY KEY, v TEXT)`;
+    await sql`CREATE TABLE IF NOT EXISTS biometric_users (device_serial VARCHAR(100) NOT NULL, device_user_id VARCHAR(100) NOT NULL, name TEXT, seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (device_serial, device_user_id))`;
+    ready = true;
+  }
+  const getSet = async (k) => { const r = await sql`SELECT v FROM biometric_settings WHERE k = ${k}`; return r.length ? r[0].v : null; };
+  const putSet = async (k, v) => { await sql`INSERT INTO biometric_settings (k, v) VALUES (${k}, ${String(v)}) ON DUPLICATE KEY UPDATE v = VALUES(v)`; };
+  const closed = (res) => { res.status(403).json({ error: "This add-on isn't included in your school's plan. Please contact SVM EdTech to add it.", planRestricted: true }); };
+  const fail = (res, e, what) => { (log || console.error)(`biometric ${what} error:`, e); return res.status(500).json({ error: 'Something went wrong on the server.' }); };
+  const adminOnly = (req, res) => { if (!req.authUser || req.authUser.role !== 'Admin') { res.status(403).json({ error: 'Only the Admin can do this.' }); return false; } return true; };
+  const viewer = async (req, res) => { if (!addonOn(ADDON.id)) { closed(res); return false; } await ensure(); return await checkModuleAccess(req, res, ['staff', 'attendance']); };
+  const staffRows = async () => (await sql`SELECT id, first_name, last_name, status, extra FROM staff`).map(r => {
+    let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
+    return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '' };
+  });
+  async function keyOk(headerValue) {
+    const k = String(headerValue || '');
+    if (!k) return false;
+    if (process.env.BIOMETRIC_API_KEY && k === process.env.BIOMETRIC_API_KEY) return true;
+    const h = await getSet('key_hash');
+    return !!h && sha(crypto, k) === h;
+  }
+  async function keyIsSet() { return !!process.env.BIOMETRIC_API_KEY || !!(await getSet('key_hash')); }
+
+  // Mark one staff member Present for the punch's day. Insert-only: a record the office already made is never changed.
+  async function markPresent(staffId, punchedAt) {
+    const { date, hour } = istParts(punchedAt);
+    const session = (await attendanceIsSingle(date)) ? 'Morning' : (hour < 13 ? 'Morning' : 'Afternoon');
+    await sql`INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status) VALUES (${'statt_' + staffId + '_' + date + '_' + session}, ${staffId}, ${date}, ${session}, 'Present')`;
+  }
+
+  // ---- Is the feature on for the app? (the Staff form and Staff Attendance read this once at boot) ----
+  app.get('/api/biometric/status', async (req, res) => {
+    try {
+      if (!addonOn(ADDON.id)) return res.status(200).json({ enabled: false });
+      await ensure();
+      return res.status(200).json({ enabled: true });
+    } catch (e) { return res.status(200).json({ enabled: false }); }
+  });
+
+  // ---- Settings (key set? auto-mark? start date?) ----
+  app.get('/api/biometric/settings', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const last = await sql`SELECT MAX(punched_at) AS m, COUNT(*) AS c FROM biometric_punches`;
+      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin' });
+    } catch (e) { return fail(res, e, 'settings'); }
+  });
+  app.post('/api/biometric/settings', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const b = req.body || {};
+      if (b.autoMark !== undefined) {
+        const start = b.startDate !== undefined ? b.startDate : await getSet('start_date');
+        if (b.autoMark && !isYmd(start)) return res.status(400).json({ error: 'Choose the start date first. Attendance is only marked from that day on.' });
+        await putSet('auto_mark', b.autoMark ? '1' : '0');
+      }
+      if (b.startDate !== undefined) { if (b.startDate && !isYmd(b.startDate)) return res.status(400).json({ error: 'Invalid date.' }); await putSet('start_date', b.startDate || ''); }
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'settings save'); }
+  });
+
+  // ---- The connection key: shown once, only its fingerprint is stored ----
+  app.post('/api/biometric/key', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const key = 'bio_' + crypto.randomBytes(18).toString('hex');
+      await putSet('key_hash', sha(crypto, key));
+      return res.json({ key });
+    } catch (e) { return fail(res, e, 'key'); }
+  });
+
+  // ---- Recent punches ----
+  app.get('/api/biometric/punches', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const limit = Math.min(parseInt(req.query.limit, 10) || 200, 500);
+      const rows = await sql`SELECT * FROM biometric_punches ORDER BY punched_at DESC LIMIT ${limit}`;
+      return res.status(200).json(rows.map(r => ({ id: r.id, deviceSerial: r.device_serial, deviceUserId: r.device_user_id, punchedAt: r.punched_at, staffId: r.staff_id, staffName: r.staff_name, matched: r.matched })));
+    } catch (e) { return fail(res, e, 'punches list'); }
+  });
+
+  // ---- Device users not yet linked to a staff member, with suggested matches ----
+  app.get('/api/biometric/unmapped', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const staff = (await staffRows()).filter(s => s.active || s.biometricId);
+      const mapped = new Set(staff.map(s => s.biometricId).filter(Boolean));
+      const users = await sql`SELECT device_user_id, MAX(name) AS name, MAX(device_serial) AS serial FROM biometric_users GROUP BY device_user_id`;
+      const un = users.filter(u => !mapped.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
+      const out = suggest(un, staff.filter(s => s.active));
+      return res.json({ unmapped: out, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
+    } catch (e) { return fail(res, e, 'unmapped'); }
+  });
+
+  // ---- Link a device user to a staff member (the office clicks "Match") ----
+  app.post('/api/biometric/map', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const deviceUserId = String((req.body && req.body.deviceUserId) || '').trim();
+      const staffId = String((req.body && req.body.staffId) || '').trim();
+      if (!deviceUserId || !staffId) return res.status(400).json({ error: 'Choose the device user and the staff member.' });
+      const all = await staffRows();
+      const st = all.find(s => s.id === staffId);
+      if (!st) return res.status(404).json({ error: 'Staff member not found.' });
+      if (all.some(s => s.id !== staffId && s.biometricId === deviceUserId)) return res.status(409).json({ error: 'That device ID is already linked to another staff member.' });
+      await sql`UPDATE staff SET extra = JSON_SET(COALESCE(extra, JSON_OBJECT()), '$.biometricId', ${deviceUserId}) WHERE id = ${staffId}`;
+      await sql`UPDATE biometric_punches SET staff_id = ${staffId}, staff_name = ${st.name}, matched = true WHERE device_user_id = ${deviceUserId} AND (staff_id IS NULL OR matched = false)`;
+      let marked = 0;
+      if ((await getSet('auto_mark')) === '1') {
+        const start = await getSet('start_date');
+        const ps = await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${staffId}`;
+        for (const p of ps) { const t = new Date(p.punched_at); if (punchCountsForAttendance(t, start)) { await markPresent(staffId, t); marked++; } }
+      }
+      return res.json({ ok: true, marked });
+    } catch (e) { return fail(res, e, 'map'); }
+  });
+
+  // ---- The bridge: users on the device (names), machine-to-machine with the connection key ----
+  app.post('/api/biometric/users', async (req, res) => {
+    try {
+      if (!addonOn(ADDON.id)) return closed(res);
+      await ensure();
+      if (!(await keyOk(req.headers['x-biometric-api-key']))) return res.status(401).json({ error: 'Invalid or missing biometric API key.' });
+      const serial = String((req.body && req.body.deviceSerial) || 'unknown').slice(0, 100);
+      const users = Array.isArray(req.body && req.body.users) ? req.body.users.slice(0, 5000) : [];
+      let n = 0;
+      for (const u of users) {
+        const id = u && u.deviceUserId !== undefined && u.deviceUserId !== null ? String(u.deviceUserId).trim().slice(0, 100) : '';
+        if (!id) continue;
+        await sql`INSERT INTO biometric_users (device_serial, device_user_id, name, seen_at) VALUES (${serial}, ${id}, ${String(u.name || '').slice(0, 200)}, NOW()) ON DUPLICATE KEY UPDATE name = VALUES(name), seen_at = NOW()`;
+        n++;
+      }
+      return res.json({ ok: true, received: n });
+    } catch (e) { return fail(res, e, 'users ingest'); }
+  });
+
+  // ---- The bridge: punches ----
+  app.post('/api/biometric/punches', async (req, res) => {
+    try {
+      if (!addonOn(ADDON.id)) return closed(res);
+      await ensure();
+      if (!(await keyOk(req.headers['x-biometric-api-key']))) return res.status(401).json({ error: 'Invalid or missing biometric API key.' });
+      const deviceSerial = String((req.body && req.body.deviceSerial) || 'unknown').slice(0, 100);
+      const punches = Array.isArray(req.body && req.body.punches) ? req.body.punches.slice(0, 2000) : [];
+      const auto = (await getSet('auto_mark')) === '1';
+      const start = await getSet('start_date');
+      const staff = await staffRows();
+      const byDev = new Map(staff.filter(s => s.biometricId).map(s => [s.biometricId, s]));
+      let matchedCount = 0, marked = 0, skipped = 0;
+      for (const p of punches) {
+        const deviceUserId = p && p.deviceUserId !== undefined && p.deviceUserId !== null ? String(p.deviceUserId).trim() : '';
+        const punchedAt = p && p.timestamp ? new Date(p.timestamp) : null;
+        if (!deviceUserId || !punchedAt || isNaN(punchedAt.getTime())) { skipped++; continue; }
+        const st = byDev.get(deviceUserId) || null;
+        if (st) matchedCount++;
+        const punchId = 'biop_' + deviceSerial + '_' + deviceUserId + '_' + punchedAt.toISOString();
+        await sql`INSERT IGNORE INTO biometric_punches (id, device_serial, device_user_id, punched_at, staff_id, staff_name, matched) VALUES (${punchId}, ${deviceSerial}, ${deviceUserId}, ${punchedAt.toISOString()}, ${st ? st.id : null}, ${st ? st.name : null}, ${!!st})`;
+        if (st && auto && punchCountsForAttendance(punchedAt, start)) { await markPresent(st.id, punchedAt); marked++; }
+      }
+      return res.status(200).json({ ok: true, received: punches.length, matched: matchedCount, unmatched: punches.length - matchedCount - skipped, skipped, marked });
+    } catch (e) { return fail(res, e, 'ingest'); }
+  });
+}
