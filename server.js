@@ -10742,7 +10742,7 @@ function sendGzipped(req, res, key, version, contentType, getBuffer, immutable){
   return res.end(hit.raw);
 }
 function sendIndexHtml(res, req){
-  if (req) return sendGzipped(req, res, 'index.html', APP_BUILD, 'html', () => Buffer.from(renderIndexHtml(), 'utf8'));
+  if (req) return sendGzipped(req, res, 'index.html', APP_BUILD + '|' + ADDONS.filter(ad => !addonOn(ad.id)).map(ad => ad.id).join(','), 'html', () => Buffer.from(renderIndexHtml(), 'utf8'));
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.type('html').send(renderIndexHtml());
 }
