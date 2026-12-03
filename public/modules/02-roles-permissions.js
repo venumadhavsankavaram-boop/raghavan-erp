@@ -455,6 +455,12 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   // `restricted: false` (the default) means every module is available,
   // exactly as before this existed.
   let moduleAccess = { restricted: false, enabledKeys: [] };
+  /* Optional add-ons (Scouts & Guides) are not part of any plan's modules: a school has one only when the SVM EdTech Admin ticked it.
+     Until the school's plan is known the server says "not confirmed" and everything stays open, like before add-ons existed. */
+  function isAddonOn(key){
+    const a = moduleAccess && moduleAccess.addons;
+    return !a || !a.confirmed || (Array.isArray(a.list) && a.list.indexOf(key) >= 0);
+  }
   function isModuleEnabledByPlan(key){
     return !moduleAccess.restricted || moduleAccess.enabledKeys.includes(key);
   }
@@ -964,7 +970,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     document.getElementById('navTransport').style.display = (allowed.includes('transport') && isModuleEnabledByPlan('transport')) ? 'flex' : 'none';
     document.getElementById('navLibrary').style.display = (allowed.includes('library') && isModuleEnabledByPlan('library')) ? 'flex' : 'none';
     document.getElementById('navHostel').style.display = allowed.includes('hostel') ? 'flex' : 'none';
-    { const b = document.getElementById('navScouts'); if(b) b.style.display = allowed.includes('scouts') ? 'flex' : 'none'; }
+    { const b = document.getElementById('navScouts'); if(b) b.style.display = 'none'; if(allowed.includes('scouts') && isAddonOn('scouts') && window.sgRefreshNav) window.sgRefreshNav(); }  /* shown only to Admin and to teachers who lead a unit, and only when the school has the add-on switched on */
     document.getElementById('navAccounting').style.display = allowed.includes('accounting') ? 'flex' : 'none';
     document.getElementById('navAnnouncements').style.display = allowed.includes('announcements') ? 'flex' : 'none';
     document.getElementById('navInbox').style.display = allowed.includes('inbox') ? 'flex' : 'none';

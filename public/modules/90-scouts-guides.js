@@ -16,6 +16,11 @@
   const KINDS = ['Scouts', 'Guides', 'Cubs', 'Bulbuls', 'Rovers', 'Rangers'];
   const DEFAULT_LEVELS = ['Pravesh (Entry)', 'Pratham Sopan', 'Dwitiya Sopan', 'Tritiya Sopan', 'Rajya Puraskar', 'Rashtrapati Award'];
   const MGR_ROLES = ['Admin', 'Principal'];
+  const POSTS = ['Cub Master', 'Flock Leader (Bulbuls)', 'Scout Master', 'Guide Captain', 'Rover Scout Leader', 'Ranger Leader', 'Assistant leader', 'Other'];
+  const TRAININGS = ['Not yet trained', 'Preliminary course', 'Basic course', 'Advanced course', 'Wood Badge'];
+  const ACT_TYPES = ['Meeting', 'Camp', 'Rally', 'Hike', 'Service', 'Training', 'Competition', 'Other'];
+  const ACT_LEVELS = ['School', 'Cluster', 'District', 'State', 'National', 'International'];
+  const STAGES = ['Test passed', 'Certificate issued'];
   let D = null, loaded = false, tab = 'units', selUnit = '', busy = false;
   const st = { q: '', cls: '', sec: '', actUnit: '', repUnit: '', sel: new Set() };
 
@@ -31,12 +36,17 @@
   const toast = m => { if(typeof showToast === 'function') showToast(m); };
 
   /* ---------- pure logic (also used by the tests) ---------- */
-  function newData(){ return { units: [], activities: [], awards: [], levels: DEFAULT_LEVELS.slice() }; }
+  function newData(){ return { enabled: false, units: [], activities: [], awards: [], ids: {}, levels: DEFAULT_LEVELS.slice(), leaders: [], registrations: [], idRequests: [] }; }
   function normalise(d){
     d = (d && typeof d === 'object') ? d : {};
+    const units = Array.isArray(d.units) ? d.units : [];
     return {
-      units: Array.isArray(d.units) ? d.units : [], activities: Array.isArray(d.activities) ? d.activities : [],
+      /* Not every school has Scouts & Guides. Off for a new school; a school that already has units keeps it on until the Admin switches it off. */
+      enabled: typeof d.enabled === 'boolean' ? d.enabled : units.length > 0,
+      units: units, activities: Array.isArray(d.activities) ? d.activities : [],
       awards: Array.isArray(d.awards) ? d.awards : [],
+      ids: (d.ids && typeof d.ids === 'object' && !Array.isArray(d.ids)) ? d.ids : {},
+      leaders: Array.isArray(d.leaders) ? d.leaders : [], registrations: Array.isArray(d.registrations) ? d.registrations : [], idRequests: Array.isArray(d.idRequests) ? d.idRequests : [],
       levels: (Array.isArray(d.levels) && d.levels.length) ? d.levels.filter(x => String(x || '').trim()) : DEFAULT_LEVELS.slice()
     };
   }
@@ -49,15 +59,18 @@
     if(!unit) return false;
     if(isManager(role, perms)) return true;
     if(['Teacher', 'Staff'].indexOf(role) < 0) return false;
-    return !!myStaffId && unit.leaderStaffId === myStaffId;
+    return !!myStaffId && (unit.leaderStaffId === myStaffId || (Array.isArray(unit.assistStaffIds) && unit.assistStaffIds.indexOf(myStaffId) >= 0));
   }
-  function unitActivities(data, unitId){ return data.activities.filter(a => a.unitId === unitId).sort((a, b) => String(b.date).localeCompare(String(a.date))); }
+  /* Entries made by anyone other than the Admin wait for the Admin's approval. Older entries have no status and count as approved. */
+  const statusOf = x => (x && x.status) || 'approved';
+  const isApproved = x => statusOf(x) === 'approved';
+  function unitActivities(data, unitId, all){ return data.activities.filter(a => a.unitId === unitId && (all || isApproved(a))).sort((a, b) => String(b.date).localeCompare(String(a.date))); }
   function attendanceOf(data, unitId, studentId){
     const acts = unitActivities(data, unitId);
     const total = acts.length, present = acts.filter(a => (a.present || []).indexOf(studentId) >= 0).length;
     return { present: present, total: total, pct: total ? Math.round(present / total * 100) : 0 };
   }
-  function awardsOf(data, studentId){ return data.awards.filter(a => a.studentId === studentId).sort((a, b) => String(a.date).localeCompare(String(b.date))); }
+  function awardsOf(data, studentId){ return data.awards.filter(a => a.studentId === studentId && isApproved(a)).sort((a, b) => String(a.date).localeCompare(String(b.date))); }
   /* One student can be in only one unit at a time: adding to a unit removes them from any other. */
   function addMembers(data, unitId, ids){
     const set = new Set(ids);
@@ -70,12 +83,20 @@
     const u = data.units.find(x => x.id === unitId); if(u) u.members = (u.members || []).filter(m => m !== studentId);
   }
   function unitOfStudent(data, studentId){ return data.units.find(u => (u.members || []).indexOf(studentId) >= 0) || null; }
-  window.SG = { isManager, newData, normalise, canEditUnit, unitActivities, attendanceOf, awardsOf, addMembers, removeMember, unitOfStudent, DEFAULT_LEVELS, KINDS };
+    const bsgIdOf = (data, studentId) => String((data.ids || {})[studentId] || '').trim();
+  window.SG = { statusOf, isApproved, isOn: data => !!(data && data.enabled), bsgIdOf, isManager, newData, normalise, canEditUnit, unitActivities, attendanceOf, awardsOf, addMembers, removeMember, unitOfStudent, DEFAULT_LEVELS, KINDS };
 
   /* ---------- who am I ---------- */
   const role = () => (typeof currentUser !== 'undefined' && currentUser) ? currentUser.role : '';
   const myPerms = () => { try{ const ov = (typeof findRoleOverride === 'function') ? findRoleOverride(role()) : null; return (ov && ov.permissions && ov.permissions.scouts) || null; }catch(e){ return null; } };
   const isMgr = () => isManager(role(), myPerms());
+  const isAdmin = () => role() === 'Admin';
+  const newStatus = () => isAdmin() ? 'approved' : 'pending';
+  const me = () => (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+  const stampNew = () => ({ status: newStatus(), by: me().id || '', byName: me().name || '', at: new Date().toISOString() });
+  const statTag = x => { const t = statusOf(x); return t === 'approved' ? '' : `<span class="sg-tag" style="${t === 'pending' ? '' : 'background:rgba(200,50,50,.15);color:#8a1f1f'}">${t === 'pending' ? 'Waiting for approval' : 'Rejected'}</span>${t === 'rejected' && x.reason ? `<br><small style="color:var(--ink-soft)">${esc(x.reason)}</small>` : ''}`; };
+  const pendingCount = () => D ? (D.activities.filter(x => statusOf(x) === 'pending').length + D.awards.filter(x => statusOf(x) === 'pending').length + (D.idRequests || []).filter(x => statusOf(x) === 'pending').length) : 0;
+  const academicYear = () => { const d = new Date(), y = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String(y + 1).slice(2); };
   const canDeleteUnit = () => MGR_ROLES.indexOf(role()) >= 0 || !!(myPerms() || {}).delete;
   const myStaff = () => { try{ return staffs().find(s => s.linkedUserId === currentUser.id) || null; }catch(e){ return null; } };
   const myUnits = () => D.units.filter(u => canEditUnit(role(), (myStaff() || {}).id, u, myPerms()));
@@ -141,8 +162,10 @@
       v.innerHTML = `<div class="topbar"><div><h1>Scouts &amp; Guides</h1><p>Units, members, meetings and activities, badges and certificates.</p></div></div>
       <div class="mf-tabs" id="sgTabs">
         <button type="button" class="mf-tab" data-t="units">⚜️ Units &amp; Members</button>
-        <button type="button" class="mf-tab" data-t="activities">📅 Activities</button>
-        <button type="button" class="mf-tab" data-t="badges">🏅 Badges</button>
+        <button type="button" class="mf-tab" data-t="activities">📅 Activities &amp; Camps</button>
+        <button type="button" class="mf-tab" data-t="badges">🏅 Badge Tests</button>
+        <button type="button" class="mf-tab" data-t="leaders">🧭 Leaders &amp; Registration</button>
+        <button type="button" class="mf-tab" data-t="approvals" id="sgApprTab">✅ Approvals</button>
         <button type="button" class="mf-tab" data-t="reports">📄 Reports &amp; Certificates</button>
       </div><div id="sgBody" class="sg-wrap"></div>`;
       v.querySelectorAll('#sgTabs .mf-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-t'); render(); }));
@@ -155,18 +178,23 @@
     const body = $('sgBody'); if(!body || !D) return;
     document.querySelectorAll('#sgTabs .mf-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-t') === tab));
     if(!isMgr() && !myUnits().length && tab !== 'units') tab = 'units';
-    body.innerHTML = tab === 'units' ? unitsHtml() : tab === 'activities' ? activitiesHtml() : tab === 'badges' ? badgesHtml() : reportsHtml();
+    if(!D.enabled){ body.innerHTML = offHtml(); return; }
+    const ap = $('sgApprTab'); if(ap){ const n = isAdmin() ? pendingCount() : 0; ap.innerHTML = '✅ ' + (isAdmin() ? 'Approvals' : 'My entries') + (n ? ' (' + n + ')' : ''); }
+    body.innerHTML = tab === 'units' ? unitsHtml() : tab === 'activities' ? activitiesHtml() : tab === 'badges' ? badgesHtml() : tab === 'leaders' ? leadersHtml() : tab === 'approvals' ? approvalsHtml() : reportsHtml();
   }
   const kpi = (l, v, n) => (typeof sfKpi === 'function') ? sfKpi(l, v, 'plain', n) : `<div class="sg-card"><b>${v}</b> ${l}</div>`;
   const btn = (kind, label, fn) => (typeof sfBtn === 'function') ? sfBtn(kind, '', label, fn) : `<button type="button" class="btn btn-primary" onclick="${fn}">${label}</button>`;
   const leaderName = u => { const s = staffs().find(x => x.id === u.leaderStaffId); return s ? ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || '' : ''; };
+  const idReqOf = sid => (D.idRequests || []).find(r => r.studentId === sid && statusOf(r) === 'pending') || null;
+  const canDelItem = x => isAdmin() || (statusOf(x) !== 'approved' && (!x.by || x.by === me().id));
   const visibleUnits = () => isMgr() ? D.units : myUnits();
   const unitOpts = (list, sel) => list.map(u => `<option value="${esc(u.id)}" ${u.id === sel ? 'selected' : ''}>${esc(u.name)}</option>`).join('');
 
   function unitsHtml(){
     const list = visibleUnits();
     const total = new Set(D.units.reduce((a, u) => a.concat(u.members || []), [])).size;
-    let h = `<section class="sf-kpis">${kpi('Units', D.units.length, 'Scouts, Guides and more')}${kpi('Members', total, 'students enrolled')}${kpi('Activities', D.activities.length, 'meetings and events logged')}${kpi('Badges awarded', D.awards.length, 'all units')}</section>`;
+    let h = '';
+    h += `<section class="sf-kpis">${kpi('Units', D.units.length, 'Scouts, Guides and more')}${kpi('Members', total, 'students enrolled')}${kpi('Activities', D.activities.length, 'meetings and events logged')}${kpi('Badges awarded', D.awards.length, 'all units')}</section>`;
     if(isMgr()){
       const staffOpts = '<option value="">— choose a teacher —</option>' + staffs().filter(live).map(s => `<option value="${esc(s.id)}">${esc(((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || s.id)}</option>`).join('');
       h += `<div class="sg-card"><h3>Create a unit</h3><p class="sg-sub">For example a Scouts unit for boys and a Guides unit for girls. The leader is usually a teacher; only the leader (and Admin / Principal) can change that unit.</p>
@@ -177,13 +205,15 @@
     }
     if(!list.length){
       h += `<div class="sg-empty">${isMgr() ? 'No units yet. Create the first unit above.' : 'You are not the leader of any unit yet. Ask the Admin to assign you as a unit leader.'}</div>`;
-      return h;
+      return h + offCard();
     }
     h += `<div class="sg-card"><h3>Units</h3><p class="sg-sub">Click a unit to manage its members.</p><div class="sg-units">${list.map(u => `<div class="sg-unit ${u.id === selUnit ? 'on' : ''}" onclick="sgPick('${esc(u.id)}')"><span class="sg-pill">${esc(u.kind)}</span><b>${esc(u.name)}</b><small>Leader: ${esc(leaderName(u) || 'not assigned')}</small><small>${(u.members || []).length} member${(u.members || []).length === 1 ? '' : 's'}</small></div>`).join('')}</div></div>`;
     const u = list.find(x => x.id === selUnit);
     if(u) h += memberPanel(u);
-    return h;
+    return h + offCard();
   }
+  const offCard = () => role() === 'Admin' ? `<div class="sg-card"><h3>Switch off Scouts &amp; Guides</h3><p class="sg-sub">Only for a school that does not run Scouts &amp; Guides. It hides the menu item and the website card. Saved units and records are kept.</p><div class="sg-actions">${btn('soft', 'Switch off', "sgConfirmOff()")}</div></div>` : '';
+  window.sgConfirmOff = () => { if(window.confirm('Switch off Scouts & Guides for this school? Saved records are kept.')) window.sgSetEnabled(false); };
   function memberPanel(u){
     const members = (u.members || []).map(id => stList().find(s => s.id === id) || { id: id, firstName: '(removed student)' });
     members.sort((a, b) => stName(a).localeCompare(stName(b)));
@@ -195,11 +225,14 @@
       const staffOpts = '<option value="">— not assigned —</option>' + staffs().map(s => `<option value="${esc(s.id)}" ${s.id === u.leaderStaffId ? 'selected' : ''}>${esc(((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || s.id)}</option>`).join('');
       h += `<div class="sg-row"><div class="f-field"><label>Unit name</label><input class="input" value="${esc(u.name)}" onchange="sgRenameUnit('${esc(u.id)}',this.value)"></div>
         <div class="f-field"><label>Leader</label><select class="input" onchange="sgSetLeader('${esc(u.id)}',this.value)">${staffOpts}</select></div>
+        <div class="f-field"><label>BSG registration no. (unit)</label><input class="input" value="${esc(u.regNo || '')}" placeholder="Number given by Bharat Scouts &amp; Guides" onchange="sgSetUnitField('${esc(u.id)}','regNo',this.value)"></div>
+        <div class="f-field"><label>District association</label><input class="input" value="${esc(u.assoc || '')}" placeholder="e.g. District Association name" onchange="sgSetUnitField('${esc(u.id)}','assoc',this.value)"></div>
+        <div class="f-field"><label>Registered in (year)</label><input class="input" value="${esc(u.regYear || '')}" placeholder="e.g. 2019" onchange="sgSetUnitField('${esc(u.id)}','regYear',this.value)"></div>
         <div>${canDeleteUnit() ? btn('soft', 'Delete unit', "sgDeleteUnit('" + esc(u.id) + "')") : ''}</div></div>`;
     }
-    h += members.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Name</th><th>Class</th><th>Attendance</th><th>Badges</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${members.map(s => {
+    h += members.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Name</th><th>Class</th><th>BSG ID</th><th>Attendance</th><th>Badges</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${members.map(s => {
       const a = attendanceOf(D, u.id, s.id), aw = awardsOf(D, s.id);
-      return `<tr><td>${esc(stName(s))}</td><td>${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}</td><td>${a.total ? a.present + ' / ' + a.total + ' (' + a.pct + '%)' : '—'}</td><td>${aw.length ? aw.map(x => `<span class="sg-tag">${esc(x.level)}</span>`).join('') : '—'}</td>${ed ? `<td><button type="button" class="btn btn-ghost" onclick="sgRemoveMember('${esc(u.id)}','${esc(s.id)}')">Remove</button></td>` : ''}</tr>`;
+      return `<tr><td>${esc(stName(s))}</td><td>${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}</td><td>${ed ? `<input class="input" style="min-width:130px" value="${esc(idReqOf(s.id) ? idReqOf(s.id).value : bsgIdOf(D, s.id))}" placeholder="BSG ID" onchange="sgSetBsgId('${esc(s.id)}',this.value)">${idReqOf(s.id) ? '<br><small style="color:#7a5a10">Waiting for Admin approval</small>' : ''}` : (esc(bsgIdOf(D, s.id)) || '—')}</td><td>${a.total ? a.present + ' / ' + a.total + ' (' + a.pct + '%)' : '—'}</td><td>${aw.length ? aw.map(x => `<span class="sg-tag">${esc(x.level)}</span>`).join('') : '—'}</td>${ed ? `<td><button type="button" class="btn btn-ghost" onclick="sgRemoveMember('${esc(u.id)}','${esc(s.id)}')">Remove</button></td>` : ''}</tr>`;
     }).join('')}</tbody></table></div>` : '<div class="sg-empty">No members yet.</div>';
     if(ed){
       h += `<h3 style="margin-top:18px;">Add students</h3><p class="sg-sub">A student can be in one unit only. Adding a student here moves them out of any other unit.</p>
@@ -233,12 +266,15 @@
     if(!list.length) return '<div class="sg-empty">No units to show.</div>';
     if(!st.actUnit || !list.some(u => u.id === st.actUnit)) st.actUnit = list[0].id;
     const u = list.find(x => x.id === st.actUnit), ed = canEdit(u);
-    const acts = unitActivities(D, u.id);
+    const acts = unitActivities(D, u.id, true);
     let h = `<div class="sg-card"><div class="sg-row"><div class="f-field"><label>Unit</label><select class="input" onchange="sgSetFilter('actUnit',this.value)">${unitOpts(list, u.id)}</select></div></div>`;
     if(ed){
       const members = (u.members || []).map(id => stList().find(s => s.id === id)).filter(Boolean).sort((a, b) => stName(a).localeCompare(stName(b)));
-      h += `<h3>Log a meeting or activity</h3><div class="sg-row"><div class="f-field"><label>Date</label><input type="date" class="input" id="sgActDate" value="${today()}"></div>
-        <div class="f-field" style="flex:2 1 220px"><label>Title</label><input class="input" id="sgActTitle" placeholder="e.g. Weekly parade, Cleanliness drive, Camp"></div>
+      h += `<h3>Log a meeting, camp or event</h3>${isAdmin() ? '' : '<p class="sg-sub">What you save here is sent to the Admin. It counts (attendance, website, certificates) only after the Admin approves it.</p>'}<div class="sg-row"><div class="f-field"><label>Type</label><select class="input" id="sgActType">${ACT_TYPES.map(x => `<option>${x}</option>`).join('')}</select></div>
+        <div class="f-field"><label>Level</label><select class="input" id="sgActLevel">${ACT_LEVELS.map(x => `<option>${x}</option>`).join('')}</select></div>
+        <div class="f-field"><label>From date</label><input type="date" class="input" id="sgActDate" value="${today()}"></div>
+        <div class="f-field"><label>Until (camps)</label><input type="date" class="input" id="sgActTo"></div></div>
+        <div class="sg-row"><div class="f-field" style="flex:2 1 220px"><label>Title</label><input class="input" id="sgActTitle" placeholder="e.g. Weekly parade, Cleanliness drive, District camp"></div>
         <div class="f-field"><label>Place</label><input class="input" id="sgActPlace" placeholder="Optional"></div></div>
         <div class="f-field full"><label>Notes (optional)</label><textarea class="input" id="sgActNotes" rows="2"></textarea></div>
         <p class="sg-sub" style="margin-top:10px;">Tick who attended${members.length ? ' (everyone is ticked to start with)' : ''}.</p>
@@ -246,7 +282,7 @@
         <div class="sg-actions">${btn('primary', 'Save activity', 'sgSaveActivity()')}</div>`;
     }
     h += '</div>';
-    h += `<div class="sg-card"><h3>Activities of ${esc(u.name)}</h3>${acts.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Date</th><th>Title</th><th>Place</th><th>Present</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${acts.map(a => `<tr><td>${esc(fmtDate(a.date))}</td><td>${esc(a.title)}${a.notes ? `<br><small style="color:var(--ink-soft)">${esc(a.notes)}</small>` : ''}</td><td>${esc(a.place || '')}</td><td>${(a.present || []).length} / ${(u.members || []).length}</td>${ed ? `<td><button type="button" class="btn btn-ghost" onclick="sgDeleteActivity('${esc(a.id)}')">Delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="sg-empty">No activities logged yet.</div>'}</div>`;
+    h += `<div class="sg-card"><h3>Activities of ${esc(u.name)}</h3>${acts.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Date</th><th>Title</th><th>Place</th><th>Present</th><th>Status</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${acts.map(a => `<tr><td>${esc(fmtDate(a.date))}${a.toDate ? ' to ' + esc(fmtDate(a.toDate)) : ''}</td><td>${esc(a.title)}${a.type && a.type !== 'Meeting' ? ' <span class="sg-tag">' + esc(a.type) + (a.level && a.level !== 'School' ? ' · ' + esc(a.level) : '') + '</span>' : ''}${a.notes ? `<br><small style="color:var(--ink-soft)">${esc(a.notes)}</small>` : ''}</td><td>${esc(a.place || '')}</td><td>${(a.present || []).length} / ${(u.members || []).length}</td><td>${statTag(a) || '<small style="color:var(--ink-soft)">Approved</small>'}</td>${ed ? `<td>${canDelItem(a) ? `<button type="button" class="btn btn-ghost" onclick="sgDeleteActivity('${esc(a.id)}')">Delete</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="sg-empty">No activities logged yet.</div>'}</div>`;
     return h;
   }
 
@@ -258,12 +294,15 @@
     const members = (u.members || []).map(id => stList().find(s => s.id === id)).filter(Boolean).sort((a, b) => stName(a).localeCompare(stName(b)));
     let h = `<div class="sg-card"><div class="sg-row"><div class="f-field"><label>Unit</label><select class="input" onchange="sgSetFilter('repUnit',this.value)">${unitOpts(list, u.id)}</select></div></div>`;
     if(ed){
-      h += `<h3>Award a badge or level</h3><div class="sg-row"><div class="f-field"><label>Student</label><select class="input" id="sgAwStu">${members.map(s => `<option value="${esc(s.id)}">${esc(stName(s))}</option>`).join('')}</select></div>
+      h += `<h3>Record a badge test</h3>${isAdmin() ? '' : '<p class="sg-sub">Saved as "waiting for approval" until the Admin approves it. Only then does it show on the student\'s record and certificate.</p>'}<div class="sg-row"><div class="f-field"><label>Student</label><select class="input" id="sgAwStu">${members.map(s => `<option value="${esc(s.id)}">${esc(stName(s))}</option>`).join('')}</select></div>
         <div class="f-field"><label>Badge / level</label><select class="input" id="sgAwLevel">${D.levels.map(l => `<option>${esc(l)}</option>`).join('')}<option value="__other">Other (type below)…</option></select></div>
         <div class="f-field"><label>If other</label><input class="input" id="sgAwOther" placeholder="Badge name"></div>
-        <div class="f-field"><label>Date</label><input type="date" class="input" id="sgAwDate" value="${today()}"></div>
+        <div class="f-field"><label>Test date</label><input type="date" class="input" id="sgAwDate" value="${today()}"></div>
+        <div class="f-field"><label>Tested / passed by</label><input class="input" id="sgAwBy" placeholder="Examiner or leader name"></div>
+        <div class="f-field"><label>Stage</label><select class="input" id="sgAwStage">${STAGES.map(x => `<option>${x}</option>`).join('')}</select></div>
+        <div class="f-field"><label>Certificate no. (if any)</label><input class="input" id="sgAwCert"></div>
         <div class="f-field"><label>Note (optional)</label><input class="input" id="sgAwNote"></div>
-        <div>${btn('primary', 'Award', 'sgAward()')}</div></div>`;
+        <div>${btn('primary', 'Save', 'sgAward()')}</div></div>`;
     }
     h += '</div>';
     if(isMgr()){
@@ -271,8 +310,65 @@
         <textarea class="input" id="sgLevels" rows="6">${esc(D.levels.join('\n'))}</textarea><div class="sg-actions">${btn('soft', 'Save list', 'sgSaveLevels()')}</div></div>`;
     }
     const rows = D.awards.filter(a => (u.members || []).indexOf(a.studentId) >= 0).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    h += `<div class="sg-card"><h3>Awarded in ${esc(u.name)}</h3>${rows.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Date</th><th>Student</th><th>Badge / level</th><th>Note</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${rows.map(a => `<tr><td>${esc(fmtDate(a.date))}</td><td>${esc(stName(stList().find(s => s.id === a.studentId)))}</td><td><span class="sg-tag">${esc(a.level)}</span></td><td>${esc(a.note || '')}</td>${ed ? `<td><button type="button" class="btn btn-ghost" onclick="sgDeleteAward('${esc(a.id)}')">Delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="sg-empty">No badges awarded yet.</div>'}</div>`;
+    h += `<div class="sg-card"><h3>Awarded in ${esc(u.name)}</h3>${rows.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Date</th><th>Student</th><th>Badge / level</th><th>Tested by</th><th>Certificate</th><th>Status</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${rows.map(a => `<tr><td>${esc(fmtDate(a.date))}</td><td>${esc(stName(stList().find(s => s.id === a.studentId)))}</td><td><span class="sg-tag">${esc(a.level)}</span>${a.stage && a.stage !== STAGES[0] ? '<br><small>' + esc(a.stage) + '</small>' : ''}${a.note ? '<br><small style="color:var(--ink-soft)">' + esc(a.note) + '</small>' : ''}</td><td>${esc(a.testedBy || '')}</td><td>${esc(a.certNo || '')}</td><td>${statTag(a) || '<small style="color:var(--ink-soft)">Approved</small>'}</td>${ed ? `<td>${canDelItem(a) ? `<button type="button" class="btn btn-ghost" onclick="sgDeleteAward('${esc(a.id)}')">Delete</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="sg-empty">No badges awarded yet.</div>'}</div>`;
     return h;
+  }
+
+  function leadersHtml(){
+    const adm = isAdmin();
+    const mine = (myStaff() || {}).id;
+    const lead = adm ? D.leaders : D.leaders.filter(l => l.staffId === mine);
+    const staffName = id => { const s = staffs().find(x => x.id === id); return s ? (((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || id) : '(removed)'; };
+    const unitName = id => (D.units.find(u => u.id === id) || {}).name || '—';
+    const today0 = today();
+    let h = '';
+    if(adm){
+      const so = '<option value="">— choose a teacher —</option>' + staffs().filter(live).map(s => `<option value="${esc(s.id)}">${esc(((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || s.id)}</option>`).join('');
+      h += `<div class="sg-card"><h3>Add a leader</h3><p class="sg-sub">The Cub Master, Scout Master, Guide Captain or any teacher who helps. A teacher added here (or set as the unit's leader) gets the Scouts &amp; Guides tab in their own login, only for their unit. Other teachers never see it.</p>
+        <div class="sg-row"><div class="f-field"><label>Teacher</label><select class="input" id="sgLdStaff">${so}</select></div>
+        <div class="f-field"><label>Unit</label><select class="input" id="sgLdUnit"><option value="">— choose —</option>${unitOpts(D.units, '')}</select></div>
+        <div class="f-field"><label>Post</label><select class="input" id="sgLdPost">${POSTS.map(x => `<option>${x}</option>`).join('')}</select></div>
+        <div class="f-field"><label>BSG leader no.</label><input class="input" id="sgLdNo" placeholder="Number given by BSG"></div></div>
+        <div class="sg-row"><div class="f-field"><label>Training</label><select class="input" id="sgLdTr">${TRAININGS.map(x => `<option>${x}</option>`).join('')}</select></div>
+        <div class="f-field"><label>Trained on</label><input type="date" class="input" id="sgLdTrOn"></div>
+        <div class="f-field"><label>Valid till</label><input type="date" class="input" id="sgLdValid"></div>
+        <div>${btn('primary', 'Add leader', 'sgAddLeader()')}</div></div></div>`;
+    }
+    h += `<div class="sg-card"><h3>${adm ? 'Leaders' : 'My leader record'}</h3>${lead.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Name</th><th>Unit</th><th>Post</th><th>BSG no.</th><th>Training</th><th>Valid till</th>${adm ? '<th></th>' : ''}</tr></thead><tbody>${lead.map(l => `<tr><td>${esc(staffName(l.staffId))}</td><td>${esc(unitName(l.unitId))}</td><td>${esc(l.post || '')}</td><td>${esc(l.bsgNo || '—')}</td><td>${esc(l.training || '—')}${l.trainedOn ? '<br><small>' + esc(fmtDate(l.trainedOn)) + '</small>' : ''}</td><td>${l.validTill ? esc(fmtDate(l.validTill)) + (l.validTill < today0 ? ' <span class="sg-tag" style="background:rgba(200,50,50,.15);color:#8a1f1f">Expired</span>' : '') : '—'}</td>${adm ? `<td><button type="button" class="btn btn-ghost" onclick="sgDeleteLeader('${esc(l.id)}')">Remove</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : `<div class="sg-empty">${adm ? 'No leaders added yet.' : 'The Admin has not added your leader details yet.'}</div>`}</div>`;
+    // yearly registration / renewal
+    const yr = academicYear();
+    const vu = visibleUnits();
+    h += `<div class="sg-card"><h3>Yearly registration &amp; fees</h3><p class="sg-sub">Each unit is registered (and renewed every year) with the district association, with a fee and a receipt. Current year: <b>${esc(yr)}</b>.</p>`;
+    if(adm){
+      h += `<div class="sg-row"><div class="f-field"><label>Unit</label><select class="input" id="sgRgUnit"><option value="">— choose —</option>${unitOpts(D.units, '')}</select></div>
+        <div class="f-field"><label>Year</label><input class="input" id="sgRgYear" value="${esc(yr)}"></div>
+        <div class="f-field"><label>Fee paid (₹)</label><input type="number" min="0" class="input" id="sgRgAmt"></div>
+        <div class="f-field"><label>Paid on</label><input type="date" class="input" id="sgRgOn" value="${today0}"></div>
+        <div class="f-field"><label>Receipt no.</label><input class="input" id="sgRgRcpt"></div>
+        <div class="f-field"><label>Note</label><input class="input" id="sgRgNote" placeholder="Optional"></div>
+        <div>${btn('primary', 'Save registration', 'sgAddReg()')}</div></div>`;
+    }
+    h += vu.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Unit</th><th>BSG reg. no.</th><th>${esc(yr)}</th><th>Last paid</th>${adm ? '<th></th>' : ''}</tr></thead><tbody>${vu.map(u => {
+      const regs = D.registrations.filter(r => r.unitId === u.id).sort((a, b) => String(b.year).localeCompare(String(a.year)) || String(b.paidOn).localeCompare(String(a.paidOn)));
+      const cur = regs.find(r => r.year === yr), last = regs[0];
+      return `<tr><td>${esc(u.name)}</td><td>${esc(u.regNo || '—')}</td><td>${cur ? '<span class="sg-tag">Paid ₹' + esc(cur.amount || 0) + '</span>' : '<span class="sg-tag" style="background:rgba(200,50,50,.15);color:#8a1f1f">Due</span>'}</td><td>${last ? esc(last.year) + ' · ' + esc(fmtDate(last.paidOn)) + (last.receiptNo ? ' · ' + esc(last.receiptNo) : '') : '—'}</td>${adm ? `<td>${last ? `<button type="button" class="btn btn-ghost" onclick="sgDeleteReg('${esc(last.id)}')">Remove last</button>` : ''}</td>` : ''}</tr>`;
+    }).join('')}</tbody></table></div>` : '<div class="sg-empty">No units.</div>';
+    return h + '</div>';
+  }
+
+  function approvalsHtml(){
+    const adm = isAdmin();
+    const mineOnly = x => adm || !x.by || x.by === me().id;
+    const rows = [];
+    D.activities.filter(x => statusOf(x) !== 'approved' && mineOnly(x)).forEach(x => rows.push({ kind: 'Activity', id: x.id, col: 'activities', who: x.byName, when: x.at, what: x.title + ' (' + (x.type || 'Meeting') + ', ' + fmtDate(x.date) + ')', unit: (D.units.find(u => u.id === x.unitId) || {}).name, x: x }));
+    D.awards.filter(x => statusOf(x) !== 'approved' && mineOnly(x)).forEach(x => rows.push({ kind: 'Badge test', id: x.id, col: 'awards', who: x.byName, when: x.at, what: stName(stList().find(s => s.id === x.studentId)) + ' — ' + x.level + (x.certNo ? ' (cert ' + x.certNo + ')' : ''), unit: (D.units.find(u => u.id === x.unitId) || {}).name, x: x }));
+    (D.idRequests || []).filter(x => statusOf(x) !== 'approved' && mineOnly(x)).forEach(x => rows.push({ kind: 'BSG ID', id: x.id, col: 'idRequests', who: x.byName, when: x.at, what: stName(stList().find(s => s.id === x.studentId)) + ' → ' + x.value, unit: (D.units.find(u => u.id === x.unitId) || {}).name, x: x }));
+    rows.sort((a, b) => String(b.when || '').localeCompare(String(a.when || '')));
+    const pend = rows.filter(r => statusOf(r.x) === 'pending');
+    let h = `<div class="sg-card"><h3>${adm ? 'Waiting for your approval' : 'My entries waiting or rejected'}</h3><p class="sg-sub">${adm ? 'Entries made by unit leaders. An approved entry counts on the student record, certificates and the website numbers.' : 'The Admin approves what you record. Rejected entries show the reason; delete and enter them again.'}</p>`;
+    h += rows.length ? `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Type</th><th>Entry</th><th>Unit</th><th>By</th><th>Status</th>${adm ? '<th></th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td>${r.kind}</td><td>${esc(r.what)}</td><td>${esc(r.unit || '')}</td><td>${esc(r.who || '')}<br><small style="color:var(--ink-soft)">${r.when ? esc(fmtDate(String(r.when).slice(0, 10))) : ''}</small></td><td>${statTag(r.x)}</td>${adm ? `<td>${statusOf(r.x) === 'pending' ? `<button type="button" class="btn btn-primary" onclick="sgDecide('${r.col}','${esc(r.id)}',true)">Approve</button> <button type="button" class="btn btn-ghost" onclick="sgDecide('${r.col}','${esc(r.id)}',false)">Reject</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<div class="sg-empty">Nothing is waiting.</div>';
+    if(adm && pend.length > 1) h += `<div class="sg-actions">${btn('primary', 'Approve all ' + pend.length, 'sgApproveAll()')}</div>`;
+    return h + '</div>';
   }
 
   function reportsHtml(){
@@ -304,10 +400,11 @@
     const u = D.units.find(x => x.id === unitId); if(!u) return;
     const members = (u.members || []).map(id => stList().find(s => s.id === id)).filter(Boolean).sort((a, b) => stName(a).localeCompare(stName(b)));
     const acts = unitActivities(D, u.id).slice().reverse();
-    const rows = members.map((s, i) => { const a = attendanceOf(D, u.id, s.id); return `<tr><td>${i + 1}</td><td>${esc(stName(s))}</td><td>${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}</td><td>${a.total ? a.present + ' / ' + a.total + ' (' + a.pct + '%)' : '—'}</td><td>${awardsOf(D, s.id).map(x => esc(x.level)).join(', ') || '—'}</td></tr>`; }).join('');
+    const rows = members.map((s, i) => { const a = attendanceOf(D, u.id, s.id); return `<tr><td>${i + 1}</td><td>${esc(stName(s))}</td><td>${esc((s.className || '') + (s.section ? ' ' + s.section : ''))}</td><td>${esc(bsgIdOf(D, s.id) || '—')}</td><td>${a.total ? a.present + ' / ' + a.total + ' (' + a.pct + '%)' : '—'}</td><td>${awardsOf(D, s.id).map(x => esc(x.level)).join(', ') || '—'}</td></tr>`; }).join('');
     const arows = acts.map(a => `<tr><td>${esc(fmtDate(a.date))}</td><td>${esc(a.title)}</td><td>${esc(a.place || '')}</td><td>${(a.present || []).length} / ${members.length}</td></tr>`).join('');
-    printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(u.name)} report</title><style>${PCSS}</style></head><body><div class="page"><h1>${esc(schoolName())}</h1><h2>${esc(u.kind)} unit report — ${esc(u.name)} · Leader: ${esc(leaderName(u) || '—')} · Printed ${esc(fmtDate(today()))}</h2>
-      <table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Attendance</th><th>Badges</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No members</td></tr>'}</tbody></table>
+    printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(u.name)} report</title><style>${PCSS}</style></head><body><div class="page"><h1>${esc(schoolName())}</h1><h2>${esc(u.kind)} unit report — ${esc(u.name)} · Leader: ${esc(leaderName(u) || '—')}${u.regNo ? ' · BSG Reg. No. ' + esc(u.regNo) : ''} · Printed ${esc(fmtDate(today()))}</h2>
+      <table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>BSG ID</th><th>Attendance</th><th>Badges</th></tr></thead><tbody>${rows || '<tr><td colspan="6">No members</td></tr>'}</tbody></table>
+      ${(() => { const ls = D.leaders.filter(l => l.unitId === u.id), rg = D.registrations.filter(r => r.unitId === u.id).sort((a, b) => String(b.year).localeCompare(String(a.year)))[0]; const nm = id => { const t = staffs().find(x => x.id === id); return t ? (((t.firstName || '') + ' ' + (t.lastName || '')).trim() || t.name || '') : ''; }; return (ls.length ? '<h2 style="margin-top:8mm">Leaders</h2><table><thead><tr><th>Name</th><th>Post</th><th>BSG no.</th><th>Training</th><th>Valid till</th></tr></thead><tbody>' + ls.map(l => '<tr><td>' + esc(nm(l.staffId)) + '</td><td>' + esc(l.post || '') + '</td><td>' + esc(l.bsgNo || '—') + '</td><td>' + esc(l.training || '—') + '</td><td>' + esc(l.validTill ? fmtDate(l.validTill) : '—') + '</td></tr>').join('') + '</tbody></table>' : '') + (rg ? '<p style="font-size:10pt">Unit registration ' + esc(rg.year) + ': paid ₹' + esc(rg.amount || 0) + ' on ' + esc(fmtDate(rg.paidOn)) + (rg.receiptNo ? ', receipt ' + esc(rg.receiptNo) : '') + '</p>' : ''); })()}
       <h2 style="margin-top:8mm">Activities</h2><table><thead><tr><th>Date</th><th>Title</th><th>Place</th><th>Present</th></tr></thead><tbody>${arows || '<tr><td colspan="4">No activities logged</td></tr>'}</tbody></table></div></body></html>`);
   };
   window.sgPrintCerts = function(unitId, studentId){
@@ -316,7 +413,7 @@
     const pages = ids.map(id => stList().find(s => s.id === id)).filter(Boolean).sort((a, b) => stName(a).localeCompare(stName(b))).map(s => {
       const a = attendanceOf(D, u.id, s.id), aw = awardsOf(D, s.id);
       return `<div class="cert"><div class="sch">${esc(schoolName())}</div><h1>Certificate of Participation</h1><p>This is to certify that</p><div class="nm">${esc(stName(s))}</div>
-        <p>of ${esc((s.className || '') + (s.section ? ' ' + s.section : ''))} has taken part in the activities of the<br><b>${esc(u.name)} (${esc(u.kind)})</b>${a.total ? ` and attended ${a.present} of ${a.total} meetings and activities` : ''}.</p>
+        <p>of ${esc((s.className || '') + (s.section ? ' ' + s.section : ''))} has taken part in the activities of the<br><b>${esc(u.name)} (${esc(u.kind)})</b>${u.regNo ? '<br>Bharat Scouts &amp; Guides, Reg. No. ' + esc(u.regNo) : ''}${bsgIdOf(D, s.id) ? '<br>Member BSG ID: ' + esc(bsgIdOf(D, s.id)) : ''}${a.total ? ` and attended ${a.present} of ${a.total} meetings and activities` : ''}.</p>
         ${aw.length ? `<p>Badges and levels earned: <b>${aw.map(x => esc(x.level)).join(', ')}</b></p>` : ''}
         <div class="sig"><span>Unit Leader</span><span>Principal</span></div><p style="font-size:9pt;color:#777;margin-top:8mm">Date: ${esc(fmtDate(today()))}</p></div>`;
     }).join('');
@@ -338,6 +435,19 @@
     D.units.push(u); selUnit = u.id; if(await save('Unit created')) render();
   };
   window.sgRenameUnit = async (id, v) => { if(!isMgr()) return; const u = D.units.find(x => x.id === id); v = String(v || '').trim(); if(!u || !v) return; u.name = v; await save('Saved'); render(); };
+  window.sgSetUnitField = async (id, k, v) => { if(!isMgr() || ['regNo', 'assoc', 'regYear'].indexOf(k) < 0) return; const u = D.units.find(x => x.id === id); if(!u) return; u[k] = String(v || '').trim().slice(0, 80); await save('Saved'); render(); };
+  window.sgSetBsgId = async (sid, v) => {
+    const u = unitOfStudent(D, sid); if(!u || !canEdit(u)) return;
+    v = String(v || '').trim().slice(0, 40); D.ids = D.ids || {};
+    if(isAdmin()){
+      if(v) D.ids[sid] = v; else delete D.ids[sid];
+      D.idRequests = (D.idRequests || []).filter(r => !(r.studentId === sid && statusOf(r) === 'pending'));
+      await save('BSG ID saved'); render(); return;
+    }
+    D.idRequests = (D.idRequests || []).filter(r => !(r.studentId === sid && statusOf(r) === 'pending'));
+    if(v && v !== bsgIdOf(D, sid)) D.idRequests.push(Object.assign({ id: uid('sq'), studentId: sid, unitId: u.id, value: v }, stampNew()));
+    if(await save(v && v !== bsgIdOf(D, sid) ? 'Sent to the Admin for approval' : 'Saved')) render();
+  };
   window.sgSetLeader = async (id, v) => { if(!isMgr()) return; const u = D.units.find(x => x.id === id); if(!u) return; u.leaderStaffId = v; await save('Leader saved'); render(); };
   window.sgDeleteUnit = async id => {
     if(!canDeleteUnit()) return; const u = D.units.find(x => x.id === id); if(!u) return;
@@ -360,11 +470,12 @@
     const title = val('sgActTitle').trim(), date = val('sgActDate');
     if(!title){ toast('Type a title for the activity.'); return; } if(!date){ toast('Choose the date.'); return; }
     const present = Array.from(document.querySelectorAll('.sg-att:checked')).map(c => c.value);
-    D.activities.push({ id: uid('sa'), unitId: u.id, date: date, title: title, place: val('sgActPlace').trim(), notes: val('sgActNotes').trim(), present: present });
-    if(await save('Activity saved')) render();
+    const to = val('sgActTo'); if(to && to < date){ toast('The "until" date is before the start date.'); return; }
+    D.activities.push(Object.assign({ id: uid('sa'), unitId: u.id, date: date, toDate: to || '', type: val('sgActType') || 'Meeting', level: val('sgActLevel') || 'School', title: title, place: val('sgActPlace').trim(), notes: val('sgActNotes').trim(), present: present }, stampNew()));
+    if(await save(isAdmin() ? 'Activity saved' : 'Sent to the Admin for approval')) render();
   };
   window.sgDeleteActivity = async id => {
-    const a = D.activities.find(x => x.id === id); const u = a && D.units.find(x => x.id === a.unitId); if(!a || !canEdit(u)) return;
+    const a = D.activities.find(x => x.id === id); const u = a && D.units.find(x => x.id === a.unitId); if(!a || !canEdit(u) || !canDelItem(a)) return;
     if(!window.confirm('Delete this activity and its attendance?')) return;
     D.activities = D.activities.filter(x => x.id !== id); if(await save('Deleted')) render();
   };
@@ -372,12 +483,12 @@
     const u = D.units.find(x => x.id === st.repUnit); if(!u || !canEdit(u)) return;
     const sid = val('sgAwStu'); let level = val('sgAwLevel'); if(level === '__other') level = val('sgAwOther').trim();
     if(!sid){ toast('Choose a student.'); return; } if(!level){ toast('Choose or type the badge.'); return; }
-    if(D.awards.some(a => a.studentId === sid && a.level === level)){ toast('This student already has that badge.'); return; }
-    D.awards.push({ id: uid('sw'), studentId: sid, unitId: u.id, level: level, date: val('sgAwDate') || today(), note: val('sgAwNote').trim() });
-    if(await save('Badge awarded')) render();
+    if(D.awards.some(a => a.studentId === sid && a.level === level && statusOf(a) !== 'rejected')){ toast('This student already has (or is waiting for) that badge.'); return; }
+    D.awards.push(Object.assign({ id: uid('sw'), studentId: sid, unitId: u.id, level: level, date: val('sgAwDate') || today(), note: val('sgAwNote').trim(), testedBy: val('sgAwBy').trim().slice(0, 80), stage: val('sgAwStage') || STAGES[0], certNo: val('sgAwCert').trim().slice(0, 40) }, stampNew()));
+    if(await save(isAdmin() ? 'Badge saved' : 'Sent to the Admin for approval')) render();
   };
   window.sgDeleteAward = async id => {
-    const a = D.awards.find(x => x.id === id); const u = a && D.units.find(x => x.id === a.unitId); if(!a || !canEdit(u)) return;
+    const a = D.awards.find(x => x.id === id); const u = a && D.units.find(x => x.id === a.unitId); if(!a || !canEdit(u) || !canDelItem(a)) return;
     if(!window.confirm('Delete this badge record?')) return;
     D.awards = D.awards.filter(x => x.id !== id); if(await save('Deleted')) render();
   };
@@ -388,11 +499,90 @@
     D.levels = lines; if(await save('List saved')) render();
   };
 
+  /* ---------- leaders, registration, approvals (Admin) ---------- */
+  function syncAssist(unitId){
+    const u = D.units.find(x => x.id === unitId); if(!u) return;
+    const ids = D.leaders.filter(l => l.unitId === unitId).map(l => l.staffId).filter(x => x && x !== u.leaderStaffId);
+    u.assistStaffIds = Array.from(new Set(ids));
+  }
+  window.sgAddLeader = async () => {
+    if(!isAdmin()) return;
+    const staffId = val('sgLdStaff'), unitId = val('sgLdUnit');
+    if(!staffId){ toast('Choose the teacher.'); return; } if(!unitId){ toast('Choose the unit.'); return; }
+    if(D.leaders.some(l => l.staffId === staffId && l.unitId === unitId)){ toast('This teacher is already added to that unit.'); return; }
+    const u = D.units.find(x => x.id === unitId); if(!u) return;
+    D.leaders.push({ id: uid('sl'), staffId: staffId, unitId: unitId, post: val('sgLdPost'), bsgNo: val('sgLdNo').trim().slice(0, 40), training: val('sgLdTr'), trainedOn: val('sgLdTrOn'), validTill: val('sgLdValid') });
+    if(!u.leaderStaffId) u.leaderStaffId = staffId;
+    syncAssist(unitId);
+    if(await save('Leader added')) render();
+  };
+  window.sgDeleteLeader = async id => {
+    if(!isAdmin()) return; const l = D.leaders.find(x => x.id === id); if(!l) return;
+    if(!window.confirm('Remove this leader record? The teacher will lose access to this unit unless they are its main leader.')) return;
+    D.leaders = D.leaders.filter(x => x.id !== id); syncAssist(l.unitId);
+    if(await save('Removed')) render();
+  };
+  window.sgAddReg = async () => {
+    if(!isAdmin()) return;
+    const unitId = val('sgRgUnit'), year = val('sgRgYear').trim();
+    if(!unitId){ toast('Choose the unit.'); return; } if(!year){ toast('Type the year, for example 2026-27.'); return; }
+    if(D.registrations.some(r => r.unitId === unitId && r.year === year)){ toast('This unit already has a payment for ' + year + '.'); return; }
+    D.registrations.push({ id: uid('sr'), unitId: unitId, year: year, amount: Math.max(0, Number(val('sgRgAmt')) || 0), paidOn: val('sgRgOn') || today(), receiptNo: val('sgRgRcpt').trim().slice(0, 40), note: val('sgRgNote').trim().slice(0, 120) });
+    if(await save('Registration saved')) render();
+  };
+  window.sgDeleteReg = async id => {
+    if(!isAdmin()) return; if(!window.confirm('Remove this registration payment?')) return;
+    D.registrations = D.registrations.filter(x => x.id !== id); if(await save('Removed')) render();
+  };
+  function decideOne(col, id, ok, reason){
+    const list = D[col] || []; const x = list.find(i => i.id === id); if(!x || statusOf(x) !== 'pending') return false;
+    x.status = ok ? 'approved' : 'rejected'; x.decidedBy = me().name || ''; x.decidedAt = new Date().toISOString();
+    if(!ok) x.reason = reason || '';
+    if(ok && col === 'idRequests'){ D.ids = D.ids || {}; D.ids[x.studentId] = x.value; }
+    return true;
+  }
+  window.sgDecide = async (col, id, ok) => {
+    if(!isAdmin()) return;
+    let reason = '';
+    if(!ok){ reason = window.prompt('Reason for rejecting (the leader will see this):', '') ; if(reason === null) return; reason = String(reason).trim().slice(0, 140); }
+    if(!decideOne(col, id, ok, reason)) return;
+    if(col === 'idRequests' && ok){ D.idRequests = D.idRequests.filter(r => r.id !== id); }
+    if(await save(ok ? 'Approved' : 'Rejected')) render();
+  };
+  window.sgApproveAll = async () => {
+    if(!isAdmin()) return;
+    const n = pendingCount(); if(!n || !window.confirm('Approve all ' + n + ' waiting entries?')) return;
+    ['activities', 'awards', 'idRequests'].forEach(c => (D[c] || []).slice().forEach(x => { if(statusOf(x) === 'pending') decideOne(c, x.id, true, ''); }));
+    D.idRequests = (D.idRequests || []).filter(r => statusOf(r) !== 'approved');
+    if(await save('All approved')) render();
+  };
+
+  /* ---------- on / off switch (the school decides whether it has Scouts & Guides at all) ---------- */
+  window.sgRefreshNav = async function(){
+    const b = $('navScouts'); if(!b) return;
+    await load();
+    /* Admin always; Principal and roles the Admin gave Create/Edit when Scouts & Guides is on; a Teacher or Staff member only when they are a leader of a unit - so other teachers never see it. */
+    b.style.display = (role() === 'Admin' || (D.enabled && (isMgr() || myUnits().length))) ? 'flex' : 'none';
+  };
+  window.sgSetEnabled = async v => {
+    if(role() !== 'Admin') return;
+    D.enabled = !!v;
+    if(await save(v ? 'Scouts & Guides switched on' : 'Scouts & Guides switched off')){
+      const b = $('navScouts'); if(b) b.style.display = 'flex';
+      render();
+    }
+  };
+  function offHtml(){
+    return role() === 'Admin'
+      ? `<div class="sg-card"><h3>Scouts &amp; Guides is switched off</h3><p class="sg-sub">Not every school has Scouts &amp; Guides, so it stays hidden until you switch it on. While it is off, the menu item, the website card and everything for staff are hidden. Nothing already saved is deleted.</p><div class="sg-actions">${btn('primary', 'Switch on Scouts & Guides', 'sgSetEnabled(true)')}</div></div>`
+      : '<div class="sg-empty">Scouts &amp; Guides is not available for this school.</div>';
+  }
+
   /* ---------- open the screen ---------- */
   async function open(){
     css(); if(!installShell()) return;
     await load();
-    if(!isMgr() && !myUnits().length) tab = 'units';
+    if(!isMgr() && !myUnits().length){ const v = $('sgBody'); if(v){ v.innerHTML = '<div class="sg-empty">Scouts &amp; Guides is only for unit leaders. Ask the Admin to assign you as a leader.</div>'; } return; }
     if(!selUnit){ const l = visibleUnits(); if(l.length === 1) selUnit = l[0].id; }
     render();
   }

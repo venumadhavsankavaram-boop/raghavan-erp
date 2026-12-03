@@ -1,0 +1,134 @@
+// Scouts & Guides is an optional add-on: closed unless the school has it, and it must not change any standard module.
+// Run:  node tests/scouts-addon.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { test, done } from './helpers.mjs';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+const { ADDON, checkWrite, websiteSummary } = await import(path.join(root, 'addons/scouts-guides.js'));
+const srv = rd('server.js');
+
+console.log('The add-on file');
+test('it declares its key, data key and screen file', () => {
+  assert.equal(ADDON.id, 'scouts'); assert.equal(ADDON.moduleKey, 'scouts');
+  assert.deepEqual(ADDON.kvKeys, ['scouts-guides']); assert.deepEqual(ADDON.scripts, ['90-scouts-guides.js']);
+  assert.ok(fs.existsSync(path.join(root, 'public/modules/90-scouts-guides.js')));
+});
+const P = () => ({ enabled: true, units: [{ id: 'u1', name: 'A', leaderStaffId: 's1', members: ['x'] }], activities: [{ id: 'a1', status: 'approved' }, { id: 'a2', status: 'pending' }], awards: [], ids: { x: '1' }, levels: ['L'], leaders: [], registrations: [], idRequests: [] });
+const t = (role, mut) => { const prev = P(), next = P(); mut(next); return checkWrite(role, prev, next); };
+const refused = (r, msg) => { assert.ok(r, 'should be refused'); assert.equal(r.status, 403); if (msg) assert.ok(r.error.includes(msg), r.error); };
+test('Admin may do anything', () => { assert.equal(t('Admin', n => { n.activities[1].status = 'approved'; n.enabled = false; n.ids.x = '9'; }), null); });
+test('a leader may add a pending entry, delete a pending one, and add a member', () => {
+  assert.equal(t('Teacher', n => n.activities.push({ id: 'a3', status: 'pending' })), null);
+  assert.equal(t('Teacher', n => { n.activities = n.activities.filter(x => x.id !== 'a2'); }), null);
+  assert.equal(t('Teacher', n => n.units[0].members.push('y')), null);
+});
+test('a leader cannot add an approved entry, approve their own, or edit/delete an approved one', () => {
+  refused(t('Teacher', n => n.activities.push({ id: 'a3', status: 'approved' })), 'must wait');
+  refused(t('Teacher', n => { n.activities[1].status = 'approved'; }), 'approved record');
+  refused(t('Teacher', n => { n.activities = n.activities.filter(x => x.id !== 'a1'); }), 'delete an approved');
+  refused(t('Teacher', n => { n.activities[0].title = 'x'; }), 'approved record');
+});
+test('a non-Admin cannot change approved BSG numbers, leaders, registrations, the badge list, or the on/off switch', () => {
+  refused(t('Teacher', n => { n.ids.x = '9'; }), 'BSG numbers');
+  refused(t('Principal', n => n.leaders.push({ id: 'l' })), 'leaders');
+  refused(t('Principal', n => n.registrations.push({ id: 'r' })), 'registrations');
+  refused(t('Principal', n => { n.levels = ['Z']; }), 'badge list');
+  refused(t('Principal', n => { n.enabled = false; }), 'on or off');
+});
+test('a Teacher cannot change a unit itself; a Principal can', () => {
+  refused(t('Teacher', n => { n.units[0].name = 'B'; }), 'unit details');
+  refused(t('Teacher', n => { n.units = []; }), 'add or delete units');
+  assert.equal(t('Principal', n => { n.units[0].name = 'B'; }), null);
+});
+test('garbage input is refused, not crashed on', () => { assert.equal(checkWrite('Teacher', P(), null).status, 400); assert.equal(checkWrite('Teacher', undefined, []).status, 400); });
+
+console.log('The website summary');
+test('nothing is sent when the school switched it off', () => assert.equal(websiteSummary({ enabled: false, units: [{ id: 'u' }] }), null));
+test('only unit names, registration numbers and approved head-counts are sent - never names, leaders, fees or BSG IDs', () => {
+  const s = websiteSummary({ enabled: true, units: [{ id: 'u', kind: 'Cubs', name: 'N', regNo: 'R1', members: ['s1', 's2'], leaderStaffId: 'secret' }], activities: [{ status: 'approved' }, {}, { status: 'pending' }, { status: 'rejected' }], awards: [{ status: 'pending' }, { status: 'approved' }], ids: { s1: 'BSG-1' }, leaders: [{ bsgNo: 'L-9' }], registrations: [{ amount: 5000 }] });
+  assert.equal(s.members, 2); assert.equal(s.activities, 2); assert.equal(s.badges, 1);
+  const j = JSON.stringify(s); for (const bad of ['secret', 'BSG-1', 'L-9', '5000', 's1']) assert.ok(!j.includes(bad), bad);
+});
+
+console.log('Plan add-on rule (vendor-reporting.js)');
+const addonOnWith = (env, key = 'scouts') => {
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import('${path.join(root, 'vendor-reporting.js').replace(/\\/g, '/')}').then(m => console.log(JSON.stringify({ on: m.addonOn(${JSON.stringify(key)}), acc: m.getModuleAccess() })))`], { env: Object.assign({}, process.env, { SCHOOL_PLAN: '', SCHOOL_ADDONS: '', VENDOR_DASHBOARD_URL: '', ...env }), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').pop());
+};
+test('a school with no plan known keeps every add-on open (how older schools behaved)', () => { const r = addonOnWith({}); assert.equal(r.on, true); assert.equal(r.acc.addons.confirmed, false); });
+const addonRaw = (envSet, key = 'scouts') => {   // like addonOnWith, but SCHOOL_ADDONS can be left truly unset
+  const env = Object.assign({}, process.env, { VENDOR_DASHBOARD_URL: '' }); delete env.SCHOOL_ADDONS; Object.assign(env, envSet);
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import('${path.join(root, 'vendor-reporting.js').replace(/\\/g, '/')}').then(m => console.log(JSON.stringify({ on: m.addonOn(${JSON.stringify(key)}), acc: m.getModuleAccess() })))`], { env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').pop());
+};
+test('Raghavan has Scouts & Guides ON by default, whatever the dashboard says, so its units can never be locked away', () => {
+  const r = addonRaw({}); assert.equal(r.on, true); assert.deepEqual(r.acc.addons.list, ['scouts']);
+});
+test('another add-on is not opened by that default, and SCHOOL_ADDONS can override it', () => {
+  assert.equal(addonRaw({}, 'hostel2').on, false);
+  assert.equal(addonRaw({ SCHOOL_ADDONS: 'hostel2' }).on, false);
+  assert.equal(addonRaw({ SCHOOL_ADDONS: 'scouts' }).on, true);
+});
+test('the standard plan tables are unchanged: Scouts & Guides is in no plan bucket', () => {
+  const vr = rd('vendor-reporting.js');
+  assert.ok(!/TIER_BUCKETS[\s\S]{0,800}scouts/.test(vr.slice(vr.indexOf('const TIER_BUCKETS'), vr.indexOf('const TIER_FEATURES'))));
+  const pm = vr.indexOf('const PLAN_MODULE_TO_ERP_KEYS'); assert.ok(pm > 0);
+  assert.ok(!vr.slice(pm, vr.indexOf('\n};', pm)).includes('scouts'));
+  assert.ok(!/PLAN_GATED_MODULE_KEYS = \[[^\]]*scouts/.test(srv));
+});
+test('the add-on state only changes from a real dashboard answer', () => { const vr = rd('vendor-reporting.js'); assert.ok(vr.includes("addonState = result.planType") && vr.includes('planAddons')); });
+
+console.log('Server hooks do not change standard modules');
+// Run the REAL checkPlanModuleAccess from server.js (and the one from before the add-on existed) on a matrix of schools and modules.
+function grabFn(code) { const a = code.indexOf('async function checkPlanModuleAccess'); const b = code.indexOf('// ---------- Generic helpers for "simple" resources'); return code.slice(a, b); }
+// "Before the add-on existed" = the same function with the add-on block cut out.
+const withoutAddon = (code) => grabFn(code).replace(/\n  \/\/ Optional add-ons[^\n]*\n  for \(const k of moduleKeys\) \{[\s\S]*?\n  \}\n/, '\n');
+const build = (code, addonOpen) => new Function('planAccessFor', 'PLAN_GATED_MODULE_KEYS', 'addonForModule', 'addonOn', grabFn(code) + '; return checkPlanModuleAccess;');
+const GATED = ['managefee', 'attendance', 'exams', 'result', 'transport', 'library', 'accounting', 'staff', 'staffpay', 'inventory', 'hostel', 'timetable', 'syllabus', 'announcements', 'inbox', 'noticeboard'];
+const run = async (fn, mods, user) => { let out = null; const res = { status: c => ({ json: j => { out = { c, j }; } }) }; const ok = await fn({ authUser: user }, res, mods); return { ok, out }; };
+const access = [{ restricted: false, enabledKeys: [] }, { restricted: true, enabledKeys: ['attendance', 'exams'] }, { restricted: true, enabledKeys: [] }];
+test('the add-on block really is cut out of the "before" copy', () => { assert.ok(grabFn(srv).includes('addonForModule') && !withoutAddon(srv).includes('addonForModule')); });
+test('for every standard module, school plan and role, the plan check answers exactly as before the add-on existed', async () => {
+  const user = [{ id: 'u1', role: 'Admin' }, { id: 'u2', role: 'Teacher' }, { id: 'vendor-support', role: 'Admin' }, null];
+  for (const acc of access) for (const u of user) for (const mods of [...GATED.map(k => [k]), ['dashboard'], ['subjects'], ['fees', 'attendance'], []]) for (const open of [true, false]) {
+    const now = build(srv)(() => acc, GATED, (k) => (k === 'scouts' ? ADDON : undefined), () => open);
+    const was = new Function('planAccessFor', 'PLAN_GATED_MODULE_KEYS', withoutAddon(srv) + '; return checkPlanModuleAccess;')(() => acc, GATED);
+    assert.deepEqual(await run(now, mods, u), await run(was, mods, u), JSON.stringify({ acc, u, mods, open }));
+  }
+});
+test('the add-on module is refused for every role and plan when the school does not have it, and allowed when it does', async () => {
+  for (const acc of access) for (const u of [{ id: 'u1', role: 'Admin' }, { id: 'u2', role: 'Teacher' }]) {
+    const closed = await run(build(srv)(() => acc, GATED, (k) => (k === 'scouts' ? ADDON : undefined), () => false), ['scouts'], u);
+    assert.equal(closed.ok, false); assert.equal(closed.out.c, 403); assert.equal(closed.out.j.planRestricted, true);
+    const open = await run(build(srv)(() => acc, GATED, (k) => (k === 'scouts' ? ADDON : undefined), () => true), ['scouts'], u);
+    assert.equal(open.ok, true);
+  }
+});
+test('the vendor-support login is never blocked', async () => { const r = await run(build(srv)(() => access[1], GATED, () => ADDON, () => false), ['scouts'], { id: 'vendor-support', role: 'Admin' }); assert.equal(r.ok, true); });
+test('the add-on screen file is refused (and never cached) for a school without the add-on; other module files are untouched', () => {
+  assert.ok(srv.includes('addonForScript(req.params[0])') && srv.includes("res.setHeader('Cache-Control', 'no-store'); return res.status(404)"));
+  const g = srv.indexOf('addonForScript(req.params[0])'); assert.ok(g > 0);
+  assert.ok(g < srv.indexOf("const file = path.join(__dirname, 'public', 'modules', req.params[0])", g));
+});
+test('the data key, kv guard and website feed all go through the add-on', () => {
+  assert.ok(srv.includes("'scouts-guides': ['scouts']"));
+  assert.ok(srv.includes('scoutsAddon.checkWrite(') && srv.includes('scoutsAddon.websiteSummary('));
+  assert.ok(srv.includes("if (!addonOn(scoutsAddon.ADDON.id)) { delete out.scouts;"));
+});
+test('the menu shows only when the add-on is on', () => {
+  const rp = rd('public/modules/02-roles-permissions.js');
+  assert.ok(rp.includes("function isAddonOn(key)") && rp.includes("allowed.includes('scouts') && isAddonOn('scouts')"));
+});
+test('the page leaves the add-on script tag out when the school does not have it, and keeps every other tag', () => {
+  const f = srv.slice(srv.indexOf('function renderIndexHtml'), srv.indexOf('// gzip for the big static files'));
+  const fn = new Function('fs', 'INDEX_HTML_PATH', 'ADDONS', 'addonOn', 'APP_BUILD', f.replace("fs.readFileSync(INDEX_HTML_PATH, 'utf8')", 'INDEX_HTML_PATH') + '; return renderIndexHtml;');
+  const html = '<script src="modules/01-a.js"></script>\n<script src="modules/90-scouts-guides.js"></script>\n<script src="modules/91-b.js"></script>\n';
+  const off = fn(null, html, [ADDON], () => false, 'B1')(), on = fn(null, html, [ADDON], () => true, 'B1')();
+  assert.ok(!off.includes('scouts') && off.includes('modules/01-a.js?v=B1') && off.includes('modules/91-b.js?v=B1'));
+  assert.ok(on.includes('modules/90-scouts-guides.js?v=B1') && on.split('\n').length === 4);
+});
+done('scouts-addon');

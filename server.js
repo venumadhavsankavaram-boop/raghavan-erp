@@ -24,7 +24,13 @@ import webpush from 'web-push';
 // Client"). Both are opt-in and fail silent: with VENDOR_DASHBOARD_URL /
 // VENDOR_SCHOOL_ID / VENDOR_API_KEY unset (the default for a school not
 // yet added to the vendor dashboard), this does nothing at all.
-import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess } from './vendor-reporting.js';
+import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
+import * as scoutsAddon from './addons/scouts-guides.js';
+// Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
+const ADDONS = [scoutsAddon.ADDON];
+const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
+const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
+const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
 import { handleVendorSupportLogin } from './vendor-support-login.js';
 import { newTotpSecret, checkTotp, otpauthUrl, newRecoveryCodes, hashCode, newEmailCode, smtpConfigured, maskEmail, looksLikeEmail, sendMail } from './twofa.js';
 startVendorReporting();
@@ -1658,6 +1664,13 @@ async function handleKv(req, res, key) {
     const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
     return res.status(200).json(await parentScopedKvValue(req, key, rows.length ? rows[0].value : {}));
   }
+  if (req.method === 'PUT' && addonForKv(key) === scoutsAddon.ADDON && req.authUser && req.authUser.role !== 'Admin') {
+    // Approvals for Scouts & Guides are enforced here, not in the browser. The rules live in addons/scouts-guides.js.
+    const prevRows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+    let prev = prevRows.length ? prevRows[0].value : {}; if (typeof prev === 'string') { try { prev = JSON.parse(prev); } catch (_) { prev = {}; } }
+    const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+  }
   if (req.method === 'PUT' && key === 'syllabus-topics' && req.authUser && req.authUser.role === 'Teacher') {
     // The topics are one list saved as a whole. Every topic a Teacher adds, changes or removes must be for a class,
     // section and subject they teach; topics they did not touch are left exactly as they were.
@@ -1759,19 +1772,15 @@ app.get('/api/website-extras', async (req, res) => {
       teachers = Number((await sql`SELECT COUNT(*) AS c FROM staff WHERE (status IS NULL OR status = '' OR status = 'Active') AND LOWER(COALESCE(designation, '')) LIKE '%teach%'`)[0].c) || 0;
     } catch (e) {}
     out.counts = { students, teachers };
-    // Scouts & Guides: only public-safe facts leave here (unit names and head-counts). Never student names or personal BSG IDs.
+    // Scouts & Guides (optional add-on): only public-safe facts leave here, and only for a school that has the add-on and has it switched on.
     try {
-      const sg = await sql`SELECT value FROM kv_store WHERE \`key\` = 'scouts-guides'`;
-      const d = (sg.length && sg[0].value) || {};
-      const units = Array.isArray(d.units) ? d.units : [];
-      const sgOn = typeof d.enabled === 'boolean' ? d.enabled : units.length > 0;
-      if (!sgOn) out.visible = Object.assign({}, out.visible || {}, { scouts: false });
-      const members = new Set(); units.forEach(u => (Array.isArray(u.members) ? u.members : []).forEach(m => members.add(m)));
-      if (sgOn) out.scouts = Object.assign({}, out.scouts || {}, {
-        units: units.slice(0, 12).map(u => ({ kind: String(u.kind || '').slice(0, 20), name: String(u.name || '').slice(0, 80), regNo: String(u.regNo || '').slice(0, 40), assoc: String(u.assoc || '').slice(0, 80), regYear: String(u.regYear || '').slice(0, 10) })),
-        members: members.size, activities: Array.isArray(d.activities) ? d.activities.length : 0,
-        badges: Array.isArray(d.awards) ? d.awards.length : 0
-      });
+      if (!addonOn(scoutsAddon.ADDON.id)) { delete out.scouts; out.visible = Object.assign({}, out.visible || {}, { scouts: false }); }
+      else {
+        const sg = await sql`SELECT value FROM kv_store WHERE \`key\` = 'scouts-guides'`;
+        const summary = scoutsAddon.websiteSummary((sg.length && sg[0].value) || {});
+        if (summary) out.scouts = Object.assign({}, out.scouts || {}, summary);
+        else out.visible = Object.assign({}, out.visible || {}, { scouts: false });   // the school switched Scouts & Guides off
+      }
     } catch (e) {}
     // Policy pages (Privacy, Terms, Fee/Refund, Admission): sent only when the school ticked "Show on website" and wrote some text.
     // Plain text only; the website draws it safely. Capped in size so a mistake cannot make this response huge.
@@ -2610,6 +2619,14 @@ const PLAN_GATED_MODULE_KEYS = ['managefee', 'attendance', 'exams', 'result', 't
 // never the school's, and must never be blocked by the school's own plan.
 async function checkPlanModuleAccess(req, res, moduleKeys) {
   if (!req.authUser || req.authUser.id === 'vendor-support') return true;
+  // Optional add-ons (for example Scouts & Guides) are closed unless the school has that add-on, whatever its plan or the person's role.
+  for (const k of moduleKeys) {
+    const ad = addonForModule(k);
+    if (ad && !addonOn(ad.id)) {
+      res.status(403).json({ error: "This add-on isn't included in your school's plan. Please contact SVM EdTech to add it.", planRestricted: true });
+      return false;
+    }
+  }
   const gatedKeys = moduleKeys.filter(k => PLAN_GATED_MODULE_KEYS.includes(k));
   if (!gatedKeys.length) return true; // not part of any Plan bucket — always included
   const access = getModuleAccess();
@@ -10695,7 +10712,11 @@ const APP_BUILD = (() => {
 })();
 function renderIndexHtml(){
   const raw = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
-  return raw.replace(/(<script src="modules\/[^"]+\.js)(")/g, `$1?v=${APP_BUILD}$2`);
+  // An add-on's script tag is left out of the page for a school that does not have the add-on, so the browser never asks for it
+  // (a refused script could otherwise be remembered by a cache in front of the app and still be missing after the add-on is switched on).
+  const closed = ADDONS.filter(ad => !addonOn(ad.id)).flatMap(ad => ad.scripts);
+  const page = closed.length ? raw.replace(/<script src="modules\/([^"]+\.js)"><\/script>[ \t]*\r?\n?/g, (m, f) => (closed.includes(f) ? '' : m)) : raw;
+  return page.replace(/(<script src="modules\/[^"]+\.js)(")/g, `$1?v=${APP_BUILD}$2`);
 }
 // gzip for the big static files. The ~2 MB of module JavaScript and the 370 KB
 // shell page were going out uncompressed, which is most of the wait on a slow
@@ -10727,6 +10748,8 @@ function sendIndexHtml(res, req){
 }
 // Module scripts: served here (before express.static) so they can be gzipped.
 app.get(/^\/modules\/([A-Za-z0-9._-]+\.js)$/, (req, res, next) => {
+  // An add-on's screen is sent only to a school that has the add-on.
+  { const ad = addonForScript(req.params[0]); if (ad && !addonOn(ad.id)) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).type('text/plain').send('Not included in this school\'s plan.'); } }
   const file = path.join(__dirname, 'public', 'modules', req.params[0]);
   let st;
   try { st = fs.statSync(file); } catch (e) { return next(); }

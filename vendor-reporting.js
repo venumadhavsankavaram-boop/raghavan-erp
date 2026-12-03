@@ -112,7 +112,23 @@ let moduleAccess = { restricted: false, enabledKeys: [] };
  * even if reporting is disabled — returns the always-unrestricted default.
  */
 export function getModuleAccess() {
-  return moduleAccess;
+  return Object.assign({}, moduleAccess, { addons: addonAccess() });
+}
+
+// ---- Optional add-ons (for example Scouts & Guides) ----
+// These are NOT part of any plan's modules. A school gets one when the SVM EdTech Admin ticks it for that school
+// (the heartbeat carries planAddons) or when it is listed in SCHOOL_ADDONS. This school (Raghavan) already uses Scouts & Guides,
+// so it is ON here by default whatever the dashboard says: the school's own units and students can never be locked away.
+const LOCAL_ADDONS = String(process.env.SCHOOL_ADDONS === undefined ? 'scouts' : process.env.SCHOOL_ADDONS).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+let addonState = { confirmed: false, list: [] };
+function addonAccess() {
+  const confirmed = addonState.confirmed || LOCAL_ADDONS.length > 0;
+  return { confirmed, list: Array.from(new Set(addonState.list.concat(LOCAL_ADDONS))) };
+}
+/** Is this add-on available to the school? */
+export function addonOn(key) {
+  const a = addonAccess();
+  return !a.confirmed || a.list.includes(String(key));
 }
 
 async function postToDashboard(path, body) {
@@ -162,6 +178,10 @@ async function sendHeartbeat() {
       // null (no plan set yet), 'erp_all_modules', or 'erp_all_modules_website' — unrestricted.
       moduleAccess = { restricted: false, enabledKeys: [] };
     }
+    // Add-ons follow the same rule: only a real response from the dashboard changes them.
+    addonState = result.planType
+      ? { confirmed: true, list: (Array.isArray(result.planAddons) ? result.planAddons : []).map(x => String(x).toLowerCase()) }
+      : { confirmed: false, list: [] };
   }
 }
 

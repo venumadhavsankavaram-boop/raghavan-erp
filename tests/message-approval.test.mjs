@@ -45,10 +45,11 @@ test('only Admin or Principal decide; an approval is sent once by the server thr
   assert.ok(d.includes('replayAs(me') && d.includes("'/api/comms-messages'") && d.includes("'/api/notifications/broadcast'"));
   assert.ok(d.includes("decision === 'approve'") && d.includes("status = 'rejected'") && d.includes('sendPushToUser(h.requested_by'));
 });
-test('the server only believes the replay header from this process on the loopback address', () => {
+test('the server only believes the replay header when it carries this process\'s secret token; the send falls back to the public address when the host blocks self-connections', () => {
   assert.ok(server.includes("const REPLAY_TOKEN = crypto.randomBytes(24)"));
   const m = grab('// An approved held message is sent by the server itself', 'try {\n    const token = parseCookies(req).sid;');
-  assert.ok(m.includes('=== REPLAY_TOKEN') && m.includes('127\\.0\\.0\\.1') && m.includes('req.__approvedReplay = true'));
+  assert.ok(m.includes('=== REPLAY_TOKEN') && m.includes('req.__approvedReplay = true'));
+  assert.ok(server.includes('_replayBase') && server.includes("'/api/replay-selftest'") && server.includes('AbortSignal.timeout'));
   assert.ok(!/REPLAY_TOKEN[^;]*res\.(json|send)/.test(server));
 });
 test('the screens: Compose holds instead of sending, the approver sees a waiting list, WhatsApp is off for held roles, Admin office is alerted', () => {
