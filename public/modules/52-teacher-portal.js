@@ -57,6 +57,7 @@
     ['inbox',      '✉️', '#3949ab', 'Inbox',             'ఇన్‌బాక్స్',       'Parents and students',      'తల్లిదండ్రులు & విద్యార్థులు', { view: 'inbox' }, null, null],
     ['leave',      '🌴', '#2e7d32', 'Apply Leave',       'సెలవు',           'Request time off',          'సెలవు కోసం దరఖాస్తు',    { fn: 'openStaffLeaveModal' }, null, null],
     ['account',    '👤', '#6d4c41', 'Profile & Payslips','ప్రొఫైల్',         'Your details and salary',   'మీ వివరాలు & జీతం',      { view: 'myaccount' }, null, null],
+    ['scouts',     '⚜️', '#b8860b', 'Scouts & Guides',  'స్కౌట్స్ & గైడ్స్', 'Your unit, meetings, badges', 'మీ యూనిట్, సమావేశాలు, బ్యాడ్జీలు', { view: 'scouts', nav: 'navScouts' }, null, 'scoutLeader'],
     ['notices',    '📌', '#d84315', 'Notices',           'ప్రకటనలు',        'School announcements',      'పాఠశాల ప్రకటనలు',       { view: 'noticeboard' }, null, null],
   ];
   const OFF_MSG = ['Switched off by the school', 'పాఠశాల ఈ సదుపాయాన్ని నిలిపివేసింది'];
@@ -65,6 +66,8 @@
   function canOpen(t, scope){
     const how = t[7];
     if(t[9] === 'classTeacher' && !(scope && scope.classTeacherOf)) return false;
+    /* Scouts & Guides: only for a teacher who leads a unit (the menu button is switched on for them by the Scouts module). */
+    if(t[9] === 'scoutLeader'){ const nb = $('navScouts'); return !!nb && nb.style.display !== 'none'; }
     if(how.fn) return typeof window[how.fn] === 'function';
     let views = []; try{ views = getRoleViews(role()) || []; }catch(e){}
     if(how.nav) return !!$(how.nav) || views.includes(how.view);

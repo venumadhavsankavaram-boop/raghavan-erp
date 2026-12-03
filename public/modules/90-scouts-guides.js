@@ -562,7 +562,9 @@
     const b = $('navScouts'); if(!b) return;
     await load();
     /* Admin always; Principal and roles the Admin gave Create/Edit when Scouts & Guides is on; a Teacher or Staff member only when they are a leader of a unit - so other teachers never see it. */
+    const was = b.style.display;
     b.style.display = (role() === 'Admin' || (D.enabled && (isMgr() || myUnits().length))) ? 'flex' : 'none';
+    if(b.style.display !== was && typeof window.tpRepaint === 'function'){ try{ window.tpRepaint(); }catch(e){} }   /* teacher phone home: show or hide the Scouts & Guides tile */
   };
   window.sgSetEnabled = async v => {
     if(role() !== 'Admin') return;
