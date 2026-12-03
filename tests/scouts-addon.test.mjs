@@ -68,6 +68,24 @@ const addonRaw = (envSet, key = 'scouts') => {   // like addonOnWith, but SCHOOL
 test('Raghavan has Scouts & Guides ON by default, whatever the dashboard says, so its units can never be locked away', () => {
   const r = addonRaw({}); assert.equal(r.on, true); assert.deepEqual(r.acc.addons.list, ['scouts']);
 });
+const withDashboard = (answer, envSet = {}) => {   // pretend the SVM EdTech Admin answered the heartbeat with this
+  const env = Object.assign({}, process.env, { VENDOR_DASHBOARD_URL: 'http://dash.test', VENDOR_SCHOOL_ID: 's', VENDOR_API_KEY: 'k' }); delete env.SCHOOL_ADDONS; Object.assign(env, envSet);
+  const code = `globalThis.fetch = async () => ({ json: async () => (${JSON.stringify(answer)}) });
+    const m = await import('${path.join(root, 'vendor-reporting.js').replace(/\\/g, '/')}'); m.startVendorReporting(); await new Promise(r => setTimeout(r, 300));
+    console.log(JSON.stringify({ scouts: m.addonOn('scouts'), followup: m.addonOn('followup') })); process.exit(0);`;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').pop());
+};
+test('Raghavan: once the Admin has answered, its Scouts tick decides (on when ticked, off when not)', () => {
+  assert.deepEqual(withDashboard({ planType: 'complete', planAddons: ['scouts'] }), { scouts: true, followup: false });
+  assert.deepEqual(withDashboard({ planType: 'complete', planAddons: ['scouts', 'followup'] }), { scouts: true, followup: true });
+  assert.deepEqual(withDashboard({ planType: 'complete', planAddons: [] }), { scouts: false, followup: false });
+});
+test('Raghavan: no plan answer or an unreachable Admin keeps Scouts ON, and an explicit SCHOOL_ADDONS is still added', () => {
+  assert.equal(withDashboard({}).scouts, true);
+  assert.equal(withDashboard(null).scouts, true);
+  assert.equal(withDashboard({ planType: 'complete', planAddons: [] }, { SCHOOL_ADDONS: 'scouts' }).scouts, true);
+});
 test('another add-on is not opened by that default, and SCHOOL_ADDONS can override it', () => {
   assert.equal(addonRaw({}, 'hostel2').on, false);
   assert.equal(addonRaw({ SCHOOL_ADDONS: 'hostel2' }).on, false);
@@ -87,7 +105,7 @@ console.log('Server hooks do not change standard modules');
 function grabFn(code) { const a = code.indexOf('async function checkPlanModuleAccess'); const b = code.indexOf('// ---------- Generic helpers for "simple" resources'); return code.slice(a, b); }
 // "Before the add-on existed" = the same function with the add-on block cut out.
 const withoutAddon = (code) => grabFn(code).replace(/\n  \/\/ Optional add-ons[^\n]*\n  for \(const k of moduleKeys\) \{[\s\S]*?\n  \}\n/, '\n');
-const build = (code, addonOpen) => new Function('planAccessFor', 'PLAN_GATED_MODULE_KEYS', 'addonForModule', 'addonOn', grabFn(code) + '; return checkPlanModuleAccess;');
+const build = (code, addonOpen) => new Function('getModuleAccess', 'PLAN_GATED_MODULE_KEYS', 'addonForModule', 'addonOn', grabFn(code) + '; return checkPlanModuleAccess;');
 const GATED = ['managefee', 'attendance', 'exams', 'result', 'transport', 'library', 'accounting', 'staff', 'staffpay', 'inventory', 'hostel', 'timetable', 'syllabus', 'announcements', 'inbox', 'noticeboard'];
 const run = async (fn, mods, user) => { let out = null; const res = { status: c => ({ json: j => { out = { c, j }; } }) }; const ok = await fn({ authUser: user }, res, mods); return { ok, out }; };
 const access = [{ restricted: false, enabledKeys: [] }, { restricted: true, enabledKeys: ['attendance', 'exams'] }, { restricted: true, enabledKeys: [] }];
@@ -96,7 +114,7 @@ test('for every standard module, school plan and role, the plan check answers ex
   const user = [{ id: 'u1', role: 'Admin' }, { id: 'u2', role: 'Teacher' }, { id: 'vendor-support', role: 'Admin' }, null];
   for (const acc of access) for (const u of user) for (const mods of [...GATED.map(k => [k]), ['dashboard'], ['subjects'], ['fees', 'attendance'], []]) for (const open of [true, false]) {
     const now = build(srv)(() => acc, GATED, (k) => (k === 'scouts' ? ADDON : undefined), () => open);
-    const was = new Function('planAccessFor', 'PLAN_GATED_MODULE_KEYS', withoutAddon(srv) + '; return checkPlanModuleAccess;')(() => acc, GATED);
+    const was = new Function('getModuleAccess', 'PLAN_GATED_MODULE_KEYS', withoutAddon(srv) + '; return checkPlanModuleAccess;')(() => acc, GATED);
     assert.deepEqual(await run(now, mods, u), await run(was, mods, u), JSON.stringify({ acc, u, mods, open }));
   }
 });

@@ -118,12 +118,15 @@ export function getModuleAccess() {
 // ---- Optional add-ons (for example Scouts & Guides) ----
 // These are NOT part of any plan's modules. A school gets one when the SVM EdTech Admin ticks it for that school
 // (the heartbeat carries planAddons) or when it is listed in SCHOOL_ADDONS. This school (Raghavan) already uses Scouts & Guides,
-// so it is ON here by default whatever the dashboard says: the school's own units and students can never be locked away.
-const LOCAL_ADDONS = String(process.env.SCHOOL_ADDONS === undefined ? 'scouts' : process.env.SCHOOL_ADDONS).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+// so until the dashboard has answered (first start, dashboard unreachable) Scouts stays ON: the school's own units and students
+// can never be locked away by a network problem. Once the dashboard has answered, its ticks decide, and only a SCHOOL_ADDONS
+// that was set on purpose is added on top.
+const ENV_ADDONS_SET = process.env.SCHOOL_ADDONS !== undefined;
+const LOCAL_ADDONS = String(ENV_ADDONS_SET ? process.env.SCHOOL_ADDONS : 'scouts').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 let addonState = { confirmed: false, list: [] };
 function addonAccess() {
-  const confirmed = addonState.confirmed || LOCAL_ADDONS.length > 0;
-  return { confirmed, list: Array.from(new Set(addonState.list.concat(LOCAL_ADDONS))) };
+  if (addonState.confirmed) return { confirmed: true, list: Array.from(new Set(addonState.list.concat(ENV_ADDONS_SET ? LOCAL_ADDONS : []))) };
+  return { confirmed: LOCAL_ADDONS.length > 0, list: LOCAL_ADDONS.slice() };
 }
 /** Is this add-on available to the school? */
 export function addonOn(key) {
