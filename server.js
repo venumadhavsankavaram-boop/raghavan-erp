@@ -26,8 +26,9 @@ import webpush from 'web-push';
 // yet added to the vendor dashboard), this does nothing at all.
 import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
 import * as scoutsAddon from './addons/scouts-guides.js';
+import * as followupAddon from './addons/followup-hub.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -5215,6 +5216,13 @@ async function parentReminderTick() {
 }
 setInterval(parentReminderTick, 30 * 60 * 1000);
 setTimeout(parentReminderTick, 200 * 1000);
+
+// Follow-up Hub (optional add-on, see addons/followup-hub.js). Routes answer 403 unless the school's plan includes it.
+followupAddon.installRoutes(app, {
+  sql, addonOn, deskGuard, holdMessage, auditNote, sendPushToUser, getStaffUserId, getMyStaffRow, notifyUsersByRole, todayInSchoolTz,
+  schoolHour: () => Number(new Date().toLocaleString('en-GB', { timeZone: SCHOOL_TZ, hour: '2-digit', hour12: false })) % 24,
+  addColumnIfMissing, inputEnsureTable, deskEnsureTable, remEnsureTable, shapeDeskNote, crypto, log: console.error,
+});
 
 
 // ---------- Notification triggers: fee payment, attendance, marks ----------

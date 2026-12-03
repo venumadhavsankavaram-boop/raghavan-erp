@@ -292,6 +292,7 @@
   async function myDayCard(){
     try{
       if(role() !== 'Teacher' && role() !== 'Staff') return;
+      if(window.FU_HUB) return;   /* the Follow-up Hub add-on draws a fuller card for the same inputs */
       const v = $('view-myday'); if(!v || v.style.display === 'none') return;
       const list = await api('GET', '/api/teacher-inputs/mine'); const old = $('pdMine'); if(old) old.remove();
       const open = list.filter(i => i.status !== 'done'); if(!list.length) return;
@@ -324,7 +325,7 @@
   }
   function renderPage(){
     const v = $('view-parentdesk'); if(!v) return;
-    v.innerHTML = `<div class="topbar"><div><h1>Parent Desk</h1><p style="margin:0;color:#667">Type a child's name, admission number, parent name or phone number. You get the child, the siblings, fees, attendance, marks, inbox messages and your own log on one screen.</p></div></div>
+    v.innerHTML = `${window.FU_HUB && window.fuTabs && isMgr() ? window.fuTabs('desk') : ''}<div class="topbar"><div><h1>Parent Desk</h1><p style="margin:0;color:#667">Type a child's name, admission number, parent name or phone number. You get the child, the siblings, fees, attendance, marks, inbox messages and your own log on one screen.</p></div></div>
       <div class="pd-search"><input id="pdQ" type="search" autocomplete="off" placeholder="Search student, parent or phone…" value="${esc(S.q)}"><div class="pd-res" id="pdRes"></div></div>
       <div id="pdOut" style="margin-top:14px"></div>`;
     const q = $('pdQ'); q.oninput = () => { S.q = q.value; showResults(); };
