@@ -13,6 +13,23 @@
   let host = null, newKey = '';
   const fmt = t => { try{ return t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; }catch(e){ return '—'; } };
 
+  const hm = t => { try{ return t ? new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) : '—'; }catch(e){ return '—'; } };
+  const hrs = (a, b) => { if(!a || !b) return '—'; const m = Math.round((new Date(b) - new Date(a)) / 60000); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+  let dayDate = '';
+  async function dailyHtml(){
+    let d; try{ d = await api('/api/biometric/daily' + (dayDate ? '?date=' + encodeURIComponent(dayDate) : '')); }catch(e){ return ''; }
+    dayDate = d.date;
+    const done = d.staff.filter(s => s.count).length;
+    const rows = d.staff.map(s => `<tr><td>${esc(s.name)}</td><td>${s.count ? '<b>' + hm(s.firstIn) + '</b>' : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">No punch</span>'}</td><td>${s.lastOut ? hm(s.lastOut) : '—'}</td><td>${hrs(s.firstIn, s.lastOut)}</td><td style="font-size:.8rem;color:var(--ink-soft)">${s.count ? s.punches.map(hm).join(' · ') : (s.linked ? '' : 'not matched to a device ID')}</td></tr>`).join('');
+    return `<div class="card" style="padding:16px;margin-bottom:16px;">
+      <h3 style="margin:0 0 8px">Daily punches</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><label>Date <input type="date" class="input" id="bioDay" value="${esc(d.date)}" max="${esc(d.today)}" style="max-width:170px" onchange="bioDayGo(this.value)"></label><b>${done} of ${d.staff.length}</b> staff punched</div>
+      <div class="table-wrap"><table><thead><tr><th>Staff</th><th>In</th><th>Out</th><th>Hours</th><th>All punch times</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${d.unmatchedPunches.length ? `<p style="font-size:.8rem;color:var(--ink-soft);margin:8px 0 0">Punches from device IDs not matched to staff: ${d.unmatchedPunches.map(u => esc(u.deviceUserId) + ' (' + u.punches.map(hm).join(', ') + ')').join('; ')}</p>` : ''}
+    </div>`;
+  }
+  window.bioDayGo = function(v){ dayDate = v; paint(); };
+
   async function paint(){
     if(!host || !host.isConnected) return;
     host.innerHTML = '<div class="empty-state">Loading…</div>';
@@ -27,6 +44,7 @@
       const opts = '<option value="">— choose staff —</option>' + staffOpts.map(s => `<option value="${esc(s.id)}" ${best && best.id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
       return `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
+    const daily = await dailyHtml();
     const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
     host.innerHTML = `
       <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
@@ -55,6 +73,7 @@
         <div class="table-wrap"><table><thead><tr><th>Name on device</th><th>Device ID</th><th>Staff member</th><th></th></tr></thead><tbody>${unRows}</tbody></table></div>`
         : `<div class="empty-state"><b>Nothing to match</b>${st.punchCount ? 'Every device user is linked to a staff member.' : 'Device users appear here after the helper program runs for the first time.'}</div>`}
       </div>
+      ${daily}
       ${matchedRows ? `<div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">Already matched</h3>
         <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Matched the wrong person? Click <b>Change / remove</b>. The device user goes back to the list above and you can match again.</p>

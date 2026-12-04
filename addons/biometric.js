@@ -148,6 +148,29 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'punches list'); }
   });
 
+  // ---- One day at a glance: first punch (In), last punch (Out), hours and every punch time, per staff member ----
+  app.get('/api/biometric/daily', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const today = istParts(new Date()).date;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : today;
+      const base = new Date(date + 'T00:00:00+05:30').getTime();
+      const from = new Date(base - 3600e3), to = new Date(base + 25 * 3600e3);
+      const rows = await sql`SELECT device_user_id, punched_at, staff_id FROM biometric_punches WHERE punched_at >= ${from} AND punched_at < ${to} ORDER BY punched_at ASC`;
+      const staff = (await staffRows()).filter(s => s.active);
+      const byStaff = new Map(); const unknown = new Map();
+      for (const r of rows) {
+        const t = new Date(r.punched_at);
+        if (istParts(t).date !== date) continue;
+        const target = r.staff_id ? byStaff : unknown; const k = r.staff_id || String(r.device_user_id);
+        if (!target.has(k)) target.set(k, []);
+        target.get(k).push(t.toISOString());
+      }
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; return { staffId: s.id, name: s.name, linked: !!s.biometricId, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length }; });
+      return res.json({ date, today, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
+    } catch (e) { return fail(res, e, 'daily'); }
+  });
+
   // ---- Device users not yet linked to a staff member, with suggested matches ----
   app.get('/api/biometric/unmapped', async (req, res) => {
     try {
