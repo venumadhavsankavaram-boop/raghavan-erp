@@ -157,7 +157,9 @@ export function installRoutes(app, d) {
       const users = await sql`SELECT device_user_id, MAX(name) AS name, MAX(device_serial) AS serial FROM biometric_users GROUP BY device_user_id`;
       const un = users.filter(u => !mapped.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
       const out = suggest(un, staff.filter(s => s.active));
-      return res.json({ unmapped: out, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
+      const devName = new Map(users.map(u => [String(u.device_user_id), u.name || '']));
+      const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
+      return res.json({ unmapped: out, matched, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
     } catch (e) { return fail(res, e, 'unmapped'); }
   });
 
@@ -183,6 +185,21 @@ export function installRoutes(app, d) {
       }
       return res.json({ ok: true, marked });
     } catch (e) { return fail(res, e, 'map'); }
+  });
+
+  // ---- Undo a link made by mistake: the staff member goes back to "not matched" and can be matched again ----
+  app.post('/api/biometric/unmap', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const staffId = String((req.body && req.body.staffId) || '').trim();
+      if (!staffId) return res.status(400).json({ error: 'Choose the staff member.' });
+      const st = (await staffRows()).find(s => s.id === staffId);
+      if (!st) return res.status(404).json({ error: 'Staff member not found.' });
+      await sql`UPDATE staff SET extra = JSON_REMOVE(COALESCE(extra, JSON_OBJECT()), '$.biometricId') WHERE id = ${staffId}`;
+      await sql`UPDATE biometric_punches SET staff_id = NULL, staff_name = NULL, matched = false WHERE staff_id = ${staffId}`;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'unmap'); }
   });
 
   // ---- The bridge: users on the device (names), machine-to-machine with the connection key ----

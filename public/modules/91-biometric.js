@@ -27,6 +27,7 @@
       const opts = '<option value="">— choose staff —</option>' + staffOpts.map(s => `<option value="${esc(s.id)}" ${best && best.id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
       return `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
+    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
     host.innerHTML = `
       <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
         <div class="pay-summary-item"><span>Punches received</span><b>${st.punchCount}</b></div>
@@ -54,6 +55,10 @@
         <div class="table-wrap"><table><thead><tr><th>Name on device</th><th>Device ID</th><th>Staff member</th><th></th></tr></thead><tbody>${unRows}</tbody></table></div>`
         : `<div class="empty-state"><b>Nothing to match</b>${st.punchCount ? 'Every device user is linked to a staff member.' : 'Device users appear here after the helper program runs for the first time.'}</div>`}
       </div>
+      ${matchedRows ? `<div class="card" style="padding:16px;margin-bottom:16px;">
+        <h3 style="margin:0 0 8px">Already matched</h3>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Matched the wrong person? Click <b>Change / remove</b>. The device user goes back to the list above and you can match again.</p>
+        <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Device ID</th><th>Name on device</th><th></th></tr></thead><tbody>${matchedRows}</tbody></table></div></div>` : ''}
       <div class="dash-section-title"><div><h3>Recent punches</h3></div></div>
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Device ID</th><th>Staff</th><th>Device</th></tr></thead><tbody>
       ${pu.length ? pu.map(p => `<tr><td>${fmt(p.punchedAt)}</td><td>${esc(p.deviceUserId)}</td><td>${p.matched ? esc(p.staffName || '—') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not matched</span>'}</td><td>${esc(p.deviceSerial || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty-state"><b>No punches yet</b>They appear here once the helper program starts sending.</div></td></tr>'}
@@ -69,6 +74,10 @@
   window.bioSaveSettings = async function(){
     const auto = document.getElementById('bioAuto').checked, start = document.getElementById('bioStart').value;
     try{ await api('/api/biometric/settings', { method: 'POST', body: JSON.stringify({ autoMark: auto, startDate: start }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioUnmatch = async function(staffId){
+    if(!confirm('Remove this match? You can match again afterwards. Attendance already marked is not changed.')) return;
+    try{ await api('/api/biometric/unmap', { method: 'POST', body: JSON.stringify({ staffId }) }); toast('Match removed'); paint(); }catch(e){ toast(e.message); }
   };
   window.bioMatch = async function(deviceUserId){
     const sel = document.getElementById('bioSel_' + deviceUserId); const staffId = sel && sel.value;
