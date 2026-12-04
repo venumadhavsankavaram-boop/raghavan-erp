@@ -66,7 +66,7 @@ export const DEFAULT_RULES = {
   earlyOutBefore: '16:15',   // the last punch before this (once the day is over) = flagged "Left early"
   repeat: '00:10',           // punches within this many minutes of the previous one are repeat presses (kept in the list, not counted)
 };   // dutyTo = when the day's work ends (a missing evening punch-out is only flagged after it)
-export const PATTERNS = ['staff', 'driver', 'exempt'];   // exempt = management/partner: never tracked or marked by the device
+export const PATTERNS = ['staff', 'driver', 'exempt', 'morning', 'afternoon'];   // morning / afternoon = part-time: comes for ONE session only   // exempt = management/partner: never tracked or marked by the device
 const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
 export function cleanRules(r) {
   const o = Object.assign({}, DEFAULT_RULES);
@@ -89,6 +89,12 @@ export function patternFor(extraPattern, designation) {
  *   but is optional - nothing is flagged when it is missing.
  */
 export function dayVerdict(punches, pattern, rules, single, opts) {
+  const v = dayVerdictCore(punches, pattern, rules, single, opts);
+  // "Settling-in" days (before the Admin's "show Late and flags from" date): presence only - nobody is marked Late, no flags are shown.
+  if (opts && opts.learning) { v.late = false; v.flags = []; }
+  return v;
+}
+function dayVerdictCore(punches, pattern, rules, single, opts) {
   const r = cleanRules(rules), lf = toMin(r.lunchFrom), lt = toMin(r.lunchTo), late = toMin(r.lateAfter), end = toMin(r.dutyTo);
   const opens = toMin(r.inOpens), aLate = toMin(r.afterLateAfter), outFrom = toMin(r.outFrom), earlyOut = toMin(r.earlyOutBefore), rep = Math.max(1, toMin(r.repeat));
   const o = opts || {};
@@ -105,6 +111,16 @@ export function dayVerdict(punches, pattern, rules, single, opts) {
   if (single) {
     out.morning = true; out.late = mins[0] > late;
     out.times.mIn = kept[0]; out.times.mOut = kept.length > 1 ? kept[kept.length - 1] : null;
+    return out;
+  }
+  if (pattern === 'morning') {   // part-time, morning only (e.g. just the 1st period): any punch = present for the Morning; no afternoon expected
+    out.morning = true; out.late = mins[0] > late;
+    out.times.mIn = kept[0]; out.times.mOut = kept.length > 1 ? kept[kept.length - 1] : null;
+    return out;
+  }
+  if (pattern === 'afternoon') {   // part-time, afternoon only (e.g. one afternoon period): any punch = present for the Afternoon; never late / early
+    out.afternoon = true;
+    out.times.aIn = kept[0]; out.times.aOut = kept.length > 1 ? kept[kept.length - 1] : null;
     return out;
   }
   const idx = (f) => kept.map((t, i) => f(mins[i]) ? i : -1).filter(i => i >= 0);
@@ -184,14 +200,14 @@ export function installRoutes(app, d) {
     const rows = await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${staffId} AND punched_at >= ${new Date(base - 3600e3)} AND punched_at < ${new Date(base + 25 * 3600e3)} ORDER BY punched_at ASC`;
     return rows.map(r => new Date(r.punched_at)).filter(t => istParts(t).date === date);
   }
-  const dayOpts = (date) => { const n = istParts(new Date()); return { past: date < n.date, nowMin: n.date === date ? n.hour * 60 + n.minute : undefined }; };
+  const dayOpts = (date, flagsFrom) => { const n = istParts(new Date()); return { past: date < n.date, nowMin: n.date === date ? n.hour * 60 + n.minute : undefined, learning: !!flagsFrom && date < flagsFrom }; };
   // Mark Present for the sessions the day's punches prove. Insert-only: a record the office already made is never changed.
   async function markDay(st, date) {
     const single = !!(await attendanceIsSingle(date));
     // An approved full-day leave (a record with no session) or any record the office made is never touched or doubled up.
     const have = await sql`SELECT session FROM staff_attendance_records WHERE staff_id = ${st.id} AND date = ${date}`;
     if (have.some(h => !h.session)) return 0;
-    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date));
+    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date, await getSet('flags_from')));
     const sessions = [v.morning && 'Morning', v.afternoon && !single && 'Afternoon'].filter(Boolean);
     for (const session of sessions) {
       const status = (session === 'Morning' && v.late) ? 'Late' : 'Present';   // Late still counts as present everywhere
@@ -214,7 +230,7 @@ export function installRoutes(app, d) {
     try {
       if (!(await viewer(req, res))) return;
       const last = await sql`SELECT MAX(punched_at) AS m, COUNT(*) AS c FROM biometric_punches`;
-      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin', can: { view: true, create: await can(req, 'create'), edit: await can(req, 'edit'), delete: await can(req, 'delete') } });
+      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', flagsFrom: (await getSet('flags_from')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin', can: { view: true, create: await can(req, 'create'), edit: await can(req, 'edit'), delete: await can(req, 'delete') } });
     } catch (e) { return fail(res, e, 'settings'); }
   });
   app.post('/api/biometric/settings', async (req, res) => {
@@ -227,6 +243,7 @@ export function installRoutes(app, d) {
         if (b.autoMark && !isYmd(start)) return res.status(400).json({ error: 'Choose the start date first. Attendance is only marked from that day on.' });
         await putSet('auto_mark', b.autoMark ? '1' : '0');
       }
+      if (b.flagsFrom !== undefined) { if (b.flagsFrom && !isYmd(b.flagsFrom)) return res.status(400).json({ error: 'Invalid date.' }); await putSet('flags_from', b.flagsFrom || ''); }
       if (b.startDate !== undefined) { if (b.startDate && !isYmd(b.startDate)) return res.status(400).json({ error: 'Invalid date.' }); await putSet('start_date', b.startDate || ''); }
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'settings save'); }
@@ -299,8 +316,8 @@ export function installRoutes(app, d) {
         target.get(k).push(t.toISOString());
         if (r.staff_id && Number(r.is_manual)) { if (!manualBy.has(k)) manualBy.set(k, []); manualBy.get(k).push({ id: r.id, at: t.toISOString(), note: r.manual_note || '' }); }
       }
-      const rules = await getRules(); const single = !!(await attendanceIsSingle(date));
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dayOpts(date)); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times }; });
+      const rules = await getRules(); const single = !!(await attendanceIsSingle(date)); const dOpts = dayOpts(date, await getSet('flags_from'));
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dOpts); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times }; });
       return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });

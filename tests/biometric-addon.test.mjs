@@ -151,3 +151,29 @@ await t('the rules are all editable and have sensible defaults', () => {
   const r = B.cleanRules({ outFrom: '15:45', repeat: '00:05' });
   assert.equal(r.outFrom, '15:45'); assert.equal(r.repeat, '00:05'); assert.equal(r.inOpens, '07:00'); assert.equal(r.earlyOutBefore, '16:15'); assert.equal(r.afterLateAfter, '13:30');
 });
+
+// ---- part-time staff (one session only) and settling-in days ----
+await t('part-time afternoon-only teacher: one punch = present for the Afternoon, never late, no morning expected', () => {
+  const v = B.dayVerdict(H(['14:20', '15:15']), 'afternoon', {}, false, { past: true });
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check, v.flags.length], [false, true, false, false, 0]);
+  assert.deepEqual(T(v), { mIn: null, mOut: null, aIn: '14:20', aOut: '15:15' });
+  const one = B.dayVerdict(H(['14:20']), 'afternoon', {}, false, { past: true });
+  assert.equal(one.afternoon, true); assert.equal(one.check, false);
+});
+await t('part-time morning-only teacher (1st period): present for the Morning, late rule applies, no afternoon expected', () => {
+  const v = B.dayVerdict(H(['08:55', '09:50']), 'morning', {}, false, { past: true });
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check, v.flags.length], [true, false, false, false, 0]);
+  assert.equal(B.dayVerdict(H(['09:30']), 'morning', {}, false, { past: true }).late, true);
+});
+await t('part-time staff on a single-session day behave like everyone else', () => {
+  assert.equal(B.dayVerdict(H(['09:00']), 'afternoon', {}, true, { past: true }).morning, true);
+});
+await t('settling-in days: no Late and no flags, presence still counts', () => {
+  const v = B.dayVerdict(H(['09:40', '12:35', '13:50', '15:00']), 'staff', {}, false, { past: true, learning: true });
+  assert.deepEqual([v.late, v.flags.length, v.morning, v.afternoon], [false, 0, true, true]);
+  const w = B.dayVerdict(H(['09:40', '12:35', '13:50', '15:00']), 'staff', {}, false, { past: true });
+  assert.equal(w.late, true); assert.ok(w.flags.length >= 1);
+});
+await t('part-time patterns are accepted and kept', () => {
+  assert.equal(B.patternFor('afternoon', 'Teacher'), 'afternoon'); assert.equal(B.patternFor('morning', 'Teacher'), 'morning'); assert.ok(B.PATTERNS.includes('morning') && B.PATTERNS.includes('afternoon'));
+});

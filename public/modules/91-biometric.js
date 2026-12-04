@@ -20,7 +20,7 @@
     let d; try{ d = await api('/api/biometric/daily' + (dayDate ? '?date=' + encodeURIComponent(dayDate) : '')); }catch(e){ return ''; }
     dayDate = d.date;
     const tracked = d.staff.filter(s => s.pattern !== 'exempt'); const done = tracked.filter(s => s.count).length;
-    const trackSel = s => `<select class="input" onchange="bioPattern('${esc(s.staffId)}', this.value)" style="min-width:140px;font-size:.78rem"><option value="staff" ${s.pattern === 'staff' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${s.pattern === 'driver' ? 'selected' : ''}>Driver</option><option value="exempt" ${s.pattern === 'exempt' ? 'selected' : ''}>Not tracked</option></select>`;
+    const trackSel = s => `<select class="input" onchange="bioPattern('${esc(s.staffId)}', this.value)" style="min-width:140px;font-size:.78rem"><option value="staff" ${s.pattern === 'staff' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${s.pattern === 'driver' ? 'selected' : ''}>Driver</option><option value="morning" ${s.pattern === 'morning' ? 'selected' : ''}>Part-time · morning only</option><option value="afternoon" ${s.pattern === 'afternoon' ? 'selected' : ''}>Part-time · afternoon only</option><option value="exempt" ${s.pattern === 'exempt' ? 'selected' : ''}>Not tracked</option></select>`;
     const sg = !!d.single, nc = sg ? 5 : 7;
     const t2 = (x) => x ? hm(x) : '—';
     const nopunch = '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">No punch</span>';
@@ -29,7 +29,7 @@
     const cell = (s, k) => { const v = s.times && s.times[k]; return '<td>' + (v ? '<b>' + hm(v) + '</b>' + mark(s, v) : '—') + '</td>'; };
     const rows = d.staff.map(s => s.pattern === 'exempt'
       ? `<tr style="opacity:.6"><td>${esc(s.name)}</td><td colspan="${nc}"><small style="color:var(--ink-soft)">Not tracked by biometric attendance — the office marks this person by hand.${s.count ? ' (' + s.punches.map(hm).join(' · ') + ' punched, ignored)' : ''}</small></td><td>${trackSel(s)}</td></tr>`
-      : `<tr><td>${esc(s.name)}${s.pattern === 'driver' ? ' <small style="color:var(--ink-soft)">(driver)</small>' : ''}</td>${s.count ? (cell(s, 'mIn') + cell(s, 'mOut') + (sg ? '' : cell(s, 'aIn') + cell(s, 'aOut'))) : `<td colspan="${sg ? 2 : 4}">${nopunch}</td>`}<td>${hrs(s.firstIn, s.lastOut)}</td><td>${flagsOf(s) || ''}</td><td style="font-size:.78rem">${s.count ? s.punches.map(x => hm(x) + mark(s, x)).join(' · ') : '—'}${(s.manual || []).length ? ' ' + s.manual.map(q => `<a href="#" title="${esc(q.note || '')} — remove" onclick="bioManualRemove('${esc(q.id)}');return false;">×</a>`).join('') : ''}</td><td>${trackSel(s)}</td></tr>`).join('');
+      : `<tr><td>${esc(s.name)}${s.pattern === 'driver' ? ' <small style="color:var(--ink-soft)">(driver)</small>' : ''}${s.pattern === 'morning' ? ' <small style="color:var(--ink-soft)">(morning only)</small>' : ''}${s.pattern === 'afternoon' ? ' <small style="color:var(--ink-soft)">(afternoon only)</small>' : ''}</td>${s.count ? (cell(s, 'mIn') + cell(s, 'mOut') + (sg ? '' : cell(s, 'aIn') + cell(s, 'aOut'))) : `<td colspan="${sg ? 2 : 4}">${nopunch}</td>`}<td>${hrs(s.firstIn, s.lastOut)}</td><td>${flagsOf(s) || ''}</td><td style="font-size:.78rem">${s.count ? s.punches.map(x => hm(x) + mark(s, x)).join(' · ') : '—'}${(s.manual || []).length ? ' ' + s.manual.map(q => `<a href="#" title="${esc(q.note || '')} — remove" onclick="bioManualRemove('${esc(q.id)}');return false;">×</a>`).join('') : ''}</td><td>${trackSel(s)}</td></tr>`).join('');
     const addOpts = '<option value="">— staff member —</option>' + d.staff.map(x => `<option value="${esc(x.staffId)}">${esc(x.name)}</option>`).join('');
     return `<div class="card" style="padding:16px;margin-bottom:16px;">
       <h3 style="margin:0 0 8px">Daily punches</h3>
@@ -78,7 +78,7 @@
       return `<tr><td><input type="checkbox" class="bioHide" value="${esc(u.deviceUserId)}"></td><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
     const daily = await dailyHtml();
-    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><select class="input" onchange="bioPattern('${esc(m.staffId)}', this.value)" style="min-width:150px"><option value="staff" ${m.pattern !== 'driver' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${m.pattern === 'driver' ? 'selected' : ''}>Driver (1 punch per session)</option><option value="exempt" ${m.pattern === 'exempt' ? 'selected' : ''}>Not tracked</option></select></td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
+    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><select class="input" onchange="bioPattern('${esc(m.staffId)}', this.value)" style="min-width:150px"><option value="staff" ${(m.pattern || 'staff') === 'staff' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${m.pattern === 'driver' ? 'selected' : ''}>Driver (1 punch per session)</option><option value="morning" ${m.pattern === 'morning' ? 'selected' : ''}>Part-time · morning only</option><option value="afternoon" ${m.pattern === 'afternoon' ? 'selected' : ''}>Part-time · afternoon only</option><option value="exempt" ${m.pattern === 'exempt' ? 'selected' : ''}>Not tracked</option></select></td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
     host.innerHTML = `
       <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
         <div class="pay-summary-item"><span>Punches received</span><b>${st.punchCount}</b></div>
@@ -96,6 +96,8 @@
         <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">When ON, a staff member with a punch is marked <b>Present</b> for that day, from the start date below. A day the office already marked by hand is never changed. When OFF, punches are only listed here.</p>
         ${adm ? `<label style="display:inline-flex;gap:8px;align-items:center;margin-right:14px"><input type="checkbox" id="bioAuto" ${st.autoMark ? 'checked' : ''}> Mark automatically</label>
         <label>Start date <input type="date" class="input" id="bioStart" value="${esc(st.startDate || '')}" max="${today}" style="max-width:170px"></label>
+        <label>Show Late and flags from <input type="date" class="input" id="bioFlags" value="${esc(st.flagsFrom || '')}" style="max-width:170px"></label>
+        <small style="display:block;color:var(--ink-soft);margin-top:6px">Settling-in days: pick a date 3–4 days ahead. Until then punches only mark <b>Present</b> — nobody is marked Late and no flags are shown. Leave empty to apply them from the start.</small>
         <button type="button" class="btn btn-primary btn-sm" onclick="bioSaveSettings()">Save</button>
         <div style="font-size:.78rem;color:var(--ink-soft);margin-top:6px">Choose the day the device clock was correct. Earlier punches are kept in the list but never mark attendance.</div>`
         : `<b>${st.autoMark ? 'ON' : 'OFF'}</b>${st.startDate ? ' · from ' + esc(st.startDate) : ''}`}
@@ -146,8 +148,8 @@
   };
   window.bioCopyKey = function(){ try{ navigator.clipboard.writeText(newKey); toast('Key copied'); }catch(e){ toast('Select the key and copy it.'); } };
   window.bioSaveSettings = async function(){
-    const auto = document.getElementById('bioAuto').checked, start = document.getElementById('bioStart').value;
-    try{ await api('/api/biometric/settings', { method: 'POST', body: JSON.stringify({ autoMark: auto, startDate: start }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+    const auto = document.getElementById('bioAuto').checked, start = document.getElementById('bioStart').value, flagsFrom = (document.getElementById('bioFlags') || {}).value || '';
+    try{ await api('/api/biometric/settings', { method: 'POST', body: JSON.stringify({ autoMark: auto, startDate: start, flagsFrom }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
   };
   window.bioSaveRules = async function(){
     const g = k => (document.getElementById('bioR_' + k) || {}).value || '';

@@ -326,6 +326,7 @@ const ATTENDANCE_KEY = "attendance-records";
     const bioDefault = st => {
       const b = bioMap[st.id]; if(!b || !b.linked || !bioAny || b.pattern === 'exempt') return 'Present';
       const morning = staffAttMarkSession === 'Morning';
+      if((b.pattern === 'morning' && !morning) || (b.pattern === 'afternoon' && morning)) return 'Present';   /* part-time: this is not their session */
       if(morning ? b.morning : b.afternoon) return (morning && b.late) ? 'Late' : 'Present';
       const over = staffAttMarkDate < todayIst || (staffAttMarkDate === todayIst && minIst >= (morning ? hmm(bio.rules.lunchFrom) : 17*60));
       return over ? 'Absent' : 'Present';
@@ -340,6 +341,7 @@ const ATTENDANCE_KEY = "attendance-records";
     const punchCell = st => {
       const b = bioMap[st.id]; if(!b) return '<td>—</td>';
       if(b.pattern === 'exempt') return '<td><span style="color:var(--ink-soft);font-size:.8rem">Not tracked</span></td>';
+      if((b.pattern === 'morning' && staffAttMarkSession !== 'Morning') || (b.pattern === 'afternoon' && staffAttMarkSession === 'Morning')) return `<td><span style="color:var(--ink-soft);font-size:.8rem">Part-time (${b.pattern} only) — not on duty this session</span></td>`;
       if(!b.count) return `<td><span style="color:var(--ink-soft);font-size:.8rem">${b.linked ? 'No punch' : 'No device ID'}</span></td>`;
       const all = b.punches.map(x => window.bioHM(x) + ((b.manual || []).some(q => q.at === x) ? ' ✎' : '')).join(' · ');
       const tm = b.times || {}, mk = x => x ? window.bioHM(x) + ((b.manual || []).some(q => q.at === x) ? ' ✎' : '') : '—';
