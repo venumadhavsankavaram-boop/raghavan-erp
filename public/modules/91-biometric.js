@@ -101,10 +101,17 @@
         : `<b>${st.autoMark ? 'ON' : 'OFF'}</b>${st.startDate ? ' · from ' + esc(st.startDate) : ''}`}
       </div>
       <div class="card" style="padding:16px;margin-bottom:16px;max-width:760px;">
-        <h3 style="margin:0 0 8px">Timings</h3>
-        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Punch before the lunch break = <b>Morning</b>, after it = <b>Afternoon</b>. A teacher who punches out at lunch and punches back in is present for both. Drivers need only <b>one punch per session</b>. When the school runs a <b>single session</b> (Attendance → Settings, 15 March onwards by default) <b>one punch a day is enough</b>. A missing evening punch-out is flagged only after “Day ends”. Punch after "late after" shows a <b>Late</b> flag.</p>
-        ${adm ? `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label>Duty starts <input type="time" class="input" id="bioR_dutyFrom" value="${esc(rules.dutyFrom)}"></label><label>Late after <input type="time" class="input" id="bioR_lateAfter" value="${esc(rules.lateAfter)}"></label><label>Lunch from <input type="time" class="input" id="bioR_lunchFrom" value="${esc(rules.lunchFrom)}"></label><label>Lunch until <input type="time" class="input" id="bioR_lunchTo" value="${esc(rules.lunchTo)}"></label><label>Day ends <input type="time" class="input" id="bioR_dutyTo" value="${esc(rules.dutyTo)}"></label><button type="button" class="btn btn-primary btn-sm" onclick="bioSaveRules()">Save timings</button></div>`
-        : `Duty ${esc(rules.dutyFrom)} · late after ${esc(rules.lateAfter)} · lunch ${esc(rules.lunchFrom)}–${esc(rules.lunchTo)} · day ends ${esc(rules.dutyTo)}`}
+        <h3 style="margin:0 0 8px">Timings — In and Out for the two sessions</h3>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">The device's own In/Out button is <b>never used</b> (people press it wrongly). Only the <b>time</b> of each punch counts, worked out in order: the first punch of the day is the <b>Morning In</b> (early arrivals are fine), a punch in the lunch window is the <b>Morning Out</b>, the next is the <b>Afternoon In</b>, and the last punch of the day is the <b>Afternoon Out</b>. Drivers need only <b>one punch per session</b>. On a <b>single-session day</b> (Attendance → Settings) <b>one punch is enough</b>. Flags (Late, Late back, Left early, Out not punched) are only shown, never changed by the device.</p>
+        ${(() => { const f = (k, label, hint) => adm ? `<label style="min-width:150px">${label} <input type="time" class="input" id="bioR_${k}" value="${esc(rules[k])}"><small style="display:block;color:var(--ink-soft)">${hint}</small></label>` : `<div><small style="color:var(--ink-soft)">${label}</small><br><b>${esc(rules[k])}</b></div>`;
+          return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+          <div style="border:1px solid var(--line,#e5e0d6);border-radius:10px;padding:12px"><b>🌅 Morning session</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+            ${f('inOpens', 'In opens', 'earlier punches are ignored')}${f('dutyFrom', 'Duty starts', 'official start')}${f('lateAfter', 'Late after', 'first punch later = Late')}${f('lunchFrom', 'Out window opens', 'lunch break starts')}</div></div>
+          <div style="border:1px solid var(--line,#e5e0d6);border-radius:10px;padding:12px"><b>🌇 Afternoon session</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+            ${f('lunchTo', 'In window closes', 'lunch break ends')}${f('afterLateAfter', 'Late back after', 'flagged, not marked')}${f('outFrom', 'Out window opens', 'a lone punch from here on = Out')}${f('earlyOutBefore', 'Left early before', 'last punch earlier = flagged')}${f('dutyTo', 'Day ends', 'missing Out is flagged after this')}</div></div>
+          <div style="border:1px solid var(--line,#e5e0d6);border-radius:10px;padding:12px"><b>🖐 Repeat presses</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+            ${f('repeat', 'Ignore a repeat within', 'hh:mm — default 00:10 (10 minutes)')}</div></div></div>`; })()}
+        ${adm ? '<div style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" onclick="bioSaveRules()">Save timings</button></div>' : ''}
       </div>
       <div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">3 · Match device users to staff</h3>
@@ -144,7 +151,7 @@
   };
   window.bioSaveRules = async function(){
     const g = k => (document.getElementById('bioR_' + k) || {}).value || '';
-    try{ await api('/api/biometric/rules', { method: 'POST', body: JSON.stringify({ rules: { dutyFrom: g('dutyFrom'), lateAfter: g('lateAfter'), lunchFrom: g('lunchFrom'), lunchTo: g('lunchTo'), dutyTo: g('dutyTo') } }) }); toast('Timings saved'); paint(); }catch(e){ toast(e.message); }
+    try{ await api('/api/biometric/rules', { method: 'POST', body: JSON.stringify({ rules: ['dutyFrom','lateAfter','lunchFrom','lunchTo','dutyTo','inOpens','afterLateAfter','outFrom','earlyOutBefore','repeat'].reduce((o, k) => { o[k] = g(k); return o; }, {}) }) }); toast('Timings saved'); paint(); }catch(e){ toast(e.message); }
   };
   window.bioPattern = async function(staffId, pattern){
     try{ await api('/api/biometric/pattern', { method: 'POST', body: JSON.stringify({ staffId, pattern }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }

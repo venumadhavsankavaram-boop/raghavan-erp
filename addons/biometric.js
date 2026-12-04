@@ -58,7 +58,14 @@ export function punchCountsForAttendance(punchedAt, startDate, now = new Date())
 }
 
 // ---- Who was present when: the day's punches + the person's duty pattern -> Morning / Afternoon verdict ----
-export const DEFAULT_RULES = { dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20', dutyTo: '16:30' };   // dutyTo = when the day's work ends (a missing evening punch-out is only flagged after it)
+export const DEFAULT_RULES = {
+  dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20', dutyTo: '16:30',
+  inOpens: '07:00',          // a punch before this is a stray (ignored); from here on a punch is the Morning In - early arrivals are fine
+  afterLateAfter: '13:30',   // back from lunch / coming for the afternoon after this = flagged "Late back"
+  outFrom: '15:30',          // a lone punch after lunch at/after this time is an Out (leaving), before it an In (coming back)
+  earlyOutBefore: '16:15',   // the last punch before this (once the day is over) = flagged "Left early"
+  repeat: '00:10',           // punches within this many minutes of the previous one are repeat presses (kept in the list, not counted)
+};   // dutyTo = when the day's work ends (a missing evening punch-out is only flagged after it)
 export const PATTERNS = ['staff', 'driver', 'exempt'];   // exempt = management/partner: never tracked or marked by the device
 const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
 export function cleanRules(r) {
@@ -83,11 +90,15 @@ export function patternFor(extraPattern, designation) {
  */
 export function dayVerdict(punches, pattern, rules, single, opts) {
   const r = cleanRules(rules), lf = toMin(r.lunchFrom), lt = toMin(r.lunchTo), late = toMin(r.lateAfter), end = toMin(r.dutyTo);
+  const opens = toMin(r.inOpens), aLate = toMin(r.afterLateAfter), outFrom = toMin(r.outFrom), earlyOut = toMin(r.earlyOutBefore), rep = Math.max(1, toMin(r.repeat));
   const o = opts || {};
   const sorted = (punches || []).map(x => new Date(x)).filter(x => !isNaN(x.getTime())).sort((a, b) => a - b);
   const kept = [];
-  for (const t of sorted) if (!kept.length || t - kept[kept.length - 1] > 2 * 60 * 1000) kept.push(t);  // a double press = one punch
-  const mins = kept.map(t => { const p = new Date(t.getTime() + 5.5 * 3600e3); return p.getUTCHours() * 60 + p.getUTCMinutes(); });
+  const minOf = (t) => { const p = new Date(t.getTime() + 5.5 * 3600e3); return p.getUTCHours() * 60 + p.getUTCMinutes(); };
+  // The device's own In/Out button is never used (people press it wrongly). Only the TIME of each punch counts: strays before "In opens"
+  // are ignored, and a repeat press within a few minutes of the previous one is not a new punch.
+  for (const t of sorted) { if (minOf(t) < opens) continue; if (!kept.length || t - kept[kept.length - 1] > rep * 60 * 1000) kept.push(t); }
+  const mins = kept.map(minOf);
   const out = { morning: false, afternoon: false, late: false, check: false, note: '', flags: [], times: { mIn: null, mOut: null, aIn: null, aOut: null }, count: kept.length };
   if (pattern === 'exempt' || !kept.length) return out;
   const over = !!o.past || (typeof o.nowMin === 'number' && o.nowMin >= end);
@@ -110,13 +121,20 @@ export function dayVerdict(punches, pattern, rules, single, opts) {
   out.afternoon = ai.length > 0 || (bi.length ? li.length >= 2 : li.length >= 1);
   out.late = bi.length > 0 && mins[bi[0]] > late;
   let rest = li.concat(ai);   // punches that belong to the afternoon once the morning's out-punch is taken
+  let mOutFromLunch = false;
   if (bi.length) {
     out.times.mIn = kept[bi[0]];
-    if (li.length) { out.times.mOut = kept[li[0]]; rest = li.slice(1).concat(ai); }
-    else if (bi.length > 1) { out.times.mOut = kept[bi[bi.length - 1]]; }
-    if (!li.length && ai.length === 1 && bi.length === 1) { out.times.aOut = kept[ai[0]]; rest = []; }   // stayed through lunch, punched out in the evening
+    if (li.length) { out.times.mOut = kept[li[0]]; rest = li.slice(1).concat(ai); mOutFromLunch = true; }
+    else if (bi.length > 1 && mins[bi[bi.length - 1]] - mins[bi[0]] >= 120) { out.times.mOut = kept[bi[bi.length - 1]]; }   // left before lunch (half day)
+    // other extra morning punches are repeat presses (a teacher who punched early and again at duty time) - ignored
+    if (!mOutFromLunch && rest.length === 1 && ai.length === 1) { out.times.aOut = kept[rest[0]]; rest = []; }   // stayed through lunch, punched out in the evening
   }
-  if (rest.length) { out.times.aIn = kept[rest[0]]; if (rest.length > 1) out.times.aOut = kept[rest[rest.length - 1]]; }
+  if (rest.length === 1 && mOutFromLunch && mins[rest[0]] >= outFrom) {
+    out.times.aOut = kept[rest[0]];   // went out at lunch, never punched back in, punched out in the evening
+    if (over) out.flags.push('Afternoon in not punched');
+  } else if (rest.length) { out.times.aIn = kept[rest[0]]; if (rest.length > 1) out.times.aOut = kept[rest[rest.length - 1]]; }
+  if (out.times.aIn && !(li.length >= 2) && mins[kept.indexOf(out.times.aIn)] > aLate) out.flags.push('Late back after lunch');
+  if (over && out.times.aOut && minOf(out.times.aOut) < earlyOut) out.flags.push('Left early');
   if (kept.length === 1) { out.check = true; out.note = 'Only one punch'; }
   else if (kept.length % 2 === 1) { out.check = true; out.note = 'Odd number of punches'; }
   if (over && out.afternoon && !out.times.aOut) out.flags.push('Evening out not punched');

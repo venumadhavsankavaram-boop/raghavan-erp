@@ -119,3 +119,35 @@ await t('exempt staff and empty days produce nothing', () => {
 await t('Day ends timing can be changed and defaults to 16:30', () => {
   assert.equal(B.cleanRules({}).dutyTo, '16:30'); assert.equal(B.cleanRules({ dutyTo: '17:00' }).dutyTo, '17:00');
 });
+
+// ---- early/late punches, repeat presses, strays, wrong device In/Out button ----
+await t('early arrival then a second press at duty time: one In, the repeat is ignored', () => {
+  const v = B.dayVerdict(H(['07:50', '07:55', '12:35', '13:10', '16:35']), 'staff', {}, false, { past: true });
+  assert.deepEqual(T(v), { mIn: '07:50', mOut: '12:35', aIn: '13:10', aOut: '16:35' }); assert.equal(v.late, false); assert.equal(v.count, 4);
+  const w = B.dayVerdict(H(['08:35', '08:50', '16:40']), 'staff', {}, false, { past: true });   // 15 min apart: still a repeat? no - 15 > 10
+  assert.equal(w.times.mIn.getTime(), ist('08:35').getTime());
+});
+await t('a punch before "In opens" is a stray and ignored', () => {
+  const v = B.dayVerdict(H(['05:10', '08:40', '16:35']), 'staff', {}, false, { past: true });
+  assert.equal(hmOf(v.times.mIn), '08:40'); assert.equal(v.count, 2);
+});
+await t('lone evening punch after a lunch-out is an Out when it is late enough, an In when it is early', () => {
+  const a = B.dayVerdict(H(['08:40', '12:35', '15:50']), 'staff', {}, false, { past: true });
+  assert.deepEqual(T(a), { mIn: '08:40', mOut: '12:35', aIn: null, aOut: '15:50' }); assert.ok(a.flags.includes('Afternoon in not punched')); assert.ok(a.flags.includes('Left early'));
+  const b = B.dayVerdict(H(['08:40', '12:35', '13:25']), 'staff', {}, false, { past: true });
+  assert.equal(hmOf(b.times.aIn), '13:25'); assert.equal(b.times.aOut, null);
+});
+await t('left early / late back are flagged only for finished days', () => {
+  assert.ok(B.dayVerdict(H(['08:40', '12:35', '13:40', '16:00']), 'staff', {}, false, { past: true }).flags.includes('Late back after lunch'));
+  assert.ok(B.dayVerdict(H(['08:40', '12:35', '13:15', '16:00']), 'staff', {}, false, { past: true }).flags.includes('Left early'));
+  assert.deepEqual(B.dayVerdict(H(['08:40', '12:35', '13:15', '16:00']), 'staff', {}, false, { nowMin: 16 * 60 + 5 }).flags, []);
+  assert.ok(!B.dayVerdict(H(['08:40', '16:20']), 'staff', {}, false, { past: true }).flags.includes('Left early'));
+});
+await t('half day: left before lunch is Morning Out; short repeat is not', () => {
+  const v = B.dayVerdict(H(['08:40', '12:05']), 'staff', {}, false, { past: true });
+  assert.equal(hmOf(v.times.mOut), '12:05'); assert.equal(v.afternoon, false);
+});
+await t('the rules are all editable and have sensible defaults', () => {
+  const r = B.cleanRules({ outFrom: '15:45', repeat: '00:05' });
+  assert.equal(r.outFrom, '15:45'); assert.equal(r.repeat, '00:05'); assert.equal(r.inOpens, '07:00'); assert.equal(r.earlyOutBefore, '16:15'); assert.equal(r.afterLateAfter, '13:30');
+});
