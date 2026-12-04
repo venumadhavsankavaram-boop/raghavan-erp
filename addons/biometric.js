@@ -59,7 +59,7 @@ export function punchCountsForAttendance(punchedAt, startDate, now = new Date())
 
 // ---- Who was present when: the day's punches + the person's duty pattern -> Morning / Afternoon verdict ----
 export const DEFAULT_RULES = { dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20' };
-export const PATTERNS = ['staff', 'driver'];
+export const PATTERNS = ['staff', 'driver', 'exempt'];   // exempt = management/partner: never tracked or marked by the device
 const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
 export function cleanRules(r) {
   const o = Object.assign({}, DEFAULT_RULES);
@@ -85,7 +85,7 @@ export function dayVerdict(punches, pattern, rules, single) {
   for (const t of sorted) if (!kept.length || t - kept[kept.length - 1] > 2 * 60 * 1000) kept.push(t);  // a double press = one punch
   const mins = kept.map(t => { const p = new Date(t.getTime() + 5.5 * 3600e3); return p.getUTCHours() * 60 + p.getUTCMinutes(); });
   const out = { morning: false, afternoon: false, late: false, check: false, note: '', count: kept.length };
-  if (!kept.length) return out;
+  if (pattern === 'exempt' || !kept.length) return out;
   if (single) { out.morning = true; out.late = mins[0] > late; return out; }
   if (pattern === 'driver') {
     out.morning = mins.some(m => m < lt);

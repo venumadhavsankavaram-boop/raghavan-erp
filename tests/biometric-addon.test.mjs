@@ -49,6 +49,8 @@ await t('day logic: teachers (morning, lunch out, back, leave) and drivers (one 
   v = B.dayVerdict([D('08:00')], 'staff', R, true);
   assert.deepEqual([v.morning, v.afternoon], [true, false]);
   assert.deepEqual(B.dayVerdict([], 'staff', R, false), { morning: false, afternoon: false, late: false, check: false, note: '', count: 0 });
+  assert.deepEqual(B.dayVerdict([D('08:50'), D('16:35')], 'exempt', R, false).morning, false);
+  assert.equal(B.patternFor('exempt', 'Principal'), 'exempt');
   assert.equal(B.patternFor('', 'School Bus Driver'), 'driver');
   assert.equal(B.patternFor('staff', 'Driver'), 'staff');
   assert.equal(B.cleanRules({ lateAfter: '9:15', lunchFrom: 'x' }).lateAfter, '09:15');

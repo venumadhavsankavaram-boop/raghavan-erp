@@ -321,7 +321,7 @@ const ATTENDANCE_KEY = "attendance-records";
     const hmm = v => { const m = /^(\d+):(\d+)$/.exec(v || ''); return m ? (+m[1])*60 + (+m[2]) : 0; };
     /* An unmarked day: staff with a device ID take the session's punch result; no punch = Absent only once that session is over. */
     const bioDefault = st => {
-      const b = bioMap[st.id]; if(!b || !b.linked || !bioAny) return 'Present';
+      const b = bioMap[st.id]; if(!b || !b.linked || !bioAny || b.pattern === 'exempt') return 'Present';
       const morning = staffAttMarkSession === 'Morning';
       if(morning ? b.morning : b.afternoon) return (morning && b.late) ? 'Late' : 'Present';
       const over = staffAttMarkDate < todayIst || (staffAttMarkDate === todayIst && minIst >= (morning ? hmm(bio.rules.lunchFrom) : 17*60));
@@ -336,6 +336,7 @@ const ATTENDANCE_KEY = "attendance-records";
     });
     const punchCell = st => {
       const b = bioMap[st.id]; if(!b) return '<td>—</td>';
+      if(b.pattern === 'exempt') return '<td><span style="color:var(--ink-soft);font-size:.8rem">Not tracked</span></td>';
       if(!b.count) return `<td><span style="color:var(--ink-soft);font-size:.8rem">${b.linked ? 'No punch' : 'No device ID'}</span></td>`;
       const t = b.punches.map(x => { const man = (b.manual || []).some(q => q.at === x); return window.bioHM(x) + (man ? ' ✎' : ''); }).join(' · ');
       return `<td style="font-size:.8rem">${t}${b.late ? ' <span class="pill" style="background:rgba(203,80,46,0.15);color:#9a3a1a;">Late</span>' : ''}${b.check ? ' <span title="' + (b.note || '') + '">⚠️</span>' : ''}</td>`;
