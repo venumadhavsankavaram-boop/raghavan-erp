@@ -112,6 +112,7 @@ export function installRoutes(app, d) {
     if (ready) return;
     await sql`CREATE TABLE IF NOT EXISTS biometric_settings (k VARCHAR(40) PRIMARY KEY, v TEXT)`;
     await sql`CREATE TABLE IF NOT EXISTS biometric_users (device_serial VARCHAR(100) NOT NULL, device_user_id VARCHAR(100) NOT NULL, name TEXT, seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (device_serial, device_user_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS biometric_ignored (device_user_id VARCHAR(100) PRIMARY KEY, name TEXT, hidden_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     ready = true;
   }
   const getSet = async (k) => { const r = await sql`SELECT v FROM biometric_settings WHERE k = ${k}`; return r.length ? r[0].v : null; };
@@ -258,11 +259,12 @@ export function installRoutes(app, d) {
       const staff = (await staffRows()).filter(s => s.active || s.biometricId);
       const mapped = new Set(staff.map(s => s.biometricId).filter(Boolean));
       const users = await sql`SELECT device_user_id, MAX(name) AS name, MAX(device_serial) AS serial FROM biometric_users GROUP BY device_user_id`;
-      const un = users.filter(u => !mapped.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
+      const ign = new Set((await sql`SELECT device_user_id FROM biometric_ignored`).map(r => String(r.device_user_id)));
+      const un = users.filter(u => !mapped.has(String(u.device_user_id)) && !ign.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
       const out = suggest(un, staff.filter(s => s.active));
       const devName = new Map(users.map(u => [String(u.device_user_id), u.name || '']));
       const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, pattern: s.pattern, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
-      return res.json({ unmapped: out, matched, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
+      return res.json({ unmapped: out, hidden: ign.size, matched, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
     } catch (e) { return fail(res, e, 'unmapped'); }
   });
 
@@ -290,6 +292,31 @@ export function installRoutes(app, d) {
       }
       return res.json({ ok: true, marked });
     } catch (e) { return fail(res, e, 'map'); }
+  });
+
+  // ---- Hide device users the school does not need (old/test entries). Nothing is deleted from the device. ----
+  app.post('/api/biometric/ignore', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const b = req.body || {};
+      const ids = Array.isArray(b.deviceUserIds) ? b.deviceUserIds.map(x => String(x).trim()).filter(Boolean).slice(0, 2000) : [];
+      let n = 0;
+      for (const id of ids) {
+        if ((await staffRows()).some(s => s.biometricId === id)) continue;  // a matched person is never hidden
+        const nm = await sql`SELECT MAX(name) AS n FROM biometric_users WHERE device_user_id = ${id}`;
+        await sql`INSERT IGNORE INTO biometric_ignored (device_user_id, name) VALUES (${id}, ${(nm[0] && nm[0].n) || ''})`; n++;
+      }
+      return res.json({ ok: true, hidden: n });
+    } catch (e) { return fail(res, e, 'ignore'); }
+  });
+  app.post('/api/biometric/unignore', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      await sql`DELETE FROM biometric_ignored`;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'unignore'); }
   });
 
   // ---- Undo a link made by mistake: the staff member goes back to "not matched" and can be matched again ----

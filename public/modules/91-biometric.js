@@ -43,7 +43,7 @@
     const unRows = un.unmapped.map(u => {
       const best = u.suggestions[0];
       const opts = '<option value="">— choose staff —</option>' + staffOpts.map(s => `<option value="${esc(s.id)}" ${best && best.id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
-      return `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
+      return `<tr><td><input type="checkbox" class="bioHide" value="${esc(u.deviceUserId)}"></td><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
     const daily = await dailyHtml();
     const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><select class="input" onchange="bioPattern('${esc(m.staffId)}', this.value)" style="min-width:150px"><option value="staff" ${m.pattern !== 'driver' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${m.pattern === 'driver' ? 'selected' : ''}>Driver (1 punch per session)</option></select></td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
@@ -77,9 +77,12 @@
       <div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">3 · Match device users to staff</h3>
         ${un.unmapped.length ? `<p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">These names are on the device but not yet linked to a staff member. Check the suggestion and click <b>Match</b>.</p>
-        <div class="table-wrap"><table><thead><tr><th>Name on device</th><th>Device ID</th><th>Staff member</th><th></th></tr></thead><tbody>${unRows}</tbody></table></div>`
+        <div class="table-wrap"><table><thead><tr><th></th><th>Name on device</th><th>Device ID</th><th>Staff member</th><th></th></tr></thead><tbody>${unRows}</tbody></table></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" onclick="bioHide(false)">Hide ticked</button><button type="button" class="btn btn-ghost btn-sm" onclick="bioHide(true)">Hide all of these</button></div>
+        <small style="color:var(--ink-soft)">Hiding only removes them from this list. Nothing is deleted from the device.</small>`
         : `<div class="empty-state"><b>Nothing to match</b>${st.punchCount ? 'Every device user is linked to a staff member.' : 'Device users appear here after the helper program runs for the first time.'}</div>`}
       </div>
+      ${un.hidden ? `<p style="font-size:.8rem;color:var(--ink-soft);margin:-8px 0 16px">${un.hidden} hidden device user(s). <a href="#" onclick="bioUnhide();return false;">Show them again</a></p>` : ''}
       ${daily}
       ${matchedRows ? `<div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">Already matched</h3>
@@ -107,6 +110,15 @@
   };
   window.bioPattern = async function(staffId, pattern){
     try{ await api('/api/biometric/pattern', { method: 'POST', body: JSON.stringify({ staffId, pattern }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioHide = async function(all){
+    const ids = [...document.querySelectorAll('.bioHide')].filter(c => all || c.checked).map(c => c.value);
+    if(!ids.length){ toast('Tick the entries to hide first.'); return; }
+    if(!confirm('Hide ' + ids.length + ' device user(s) from this list? Nothing is deleted from the device.')) return;
+    try{ const d = await api('/api/biometric/ignore', { method: 'POST', body: JSON.stringify({ deviceUserIds: ids }) }); toast(d.hidden + ' hidden'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioUnhide = async function(){
+    try{ await api('/api/biometric/unignore', { method: 'POST', body: '{}' }); toast('Shown again'); paint(); }catch(e){ toast(e.message); }
   };
   window.bioUnmatch = async function(staffId){
     if(!confirm('Remove this match? You can match again afterwards. Attendance already marked is not changed.')) return;
