@@ -7174,7 +7174,22 @@ app.post('/api/notify-user', async (req, res) => {
 // service only once you're actually setting up their device bridge, and
 // give the bridge the same value in its own .env.
 // The routes live in addons/biometric.js (an optional add-on: they answer 403 unless the school's plan includes it).
-biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, attendanceIsSingle, crypto, log: console.error });
+// Who may use the Biometric Sync screen (Roles & Permissions > Staff > Biometric Sync). A role with no choice saved for it follows its
+// Staff Attendance permission, so nobody loses access until the Admin narrows it. Admin is never restricted.
+async function biometricCheckPerm(req, action) {
+  if (!req.authUser) return false;
+  const role = req.authUser.role;
+  if (role === 'Admin') return true;
+  const ov = await getRoleOverride(role);
+  const pv = (k) => (ov && ov[k] !== undefined) ? !!ov[k][action] : null;
+  let v = pv('staff_attendance_biometric'); if (v !== null) return v;
+  v = pv('staff_attendance'); if (v !== null) return v;
+  if (ov) return !!(pv('staff') || pv('attendance'));
+  const defaults = SERVER_ROLE_VIEWS[role] || [];
+  if (action === 'view') return defaults.includes('staff') || defaults.includes('attendance');
+  return ['Principal', 'Office Assistant'].includes(role);
+}
+biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, checkPerm: biometricCheckPerm, attendanceIsSingle, crypto, log: console.error });
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET

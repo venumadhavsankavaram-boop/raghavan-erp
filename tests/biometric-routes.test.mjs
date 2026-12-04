@@ -11,7 +11,7 @@ const sql=async(strs,...v)=>{const q=strs.join('?');
  if(/SELECT v FROM biometric_settings/.test(q)) return v[0]==='auto_mark'?[{v:'1'}]:v[0]==='start_date'?[{v:'2026-12-01'}]:[];
  if(/FROM biometric_punches p LEFT JOIN/.test(q)) return store.punches.map(p=>({id:p.id,device_user_id:'7',punched_at:p.punched_at,staff_id:p.staff_id,manual_note:'mehandi',is_manual:1}));
  return [];};
-B.installRoutes(app,{sql,addonOn:()=>true,checkModuleAccess:async()=>true,attendanceIsSingle:async()=>false,crypto:(await import('node:crypto')).default,log:console.error});
+B.installRoutes(app,{sql,addonOn:()=>true,checkModuleAccess:async()=>true,checkPerm:async()=>true,attendanceIsSingle:async()=>false,crypto:(await import('node:crypto')).default,log:console.error});
 const call=async(k,req)=>{let out;const res={status(c){this.c=c;return this},json(b){out={c:this.c||200,b}}};await routes[k]({authUser:{id:'u',role:'Admin',name:'Admin'},query:{},body:{},headers:{},...req},res);return out;};
 console.log(await call('POST /api/biometric/manual',{body:{staffId:'s1',date:'2026-12-03',time:'09:20',note:'mehandi'}}));
 console.log(await call('POST /api/biometric/manual',{body:{staffId:'s1',date:'2026-12-03',time:'15:40',note:'mehandi'}}));

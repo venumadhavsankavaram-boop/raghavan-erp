@@ -155,10 +155,12 @@ const ATTENDANCE_KEY = "attendance-records";
   }
 
   function switchAttTab(tab){
+    if(typeof canAttendanceTab === 'function' && !canAttendanceTab(tab)) tab = 'mark';
     attTab = tab;
     ['mark','reports','holidays','settings','low','corrections'].forEach(t => {
       document.getElementById('attab-'+t).classList.toggle('active', t===tab);
     });
+    if(typeof canAttendanceTab === 'function') ['reports','holidays','settings','low','corrections'].forEach(t => { const b = document.getElementById('attab-'+t); if(b) b.style.display = canAttendanceTab(t) ? '' : 'none'; });
     document.getElementById('atSearchRow').style.display = (tab==='reports' || tab==='low') ? 'flex' : 'none';
     if(tab === 'mark') attView = 'grid';
     renderAttendanceBody();
@@ -223,13 +225,14 @@ const ATTENDANCE_KEY = "attendance-records";
     staffAttLoadedAt = Date.now();
   }
   function initStaffAttendanceView(){
-    document.getElementById('stattab-biometric').style.display = biometricAttendanceAvailable ? '' : 'none';
+    document.getElementById('stattab-biometric').style.display = (biometricAttendanceAvailable && (typeof canBiometric !== 'function' || canBiometric('view'))) ? '' : 'none';
     const deptSel = document.getElementById('stAtDeptFilter');
     if(deptSel.options.length <= 1){
       staffDepartments.forEach(d => { const o=document.createElement('option'); o.value=d; o.textContent=d; deptSel.appendChild(o); });
     }
   }
   function switchStaffAttTab(tab){
+    if(tab === 'biometric' && typeof canBiometric === 'function' && !canBiometric('view')) tab = 'mark';
     staffAttTab = tab;
     ['mark','reports','biometric'].forEach(t => document.getElementById('stattab-'+t).classList.toggle('active', t===tab));
     document.getElementById('stAtSearchRow').style.display = tab==='reports' ? 'flex' : 'none';
@@ -314,7 +317,7 @@ const ATTENDANCE_KEY = "attendance-records";
     const list = filteredStaffForAttendance();
     /* Biometric add-on: punch times for this day (if the school has it). Never blocks the table if it fails. */
     let bio = null;
-    if(biometricAttendanceAvailable && window.bioDayInfo){ try{ bio = await window.bioDayInfo(staffAttMarkDate); }catch(e){ bio = null; } }
+    if(biometricAttendanceAvailable && window.bioDayInfo && (typeof canBiometric !== 'function' || canBiometric('view'))){ try{ bio = await window.bioDayInfo(staffAttMarkDate); }catch(e){ bio = null; } }
     const bioMap = {}; if(bio) bio.staff.forEach(x => { bioMap[x.staffId] = x; });
     const bioAny = !!(bio && bio.staff.some(x => x.count > 0));
     const nowIst = new Date(Date.now() + 5.5*3600e3), todayIst = nowIst.toISOString().slice(0,10), minIst = nowIst.getUTCHours()*60 + nowIst.getUTCMinutes();

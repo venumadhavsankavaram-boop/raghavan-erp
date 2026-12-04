@@ -24,6 +24,11 @@ const CUSTOM_ROLES_KEY = "custom-roles";
 
     { key:'admissions',  label:'Manage Student',     icon:'🎓', category:'Academics' },
     { key:'attendance',  label:'Manage Attendance',  icon:'📋', category:'Academics' },
+    { key:'attendance_reports',     label:'Attendance Reports',  icon:'📊', category:'Academics', parent:'attendance', isNew:true },
+    { key:'attendance_holidays',    label:'Holidays',            icon:'🏖️', category:'Academics', parent:'attendance', isNew:true },
+    { key:'attendance_settings',    label:'Attendance Settings (sessions, rules)', icon:'⚙️', category:'Academics', parent:'attendance', isNew:true },
+    { key:'attendance_low',         label:'Low Attendance list', icon:'⚠️', category:'Academics', parent:'attendance', isNew:true },
+    { key:'attendance_corrections', label:'Corrections (approve or reject)', icon:'✏️', category:'Academics', parent:'attendance', isNew:true },
     { key:'subjects',    label:'Manage Subjects',    icon:'📘', category:'Academics' },
     { key:'exams',       label:'Manage Exams',       icon:'📝', category:'Academics' },
     { key:'exams_definitions', label:'Exam Types & Definitions', icon:'🗂️', category:'Academics', parent:'exams', isNew:true },
@@ -99,6 +104,8 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'staff_idcards', label:'ID Cards',         icon:'🪪', category:'Staff', isNew:true },
     { key:'staff_payroll', label:'Payroll',          icon:'💵', category:'Staff', isNew:true },
     { key:'staff_attendance', label:'Staff Attendance', icon:'🕒', category:'Staff' },
+    { key:'staff_attendance_biometric', label:'Biometric Sync (add-on). View = see punches and the Punches column · Create = add a missed punch by hand · Edit = match staff, timings, tracking, hide entries · Delete = remove a hand-added punch', icon:'🖐️', category:'Staff', parent:'staff_attendance', isNew:true },
+    { key:'staff_activity', label:'Staff Activity (monitoring dashboard; Admin and Principal by default)', icon:'📊', category:'Staff', isNew:true },
     { key:'staff_reports',    label:'Staff Reports',    icon:'📈', category:'Staff' },
 
     { key:'inventory',   label:'Inventory',          icon:'📦', category:'Facilities' },
@@ -301,6 +308,16 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     if(ov && ov.permissions['staff_attendance'] !== undefined) return !!ov.permissions['staff_attendance'][action];
     return getRolePermission(role, 'staff', action) || getRolePermission(role, 'attendance', action);
   }
+  // Biometric Sync (add-on) has its own row. No choice saved for it yet -> it follows Staff Attendance, so nobody silently loses access.
+  function getBiometricAccess(role, action){
+    action = action || 'view';
+    const ov = findRoleOverride(role);
+    if(ov && ov.permissions['staff_attendance_biometric'] !== undefined) return !!ov.permissions['staff_attendance_biometric'][action];
+    return getStaffAttendanceAccess(role, action);
+  }
+  function canBiometric(action){ return !!currentUser && getBiometricAccess(currentUser.role, action); }
+  const ATTENDANCE_TAB_KEYS = { reports:'attendance_reports', holidays:'attendance_holidays', settings:'attendance_settings', low:'attendance_low', corrections:'attendance_corrections' };
+  function canAttendanceTab(tab){ return tab === 'mark' || canSub(ATTENDANCE_TAB_KEYS[tab], 'attendance', 'view'); }
   function getStaffReportsAccess(role, action){
     action = action || 'view';
     const ov = findRoleOverride(role);

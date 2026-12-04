@@ -107,6 +107,9 @@ const isYmd = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
 
 export function installRoutes(app, d) {
   const { sql, addonOn, checkModuleAccess, attendanceIsSingle, crypto, log } = d;
+  // Who may do what (Roles & Permissions > Staff > Biometric Sync). Falls back to the old role list when the server gives no checker (tests).
+  const can = async (req, action) => d.checkPerm ? !!(await d.checkPerm(req, action)) : (action === 'view' ? true : !!(req.authUser && ['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)));
+  const need = async (req, res, action) => { if (await can(req, action)) return true; res.status(403).json({ error: 'You do not have permission to do this.' }); return false; };
   let ready = false;
   async function ensure() {
     if (ready) return;
@@ -121,7 +124,7 @@ export function installRoutes(app, d) {
   const closed = (res) => { res.status(403).json({ error: "This add-on isn't included in your school's plan. Please contact SVM EdTech to add it.", planRestricted: true }); };
   const fail = (res, e, what) => { (log || console.error)(`biometric ${what} error:`, e); return res.status(500).json({ error: 'Something went wrong on the server.' }); };
   const adminOnly = (req, res) => { if (!req.authUser || req.authUser.role !== 'Admin') { res.status(403).json({ error: 'Only the Admin can do this.' }); return false; } return true; };
-  const viewer = async (req, res) => { if (!addonOn(ADDON.id)) { closed(res); return false; } await ensure(); return await checkModuleAccess(req, res, ['staff', 'attendance']); };
+  const viewer = async (req, res) => { if (!addonOn(ADDON.id)) { closed(res); return false; } await ensure(); if (d.checkPerm) { if (await can(req, 'view')) return true; res.status(403).json({ error: 'You do not have permission to access this.' }); return false; } return await checkModuleAccess(req, res, ['staff', 'attendance']); };
   const staffRows = async () => (await sql`SELECT id, first_name, last_name, status, designation, extra FROM staff`).map(r => {
     let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
     return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '', designation: r.designation || '', pattern: patternFor(ex.dutyPattern, r.designation), patternSet: PATTERNS.includes(ex.dutyPattern) };
@@ -167,7 +170,7 @@ export function installRoutes(app, d) {
     try {
       if (!(await viewer(req, res))) return;
       const last = await sql`SELECT MAX(punched_at) AS m, COUNT(*) AS c FROM biometric_punches`;
-      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin' });
+      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin', can: { view: true, create: await can(req, 'create'), edit: await can(req, 'edit'), delete: await can(req, 'delete') } });
     } catch (e) { return fail(res, e, 'settings'); }
   });
   app.post('/api/biometric/settings', async (req, res) => {
@@ -223,7 +226,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/pattern', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'edit'))) return;
       const staffId = String((req.body && req.body.staffId) || '').trim(), pattern = String((req.body && req.body.pattern) || '');
       if (!staffId || !PATTERNS.includes(pattern)) return res.status(400).json({ error: 'Choose the staff member and the duty pattern.' });
       if (!(await staffRows()).some(s => s.id === staffId)) return res.status(404).json({ error: 'Staff member not found.' });
@@ -278,7 +281,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/map', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'edit'))) return;
       const deviceUserId = String((req.body && req.body.deviceUserId) || '').trim();
       const staffId = String((req.body && req.body.staffId) || '').trim();
       if (!deviceUserId || !staffId) return res.status(400).json({ error: 'Choose the device user and the staff member.' });
@@ -305,7 +308,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/manual', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !manualRoles.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'create'))) return;
       const b = req.body || {};
       const staffId = String(b.staffId || '').trim(), date = String(b.date || ''), time = String(b.time || ''), note = String(b.note || '').trim().slice(0, 200);
       if (!staffId || !isYmd(date) || !/^\d{1,2}:\d{2}$/.test(time)) return res.status(400).json({ error: 'Choose the staff member, the date and the time.' });
@@ -326,7 +329,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/manual/remove', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !manualRoles.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'delete'))) return;
       const pid = String((req.body && req.body.punchId) || '');
       const m = await sql`SELECT punch_id FROM biometric_manual WHERE punch_id = ${pid}`;
       if (!m.length) return res.status(404).json({ error: 'Only punches added by hand can be removed.' });
@@ -340,7 +343,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/ignore', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'edit'))) return;
       const b = req.body || {};
       const ids = Array.isArray(b.deviceUserIds) ? b.deviceUserIds.map(x => String(x).trim()).filter(Boolean).slice(0, 2000) : [];
       let n = 0;
@@ -355,7 +358,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/unignore', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'edit'))) return;
       await sql`DELETE FROM biometric_ignored`;
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'unignore'); }
@@ -365,7 +368,7 @@ export function installRoutes(app, d) {
   app.post('/api/biometric/unmap', async (req, res) => {
     try {
       if (!(await viewer(req, res))) return;
-      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      if (!(await need(req, res, 'edit'))) return;
       const staffId = String((req.body && req.body.staffId) || '').trim();
       if (!staffId) return res.status(400).json({ error: 'Choose the staff member.' });
       const st = (await staffRows()).find(s => s.id === staffId);

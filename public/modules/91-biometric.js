@@ -116,6 +116,12 @@
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Device ID</th><th>Staff</th><th>Device</th></tr></thead><tbody>
       ${pu.length ? pu.map(p => `<tr><td>${fmt(p.punchedAt)}</td><td>${esc(p.deviceUserId)}</td><td>${p.matched ? esc(p.staffName || '—') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not matched</span>'}</td><td>${esc(p.deviceSerial || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty-state"><b>No punches yet</b>They appear here once the helper program starts sending.</div></td></tr>'}
       </tbody></table></div>`;
+    /* Roles & Permissions > Biometric Sync: switch off controls this role may not use (the server refuses them as well). */
+    const can = st.can || { view: true, create: adm, edit: adm, delete: adm };
+    const off = (sel) => host.querySelectorAll(sel).forEach(el => { el.disabled = true; el.style.opacity = '.45'; el.style.pointerEvents = 'none'; el.title = 'Not allowed for your role'; });
+    if(!can.edit) off('[onclick*="bioMatch"],[onclick*="bioUnmatch"],[onclick*="bioHide"],[onclick*="bioUnhide"],[onclick*="bioPattern"],[onchange*="bioPattern"],.bioHide,[id^="bioPat"],[id^="bioM_map"],[id^="bioMap"]');
+    if(!can.create) off('[onclick*="bioManualAdd"]');
+    if(!can.delete) off('[onclick*="bioManualRemove"]');
   }
 
   window.bioRender = function(body){ host = body; newKey = ''; paint(); };
