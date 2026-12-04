@@ -230,7 +230,7 @@ export function installRoutes(app, d) {
     try {
       if (!(await viewer(req, res))) return;
       const last = await sql`SELECT MAX(punched_at) AS m, COUNT(*) AS c FROM biometric_punches`;
-      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', flagsFrom: (await getSet('flags_from')) || '', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin', can: { view: true, create: await can(req, 'create'), edit: await can(req, 'edit'), delete: await can(req, 'delete') } });
+      return res.json({ keySet: await keyIsSet(), autoMark: (await getSet('auto_mark')) === '1', startDate: (await getSet('start_date')) || '', flagsFrom: (await getSet('flags_from')) || '', alertStaff: (await getSet('alert_staff')) === '1', lastPunchAt: last[0].m || null, punchCount: Number(last[0].c) || 0, isAdmin: req.authUser && req.authUser.role === 'Admin', can: { view: true, create: await can(req, 'create'), edit: await can(req, 'edit'), delete: await can(req, 'delete') } });
     } catch (e) { return fail(res, e, 'settings'); }
   });
   app.post('/api/biometric/settings', async (req, res) => {
@@ -243,6 +243,7 @@ export function installRoutes(app, d) {
         if (b.autoMark && !isYmd(start)) return res.status(400).json({ error: 'Choose the start date first. Attendance is only marked from that day on.' });
         await putSet('auto_mark', b.autoMark ? '1' : '0');
       }
+      if (b.alertStaff !== undefined) await putSet('alert_staff', b.alertStaff ? '1' : '0');
       if (b.flagsFrom !== undefined) { if (b.flagsFrom && !isYmd(b.flagsFrom)) return res.status(400).json({ error: 'Invalid date.' }); await putSet('flags_from', b.flagsFrom || ''); }
       if (b.startDate !== undefined) { if (b.startDate && !isYmd(b.startDate)) return res.status(400).json({ error: 'Invalid date.' }); await putSet('start_date', b.startDate || ''); }
       return res.json({ ok: true });
@@ -317,7 +318,8 @@ export function installRoutes(app, d) {
         if (r.staff_id && Number(r.is_manual)) { if (!manualBy.has(k)) manualBy.set(k, []); manualBy.get(k).push({ id: r.id, at: t.toISOString(), note: r.manual_note || '' }); }
       }
       const rules = await getRules(); const single = !!(await attendanceIsSingle(date)); const dOpts = dayOpts(date, await getSet('flags_from'));
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dOpts); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times }; });
+      const dutyBy = new Map(); for (const r of await sql`SELECT staff_id, session, duty_note FROM staff_attendance_records WHERE date = ${date} AND duty_note IS NOT NULL AND duty_note <> ''`) { const k = r.staff_id; dutyBy.set(k, (dutyBy.get(k) ? dutyBy.get(k) + '; ' : '') + String(r.duty_note) + (r.session ? ' (' + r.session + ')' : '')); }
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dOpts); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times, onDuty: dutyBy.get(s.id) || '' }; });
       return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });
@@ -459,6 +461,27 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'users ingest'); }
   });
 
+  // Phone alert to the teacher's own login for a fresh punch ("Punch recorded 9:02 AM - Morning In"). Off unless the Admin turns it on;
+  // only for punches from the last 20 minutes (a catch-up after an outage never floods phones); once per punch; never blocks the ingest.
+  async function alertTeacher(st, punchedAt, punchId) {
+    try {
+      if (!d.sendPush || !d.staffUserId || st.pattern === 'exempt') return;
+      if (Date.now() - punchedAt.getTime() > 20 * 60 * 1000 || punchedAt.getTime() - Date.now() > 5 * 60 * 1000) return;
+      if ((await getSet('alert_staff')) !== '1') return;
+      const uid = await d.staffUserId(st.id); if (!uid) return;
+      if (d.once && !(await d.once('u:' + uid, 'bio_punch', punchId))) return;
+      const date = istParts(punchedAt).date, single = !!(await attendanceIsSingle(date));
+      const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date, await getSet('flags_from')));
+      const same = (x) => !!x && Math.abs(new Date(x).getTime() - punchedAt.getTime()) < 1000;
+      const T = v.times || {};
+      const label = same(T.mIn) ? (single ? 'In' : 'Morning In') : same(T.mOut) ? (single ? 'Out' : 'Morning Out') : same(T.aIn) ? 'Afternoon In' : same(T.aOut) ? 'Afternoon Out' : '';
+      const hm = new Date(punchedAt.getTime() + 5.5 * 3600e3), h = hm.getUTCHours(), m = String(hm.getUTCMinutes()).padStart(2, '0');
+      const time = `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`;
+      const lateNote = same(T.mIn) && v.late ? ` You are marked Late (after ${cleanRules(await getRules()).lateAfter}).` : '';
+      await d.sendPush(uid, { title: 'Attendance punch', body: `Punch recorded at ${time}${label ? ' — ' + label : ''}.${lateNote}`, tag: 'bio-punch', url: '/?view=myday' });
+    } catch (e) { (log || console.error)('biometric teacher alert error:', e && e.message); }
+  }
+
   // ---- The bridge: punches ----
   app.post('/api/biometric/punches', async (req, res) => {
     try {
@@ -472,7 +495,7 @@ export function installRoutes(app, d) {
       const staff = await staffRows();
       const byDev = new Map(staff.filter(s => s.biometricId).map(s => [s.biometricId, s]));
       let matchedCount = 0, marked = 0, skipped = 0;
-      const touched = new Map();
+      const touched = new Map(), toAlert = [];
       for (const p of punches) {
         const deviceUserId = p && p.deviceUserId !== undefined && p.deviceUserId !== null ? String(p.deviceUserId).trim() : '';
         const punchedAt = p && p.timestamp ? new Date(p.timestamp) : null;
@@ -481,9 +504,11 @@ export function installRoutes(app, d) {
         if (st) matchedCount++;
         const punchId = 'biop_' + deviceSerial + '_' + deviceUserId + '_' + punchedAt.toISOString();
         await sql`INSERT IGNORE INTO biometric_punches (id, device_serial, device_user_id, punched_at, staff_id, staff_name, matched) VALUES (${punchId}, ${deviceSerial}, ${deviceUserId}, ${punchedAt.toISOString()}, ${st ? st.id : null}, ${st ? st.name : null}, ${!!st})`;
+        if (st) toAlert.push([st, punchedAt, punchId]);
         if (st && auto && punchCountsForAttendance(punchedAt, start)) touched.set(st.id + '|' + istParts(punchedAt).date, [st, istParts(punchedAt).date]);
       }
       for (const [st, day] of touched.values()) marked += await markDay(st, day);
+      for (const [st, at, id] of toAlert) await alertTeacher(st, at, id);
       return res.status(200).json({ ok: true, received: punches.length, matched: matchedCount, unmatched: punches.length - matchedCount - skipped, skipped, marked });
     } catch (e) { return fail(res, e, 'ingest'); }
   });

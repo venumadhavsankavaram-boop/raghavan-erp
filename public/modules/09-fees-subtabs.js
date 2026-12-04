@@ -189,6 +189,7 @@ const ATTENDANCE_KEY = "attendance-records";
   let staffAttMarkDate = new Date().toISOString().slice(0,10);
   let staffAttMarkSession = 'Morning';
   let staffPendingMarks = {};
+  let staffPendingDuty = {};   /* staffId -> reason, for an "On Duty" mark (present, but away on school work) */
   /* --- Biometric attendance (optional, per-school integration) ---
      Whether THIS school has a biometric device bridge set up at all — a
      deploy-time choice (see BIOMETRIC_API_KEY / /api/biometric/status in
@@ -336,11 +337,13 @@ const ATTENDANCE_KEY = "attendance-records";
         const rec = staffAttendanceRecords.find(r => r.staffId===st.id && r.date===staffAttMarkDate && r.session===staffAttMarkSession);
         const legacyRec = !rec ? staffAttendanceRecords.find(r => r.staffId===st.id && r.date===staffAttMarkDate && !r.session) : null;
         staffPendingMarks[st.id] = rec ? rec.status : (legacyRec ? legacyRec.status : bioDefault(st));
+        staffPendingDuty[st.id] = (rec && rec.dutyNote) ? rec.dutyNote : '';
       }
     });
     const punchCell = st => {
       const b = bioMap[st.id]; if(!b) return '<td>—</td>';
       if(b.pattern === 'exempt') return '<td><span style="color:var(--ink-soft);font-size:.8rem">Not tracked</span></td>';
+      if(!b.count && staffPendingDuty[st.id] && staffPendingMarks[st.id]==='Present') return '<td><span class="pill" style="background:rgba(46,125,203,.13);color:#1f5a8a">On duty</span></td>';
       if((b.pattern === 'morning' && staffAttMarkSession !== 'Morning') || (b.pattern === 'afternoon' && staffAttMarkSession === 'Morning')) return `<td><span style="color:var(--ink-soft);font-size:.8rem">Part-time (${b.pattern} only) — not on duty this session</span></td>`;
       if(!b.count) return `<td><span style="color:var(--ink-soft);font-size:.8rem">${b.linked ? 'No punch' : 'No device ID'}</span></td>`;
       const all = b.punches.map(x => window.bioHM(x) + ((b.manual || []).some(q => q.at === x) ? ' ✎' : '')).join(' · ');
@@ -372,7 +375,7 @@ const ATTENDANCE_KEY = "attendance-records";
             ${bio ? punchCell(st) : ''}
             <td>
               <div class="att-status-row">
-                ${['Present','Absent','Late','Leave'].map(s => `<button type="button" class="att-status-btn ${staffPendingMarks[st.id]===s?'active':''}" data-status="${s}" ${staffAttIsLocked(st.id)?'disabled':''} onclick="setStaffAttStatus('${st.id}','${s}')">${s}</button>`).join('')}${staffAttIsLocked(st.id)?` <span title="Marked and locked — only Admin or Principal can change it">🔒</span> <a onclick="requestStaffAttCorrection('${st.id}')" style="cursor:pointer;font-size:.74rem;text-decoration:underline;">Request correction</a>`:''}
+                ${['Present','On Duty','Absent','Late','Leave'].map(s => { const dutyOn = !!staffPendingDuty[st.id] && staffPendingMarks[st.id]==='Present'; const act = s==='On Duty' ? dutyOn : (s==='Present' ? (staffPendingMarks[st.id]==='Present' && !dutyOn) : staffPendingMarks[st.id]===s); return `<button type="button" class="att-status-btn ${act?'active':''}" data-status="${s==='On Duty'?'Present':s}" ${staffAttIsLocked(st.id)?'disabled':''} onclick="${s==='On Duty' ? `setStaffOnDuty('${st.id}')` : `setStaffAttStatus('${st.id}','${s}')`}" ${s==='On Duty'?'title="Present, but away on school work — meeting, office work, training"':''}>${s}</button>`; }).join('')}${staffPendingDuty[st.id] && staffPendingMarks[st.id]==='Present' ? `<div style="font-size:.74rem;color:#1f5a8a;margin-top:4px">On duty: ${String(staffPendingDuty[st.id]).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}</div>` : ''}${staffAttIsLocked(st.id)?` <span title="Marked and locked — only Admin or Principal can change it">🔒</span> <a onclick="requestStaffAttCorrection('${st.id}')" style="cursor:pointer;font-size:.74rem;text-decoration:underline;">Request correction</a>`:''}
               </div>
             </td>
           </tr>`).join('')}
@@ -382,11 +385,19 @@ const ATTENDANCE_KEY = "attendance-records";
       <div style="margin-top:16px;"><button class="btn btn-primary" onclick="saveStaffAttendance()">Save Attendance</button></div>
     `;
   }
-  function changeStaffAttDate(val){ staffAttMarkDate = val; staffPendingMarks = {}; renderStaffAttendanceContent(); }
-  function changeStaffAttSession(val){ staffAttMarkSession = val; staffPendingMarks = {}; renderStaffAttendanceContent(); }
-  function setStaffAttStatus(staffId, status){ if(staffAttIsLocked(staffId)) return; staffPendingMarks[staffId] = status; renderStaffAttendanceContent(); }
+  function changeStaffAttDate(val){ staffAttMarkDate = val; staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent(); }
+  function changeStaffAttSession(val){ staffAttMarkSession = val; staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent(); }
+  function setStaffAttStatus(staffId, status){ if(staffAttIsLocked(staffId)) return; staffPendingMarks[staffId] = status; staffPendingDuty[staffId] = ''; renderStaffAttendanceContent(); }
+  /* On Duty = counted PRESENT everywhere (reports, payroll, leave), with the reason kept so the office can see where the person was. */
+  function setStaffOnDuty(staffId){
+    if(staffAttIsLocked(staffId)) return;
+    const why = window.prompt('Where is this staff member on duty? (for example: BEO meeting, bank work, training)', staffPendingDuty[staffId] || '');
+    if(why === null) return;
+    staffPendingMarks[staffId] = 'Present'; staffPendingDuty[staffId] = (why.trim() || 'On duty').slice(0, 150);
+    renderStaffAttendanceContent();
+  }
   function markAllStaffStatus(status){
-    filteredStaffForAttendance().forEach(st => { if(!staffAttIsLocked(st.id)) staffPendingMarks[st.id] = status; });
+    filteredStaffForAttendance().forEach(st => { if(!staffAttIsLocked(st.id)){ staffPendingMarks[st.id] = status; staffPendingDuty[st.id] = ''; } });
     renderStaffAttendanceContent();
   }
   async function saveStaffAttendance(){
@@ -397,12 +408,13 @@ const ATTENDANCE_KEY = "attendance-records";
       const status = staffPendingMarks[staffId];
       if(staffAttIsLocked(staffId)){ staffLockedSkipped++; return; }
       let rec = staffAttendanceRecords.find(r => r.staffId===staffId && r.date===staffAttMarkDate && r.session===staffAttMarkSession);
-      if(rec){ rec.status = status; }
-      else { staffAttendanceRecords.push({ id:'statt_'+staffId+'_'+staffAttMarkDate+'_'+staffAttMarkSession, staffId, date:staffAttMarkDate, session:staffAttMarkSession, status }); }
+      const dutyNote = (status === 'Present' && staffPendingDuty[staffId]) ? staffPendingDuty[staffId] : '';
+      if(rec){ rec.status = status; rec.dutyNote = dutyNote; }
+      else { staffAttendanceRecords.push({ id:'statt_'+staffId+'_'+staffAttMarkDate+'_'+staffAttMarkSession, staffId, date:staffAttMarkDate, session:staffAttMarkSession, status, dutyNote }); }
     });
     const stOk = await storageSet(STAFF_ATTENDANCE_KEY, staffAttendanceRecords);
-    if(stOk === false){ await loadStaffAttendance(); staffPendingMarks = {}; renderStaffAttendanceContent(); return; }
-    await loadStaffAttendance(); staffPendingMarks = {}; renderStaffAttendanceContent();
+    if(stOk === false){ await loadStaffAttendance(); staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent(); return; }
+    await loadStaffAttendance(); staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent();
     showToast('Staff attendance saved for ' + staffAttMarkDate + ' (' + staffAttMarkSession + ').' + (staffLockedSkipped ? ' ' + staffLockedSkipped + ' entries are locked — the edit time after marking is over (only Admin or Principal can change them).' : ''));
   }
   /* Staff attendance is counted in DAYS (not sessions). Per staff + date:
