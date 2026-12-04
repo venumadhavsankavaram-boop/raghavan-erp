@@ -341,8 +341,12 @@ const ATTENDANCE_KEY = "attendance-records";
       const b = bioMap[st.id]; if(!b) return '<td>—</td>';
       if(b.pattern === 'exempt') return '<td><span style="color:var(--ink-soft);font-size:.8rem">Not tracked</span></td>';
       if(!b.count) return `<td><span style="color:var(--ink-soft);font-size:.8rem">${b.linked ? 'No punch' : 'No device ID'}</span></td>`;
-      const t = b.punches.map(x => { const man = (b.manual || []).some(q => q.at === x); return window.bioHM(x) + (man ? ' ✎' : ''); }).join(' · ');
-      return `<td style="font-size:.8rem">${t}${b.late ? ' <span class="pill" style="background:rgba(203,80,46,0.15);color:#9a3a1a;">Late</span>' : ''}${b.check ? ' <span title="' + (b.note || '') + '">⚠️</span>' : ''}</td>`;
+      const all = b.punches.map(x => window.bioHM(x) + ((b.manual || []).some(q => q.at === x) ? ' ✎' : '')).join(' · ');
+      const tm = b.times || {}, mk = x => x ? window.bioHM(x) + ((b.manual || []).some(q => q.at === x) ? ' ✎' : '') : '—';
+      const single = !!bio.single, morning = staffAttMarkSession === 'Morning';
+      const a = morning ? tm.mIn : tm.aIn, z = morning ? tm.mOut : tm.aOut;
+      const t = (single ? 'In ' + mk(tm.mIn) + (tm.mOut ? ' · Out ' + mk(tm.mOut) : '') : (a || z ? 'In ' + mk(a) + ' · Out ' + mk(z) : '<span style="color:var(--ink-soft)">no punch this session</span>'));
+      return `<td style="font-size:.8rem" title="All punches: ${all}">${t}${(morning || single) && b.late ? ' <span class="pill" style="background:rgba(203,80,46,0.15);color:#9a3a1a;">Late</span>' : ''}${b.check ? ' <span title="' + (b.note || '') + '">⚠️</span>' : ''}</td>`;
     };
     body.innerHTML = `
       <div class="ms-toolbar">

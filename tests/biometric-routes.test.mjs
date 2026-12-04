@@ -3,6 +3,7 @@ const routes={}; const app={get:(p,f)=>routes['GET '+p]=f,post:(p,f)=>routes['PO
 const inserted=[]; const store={punches:[],manual:[],att:[]};
 const staffRow={id:'s1',first_name:'Ravi',last_name:'K',status:'Active',designation:'Driver',extra:JSON.stringify({biometricId:'7'})};
 const sql=async(strs,...v)=>{const q=strs.join('?'); 
+ if(/FROM staff_attendance_records/.test(q)) return store.leave||[];
  if(/FROM staff/.test(q)) return [staffRow];
  if(/INSERT IGNORE INTO biometric_punches/.test(q)){store.punches.push({id:v[0],punched_at:new Date(v[2]),staff_id:v[3]});return[];}
  if(/INSERT IGNORE INTO biometric_manual/.test(q)){store.manual.push(v[0]);return[];}
@@ -18,3 +19,7 @@ console.log(await call('POST /api/biometric/manual',{body:{staffId:'s1',date:'20
 console.log(JSON.stringify(store.att));
 const d=await call('GET /api/biometric/daily',{query:{date:'2026-12-03'}}); console.log(JSON.stringify(d.b.staff[0]));
 console.log(await call('POST /api/biometric/manual',{body:{staffId:'s1',date:'2026-12-03',time:'09:20',note:''}}));
+
+// A staff member on approved full-day leave (record with no session) is never given extra Present marks by punches.
+store.att.length=0; store.leave=[{session:null}];
+console.log('leave day marked:', (await call('POST /api/biometric/manual',{body:{staffId:'s1',date:'2026-12-02',time:'09:00',note:'x'}})).b.marked, JSON.stringify(store.att));

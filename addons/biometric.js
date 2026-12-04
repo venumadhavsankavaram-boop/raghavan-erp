@@ -46,7 +46,7 @@ export function suggest(deviceUsers, staff, limit = 3) {
 /** IST calendar date and hour of a punch (fixed +5:30, no DST). */
 export function istParts(d) {
   const t = new Date(d.getTime() + 5.5 * 3600 * 1000);
-  return { date: t.toISOString().slice(0, 10), hour: t.getUTCHours() };
+  return { date: t.toISOString().slice(0, 10), hour: t.getUTCHours(), minute: t.getUTCMinutes() };
 }
 
 /** Should this punch be allowed to change attendance? Not before the start date, not in the future (a wrong device clock). */
@@ -58,7 +58,7 @@ export function punchCountsForAttendance(punchedAt, startDate, now = new Date())
 }
 
 // ---- Who was present when: the day's punches + the person's duty pattern -> Morning / Afternoon verdict ----
-export const DEFAULT_RULES = { dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20' };
+export const DEFAULT_RULES = { dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20', dutyTo: '16:30' };   // dutyTo = when the day's work ends (a missing evening punch-out is only flagged after it)
 export const PATTERNS = ['staff', 'driver', 'exempt'];   // exempt = management/partner: never tracked or marked by the device
 const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
 export function cleanRules(r) {
@@ -72,33 +72,55 @@ export function patternFor(extraPattern, designation) {
   return /driver/i.test(String(designation || '')) ? 'driver' : 'staff';
 }
 /**
- * punches: Date[] of ONE IST day. Returns { morning, afternoon, late, check, note, times }.
- * Teaching/office staff: before lunch = morning; after lunch = afternoon; a lunch-time punch is "went out" when they came in the
- *   morning (a second lunch-time punch means they came back). Odd number of punches (3, or only 1) => "check" for the office.
- * Driver: ONE punch is enough per session: before the lunch break end = morning duty done, after = afternoon duty started. No "out" needed.
- * Single-session day: any punch = present for the session.
+ * punches: Date[] of ONE IST day. opts: { past: the day is over, nowMin: minutes since midnight IST when it is today }.
+ * Returns { morning, afternoon, late, check, note, flags, times:{mIn,mOut,aIn,aOut}, count }.
+ * Two-session day, teaching/office staff: before lunch = morning; after lunch = afternoon; a lunch-time punch is "went out" when they
+ *   came in the morning (a second lunch-time punch means they came back). Odd number of punches => "check" for the office.
+ *   Morning In/Out and Afternoon In/Out are worked out from the order of the punches (the device cannot tell in from out).
+ * Driver: ONE punch is enough per session (before the lunch break end = morning duty done, after = afternoon duty started).
+ * Single-session day (school runs one session, e.g. 15 Mar - 31 May): ONE punch = present for the day (it is the In). A later punch is the Out
+ *   but is optional - nothing is flagged when it is missing.
  */
-export function dayVerdict(punches, pattern, rules, single) {
-  const r = cleanRules(rules), lf = toMin(r.lunchFrom), lt = toMin(r.lunchTo), late = toMin(r.lateAfter);
+export function dayVerdict(punches, pattern, rules, single, opts) {
+  const r = cleanRules(rules), lf = toMin(r.lunchFrom), lt = toMin(r.lunchTo), late = toMin(r.lateAfter), end = toMin(r.dutyTo);
+  const o = opts || {};
   const sorted = (punches || []).map(x => new Date(x)).filter(x => !isNaN(x.getTime())).sort((a, b) => a - b);
   const kept = [];
   for (const t of sorted) if (!kept.length || t - kept[kept.length - 1] > 2 * 60 * 1000) kept.push(t);  // a double press = one punch
   const mins = kept.map(t => { const p = new Date(t.getTime() + 5.5 * 3600e3); return p.getUTCHours() * 60 + p.getUTCMinutes(); });
-  const out = { morning: false, afternoon: false, late: false, check: false, note: '', count: kept.length };
+  const out = { morning: false, afternoon: false, late: false, check: false, note: '', flags: [], times: { mIn: null, mOut: null, aIn: null, aOut: null }, count: kept.length };
   if (pattern === 'exempt' || !kept.length) return out;
-  if (single) { out.morning = true; out.late = mins[0] > late; return out; }
-  if (pattern === 'driver') {
-    out.morning = mins.some(m => m < lt);
-    out.afternoon = mins.some(m => m >= lt);
-    const firstM = mins.find(m => m < lt); out.late = firstM !== undefined && firstM > late;
+  const over = !!o.past || (typeof o.nowMin === 'number' && o.nowMin >= end);
+  if (single) {
+    out.morning = true; out.late = mins[0] > late;
+    out.times.mIn = kept[0]; out.times.mOut = kept.length > 1 ? kept[kept.length - 1] : null;
     return out;
   }
-  const before = mins.filter(m => m < lf), lunch = mins.filter(m => m >= lf && m < lt), after = mins.filter(m => m >= lt);
-  out.morning = before.length > 0;
-  out.afternoon = after.length > 0 || (before.length ? lunch.length >= 2 : lunch.length >= 1);
-  out.late = before.length > 0 && before[0] > late;
+  const idx = (f) => kept.map((t, i) => f(mins[i]) ? i : -1).filter(i => i >= 0);
+  if (pattern === 'driver') {
+    const mi = idx(m => m < lt), ai = idx(m => m >= lt);
+    out.morning = mi.length > 0; out.afternoon = ai.length > 0;
+    if (mi.length) { out.times.mIn = kept[mi[0]]; if (mi.length > 1) out.times.mOut = kept[mi[mi.length - 1]]; }
+    if (ai.length) { out.times.aIn = kept[ai[0]]; if (ai.length > 1) out.times.aOut = kept[ai[ai.length - 1]]; }
+    out.late = mi.length > 0 && mins[mi[0]] > late;
+    return out;
+  }
+  const bi = idx(m => m < lf), li = idx(m => m >= lf && m < lt), ai = idx(m => m >= lt);
+  out.morning = bi.length > 0;
+  out.afternoon = ai.length > 0 || (bi.length ? li.length >= 2 : li.length >= 1);
+  out.late = bi.length > 0 && mins[bi[0]] > late;
+  let rest = li.concat(ai);   // punches that belong to the afternoon once the morning's out-punch is taken
+  if (bi.length) {
+    out.times.mIn = kept[bi[0]];
+    if (li.length) { out.times.mOut = kept[li[0]]; rest = li.slice(1).concat(ai); }
+    else if (bi.length > 1) { out.times.mOut = kept[bi[bi.length - 1]]; }
+    if (!li.length && ai.length === 1 && bi.length === 1) { out.times.aOut = kept[ai[0]]; rest = []; }   // stayed through lunch, punched out in the evening
+  }
+  if (rest.length) { out.times.aIn = kept[rest[0]]; if (rest.length > 1) out.times.aOut = kept[rest[rest.length - 1]]; }
   if (kept.length === 1) { out.check = true; out.note = 'Only one punch'; }
   else if (kept.length % 2 === 1) { out.check = true; out.note = 'Odd number of punches'; }
+  if (over && out.afternoon && !out.times.aOut) out.flags.push('Evening out not punched');
+  if (over && out.morning && !out.afternoon) out.flags.push('No afternoon punch');
   return out;
 }
 
@@ -144,10 +166,14 @@ export function installRoutes(app, d) {
     const rows = await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${staffId} AND punched_at >= ${new Date(base - 3600e3)} AND punched_at < ${new Date(base + 25 * 3600e3)} ORDER BY punched_at ASC`;
     return rows.map(r => new Date(r.punched_at)).filter(t => istParts(t).date === date);
   }
+  const dayOpts = (date) => { const n = istParts(new Date()); return { past: date < n.date, nowMin: n.date === date ? n.hour * 60 + n.minute : undefined }; };
   // Mark Present for the sessions the day's punches prove. Insert-only: a record the office already made is never changed.
   async function markDay(st, date) {
     const single = !!(await attendanceIsSingle(date));
-    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single);
+    // An approved full-day leave (a record with no session) or any record the office made is never touched or doubled up.
+    const have = await sql`SELECT session FROM staff_attendance_records WHERE staff_id = ${st.id} AND date = ${date}`;
+    if (have.some(h => !h.session)) return 0;
+    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date));
     const sessions = [v.morning && 'Morning', v.afternoon && !single && 'Afternoon'].filter(Boolean);
     for (const session of sessions) {
       const status = (session === 'Morning' && v.late) ? 'Late' : 'Present';   // Late still counts as present everywhere
@@ -256,7 +282,7 @@ export function installRoutes(app, d) {
         if (r.staff_id && Number(r.is_manual)) { if (!manualBy.has(k)) manualBy.set(k, []); manualBy.get(k).push({ id: r.id, at: t.toISOString(), note: r.manual_note || '' }); }
       }
       const rules = await getRules(); const single = !!(await attendanceIsSingle(date));
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note }; });
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dayOpts(date)); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times }; });
       return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });

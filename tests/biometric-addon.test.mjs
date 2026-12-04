@@ -16,8 +16,8 @@ await t('suggestions skip staff who already have a device ID and rank the best f
   assert.equal(out[0].suggestions[0].id, 's1');
 });
 await t('IST date and hour', () => {
-  assert.deepEqual(B.istParts(new Date('2026-12-03T20:00:00Z')), { date: '2026-12-04', hour: 1 });
-  assert.deepEqual(B.istParts(new Date('2026-12-03T03:00:00+05:30')), { date: '2026-12-03', hour: 3 });
+  assert.deepEqual(B.istParts(new Date('2026-12-03T20:00:00Z')), { date: '2026-12-04', hour: 1, minute: 30 });
+  assert.deepEqual(B.istParts(new Date('2026-12-03T03:00:00+05:30')), { date: '2026-12-03', hour: 3, minute: 0 });
 });
 await t('punches before the start date, in the future, or invalid never mark attendance', () => {
   const now = new Date('2026-12-03T10:00:00Z');
@@ -48,7 +48,7 @@ await t('day logic: teachers (morning, lunch out, back, leave) and drivers (one 
   assert.equal(v.count, 1);
   v = B.dayVerdict([D('08:00')], 'staff', R, true);
   assert.deepEqual([v.morning, v.afternoon], [true, false]);
-  assert.deepEqual(B.dayVerdict([], 'staff', R, false), { morning: false, afternoon: false, late: false, check: false, note: '', count: 0 });
+  assert.equal(B.dayVerdict([], 'staff', R, false).count, 0);
   assert.deepEqual(B.dayVerdict([D('08:50'), D('16:35')], 'exempt', R, false).morning, false);
   assert.equal(B.patternFor('exempt', 'Principal'), 'exempt');
   assert.equal(B.patternFor('', 'School Bus Driver'), 'driver');
@@ -75,4 +75,47 @@ await t('add-on routes refuse when the add-on is off, and the bridge key is chec
     assert.equal(r.code, 403, k); assert.equal(r.body.planRestricted, true, k);
   }
   const r = mk(); await routes['GET /api/biometric/status']({}, r); assert.equal(r.body.enabled, false);
+});
+
+// ---- In/Out per session, single-session days, missing-punch flags ----
+const ist = (hhmm) => new Date('2026-12-03T' + hhmm + ':00+05:30');
+const H = (arr) => arr.map(ist);
+const hmOf = (d) => d ? new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(11, 16) : null;
+const T = (v) => ({ mIn: hmOf(v.times.mIn), mOut: hmOf(v.times.mOut), aIn: hmOf(v.times.aIn), aOut: hmOf(v.times.aOut) });
+await t('teacher with 4 punches: morning in/out and afternoon in/out', () => {
+  const v = B.dayVerdict(H(['08:40', '12:35', '13:15', '16:35']), 'staff', {}, false, { past: true });
+  assert.deepEqual(T(v), { mIn: '08:40', mOut: '12:35', aIn: '13:15', aOut: '16:35' }); assert.equal(v.check, false); assert.deepEqual(v.flags, []);
+  const w = B.dayVerdict(H(['08:40', '12:35', '13:30', '16:35']), 'staff', {}, false, { past: true });
+  assert.deepEqual(T(w), { mIn: '08:40', mOut: '12:35', aIn: '13:30', aOut: '16:35' });
+});
+await t('teacher who stays through lunch: in and evening out only', () => {
+  const v = B.dayVerdict(H(['08:40', '16:35']), 'staff', {}, false, { past: true });
+  assert.deepEqual(T(v), { mIn: '08:40', mOut: null, aIn: null, aOut: '16:35' }); assert.equal(v.afternoon, true); assert.equal(v.check, false);
+});
+await t('missing evening out is flagged only once the day is over', () => {
+  const p = H(['08:40', '12:35', '13:15']);
+  assert.deepEqual(B.dayVerdict(p, 'staff', {}, false, { nowMin: 14 * 60 }).flags, []);
+  assert.deepEqual(B.dayVerdict(p, 'staff', {}, false, { nowMin: 17 * 60 }).flags, ['Evening out not punched']);
+  assert.deepEqual(B.dayVerdict(p, 'staff', {}, false, { past: true }).flags, ['Evening out not punched']);
+  assert.deepEqual(B.dayVerdict(H(['08:40', '12:40']), 'staff', {}, false, { past: true }).flags, ['No afternoon punch']);
+});
+await t('single-session day: one punch is enough, a second is an optional out, nothing flagged', () => {
+  const one = B.dayVerdict(H(['08:50']), 'staff', {}, true, { past: true });
+  assert.equal(one.morning, true); assert.equal(one.afternoon, false); assert.equal(one.check, false); assert.deepEqual(one.flags, []);
+  assert.deepEqual(T(one), { mIn: '08:50', mOut: null, aIn: null, aOut: null });
+  const two = B.dayVerdict(H(['08:50', '13:05']), 'staff', {}, true, { past: true });
+  assert.deepEqual(T(two), { mIn: '08:50', mOut: '13:05', aIn: null, aOut: null }); assert.equal(two.check, false);
+  assert.equal(B.dayVerdict(H(['09:30']), 'driver', {}, true, { past: true }).late, true);
+  assert.equal(B.dayVerdict(H(['09:05']), 'driver', {}, true, { past: true }).late, false);
+});
+await t('driver: one punch per session gives that session in-time; no out needed', () => {
+  const v = B.dayVerdict(H(['09:05', '15:45']), 'driver', {}, false, { past: true });
+  assert.deepEqual(T(v), { mIn: '09:05', mOut: null, aIn: '15:45', aOut: null }); assert.equal(v.morning && v.afternoon, true); assert.deepEqual(v.flags, []);
+});
+await t('exempt staff and empty days produce nothing', () => {
+  assert.equal(B.dayVerdict(H(['08:40']), 'exempt', {}, false).morning, false);
+  assert.equal(B.dayVerdict([], 'staff', {}, false).count, 0);
+});
+await t('Day ends timing can be changed and defaults to 16:30', () => {
+  assert.equal(B.cleanRules({}).dutyTo, '16:30'); assert.equal(B.cleanRules({ dutyTo: '17:00' }).dutyTo, '17:00');
 });
