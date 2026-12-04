@@ -20,11 +20,11 @@
     let d; try{ d = await api('/api/biometric/daily' + (dayDate ? '?date=' + encodeURIComponent(dayDate) : '')); }catch(e){ return ''; }
     dayDate = d.date;
     const done = d.staff.filter(s => s.count).length;
-    const rows = d.staff.map(s => `<tr><td>${esc(s.name)}</td><td>${s.count ? '<b>' + hm(s.firstIn) + '</b>' : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">No punch</span>'}</td><td>${s.lastOut ? hm(s.lastOut) : '—'}</td><td>${hrs(s.firstIn, s.lastOut)}</td><td style="font-size:.8rem;color:var(--ink-soft)">${s.count ? s.punches.map(hm).join(' · ') : (s.linked ? '' : 'not matched to a device ID')}</td></tr>`).join('');
+    const rows = d.staff.map(s => `<tr><td>${esc(s.name)}${s.pattern === 'driver' ? ' <small style="color:var(--ink-soft)">(driver)</small>' : ''}</td><td>${s.count ? '<b>' + hm(s.firstIn) + '</b>' : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">No punch</span>'}</td><td>${s.lastOut ? hm(s.lastOut) : '—'}</td><td>${hrs(s.firstIn, s.lastOut)}</td><td>${s.morning ? '✔' : '—'}</td><td>${d.single ? '' : (s.afternoon ? '✔' : '—')}</td><td>${s.late ? '<span class="pill" style="background:rgba(203,80,46,0.15);color:#9a3a1a;">Late</span>' : ''}${s.check ? ' <span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">' + esc(s.note || 'Check') + '</span>' : ''}</td><td style="font-size:.8rem;color:var(--ink-soft)">${s.count ? s.punches.map(hm).join(' · ') : (s.linked ? '' : 'not matched to a device ID')}</td></tr>`).join('');
     return `<div class="card" style="padding:16px;margin-bottom:16px;">
       <h3 style="margin:0 0 8px">Daily punches</h3>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><label>Date <input type="date" class="input" id="bioDay" value="${esc(d.date)}" max="${esc(d.today)}" style="max-width:170px" onchange="bioDayGo(this.value)"></label><b>${done} of ${d.staff.length}</b> staff punched</div>
-      <div class="table-wrap"><table><thead><tr><th>Staff</th><th>In</th><th>Out</th><th>Hours</th><th>All punch times</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Staff</th><th>In</th><th>Out</th><th>Hours</th><th>Morning</th><th>Afternoon</th><th>Flags</th><th>All punch times</th></tr></thead><tbody>${rows}</tbody></table></div>
       ${d.unmatchedPunches.length ? `<p style="font-size:.8rem;color:var(--ink-soft);margin:8px 0 0">Punches from device IDs not matched to staff: ${d.unmatchedPunches.map(u => esc(u.deviceUserId) + ' (' + u.punches.map(hm).join(', ') + ')').join('; ')}</p>` : ''}
     </div>`;
   }
@@ -33,10 +33,11 @@
   async function paint(){
     if(!host || !host.isConnected) return;
     host.innerHTML = '<div class="empty-state">Loading…</div>';
-    let st, un, pu;
-    try{ [st, un, pu] = await Promise.all([api('/api/biometric/settings'), api('/api/biometric/unmapped'), api('/api/biometric/punches?limit=60')]); }
+    let st, un, pu, rl;
+    try{ [st, un, pu, rl] = await Promise.all([api('/api/biometric/settings'), api('/api/biometric/unmapped'), api('/api/biometric/punches?limit=60'), api('/api/biometric/rules')]); }
     catch(e){ host.innerHTML = '<div class="empty-state"><b>Could not load</b>' + esc(e.message) + '</div>'; return; }
     const adm = !!st.isAdmin;
+    const rules = rl.rules;
     const today = new Date().toISOString().slice(0, 10);
     const staffOpts = un.staff.filter(s => !s.biometricId).map(s => ({ id: s.id, name: s.name }));
     const unRows = un.unmapped.map(u => {
@@ -45,7 +46,7 @@
       return `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
     const daily = await dailyHtml();
-    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
+    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><select class="input" onchange="bioPattern('${esc(m.staffId)}', this.value)" style="min-width:150px"><option value="staff" ${m.pattern !== 'driver' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${m.pattern === 'driver' ? 'selected' : ''}>Driver (1 punch per session)</option></select></td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
     host.innerHTML = `
       <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
         <div class="pay-summary-item"><span>Punches received</span><b>${st.punchCount}</b></div>
@@ -67,6 +68,12 @@
         <div style="font-size:.78rem;color:var(--ink-soft);margin-top:6px">Choose the day the device clock was correct. Earlier punches are kept in the list but never mark attendance.</div>`
         : `<b>${st.autoMark ? 'ON' : 'OFF'}</b>${st.startDate ? ' · from ' + esc(st.startDate) : ''}`}
       </div>
+      <div class="card" style="padding:16px;margin-bottom:16px;max-width:760px;">
+        <h3 style="margin:0 0 8px">Timings</h3>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Punch before the lunch break = <b>Morning</b>, after it = <b>Afternoon</b>. A teacher who punches out at lunch and punches back in is present for both. Drivers need only <b>one punch per session</b>. Punch after "late after" shows a <b>Late</b> flag.</p>
+        ${adm ? `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label>Duty starts <input type="time" class="input" id="bioR_dutyFrom" value="${esc(rules.dutyFrom)}"></label><label>Late after <input type="time" class="input" id="bioR_lateAfter" value="${esc(rules.lateAfter)}"></label><label>Lunch from <input type="time" class="input" id="bioR_lunchFrom" value="${esc(rules.lunchFrom)}"></label><label>Lunch until <input type="time" class="input" id="bioR_lunchTo" value="${esc(rules.lunchTo)}"></label><button type="button" class="btn btn-primary btn-sm" onclick="bioSaveRules()">Save timings</button></div>`
+        : `Duty ${esc(rules.dutyFrom)} · late after ${esc(rules.lateAfter)} · lunch ${esc(rules.lunchFrom)}–${esc(rules.lunchTo)}`}
+      </div>
       <div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">3 · Match device users to staff</h3>
         ${un.unmapped.length ? `<p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">These names are on the device but not yet linked to a staff member. Check the suggestion and click <b>Match</b>.</p>
@@ -77,7 +84,7 @@
       ${matchedRows ? `<div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">Already matched</h3>
         <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Matched the wrong person? Click <b>Change / remove</b>. The device user goes back to the list above and you can match again.</p>
-        <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Device ID</th><th>Name on device</th><th></th></tr></thead><tbody>${matchedRows}</tbody></table></div></div>` : ''}
+        <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Device ID</th><th>Name on device</th><th>Duty pattern</th><th></th></tr></thead><tbody>${matchedRows}</tbody></table></div></div>` : ''}
       <div class="dash-section-title"><div><h3>Recent punches</h3></div></div>
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Device ID</th><th>Staff</th><th>Device</th></tr></thead><tbody>
       ${pu.length ? pu.map(p => `<tr><td>${fmt(p.punchedAt)}</td><td>${esc(p.deviceUserId)}</td><td>${p.matched ? esc(p.staffName || '—') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not matched</span>'}</td><td>${esc(p.deviceSerial || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty-state"><b>No punches yet</b>They appear here once the helper program starts sending.</div></td></tr>'}
@@ -93,6 +100,13 @@
   window.bioSaveSettings = async function(){
     const auto = document.getElementById('bioAuto').checked, start = document.getElementById('bioStart').value;
     try{ await api('/api/biometric/settings', { method: 'POST', body: JSON.stringify({ autoMark: auto, startDate: start }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioSaveRules = async function(){
+    const g = k => (document.getElementById('bioR_' + k) || {}).value || '';
+    try{ await api('/api/biometric/rules', { method: 'POST', body: JSON.stringify({ rules: { dutyFrom: g('dutyFrom'), lateAfter: g('lateAfter'), lunchFrom: g('lunchFrom'), lunchTo: g('lunchTo') } }) }); toast('Timings saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioPattern = async function(staffId, pattern){
+    try{ await api('/api/biometric/pattern', { method: 'POST', body: JSON.stringify({ staffId, pattern }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
   };
   window.bioUnmatch = async function(staffId){
     if(!confirm('Remove this match? You can match again afterwards. Attendance already marked is not changed.')) return;

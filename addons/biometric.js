@@ -57,6 +57,51 @@ export function punchCountsForAttendance(punchedAt, startDate, now = new Date())
   return !!startDate && date >= startDate;
 }
 
+// ---- Who was present when: the day's punches + the person's duty pattern -> Morning / Afternoon verdict ----
+export const DEFAULT_RULES = { dutyFrom: '08:30', lateAfter: '09:10', lunchFrom: '12:30', lunchTo: '13:20' };
+export const PATTERNS = ['staff', 'driver'];
+const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
+export function cleanRules(r) {
+  const o = Object.assign({}, DEFAULT_RULES);
+  for (const k of Object.keys(DEFAULT_RULES)) if (r && /^\d{1,2}:\d{2}$/.test(String(r[k] || ''))) o[k] = String(r[k]).padStart(5, '0');
+  return o;
+}
+/** Staff whose designation says driver default to the driver pattern; an explicit choice always wins. */
+export function patternFor(extraPattern, designation) {
+  if (PATTERNS.includes(extraPattern)) return extraPattern;
+  return /driver/i.test(String(designation || '')) ? 'driver' : 'staff';
+}
+/**
+ * punches: Date[] of ONE IST day. Returns { morning, afternoon, late, check, note, times }.
+ * Teaching/office staff: before lunch = morning; after lunch = afternoon; a lunch-time punch is "went out" when they came in the
+ *   morning (a second lunch-time punch means they came back). Odd number of punches (3, or only 1) => "check" for the office.
+ * Driver: ONE punch is enough per session: before the lunch break end = morning duty done, after = afternoon duty started. No "out" needed.
+ * Single-session day: any punch = present for the session.
+ */
+export function dayVerdict(punches, pattern, rules, single) {
+  const r = cleanRules(rules), lf = toMin(r.lunchFrom), lt = toMin(r.lunchTo), late = toMin(r.lateAfter);
+  const sorted = (punches || []).map(x => new Date(x)).filter(x => !isNaN(x.getTime())).sort((a, b) => a - b);
+  const kept = [];
+  for (const t of sorted) if (!kept.length || t - kept[kept.length - 1] > 2 * 60 * 1000) kept.push(t);  // a double press = one punch
+  const mins = kept.map(t => { const p = new Date(t.getTime() + 5.5 * 3600e3); return p.getUTCHours() * 60 + p.getUTCMinutes(); });
+  const out = { morning: false, afternoon: false, late: false, check: false, note: '', count: kept.length };
+  if (!kept.length) return out;
+  if (single) { out.morning = true; out.late = mins[0] > late; return out; }
+  if (pattern === 'driver') {
+    out.morning = mins.some(m => m < lt);
+    out.afternoon = mins.some(m => m >= lt);
+    const firstM = mins.find(m => m < lt); out.late = firstM !== undefined && firstM > late;
+    return out;
+  }
+  const before = mins.filter(m => m < lf), lunch = mins.filter(m => m >= lf && m < lt), after = mins.filter(m => m >= lt);
+  out.morning = before.length > 0;
+  out.afternoon = after.length > 0 || (before.length ? lunch.length >= 2 : lunch.length >= 1);
+  out.late = before.length > 0 && before[0] > late;
+  if (kept.length === 1) { out.check = true; out.note = 'Only one punch'; }
+  else if (kept.length % 2 === 1) { out.check = true; out.note = 'Odd number of punches'; }
+  return out;
+}
+
 const sha = (crypto, s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const isYmd = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
 
@@ -75,9 +120,9 @@ export function installRoutes(app, d) {
   const fail = (res, e, what) => { (log || console.error)(`biometric ${what} error:`, e); return res.status(500).json({ error: 'Something went wrong on the server.' }); };
   const adminOnly = (req, res) => { if (!req.authUser || req.authUser.role !== 'Admin') { res.status(403).json({ error: 'Only the Admin can do this.' }); return false; } return true; };
   const viewer = async (req, res) => { if (!addonOn(ADDON.id)) { closed(res); return false; } await ensure(); return await checkModuleAccess(req, res, ['staff', 'attendance']); };
-  const staffRows = async () => (await sql`SELECT id, first_name, last_name, status, extra FROM staff`).map(r => {
+  const staffRows = async () => (await sql`SELECT id, first_name, last_name, status, designation, extra FROM staff`).map(r => {
     let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
-    return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '' };
+    return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '', designation: r.designation || '', pattern: patternFor(ex.dutyPattern, r.designation), patternSet: PATTERNS.includes(ex.dutyPattern) };
   });
   async function keyOk(headerValue) {
     const k = String(headerValue || '');
@@ -88,11 +133,19 @@ export function installRoutes(app, d) {
   }
   async function keyIsSet() { return !!process.env.BIOMETRIC_API_KEY || !!(await getSet('key_hash')); }
 
-  // Mark one staff member Present for the punch's day. Insert-only: a record the office already made is never changed.
-  async function markPresent(staffId, punchedAt) {
-    const { date, hour } = istParts(punchedAt);
-    const session = (await attendanceIsSingle(date)) ? 'Morning' : (hour < 13 ? 'Morning' : 'Afternoon');
-    await sql`INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status) VALUES (${'statt_' + staffId + '_' + date + '_' + session}, ${staffId}, ${date}, ${session}, 'Present')`;
+  const getRules = async () => { try { return cleanRules(JSON.parse((await getSet('rules')) || '{}')); } catch (e) { return cleanRules({}); } };
+  async function dayPunches(staffId, date) {
+    const base = new Date(date + 'T00:00:00+05:30').getTime();
+    const rows = await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${staffId} AND punched_at >= ${new Date(base - 3600e3)} AND punched_at < ${new Date(base + 25 * 3600e3)} ORDER BY punched_at ASC`;
+    return rows.map(r => new Date(r.punched_at)).filter(t => istParts(t).date === date);
+  }
+  // Mark Present for the sessions the day's punches prove. Insert-only: a record the office already made is never changed.
+  async function markDay(st, date) {
+    const single = !!(await attendanceIsSingle(date));
+    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single);
+    const sessions = [v.morning && 'Morning', v.afternoon && !single && 'Afternoon'].filter(Boolean);
+    for (const session of sessions) await sql`INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status) VALUES (${'statt_' + st.id + '_' + date + '_' + session}, ${st.id}, ${date}, ${session}, 'Present')`;
+    return sessions.length;
   }
 
   // ---- Is the feature on for the app? (the Staff form and Staff Attendance read this once at boot) ----
@@ -148,6 +201,32 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'punches list'); }
   });
 
+  // ---- Timings (lunch break, late time) and each person's duty pattern ----
+  app.get('/api/biometric/rules', async (req, res) => {
+    try { if (!(await viewer(req, res))) return; return res.json({ rules: await getRules(), defaults: DEFAULT_RULES }); } catch (e) { return fail(res, e, 'rules'); }
+  });
+  app.post('/api/biometric/rules', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const r = cleanRules(req.body && req.body.rules);
+      if (toMin(r.lunchFrom) >= toMin(r.lunchTo)) return res.status(400).json({ error: 'The lunch break must end after it starts.' });
+      await putSet('rules', JSON.stringify(r));
+      return res.json({ ok: true, rules: r });
+    } catch (e) { return fail(res, e, 'rules save'); }
+  });
+  app.post('/api/biometric/pattern', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !['Admin', 'Principal', 'Office Assistant'].includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const staffId = String((req.body && req.body.staffId) || '').trim(), pattern = String((req.body && req.body.pattern) || '');
+      if (!staffId || !PATTERNS.includes(pattern)) return res.status(400).json({ error: 'Choose the staff member and the duty pattern.' });
+      if (!(await staffRows()).some(s => s.id === staffId)) return res.status(404).json({ error: 'Staff member not found.' });
+      await sql`UPDATE staff SET extra = JSON_SET(COALESCE(extra, JSON_OBJECT()), '$.dutyPattern', ${pattern}) WHERE id = ${staffId}`;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'pattern'); }
+  });
+
   // ---- One day at a glance: first punch (In), last punch (Out), hours and every punch time, per staff member ----
   app.get('/api/biometric/daily', async (req, res) => {
     try {
@@ -166,8 +245,9 @@ export function installRoutes(app, d) {
         if (!target.has(k)) target.set(k, []);
         target.get(k).push(t.toISOString());
       }
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; return { staffId: s.id, name: s.name, linked: !!s.biometricId, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length }; });
-      return res.json({ date, today, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
+      const rules = await getRules(); const single = !!(await attendanceIsSingle(date));
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note }; });
+      return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });
 
@@ -181,7 +261,7 @@ export function installRoutes(app, d) {
       const un = users.filter(u => !mapped.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
       const out = suggest(un, staff.filter(s => s.active));
       const devName = new Map(users.map(u => [String(u.device_user_id), u.name || '']));
-      const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
+      const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, pattern: s.pattern, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
       return res.json({ unmapped: out, matched, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
     } catch (e) { return fail(res, e, 'unmapped'); }
   });
@@ -204,7 +284,9 @@ export function installRoutes(app, d) {
       if ((await getSet('auto_mark')) === '1') {
         const start = await getSet('start_date');
         const ps = await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${staffId}`;
-        for (const p of ps) { const t = new Date(p.punched_at); if (punchCountsForAttendance(t, start)) { await markPresent(staffId, t); marked++; } }
+        const days = new Set();
+        for (const p of ps) { const t = new Date(p.punched_at); if (punchCountsForAttendance(t, start)) days.add(istParts(t).date); }
+        for (const day of days) marked += await markDay(st, day);
       }
       return res.json({ ok: true, marked });
     } catch (e) { return fail(res, e, 'map'); }
@@ -257,6 +339,7 @@ export function installRoutes(app, d) {
       const staff = await staffRows();
       const byDev = new Map(staff.filter(s => s.biometricId).map(s => [s.biometricId, s]));
       let matchedCount = 0, marked = 0, skipped = 0;
+      const touched = new Map();
       for (const p of punches) {
         const deviceUserId = p && p.deviceUserId !== undefined && p.deviceUserId !== null ? String(p.deviceUserId).trim() : '';
         const punchedAt = p && p.timestamp ? new Date(p.timestamp) : null;
@@ -265,8 +348,9 @@ export function installRoutes(app, d) {
         if (st) matchedCount++;
         const punchId = 'biop_' + deviceSerial + '_' + deviceUserId + '_' + punchedAt.toISOString();
         await sql`INSERT IGNORE INTO biometric_punches (id, device_serial, device_user_id, punched_at, staff_id, staff_name, matched) VALUES (${punchId}, ${deviceSerial}, ${deviceUserId}, ${punchedAt.toISOString()}, ${st ? st.id : null}, ${st ? st.name : null}, ${!!st})`;
-        if (st && auto && punchCountsForAttendance(punchedAt, start)) { await markPresent(st.id, punchedAt); marked++; }
+        if (st && auto && punchCountsForAttendance(punchedAt, start)) touched.set(st.id + '|' + istParts(punchedAt).date, [st, istParts(punchedAt).date]);
       }
+      for (const [st, day] of touched.values()) marked += await markDay(st, day);
       return res.status(200).json({ ok: true, received: punches.length, matched: matchedCount, unmatched: punches.length - matchedCount - skipped, skipped, marked });
     } catch (e) { return fail(res, e, 'ingest'); }
   });

@@ -27,6 +27,33 @@ await t('punches before the start date, in the future, or invalid never mark att
   assert.equal(B.punchCountsForAttendance(new Date('x'), '2026-12-03', now), false);
   assert.equal(B.punchCountsForAttendance(new Date('2026-12-03T03:30:00Z'), '', now), false);
 });
+await t('day logic: teachers (morning, lunch out, back, leave) and drivers (one punch per session)', () => {
+  const D = (hm) => new Date('2026-12-04T' + hm + ':00+05:30');
+  const R = B.DEFAULT_RULES;
+  let v = B.dayVerdict([D('08:50'), D('12:35'), D('13:15'), D('16:35')], 'staff', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check], [true, true, false, false]);
+  v = B.dayVerdict([D('09:25'), D('12:40')], 'staff', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check], [true, false, true, false]);
+  v = B.dayVerdict([D('08:55'), D('12:40'), D('13:40')], 'staff', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.check], [true, true, true]);
+  v = B.dayVerdict([D('08:55')], 'staff', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.check], [true, false, true]);
+  v = B.dayVerdict([D('09:08'), D('15:32')], 'driver', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check], [true, true, false, false]);
+  v = B.dayVerdict([D('15:45')], 'driver', R, false);
+  assert.deepEqual([v.morning, v.afternoon, v.check], [false, true, false]);
+  v = B.dayVerdict([D('09:20')], 'driver', R, false);
+  assert.equal(v.late, true);
+  v = B.dayVerdict([D('08:50'), new Date(D('08:50').getTime() + 60000)], 'staff', R, false);
+  assert.equal(v.count, 1);
+  v = B.dayVerdict([D('08:00')], 'staff', R, true);
+  assert.deepEqual([v.morning, v.afternoon], [true, false]);
+  assert.deepEqual(B.dayVerdict([], 'staff', R, false), { morning: false, afternoon: false, late: false, check: false, note: '', count: 0 });
+  assert.equal(B.patternFor('', 'School Bus Driver'), 'driver');
+  assert.equal(B.patternFor('staff', 'Driver'), 'staff');
+  assert.equal(B.cleanRules({ lateAfter: '9:15', lunchFrom: 'x' }).lateAfter, '09:15');
+  assert.equal(B.cleanRules({ lunchFrom: 'x' }).lunchFrom, '12:30');
+});
 await t('wired into the server, the screen, and the page', () => {
   const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
   assert.ok(srv.includes("import * as biometricAddon from './addons/biometric.js'") && srv.includes('biometricAddon.ADDON]') && srv.includes('biometricAddon.installRoutes(app'));
