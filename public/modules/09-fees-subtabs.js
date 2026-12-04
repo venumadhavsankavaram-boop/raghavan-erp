@@ -309,16 +309,37 @@ const ATTENDANCE_KEY = "attendance-records";
     if(q) list = list.filter(st => (st.firstName+' '+st.lastName).toLowerCase().includes(q));
     return list.sort((a,b) => (a.firstName||'').localeCompare(b.firstName||''));
   }
-  function renderStaffAttMark(body){
+  async function renderStaffAttMark(body){
     if(attIsSingleSession(staffAttMarkDate)) staffAttMarkSession = 'Morning';
     const list = filteredStaffForAttendance();
+    /* Biometric add-on: punch times for this day (if the school has it). Never blocks the table if it fails. */
+    let bio = null;
+    if(biometricAttendanceAvailable && window.bioDayInfo){ try{ bio = await window.bioDayInfo(staffAttMarkDate); }catch(e){ bio = null; } }
+    const bioMap = {}; if(bio) bio.staff.forEach(x => { bioMap[x.staffId] = x; });
+    const bioAny = !!(bio && bio.staff.some(x => x.count > 0));
+    const nowIst = new Date(Date.now() + 5.5*3600e3), todayIst = nowIst.toISOString().slice(0,10), minIst = nowIst.getUTCHours()*60 + nowIst.getUTCMinutes();
+    const hmm = v => { const m = /^(\d+):(\d+)$/.exec(v || ''); return m ? (+m[1])*60 + (+m[2]) : 0; };
+    /* An unmarked day: staff with a device ID take the session's punch result; no punch = Absent only once that session is over. */
+    const bioDefault = st => {
+      const b = bioMap[st.id]; if(!b || !b.linked || !bioAny) return 'Present';
+      const morning = staffAttMarkSession === 'Morning';
+      if(morning ? b.morning : b.afternoon) return (morning && b.late) ? 'Late' : 'Present';
+      const over = staffAttMarkDate < todayIst || (staffAttMarkDate === todayIst && minIst >= (morning ? hmm(bio.rules.lunchFrom) : 17*60));
+      return over ? 'Absent' : 'Present';
+    };
     list.forEach(st => {
       if(staffPendingMarks[st.id] === undefined){
         const rec = staffAttendanceRecords.find(r => r.staffId===st.id && r.date===staffAttMarkDate && r.session===staffAttMarkSession);
         const legacyRec = !rec ? staffAttendanceRecords.find(r => r.staffId===st.id && r.date===staffAttMarkDate && !r.session) : null;
-        staffPendingMarks[st.id] = rec ? rec.status : (legacyRec ? legacyRec.status : 'Present');
+        staffPendingMarks[st.id] = rec ? rec.status : (legacyRec ? legacyRec.status : bioDefault(st));
       }
     });
+    const punchCell = st => {
+      const b = bioMap[st.id]; if(!b) return '<td>—</td>';
+      if(!b.count) return `<td><span style="color:var(--ink-soft);font-size:.8rem">${b.linked ? 'No punch' : 'No device ID'}</span></td>`;
+      const t = b.punches.map(x => { const man = (b.manual || []).some(q => q.at === x); return window.bioHM(x) + (man ? ' ✎' : ''); }).join(' · ');
+      return `<td style="font-size:.8rem">${t}${b.late ? ' <span class="pill" style="background:rgba(203,80,46,0.15);color:#9a3a1a;">Late</span>' : ''}${b.check ? ' <span title="' + (b.note || '') + '">⚠️</span>' : ''}</td>`;
+    };
     body.innerHTML = `
       <div class="ms-toolbar">
         <div class="ms-toolbar-left">
@@ -331,13 +352,14 @@ const ATTENDANCE_KEY = "attendance-records";
         </div>
       </div>
       <div class="table-wrap">
-        <table><thead><tr><th>Staff</th><th>Designation</th><th>Department</th><th>Status</th></tr></thead>
+        <table><thead><tr><th>Staff</th><th>Designation</th><th>Department</th>${bio ? '<th>Punches</th>' : ''}<th>Status</th></tr></thead>
         <tbody>
         ${list.map(st => `
           <tr>
             <td class="name-cell">${st.firstName} ${st.lastName}</td>
             <td>${st.designation||'—'}</td>
             <td>${st.department||'—'}</td>
+            ${bio ? punchCell(st) : ''}
             <td>
               <div class="att-status-row">
                 ${['Present','Absent','Late','Leave'].map(s => `<button type="button" class="att-status-btn ${staffPendingMarks[st.id]===s?'active':''}" data-status="${s}" ${staffAttIsLocked(st.id)?'disabled':''} onclick="setStaffAttStatus('${st.id}','${s}')">${s}</button>`).join('')}${staffAttIsLocked(st.id)?` <span title="Marked and locked — only Admin or Principal can change it">🔒</span> <a onclick="requestStaffAttCorrection('${st.id}')" style="cursor:pointer;font-size:.74rem;text-decoration:underline;">Request correction</a>`:''}

@@ -112,6 +112,7 @@ export function installRoutes(app, d) {
     if (ready) return;
     await sql`CREATE TABLE IF NOT EXISTS biometric_settings (k VARCHAR(40) PRIMARY KEY, v TEXT)`;
     await sql`CREATE TABLE IF NOT EXISTS biometric_users (device_serial VARCHAR(100) NOT NULL, device_user_id VARCHAR(100) NOT NULL, name TEXT, seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (device_serial, device_user_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS biometric_manual (punch_id VARCHAR(300) PRIMARY KEY, staff_id VARCHAR(191), note TEXT, added_by VARCHAR(191), added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     await sql`CREATE TABLE IF NOT EXISTS biometric_ignored (device_user_id VARCHAR(100) PRIMARY KEY, name TEXT, hidden_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     ready = true;
   }
@@ -145,7 +146,10 @@ export function installRoutes(app, d) {
     const single = !!(await attendanceIsSingle(date));
     const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single);
     const sessions = [v.morning && 'Morning', v.afternoon && !single && 'Afternoon'].filter(Boolean);
-    for (const session of sessions) await sql`INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status) VALUES (${'statt_' + st.id + '_' + date + '_' + session}, ${st.id}, ${date}, ${session}, 'Present')`;
+    for (const session of sessions) {
+      const status = (session === 'Morning' && v.late) ? 'Late' : 'Present';   // Late still counts as present everywhere
+      await sql`INSERT IGNORE INTO staff_attendance_records (id, staff_id, date, session, status) VALUES (${'statt_' + st.id + '_' + date + '_' + session}, ${st.id}, ${date}, ${session}, ${status})`;
+    }
     return sessions.length;
   }
 
@@ -236,7 +240,8 @@ export function installRoutes(app, d) {
       const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : today;
       const base = new Date(date + 'T00:00:00+05:30').getTime();
       const from = new Date(base - 3600e3), to = new Date(base + 25 * 3600e3);
-      const rows = await sql`SELECT device_user_id, punched_at, staff_id FROM biometric_punches WHERE punched_at >= ${from} AND punched_at < ${to} ORDER BY punched_at ASC`;
+      const rows = await sql`SELECT p.id, p.device_user_id, p.punched_at, p.staff_id, m.note AS manual_note, (m.punch_id IS NOT NULL) AS is_manual FROM biometric_punches p LEFT JOIN biometric_manual m ON m.punch_id = p.id WHERE p.punched_at >= ${from} AND p.punched_at < ${to} ORDER BY p.punched_at ASC`;
+      const manualBy = new Map();
       const staff = (await staffRows()).filter(s => s.active);
       const byStaff = new Map(); const unknown = new Map();
       for (const r of rows) {
@@ -245,9 +250,10 @@ export function installRoutes(app, d) {
         const target = r.staff_id ? byStaff : unknown; const k = r.staff_id || String(r.device_user_id);
         if (!target.has(k)) target.set(k, []);
         target.get(k).push(t.toISOString());
+        if (r.staff_id && Number(r.is_manual)) { if (!manualBy.has(k)) manualBy.set(k, []); manualBy.get(k).push({ id: r.id, at: t.toISOString(), note: r.manual_note || '' }); }
       }
       const rules = await getRules(); const single = !!(await attendanceIsSingle(date));
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note }; });
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note }; });
       return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });
@@ -292,6 +298,42 @@ export function installRoutes(app, d) {
       }
       return res.json({ ok: true, marked });
     } catch (e) { return fail(res, e, 'map'); }
+  });
+
+  // ---- A punch the office adds by hand (fingerprint not read, e.g. mehandi on the finger). Kept apart from device punches and removable. ----
+  const manualRoles = ['Admin', 'Principal', 'Office Assistant'];
+  app.post('/api/biometric/manual', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !manualRoles.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const b = req.body || {};
+      const staffId = String(b.staffId || '').trim(), date = String(b.date || ''), time = String(b.time || ''), note = String(b.note || '').trim().slice(0, 200);
+      if (!staffId || !isYmd(date) || !/^\d{1,2}:\d{2}$/.test(time)) return res.status(400).json({ error: 'Choose the staff member, the date and the time.' });
+      if (!note) return res.status(400).json({ error: 'Write a short reason (for example: fingerprint not read).' });
+      const st = (await staffRows()).find(x => x.id === staffId);
+      if (!st) return res.status(404).json({ error: 'Staff member not found.' });
+      const at = new Date(date + 'T' + time.padStart(5, '0') + ':00+05:30');
+      if (isNaN(at.getTime())) return res.status(400).json({ error: 'Invalid time.' });
+      if (at.getTime() > Date.now() + 5 * 60 * 1000) return res.status(400).json({ error: 'That time is in the future.' });
+      const pid = 'biom_manual_' + staffId + '_' + at.toISOString();
+      await sql`INSERT IGNORE INTO biometric_punches (id, device_serial, device_user_id, punched_at, staff_id, staff_name, matched) VALUES (${pid}, 'manual', ${st.biometricId || 'manual'}, ${at.toISOString()}, ${st.id}, ${st.name}, true)`;
+      await sql`INSERT IGNORE INTO biometric_manual (punch_id, staff_id, note, added_by) VALUES (${pid}, ${st.id}, ${note}, ${String(req.authUser.username || req.authUser.name || req.authUser.id || '')})`;
+      let marked = 0;
+      if ((await getSet('auto_mark')) === '1' && punchCountsForAttendance(at, await getSet('start_date'))) marked = await markDay(st, date);
+      return res.json({ ok: true, marked });
+    } catch (e) { return fail(res, e, 'manual add'); }
+  });
+  app.post('/api/biometric/manual/remove', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!req.authUser || !manualRoles.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to do this.' });
+      const pid = String((req.body && req.body.punchId) || '');
+      const m = await sql`SELECT punch_id FROM biometric_manual WHERE punch_id = ${pid}`;
+      if (!m.length) return res.status(404).json({ error: 'Only punches added by hand can be removed.' });
+      await sql`DELETE FROM biometric_punches WHERE id = ${pid}`;
+      await sql`DELETE FROM biometric_manual WHERE punch_id = ${pid}`;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'manual remove'); }
   });
 
   // ---- Hide device users the school does not need (old/test entries). Nothing is deleted from the device. ----
