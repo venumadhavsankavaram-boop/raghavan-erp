@@ -46,7 +46,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // ERP data is always fetched live, never cached
-  if (url.pathname.startsWith('/track/')) return; // a parent's bus-tracking page is its own page; never let it replace the saved ERP page
 
   if (isVersionedModule(url)) {
     event.respondWith(
