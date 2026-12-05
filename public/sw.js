@@ -8,7 +8,7 @@
      - The page itself ('/') is always asked for fresh, but if the network is slow (4 s) or down, the last saved
        copy is shown instead of a blank screen.
    Bump CACHE_NAME whenever this file's behaviour changes so old caches get cleared. */
-const CACHE_NAME = 'school-erp-shell-v68';
+const CACHE_NAME = 'school-erp-shell-v69';
 const SHELL_URLS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -46,6 +46,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // ERP data is always fetched live, never cached
+  if (url.pathname.startsWith('/track/')) return; // a parent's bus-tracking page is its own page; never let it replace the saved ERP page
 
   if (isVersionedModule(url)) {
     event.respondWith(

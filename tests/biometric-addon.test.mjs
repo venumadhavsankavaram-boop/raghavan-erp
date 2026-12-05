@@ -58,7 +58,7 @@ await t('day logic: teachers (morning, lunch out, back, leave) and drivers (one 
 });
 await t('wired into the server, the screen, and the page', () => {
   const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-  assert.ok(srv.includes("import * as biometricAddon from './addons/biometric.js'") && srv.includes('biometricAddon.ADDON]') && srv.includes('biometricAddon.installRoutes(app'));
+  assert.ok(srv.includes("import * as biometricAddon from './addons/biometric.js'") && srv.includes('biometricAddon.ADDON') && srv.includes('biometricAddon.installRoutes(app'));
   assert.ok(srv.includes("{ path: '/api/biometric/users', methods: ['POST'] }") && srv.includes("{ path: '/api/biometric/punches', methods: ['POST'] }"));
   assert.ok(!srv.includes('function biometricConfigured'), 'old env-only routes are gone');
   assert.ok(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').includes('modules/91-biometric.js'));

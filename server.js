@@ -28,8 +28,9 @@ import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAc
 import * as scoutsAddon from './addons/scouts-guides.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
+import * as bustrackAddon from './addons/bustrack.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, bustrackAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -1257,6 +1258,8 @@ const PUBLIC_API_ROUTES = [
   // Called by the on-site biometric bridge (a machine, not a logged-in
   // person) — authenticated by its own BIOMETRIC_API_KEY header check
   // inside the route, same pattern as /api/vendor/admission-inquiries above.
+  { path: '/api/bustrack/ingest', methods: ['GET', 'POST'] },
+  { path: '/api/bustrack/public', methods: ['GET'] },
   { path: '/api/biometric/punches', methods: ['POST'] },
   { path: '/api/biometric/users', methods: ['POST'] },
   // Razorpay calls this itself; it is trusted only after its own signature check inside the route.
@@ -7191,6 +7194,20 @@ async function biometricCheckPerm(req, action) {
   return ['Principal', 'Office Assistant'].includes(role);
 }
 biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, checkPerm: biometricCheckPerm, attendanceIsSingle, crypto, log: console.error, sendPush: sendPushToUser, staffUserId: getStaffUserId, once: insertNotificationEventIfNew });
+
+// Bus Live Tracking add-on: a parent sees only the bus of a child who has opted for transport.
+async function bustrackMyStudents(req) {
+  const u = (await sql`SELECT linked_student_id, sibling_ids FROM users WHERE id = ${req.authUser.id}`)[0];
+  if (!u) return [];
+  const ids = new Set();
+  if (u.linked_student_id) ids.add(String(u.linked_student_id));
+  if (await siblingsEnabled()) parseSibs(u.sibling_ids).forEach(x => ids.add(x));
+  const list = Array.from(ids); if (!list.length) return [];
+  const ph = list.map((_, i) => `$${i + 1}`).join(', ');
+  const rows = await sql.query(`SELECT id, first_name, last_name, extra FROM students WHERE id IN (${ph}) AND deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active')`, list);
+  return rows.map(r => ({ id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), extra: r.extra }));
+}
+bustrackAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, crypto, log: console.error, myStudents: bustrackMyStudents });
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET
