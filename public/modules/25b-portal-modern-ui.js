@@ -143,26 +143,28 @@ function pmRenderHomework(body, s){
   const today = localDateStr(new Date()); const soon = new Date(); soon.setDate(soon.getDate() + 3); const soonStr = localDateStr(soon);
   const hw = homeworkItems.filter(relevantTo).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
   const subFor = id => mySubmissions.find(x => x.homeworkId === id);
-  const groups = [
-    ['Overdue', 'bad', hw.filter(h => h.dueDate && h.dueDate < today)],
-    ['Due in the next 3 days', 'warn', hw.filter(h => h.dueDate && h.dueDate >= today && h.dueDate <= soonStr)],
-    ['Upcoming', 'info', hw.filter(h => h.dueDate && h.dueDate > soonStr)],
-    ['No due date', 'mute', hw.filter(h => !h.dueDate)],
-  ].filter(g => g[2].length);
-  const card = (h, tone) => {
+  // One card per DAY, with a compact row per subject. Tap a row to open details.
+  const dayLabel = d => { const n = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5); if(n === 0) return 'Today'; if(n === 1) return 'Tomorrow'; return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }); };
+  const groups = [];
+  const overdue = hw.filter(h => h.dueDate && h.dueDate < today); if(overdue.length) groups.push(['Overdue', 'bad', overdue]);
+  const byDay = {}; hw.filter(h => h.dueDate && h.dueDate >= today).forEach(h => { (byDay[h.dueDate] = byDay[h.dueDate] || []).push(h); });
+  Object.keys(byDay).sort().forEach(d => groups.push([dayLabel(d), d === today ? 'warn' : d <= soonStr ? 'warn' : 'info', byDay[d]]));
+  const nodue = hw.filter(h => !h.dueDate); if(nodue.length) groups.push(['No due date', 'mute', nodue]);
+  const row = (h, tone) => {
     const st = pmStaffById(h.staffId); const sub = subFor(h.id);
-    const days = h.dueDate ? Math.round((new Date(h.dueDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5) : null;
-    const dueTxt = days == null ? '' : days < 0 ? Math.abs(days) + (Math.abs(days) === 1 ? ' day overdue' : ' days overdue') : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : 'Due in ' + days + ' days';
-    return `<article class="pm-hw pm-b-${tone}">
-      <div class="pm-hw-h"><span class="pm-subj" style="--h:${pmHue(h.subject)}">${pmEsc(h.subject)}</span>${dueTxt ? pmPill(tone, dueTxt, tone === 'bad' ? 'alert' : 'clock') : ''}${sub ? (sub.status === 'reviewed' ? pmPill('ok', 'Reviewed', 'check') : sub.status === 'resubmit' ? pmPill('bad', 'Resubmit', 'alert') : pmPill('ok', 'Submitted', 'check')) : ''}</div>
-      <h4>${pmEsc(h.title)}</h4>
-      ${h.description ? `<p class="pm-hw-d">${pmEsc(h.description)}</p>` : ''}
+    const stat = sub ? (sub.status === 'reviewed' ? pmPill('ok', 'Reviewed', 'check') : sub.status === 'resubmit' ? pmPill('bad', 'Resubmit', 'alert') : pmPill('ok', 'Submitted', 'check')) : '';
+    const more = h.description || (h.attachments || []).length || st || !sub || sub.status === 'resubmit';
+    return `<details class="pm-hr"><summary><span class="pm-subj" style="--h:${pmHue(h.subject)}">${pmEsc(h.subject)}</span><span class="pm-hr-t">${pmEsc(h.title)}</span>${stat}<span class="pm-hr-c" aria-hidden="true">&rsaquo;</span></summary>
+      ${more ? `<div class="pm-hr-b">${h.description ? `<p class="pm-hw-d">${pmEsc(h.description)}</p>` : ''}
       ${(h.attachments || []).length ? `<div class="pm-files">${pmFiles(h.attachments)}</div>` : ''}
       <div class="pm-hw-f"><span class="pm-by">${st ? pmAvatar(pmStaffName(st), st.photo, 24) + 'Assigned by ' + pmEsc(pmStaffName(st)) : ''}${h.assignedDate ? ' · ' + pmEsc(h.assignedDate) : ''}</span>
-        ${sub && sub.status !== 'resubmit' ? '' : `<button type="button" class="pm-btn pm-btn-pri" onclick="pmSubmitFor('${pmJs(h.id)}')">${pmIcon('upload', 14)}${sub ? 'Resubmit' : 'Submit this'}</button>`}</div>
-    </article>`;
+        ${sub && sub.status !== 'resubmit' ? '' : `<button type="button" class="pm-btn pm-btn-pri" onclick="pmSubmitFor('${pmJs(h.id)}')">${pmIcon('upload', 14)}${sub ? 'Resubmit' : 'Submit this'}</button>`}</div></div>` : ''}
+    </details>`;
   };
-  const hwHtml = groups.length ? `<div class="pm-hw-grid">${groups.map(([n, t, list]) => `<h3 class="pm-gh">${n} <em>${list.length}</em></h3>${list.map(h => card(h, t)).join('')}`).join('')}</div>`
+  const sumPill = (n, txt, tone) => n ? `<span class="pm-sum pm-b-${tone}"><b>${n}</b>${txt}</span>` : '';
+  const todayN = hw.filter(h => h.dueDate === today).length, overN = overdue.length;
+  const strip = hw.length ? `<div class="pm-sums">${sumPill(overN, 'overdue', 'bad')}${sumPill(todayN, 'due today', 'warn')}${sumPill(hw.length - overN - todayN, 'later', 'info')}</div>` : '';
+  const hwHtml = groups.length ? strip + `<div class="pm-days">${groups.map(([n, t, list]) => `<section class="pm-day pm-b-${t}"><h3 class="pm-day-h">${n}<em>${list.length === 1 ? '1 subject' : list.length + ' subjects'}</em></h3>${list.map(h => row(h, t)).join('')}</section>`).join('')}</div>`
     : `<div class="pm-empty">${pmIcon('book', 28)}<b>No homework right now</b>New homework will show up here automatically.</div>`;
   const mySyl = syllabusTopics.filter(relevantTo); const by = {};
   mySyl.forEach(t => { (by[t.subject] = by[t.subject] || []).push(t); });
@@ -405,6 +407,13 @@ function pmInjectStyle(){
 /* homework */
 .pm-sec{margin-bottom:20px}.pm-sec h3{margin:0 0 10px;font-size:.95rem;color:var(--navy)}.pm-sec h3 em{font-style:normal;font-size:.7rem;background:rgba(33,26,78,.1);border-radius:99px;padding:1px 8px;margin-left:6px}
 .pm-gh{grid-column:1/-1;margin:6px 0 0;font-size:.95rem;color:var(--navy)}.pm-gh em{font-style:normal;font-size:.7rem;background:rgba(33,26,78,.1);border-radius:99px;padding:1px 8px;margin-left:6px}
+.pm-sums{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pm-sum{display:inline-flex;align-items:baseline;gap:6px;background:var(--white);border:1px solid var(--pm-line);border-left:4px solid var(--c,var(--pm-mute));border-radius:12px;padding:6px 12px;font-size:.78rem;color:var(--ink-soft)}.pm-sum b{font-size:1.1rem;color:var(--navy)}
+.pm-days{display:grid;gap:12px;max-width:760px}.pm-day{background:var(--white);border:1px solid var(--pm-line);border-left:5px solid var(--c,var(--pm-mute));border-radius:16px;overflow:hidden}
+.pm-day-h{margin:0;padding:11px 14px 8px;font-size:.95rem;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pm-day-h em{font-style:normal;font-size:.7rem;color:var(--ink-soft);font-weight:600}
+.pm-hr{border-top:1px solid var(--pm-line)}.pm-hr summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px}.pm-hr summary::-webkit-details-marker{display:none}
+.pm-hr-t{flex:1;min-width:0;color:var(--navy);font-weight:600;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm-hr-c{color:var(--ink-soft);font-size:1.2rem;transition:transform .2s}.pm-hr[open] .pm-hr-c{transform:rotate(90deg)}
+.pm-hr[open] .pm-hr-t{white-space:normal}.pm-hr-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+@media(max-width:480px){.pm-hr summary{flex-wrap:wrap}.pm-hr-t{flex-basis:100%;order:3;white-space:normal}}
 .pm-hw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .pm-hw{background:var(--white);border:1px solid var(--pm-line);border-top:4px solid var(--c,var(--pm-mute));border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .pm-b-bad{--c:var(--pm-bad)}.pm-b-warn{--c:var(--pm-warn)}.pm-b-info{--c:var(--pm-info)}.pm-b-mute{--c:var(--pm-mute)}
