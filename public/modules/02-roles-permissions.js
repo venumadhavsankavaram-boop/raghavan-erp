@@ -87,6 +87,10 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'managefee_extra',      label:'Extra Fees',                icon:'➕', category:'Finance', parent:'managefee', isNew:true },
     { key:'managefee_late',       label:'Late Fees & Receipt Numbering', icon:'⏰', category:'Finance', parent:'managefee', isNew:true },
     { key:'managefee_defaulters', label:'Fee Defaulters',            icon:'⚠️', category:'Finance', parent:'managefee', isNew:true },
+    { key:'managefee_kpi_collected', label:'Fee totals: Collected amount (hide to keep it private)', icon:'🙈', category:'Finance', parent:'managefee', isNew:true, viewOnly:true },
+    { key:'managefee_kpi_outstanding', label:'Fee totals: Outstanding amount', icon:'🙈', category:'Finance', parent:'managefee', isNew:true, viewOnly:true },
+    { key:'managefee_kpi_billed', label:'Fee totals: Billed (net of discounts)', icon:'🙈', category:'Finance', parent:'managefee', isNew:true, viewOnly:true },
+    { key:'managefee_kpi_overdue', label:'Fee totals: Students overdue', icon:'🙈', category:'Finance', parent:'managefee', isNew:true, viewOnly:true },
     { key:'accounting',  label:'Accounting',         icon:'💼', category:'Finance' },
     { key:'accounting_overview', label:'Overview',   icon:'📊', category:'Finance', parent:'accounting' },
     { key:'accounting_income', label:'Income',       icon:'💰', category:'Finance', parent:'accounting' },
@@ -380,7 +384,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   // existing roles until an admin edits them).
   const DASHBOARD_SUBMODULE_KEYS = ['dashboard_headcount','dashboard_quickaccess','dashboard_fee_totals','dashboard_fee_overview','dashboard_fee_category','dashboard_students','dashboard_fee_trend','dashboard_attendance_trend','dashboard_payments'];
   function canDashboardSection(key){ return canSub(key, 'dashboard', 'view'); }
-  const MANAGEFEE_SUBMODULE_KEYS = ['managefee_collection','managefee_refunds','managefee_reports','managefee_structure','managefee_types','managefee_discounts','managefee_extra','managefee_late','managefee_defaulters'];
+  const MANAGEFEE_SUBMODULE_KEYS = ['managefee_collection','managefee_refunds','managefee_reports','managefee_structure','managefee_types','managefee_discounts','managefee_extra','managefee_late','managefee_defaulters','managefee_kpi_collected','managefee_kpi_outstanding','managefee_kpi_billed','managefee_kpi_overdue'];
   function getManageFeeTabAccess(role, moduleKey, action){
     if(moduleKey === 'managefee_refunds') return refundPermFor(role, action || 'view');
     return getSubModuleAccess(role, moduleKey, 'managefee', action);

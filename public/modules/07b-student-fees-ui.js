@@ -112,6 +112,9 @@ function renderFeeClassGrid(body){
   const receivable = sfSum(all, x => x.receivable);
   const overdueStudents = sfSum(all, x => x.overdue);
 
+  // Each total can be hidden per role (Roles & Permissions > Manage Fee). No choice saved = shown, as before.
+  const kpiOk = k => { try{ return typeof canSub === 'function' ? canSub('managefee_kpi_' + k, 'managefee', 'view') : true; }catch(e){ return true; } };
+  const showCol = kpiOk('collected'), showOut = kpiOk('outstanding'), showBill = kpiOk('billed'), showOver = kpiOk('overdue');
   const cards = classes.map(({ cls, sections }) => {
     const count = sfSum(sections, x => x.count);
     const pending = sfSum(sections, x => x.pending);
@@ -129,23 +132,23 @@ function renderFeeClassGrid(body){
       <article class="sf-class">
         <header>
           <div><h3>${cls}</h3><small>${count} student${count === 1 ? '' : 's'}${pending > 0 ? ` · ${pending} with dues` : ' · all clear'}</small></div>
-          <span class="sf-class-pct">${pct}%<small>collected</small></span>
+          ${showCol ? `<span class="sf-class-pct">${pct}%<small>collected</small></span>` : ''}
         </header>
-        ${sfBar(pct)}
-        <dl class="sf-class-money">
-          <div><dt>Collected</dt><dd>${fmtMoney(col)}</dd></div>
-          <div><dt>Outstanding</dt><dd class="${rec > 0 ? 'is-due' : ''}">${fmtMoney(rec)}</dd></div>
-        </dl>
+        ${showCol ? sfBar(pct) : ''}
+        ${(showCol || showOut) ? `<dl class="sf-class-money">
+          ${showCol ? `<div><dt>Collected</dt><dd>${fmtMoney(col)}</dd></div>` : ''}
+          ${showOut ? `<div><dt>Outstanding</dt><dd class="${rec > 0 ? 'is-due' : ''}">${fmtMoney(rec)}</dd></div>` : ''}
+        </dl>` : ''}
         <div class="sf-chips">${chips}</div>
       </article>`;
   }).join('');
 
   body.innerHTML = `
     <section class="sf-kpis">
-      ${sfKpi('Collected', fmtMoney(collected), 'good', `${sfPct(collected, receivable)}% of billed`)}
-      ${sfKpi('Outstanding', fmtMoney(receivable), receivable > 0 ? 'danger' : 'good')}
-      ${sfKpi('Billed (net of discounts)', fmtMoney(collected + receivable), 'plain')}
-      ${sfKpi('Students overdue', overdueStudents, overdueStudents > 0 ? 'danger' : 'good', 'past an installment due date')}
+      ${showCol ? sfKpi('Collected', fmtMoney(collected), 'good', showBill ? `${sfPct(collected, receivable)}% of billed` : '') : ''}
+      ${showOut ? sfKpi('Outstanding', fmtMoney(receivable), receivable > 0 ? 'danger' : 'good') : ''}
+      ${showBill ? sfKpi('Billed (net of discounts)', fmtMoney(collected + receivable), 'plain') : ''}
+      ${showOver ? sfKpi('Students overdue', overdueStudents, overdueStudents > 0 ? 'danger' : 'good', 'past an installment due date') : ''}
     </section>
     <div class="sf-classes">${cards}</div>`;
 }
