@@ -402,6 +402,19 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     if(!currentUser) return false;
     return getSubModuleAccess(currentUser.role, subKey, parentKey, action);
   }
+  // Fee totals (Collected / Outstanding / Billed / Students overdue) can each be hidden per role in Roles & Permissions > Manage Fee.
+  // No choice saved = shown, exactly as before. Used by every screen that shows a school-wide fee total.
+  function feeTotalOk(k){
+    try{ return !currentUser || getSubModuleAccess(currentUser.role, 'managefee_kpi_' + k, 'managefee', 'view'); }catch(e){ return true; }
+  }
+  // Fee reports and which totals each one shows. A report is hidden for a role that may not see one of them.
+  const FEE_REPORT_NEEDS = {
+    revenue_by_date:['collected'], feetype_totals:['collected','billed'], fee_collection:['collected'],
+    fee_outstanding:['outstanding'], fee_defaulters_by_type:['outstanding'], nil_paid:['outstanding'],
+    fee_due_payable_classwise:['collected','outstanding','billed'], concession_report:['billed'],
+    tr_fee_collection:['collected'], hostel_fee_collection:['collected']
+  };
+  function feeReportAllowed(id){ return !(FEE_REPORT_NEEDS[id] || []).some(k => !feeTotalOk(k)); }
   // Putting a notice on the PUBLIC school website is a separate, stricter
   // permission than posting inside the ERP: unless an admin has explicitly
   // granted "Publish to Public Website" to a role in Roles & Permissions,

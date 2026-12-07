@@ -267,10 +267,11 @@ function paintFtDefaulters(){
   const all = computeDefaulters();
   const overdueN = all.filter(d => d.overdue).length;
 
+  const _ok = k => (typeof feeTotalOk === 'function' ? feeTotalOk(k) : true);
   document.getElementById('ftDfKpis').innerHTML =
-    sfKpi(defaulterFilters.status === 'upcoming' ? 'Not yet due' : defaulterFilters.status === 'all' ? 'Students with a balance' : 'Overdue students', list.length, (list.length && defaulterFilters.status !== 'upcoming') ? 'danger' : 'good', `${overdueN} overdue · ${all.length - overdueN} not yet due`)
-    + sfKpi('Total outstanding', fmtMoney(outstanding), outstanding ? 'danger' : 'good')
-    + sfKpi('Due till today', fmtMoney(dueNow), dueNow ? 'warn' : 'good', 'Already past its due date');
+    (_ok('overdue') ? sfKpi(defaulterFilters.status === 'upcoming' ? 'Not yet due' : defaulterFilters.status === 'all' ? 'Students with a balance' : 'Overdue students', list.length, (list.length && defaulterFilters.status !== 'upcoming') ? 'danger' : 'good', `${overdueN} overdue · ${all.length - overdueN} not yet due`) : '')
+    + (_ok('outstanding') ? sfKpi('Total outstanding', fmtMoney(outstanding), outstanding ? 'danger' : 'good') : '')
+    + (_ok('outstanding') ? sfKpi('Due till today', fmtMoney(dueNow), dueNow ? 'warn' : 'good', 'Already past its due date') : '');
 
   rowsEl.innerHTML = pageItems.length ? pageItems.map(d => ftDefaulterRowHtml(d, canNotify)).join('')
     : `<tr><td colspan="7"><div class="ft-empty"><b>${list.length === 0 && !defaulterFilters.className && !defaulterFilters.section && !defaulterFilters.name && !defaulterFilters.phone ? 'No defaulters' : 'No defaulters match'}</b>${list.length === 0 ? 'Every active student is paid up, or nothing matches the filters.' : ''}</div></td></tr>`;

@@ -54,7 +54,7 @@
       else if(wrap) wrap.insertAdjacentElement('afterend', box);
       else return;
     }
-    const t = shown('navManageFee') ? todayTotal() : null;
+    const t = (shown('navManageFee') && (typeof feeTotalOk !== 'function' || feeTotalOk('collected'))) ? todayTotal() : null;
     const money = v => { try{ return fmtMoney(v); }catch(e){ return '₹' + Number(v).toLocaleString('en-IN'); } };
     box.innerHTML = '<div class="hs-top"><h3>Start something</h3>' + (t ? '<div class="hs-today">Collected today: <b>' + money(t.n) + '</b>' + (t.c ? ' · ' + t.c + ' receipt' + (t.c > 1 ? 's' : '') : '') + '</div>' : '') + '</div>' +
       '<div class="hs-grid">' + acts.map(a => '<button type="button" class="hs-btn" data-hs="' + a.k + '"><span class="hs-ic">' + a.icon + '</span><span><b>' + a.t + '</b><small>' + a.s + '</small></span></button>').join('') + '</div>';

@@ -281,12 +281,14 @@ function fpPaintDayBook(host){
       <select class="input" aria-label="Receipt order" title="Order of receipts" onchange="rpOrder=this.value;renderReportsTab(document.getElementById('feeBody'))"><option value="asc" ${rpOrder === 'asc' ? 'selected' : ''}>Oldest receipt first ↑</option><option value="desc" ${rpOrder === 'desc' ? 'selected' : ''}>Newest receipt first ↓</option></select>
       <div class="iv-toolbar-actions">${typeof hvBtn === 'function' ? hvBtn(groups.filter(g => g.recs.every(r => r.voided)).length) : ''}${fpCan('print') ? sfBtn('soft', 'down', 'Excel', 'fpExportDayBook(false)') + sfBtn('soft', 'down', 'PDF', 'fpExportDayBook(true)') : ''}</div>`) + `
     <section class="sf-kpis">
+      ${(typeof feeTotalOk === 'function' && !feeTotalOk('collected')) ? '' : `
       ${sfKpi('Collected', fmtMoney(total), 'good', groups.filter(g => !g.recs.every(r => r.voided)).length + ' receipt(s)')}
       ${sfKpi('Cash', fmtMoney(byMode['Cash'] || 0), 'plain')}
       ${sfKpi('Online / UPI', fmtMoney(byMode['Online / UPI'] || 0), 'plain')}
       ${sfKpi('Cheque', fmtMoney(byMode['Cheque'] || 0), 'plain')}
       ${sfKpi('Refunds paid out', fmtMoney(refundsPaid), refundsPaid ? 'danger' : 'plain', 'Net ' + fmtMoney(total - refundsPaid))}
       ${adjusted ? sfKpi('Adjusted from credit', fmtMoney(adjusted), 'plain', 'not new money') : ''}
+      `}
     </section>
     ${closeCard}
     <div class="sf-card"><div class="table-wrap" style="overflow-x:auto;"><table class="iv-table"><thead><tr><th>Receipt</th><th>Student</th><th>Fee heads</th><th>Mode / reference</th><th>Collected by</th><th style="text-align:right;">Amount</th></tr></thead>

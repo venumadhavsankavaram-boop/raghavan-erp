@@ -25,7 +25,7 @@
 })();
 
 function mfpKpis(items){
-  return `<section class="sf-kpis mfp-kpis">${items.map(i => sfKpi(i[0], i[1], i[2], i[3])).join('')}</section>`;
+  return `<section class="sf-kpis mfp-kpis">${items.filter(Boolean).map(i => sfKpi(i[0], i[1], i[2], i[3])).join('')}</section>`;
 }
 
 {
@@ -76,7 +76,7 @@ function mfpKpis(items){
       body.insertAdjacentHTML('afterbegin', mfpKpis([
         ['Late fee rule', rule, Number(r.amount) > 0 ? 'good' : 'warn', r.autoAssess ? 'assessed automatically each day' : 'assessed manually'],
         ['Assessed so far', lateExtras.length, 'plain', 'late fees on students'],
-        ['Late fees outstanding', fmtMoney(out), out > 0 ? 'danger' : 'plain', 'still to be collected'],
+        (typeof feeTotalOk === 'function' && !feeTotalOk('outstanding')) ? null : ['Late fees outstanding', fmtMoney(out), out > 0 ? 'danger' : 'plain', 'still to be collected'],
         ['Waived', (typeof fpWaivers !== 'undefined' ? fpWaivers.length : 0), 'plain', 'late fees waived']
       ]));
       const grid = body.querySelector('.ft-grid');

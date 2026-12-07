@@ -378,7 +378,7 @@ let reportsTab = 'library';
           <h3 style="margin:0; color:${style.color}; font-family:'Baloo 2',cursive;">${cat} Reports</h3>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:16px; margin-bottom:${cat==='Inventory'?'16px':'28px'};">
-          ${REPORT_LIBRARY.filter(r => r.category===cat).map(r => `
+          ${REPORT_LIBRARY.filter(r => r.category===cat && (typeof feeReportAllowed !== 'function' || feeReportAllowed(r.id))).map(r => `
             <div class="profile-card" style="border-top:4px solid ${style.color};">
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
                 <div style="width:36px; height:36px; border-radius:50%; background:${style.bg}; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;">${r.icon}</div>
@@ -681,6 +681,7 @@ let reportsTab = 'library';
     ]);
     const r = REPORT_LIBRARY.find(x => x.id === id);
     if(!r) return;
+    if(typeof feeReportAllowed === 'function' && !feeReportAllowed(id)) return;
     const filters = filtersOverride || getReportScopeFilters();
     if(r.special === true){
       generateFeeDuePayableReport(id, filters, format);
