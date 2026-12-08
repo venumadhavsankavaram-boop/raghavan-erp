@@ -81,7 +81,7 @@ function ivqStockBar(it, state){
 }
 
 function ivItemCard(it){
-  const sold = inventorySales.filter(s => s.itemId === it.id).reduce((sum, s) => sum + s.qty, 0);
+  const sold = ivNetSold(it.id);
   const state = ivStockState(it);
   const meta = [it.category || 'General', it.subCategory].filter(Boolean).map(escapeHtml).join(' · ');
   return `<article class="ivq-card ivq-card--${state}${it.active === false ? ' is-disabled' : ''}">

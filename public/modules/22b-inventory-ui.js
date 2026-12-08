@@ -71,6 +71,7 @@ function renderInventoryItemsList(body){
     ['inventory_approvals', 'approvals', `✅ Approvals${pendingInventoryApprovalsCount() > 0 ? ` (${pendingInventoryApprovalsCount()})` : ''}`],
     ['inventory_saleshistory', 'saleshistory', '🧾 Sales History'],
     ['inventory_stockoverview', 'stockoverview', '📊 Stock Overview'],
+    ['inventory_teachercopies', 'teachercopies', '📚 Teacher Copies'],
     ['inventory_items', 'stockorders', `📥 Stock Orders${typeof ivpOpenCount === 'function' && ivpOpenCount() > 0 ? ` (${ivpOpenCount()})` : ''}`],
   ].filter(([perm]) => getInventoryTabAccess(currentUser.role, perm))
    .map(([, tab, label]) => `<button type="button" onclick="switchInventoryTab('${tab}')">${label}</button>`).join('');
@@ -134,7 +135,7 @@ function ivItemActions(it){
 }
 
 function ivItemCard(it){
-  const sold = inventorySales.filter(s => s.itemId === it.id).reduce((sum, s) => sum + s.qty, 0);
+  const sold = ivNetSold(it.id);
   const state = ivStockState(it);
   const meta = [it.category || 'General', it.subCategory].filter(Boolean).map(escapeHtml).join(' · ');
   return `<article class="ivp ivp--${state}${it.active === false ? ' is-disabled' : ''}">
@@ -163,7 +164,7 @@ function paintInvItemsRows(){
   document.getElementById('ivItemsTableCard').style.display = cards ? 'none' : '';
   grid.innerHTML = cards ? rows.map(ivItemCard).join('') : '';
   tbody.innerHTML = cards ? '' : rows.map(it => {
-    const sold = inventorySales.filter(s => s.itemId === it.id).reduce((sum, s) => sum + s.qty, 0);
+    const sold = ivNetSold(it.id);
     const state = ivStockState(it);
     const disabled = it.active === false;
     return `<tr class="${disabled ? 'is-disabled' : ''}">

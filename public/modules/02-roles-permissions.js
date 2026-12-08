@@ -118,6 +118,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'inventory_approvals', label:'Approvals',         icon:'✅', category:'Facilities', parent:'inventory', isNew:true },
     { key:'inventory_saleshistory', label:'Sales History',  icon:'🧾', category:'Facilities', parent:'inventory', isNew:true },
     { key:'inventory_stockoverview', label:'Stock Overview', icon:'📊', category:'Facilities', parent:'inventory', isNew:true },
+    { key:'inventory_teachercopies', label:'Teacher Copies (free copies issued to teachers)', icon:'📚', category:'Facilities', parent:'inventory', isNew:true },
     { key:'transport',   label:'Transport',          icon:'🚌', category:'Facilities' },
     { key:'transport_routes', label:'Routes',            icon:'🚌', category:'Facilities', parent:'transport', isNew:true },
     { key:'transport_assign', label:'Assign Students',   icon:'🧾', category:'Facilities', parent:'transport', isNew:true },
@@ -389,7 +390,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     if(moduleKey === 'managefee_refunds') return refundPermFor(role, action || 'view');
     return getSubModuleAccess(role, moduleKey, 'managefee', action);
   }
-  const INVENTORY_SUBMODULE_KEYS = ['inventory_items','inventory_sell','inventory_approvals','inventory_saleshistory','inventory_stockoverview'];
+  const INVENTORY_SUBMODULE_KEYS = ['inventory_items','inventory_sell','inventory_approvals','inventory_saleshistory','inventory_stockoverview','inventory_teachercopies'];
   function getInventoryTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'inventory', action); }
   const TRANSPORT_SUBMODULE_KEYS = ['transport_routes','transport_assign','transport_roster','transport_buspass'];
   function getTransportTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'transport', action); }

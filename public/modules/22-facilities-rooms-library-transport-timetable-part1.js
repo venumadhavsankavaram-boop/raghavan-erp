@@ -548,6 +548,9 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
     if(inventoryTab === 'saleshistory') return renderInventorySalesHistoryTab(body);
     if(inventoryTab === 'stockoverview') return renderInventoryStockOverviewTab(body);
     if(inventoryTab === 'stockorders') return renderInventoryStockOrdersTab(body);
+    if(inventoryTab === 'reconcile') return renderInventoryReconcileTab(body);
+    if(inventoryTab === 'drill') return renderInventoryDrillTab(body);
+    if(inventoryTab === 'teachercopies') return renderInventoryTeacherCopiesTab(body);
   }
 
   function setInvFilterType(t){ invFilterType = t; renderInventoryItemsList(document.getElementById('inventoryBody')); }
