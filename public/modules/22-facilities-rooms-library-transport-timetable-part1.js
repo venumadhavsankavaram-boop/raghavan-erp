@@ -558,6 +558,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
      value only — never touches Revenue, Collected or Profit, since no sale or
      payment is involved. Kept as its own log, separate from buyer returns. --- */
   function openVendorReturnModal(itemId){
+    if(currentUser.role !== 'Admin'){ showToast('Only the Admin can return stock to a vendor.'); return; }
     const it = inventoryItems.find(x => x.id === itemId);
     if(!it) return;
     const wrap = document.getElementById('vendorReturnModalWrap');
@@ -586,6 +587,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
     if(wrap) wrap.innerHTML = '';
   }
   async function submitVendorReturn(){
+    if(currentUser.role !== 'Admin'){ showToast('Only the Admin can return stock to a vendor.'); return; }
     const itemId = document.getElementById('vretItemId').value;
     const it = inventoryItems.find(x => x.id === itemId);
     if(!it) return;

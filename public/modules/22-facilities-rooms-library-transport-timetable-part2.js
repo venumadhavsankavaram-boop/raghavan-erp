@@ -36,7 +36,10 @@
     renderInventoryBody();
   }
   function setInvCartDiscount(i, val){
-    invCart[i].discount = Number(val) || 0;
+    const c = invCart[i];
+    c.discount = Math.max(0, Math.min(Number(val) || 0, c.price * c.qty));
+    const msg = typeof ivDiscountProblem === 'function' ? ivDiscountProblem(c) : '';
+    if(msg){ showToast(msg); c.discount = 0; }
     renderInventoryBody();
   }
   let invCheckoutSearchDebounce = null;
@@ -83,6 +86,7 @@
     const today = dateInput ? dateInput.value : todayStr;
     if(!today){ showToast('Set a sale date.'); return; }
     if(today > todayStr){ showToast("Sale date can't be in the future."); return; }
+    for(const c of invCart){ const dm = typeof ivDiscountProblem === 'function' ? ivDiscountProblem(c) : ''; if(dm){ showToast(c.name + ': ' + dm); return; } }
     const grandTotal = invCart.reduce((sum,c) => sum+c.price*c.qty-c.discount, 0);
     const buyerStudent = invCheckoutBuyerType==='Student' ? students.find(s => s.id===invCheckoutStudentId) : null;
     // Receipt numbers are issued only now, after every check above passed.
@@ -270,6 +274,10 @@
             <label>Reason</label>
             <input type="text" id="invRetReason" placeholder="e.g. wrong size, changed subject">
           </div>
+          <div class="f-field" style="margin-bottom:10px;">
+            <label>Condition of the returned item</label>
+            <select id="invRetCond"><option value="Resellable">Good — goes back to stock</option><option value="Damaged">Damaged — does NOT go back to stock (cost written off)</option></select>
+          </div>
           <div id="invRetRefundFields"></div>
           <div style="display:flex; gap:8px; margin-top:14px;">
             <button class="btn btn-primary btn-sm" onclick="submitInventoryReturn()">Confirm Return</button>
@@ -317,6 +325,8 @@
     const qty = Math.max(1, Math.min(Number(document.getElementById('invRetQty').value) || 0, returnable));
     if(qty <= 0){ showToast('Enter a valid quantity.'); return; }
     const reason = document.getElementById('invRetReason').value.trim();
+    if(!reason){ showToast('A reason is required for every return.'); return; }
+    const retCond = (document.getElementById('invRetCond') || {}).value === 'Damaged' ? 'Damaged' : 'Resellable';
     const perUnitAmount = s.totalAmount / s.qty;
     const perUnitCost = s.totalCost / s.qty;
     const perUnitPaid = (s.paidAmount||0) / s.qty;
@@ -326,6 +336,7 @@
     const cashInput = document.getElementById('invRetCashRefund');
     const cashRefunded = cashInput ? Math.max(0, Math.min(Number(cashInput.value)||0, paidForReturn)) : 0;
     const refundMode = document.getElementById('invRetMode') ? document.getElementById('invRetMode').value : '';
+    if(typeof ivRefundProblem === 'function'){ const rm = ivRefundProblem(cashRefunded); if(rm){ showToast(rm); return; } }
     const todayStr = new Date().toISOString().slice(0,10);
     const retDateInput = document.getElementById('invRetDate');
     const today = retDateInput ? retDateInput.value : todayStr;
@@ -337,7 +348,7 @@
 
     // 1. Restock — the returned units are assumed resellable.
     const item = inventoryItems.find(x => x.id === s.itemId);
-    if(item) item.quantity += qty;
+    if(item && retCond !== 'Damaged') item.quantity += qty;
 
     // 2. If this sale was billed to a student, shrink what they owe (and, if
     // they'd paid more than the new reduced amount, cap what's on record as
@@ -365,7 +376,7 @@
     inventoryReturns.push({
       id:'iret_'+Date.now()+'_'+s.itemId, saleId:s.id, itemId:s.itemId, itemName:s.itemName, qty,
       refundAmount, costReversed, cashRefunded, refundMode, studentId:s.studentId||'', buyerType:s.buyerType,
-      buyerName:s.buyerName||'', reason, date:today, processedBy:currentUser.name,
+      buyerName:s.buyerName||'', reason, condition:retCond, date:today, processedBy:currentUser.name,
     });
 
     if(s.buyerType === 'Student' && cashRefunded > 0 && window.__retPayBefore != null){
@@ -379,7 +390,7 @@
     document.getElementById('invReturnModalWrap').innerHTML = '';
     renderDashboard();
     renderInventoryBody();
-    showToast(`Return recorded — ${qty} unit${qty===1?'':'s'} back in stock.`);
+    showToast(retCond === 'Damaged' ? `Return recorded — ${qty} unit${qty===1?'':'s'} damaged, not put back in stock.` : `Return recorded — ${qty} unit${qty===1?'':'s'} back in stock.`);
   }
 
   /* --- Stock Overview --- */

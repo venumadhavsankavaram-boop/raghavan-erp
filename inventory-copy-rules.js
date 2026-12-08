@@ -79,3 +79,40 @@ export function acknowledgeCopy(issues, staffId, issueId, byName, atISO) {
   });
   return { issues: out, changed };
 }
+
+/* ---------- Step B: discount limit, refund limit, vendor returns ---------- */
+// The Admin sets these in Inventory > Reconcile > Rules ("inventory-policy"). Admin itself has no limit.
+export const DEFAULT_LIMITS = { discountPct: 10, refundLimit: 500 };
+export function limitsFor(policy, role) {
+  const r = policy && policy.roles && policy.roles[role];
+  const num = (v, d) => (v === '' || v == null || !(Number(v) >= 0)) ? d : Number(v);
+  return { discountPct: num(r && r.discountPct, DEFAULT_LIMITS.discountPct), refundLimit: num(r && r.refundLimit, DEFAULT_LIMITS.refundLimit) };
+}
+/** New sales: a discount above the role's limit is refused. Existing sales may not have their discount changed. */
+export function checkSalesWrite(role, prev, next, policy) {
+  if (role === 'Admin') return null;
+  if (!Array.isArray(next)) return { status: 400, error: 'Invalid data.' };
+  const a = byId(prev), lim = limitsFor(policy, role);
+  for (const s of next) {
+    if (!s || !s.id) continue;
+    const d = Number(s.discount) || 0;
+    if (a.has(s.id)) { if ((Number(a.get(s.id).discount) || 0) !== d) return deny('Only the Admin can change a discount after the sale.'); continue; }
+    if (d < 0) return deny('A discount cannot be negative.');
+    const gross = (Number(s.totalAmount) || 0) + d;
+    if (d > 0 && (d > gross || d * 100 > lim.discountPct * gross + 0.0001)) return deny(`A discount above ${lim.discountPct}% needs the Admin.`);
+  }
+  return null;
+}
+/** Buyer returns: add-only, every new return needs a reason, and a cash refund above the role's limit needs the Admin. */
+export function checkReturnsWrite(role, prev, next, policy) {
+  if (role === 'Admin') return null;
+  const r = checkAppendOnlyWrite(role, prev, next);
+  if (r) return r;
+  const a = byId(prev), lim = limitsFor(policy, role);
+  for (const x of next) {
+    if (!x || a.has(x.id)) continue;
+    if (!String(x.reason || '').trim()) return deny('A return needs a reason.');
+    if ((Number(x.cashRefunded) || 0) > lim.refundLimit + 0.0001) return deny(`A refund above ₹${lim.refundLimit} needs the Admin.`);
+  }
+  return null;
+}

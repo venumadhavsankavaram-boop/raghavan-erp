@@ -1676,15 +1676,23 @@ async function handleKv(req, res, key) {
     const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
-  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments'].includes(key)) {
+  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns'].includes(key)) {
     // Approvals and stock-proof records are enforced here, not in the browser. The rules live in inventory-copy-rules.js.
     const role = req.authUser ? req.authUser.role : '';
     let refused = null;
-    if (key === 'inventory-editions' || key === 'inventory-baseline') refused = copyRules.checkAdminOnlyWrite(role);
+    if (['inventory-editions', 'inventory-baseline', 'inventory-policy', 'inventory-vendor-returns'].includes(key)) refused = copyRules.checkAdminOnlyWrite(role);
     else if (role !== 'Admin') {
       const prevRows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
       let prev = prevRows.length ? prevRows[0].value : []; if (typeof prev === 'string') { try { prev = JSON.parse(prev); } catch (_) { prev = []; } }
-      refused = key === 'inventory-teacher-issues' ? copyRules.checkTeacherIssuesWrite(role, prev, req.body) : copyRules.checkAppendOnlyWrite(role, prev, req.body);
+      let pol = {};
+      if (key === 'inventory-sales' || key === 'inventory-returns') {
+        const pr = await sql`SELECT value FROM kv_store WHERE \`key\` = 'inventory-policy'`;
+        pol = pr.length ? pr[0].value : {}; if (typeof pol === 'string') { try { pol = JSON.parse(pol); } catch (_) { pol = {}; } }
+      }
+      refused = key === 'inventory-teacher-issues' ? copyRules.checkTeacherIssuesWrite(role, prev, req.body)
+        : key === 'inventory-sales' ? copyRules.checkSalesWrite(role, prev, req.body, pol)
+        : key === 'inventory-returns' ? copyRules.checkReturnsWrite(role, prev, req.body, pol)
+        : copyRules.checkAppendOnlyWrite(role, prev, req.body);
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
@@ -2568,6 +2576,7 @@ const KV_KEY_TO_MODULE = {
   'inventory-vendor-returns': ['inventory'],
   'inventory-purchases': ['inventory'],
   'inventory-editions': ['inventory'],
+  'inventory-policy': ['inventory'],
   'inventory-baseline': ['inventory'],
   'inventory-adjustments': ['inventory'],
   'inventory-teacher-issues': ['inventory'],

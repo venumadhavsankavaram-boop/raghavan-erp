@@ -1,7 +1,7 @@
 // Teacher copies: server approval rules + write-off and stock effects.   Run:  node tests/inventory-copy-rules.test.mjs
 import assert from 'node:assert/strict';
 import { load, test, done } from './helpers.mjs';
-import { checkTeacherIssuesWrite as chk, checkAdminOnlyWrite, checkAppendOnlyWrite, copiesForStaff, acknowledgeCopy } from '../inventory-copy-rules.js';
+import { checkSalesWrite, checkReturnsWrite, limitsFor, checkTeacherIssuesWrite as chk, checkAdminOnlyWrite, checkAppendOnlyWrite, copiesForStaff, acknowledgeCopy } from '../inventory-copy-rules.js';
 
 const R2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const issue = (o = {}) => ({ id: 'i1', itemId: 'p1', itemName: 'Maths', qty: 1, staffId: 't1', staffName: 'Ravi', date: '2026-12-01', status: 'approved', returns: [], ...o });
@@ -77,5 +77,37 @@ test('stock adjustments of damaged / lost / expired add to write-offs; found-ext
   const b = load('22m-inventory-integrity.js', WO, base({ inventoryAdjustments: [
     { id: '1', itemId: 'p1', itemName: 'M', kind: 'Damaged', qty: -2, unitCost: 50 }, { id: '2', itemId: 'p1', itemName: 'M', kind: 'Found extra', qty: 3 }, { id: '3', itemId: 'p1', itemName: 'M', kind: 'Lost / missing', qty: -1 }] }));
   const w = b.ivWriteOffs(); assert.equal(w.adjustments, 200); assert.equal(w.total, 200);
+});
+
+console.log('Discount, refund and damaged-return rules');
+const sl = (id, d, total) => ({ id, discount: d, totalAmount: total });
+test('discount: within limit passes, above limit needs Admin, Admin unlimited', () => {
+  assert.equal(checkSalesWrite('Accountant', [], [sl('a', 100, 900)], {}), null);          // 10% of 1000
+  refused(checkSalesWrite('Accountant', [], [sl('a', 101, 899)], {}));
+  assert.equal(checkSalesWrite('Admin', [], [sl('a', 500, 500)], {}), null);
+});
+test('discount limit follows the Admin policy for that role', () => {
+  const pol = { roles: { Accountant: { discountPct: 20, refundLimit: 100 } } };
+  assert.equal(checkSalesWrite('Accountant', [], [sl('a', 200, 800)], pol), null);
+  refused(checkSalesWrite('Principal', [], [sl('a', 200, 800)], pol));                     // Principal keeps the 10% default
+  assert.deepEqual(limitsFor(pol, 'Accountant'), { discountPct: 20, refundLimit: 100 });
+});
+test('a discount cannot be changed after the sale by anyone but the Admin', () => {
+  refused(checkSalesWrite('Accountant', [sl('a', 100, 900)], [sl('a', 0, 1000)], {}));
+  assert.equal(checkSalesWrite('Accountant', [sl('a', 100, 900)], [sl('a', 100, 900)], {}), null);
+});
+test('returns: reason required, refund above limit needs Admin, history cannot be edited', () => {
+  const r = (o = {}) => ({ id: 'r1', reason: 'wrong size', cashRefunded: 500, ...o });
+  assert.equal(checkReturnsWrite('Accountant', [], [r()], {}), null);
+  refused(checkReturnsWrite('Accountant', [], [r({ cashRefunded: 501 })], {}));
+  refused(checkReturnsWrite('Accountant', [], [r({ reason: ' ' })], {}));
+  refused(checkReturnsWrite('Accountant', [r()], [r({ cashRefunded: 0 })], {}));
+  assert.equal(checkReturnsWrite('Admin', [], [r({ cashRefunded: 9000, reason: '' })], {}), null);
+});
+test('a damaged buyer return is not restocked and its cost is written off', () => {
+  const b = load('22m-inventory-integrity.js', ['ivTcIsApproved', 'ivSumBy', 'ivReceivedQty', 'ivMovements', 'ivWriteOffs'], base({ inventoryReturns: [
+    { id: 'a', itemId: 'p1', qty: 2, condition: 'Damaged', costReversed: 200, date: 'd', itemName: 'M' }, { id: 'b', itemId: 'p1', qty: 3 }] }));
+  assert.equal(b.ivMovements('p1').returned, 3);
+  assert.equal(b.ivWriteOffs().total, 200);
 });
 done();

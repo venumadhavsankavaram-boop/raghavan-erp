@@ -128,7 +128,7 @@ function ivItemActions(it){
   return [
     canSub('inventory_sell', 'inventory', 'create') && !disabled && it.quantity > 0 ? sfBtn('primary', 'pay', 'Sell', `quickSellItem('${it.id}')`) : '',
     canSub('inventory_items', 'inventory', 'edit') ? sfBtn('soft', '', 'Edit', `openInventoryItemEditor('${it.id}')`) : '',
-    canSub('inventory_items', 'inventory', 'edit') && it.quantity > 0 ? sfBtn('link', '', 'Return to vendor', `openVendorReturnModal('${it.id}')`) : '',
+    currentUser.role === 'Admin' && canSub('inventory_items', 'inventory', 'edit') && it.quantity > 0 ? sfBtn('link', '', 'Return to vendor', `openVendorReturnModal('${it.id}')`) : '',
     isAdmin ? sfBtn('link', '', disabled ? 'Enable' : 'Disable', `toggleInventoryItemActive('${it.id}')`) : '',
     isAdmin ? sfBtn('danger', '', 'Delete', `deleteInventoryItem('${it.id}')`) : '',
   ].join('');

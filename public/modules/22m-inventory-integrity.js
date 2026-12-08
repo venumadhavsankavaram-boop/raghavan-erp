@@ -12,6 +12,9 @@ OBJECT_BACKED_KEYS[INVENTORY_BASELINE_KEY] = '/api/kv/' + INVENTORY_BASELINE_KEY
 OBJECT_BACKED_KEYS[INVENTORY_ADJUSTMENTS_KEY] = '/api/kv/' + INVENTORY_ADJUSTMENTS_KEY;
 const INVENTORY_TEACHER_ISSUES_KEY = 'inventory-teacher-issues';
 OBJECT_BACKED_KEYS[INVENTORY_TEACHER_ISSUES_KEY] = '/api/kv/' + INVENTORY_TEACHER_ISSUES_KEY;
+const INVENTORY_POLICY_KEY = 'inventory-policy';
+OBJECT_BACKED_KEYS[INVENTORY_POLICY_KEY] = '/api/kv/' + INVENTORY_POLICY_KEY;
+let inventoryPolicy = {};
 const INVENTORY_EDITIONS_KEY = 'inventory-editions';
 OBJECT_BACKED_KEYS[INVENTORY_EDITIONS_KEY] = '/api/kv/' + INVENTORY_EDITIONS_KEY;
 let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues = [], inventoryEditions = {};
@@ -26,6 +29,8 @@ let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues 
     if(!Array.isArray(inventoryAdjustments)) inventoryAdjustments = [];
     inventoryTeacherIssues = await storageGet(INVENTORY_TEACHER_ISSUES_KEY, []);
     if(!Array.isArray(inventoryTeacherIssues)) inventoryTeacherIssues = [];
+    inventoryPolicy = await storageGet(INVENTORY_POLICY_KEY, {});
+    if(!inventoryPolicy || typeof inventoryPolicy !== 'object' || Array.isArray(inventoryPolicy)) inventoryPolicy = {};
     inventoryEditions = await storageGet(INVENTORY_EDITIONS_KEY, {});
     if(!inventoryEditions || typeof inventoryEditions !== 'object' || Array.isArray(inventoryEditions)) inventoryEditions = {};
   };
@@ -86,7 +91,7 @@ function ivMovements(itemId){
   return {
     received: ivReceivedQty(itemId),
     sold: ivSumBy(inventorySales, itemId, s => s.qty),
-    returned: ivSumBy(inventoryReturns, itemId, r => r.qty),
+    returned: ivSumBy(inventoryReturns.filter(r => r.condition !== 'Damaged'), itemId, r => r.qty),   // a damaged return is not put back on the shelf
     vendorReturned: ivSumBy(inventoryVendorReturns, itemId, r => r.qty),
     adjusted: ivSumBy(inventoryAdjustments, itemId, a => a.qty),
     // Free teacher copies: out when issued; back in stock only when returned in good condition.
@@ -107,6 +112,9 @@ function ivWriteOffs(){
     const q = Number(r.qty) || 0; if(!q) return;
     lines.push({ date: r.date, source: 'Teacher copy — ' + r.condition, itemId: i.itemId, itemName: i.itemName, qty: q, cost: ivR2(q * costOf(i, i.itemId)), who: i.staffName || '', note: r.note || '' });
   }));
+  inventoryReturns.filter(r => r.condition === 'Damaged').forEach(r => {
+    lines.push({ date: r.date, source: 'Buyer return — damaged', itemId: r.itemId, itemName: r.itemName, qty: Number(r.qty) || 0, cost: ivR2(Number(r.costReversed) || 0), who: r.processedBy || '', note: r.reason || '' });
+  });
   inventoryAdjustments.filter(a => IV_WRITEOFF_KINDS.includes(a.kind) && Number(a.qty) < 0).forEach(a => {
     const q = -Number(a.qty);
     lines.push({ date: a.date, source: 'Stock adjustment — ' + a.kind, itemId: a.itemId, itemName: a.itemName, qty: q, cost: ivR2(q * costOf(a, a.itemId)), who: a.by || '', note: a.reason || '' });
@@ -212,6 +220,7 @@ function renderInventoryReconcileTab(body){
   const moneyOk = Math.abs(ivR2(m.gross - m.returned - m.net)) < 0.01 && Math.abs(ivR2(m.net - m.collected - m.due + m.credit)) < 0.01;
   body.innerHTML = `
     <div style="margin-bottom:16px;"><button class="btn btn-ghost btn-sm" onclick="switchInventoryTab('stockoverview')">← Back to Stock Overview</button></div>
+    ${ivRulesPanel()}
     <div class="dash-section-title"><div><span class="eyebrow-sm">Money</span><h3>Does the money add up?</h3></div></div>
     <div class="table-wrap" style="margin-bottom:8px;"><table><tbody>
       <tr><td>Billed (all sales, before discounts shown below)</td><td><b>${fmtMoney(m.gross)}</b></td><td><a href="#" onclick="event.preventDefault(); ivDrill('sales')">View records →</a></td></tr>
@@ -362,3 +371,49 @@ const IV_CARD_TARGETS = {
 })();
 INV_TAB_PERM_KEYS.reconcile = 'inventory_stockoverview';
 INV_TAB_PERM_KEYS.drill = 'inventory_stockoverview';
+
+
+/* ---------- Rules: discount limit and refund limit per role (Admin sets them; the server enforces them) ---------- */
+const IV_RULE_ROLES = ['Principal', 'Accountant', 'Office Assistant', 'Staff'];
+const IV_DEFAULT_LIMITS = { discountPct: 10, refundLimit: 500 };   // must match DEFAULT_LIMITS in inventory-copy-rules.js
+function ivLimits(role){
+  const r = (inventoryPolicy.roles || {})[role] || {};
+  const num = (v, d) => (v === '' || v == null || !(Number(v) >= 0)) ? d : Number(v);
+  return { discountPct: num(r.discountPct, IV_DEFAULT_LIMITS.discountPct), refundLimit: num(r.refundLimit, IV_DEFAULT_LIMITS.refundLimit) };
+}
+// '' when fine, otherwise the reason. The Admin has no limit.
+function ivDiscountProblem(c){
+  const d = Number(c.discount) || 0, gross = (Number(c.price) || 0) * (Number(c.qty) || 0);
+  if(d <= 0) return '';
+  if(d > gross) return 'A discount cannot be more than the price.';
+  if(currentUser.role === 'Admin') return '';
+  const lim = ivLimits(currentUser.role).discountPct;
+  return d * 100 > lim * gross + 0.0001 ? `A discount above ${lim}% needs the Admin. Ask the Admin to make this sale.` : '';
+}
+function ivRefundProblem(cash){
+  if(currentUser.role === 'Admin') return '';
+  const lim = ivLimits(currentUser.role).refundLimit;
+  return Number(cash) > lim + 0.0001 ? `A refund above ${fmtMoney(lim)} needs the Admin. Ask the Admin to process this return.` : '';
+}
+function ivRulesPanel(){
+  if(!currentUser || currentUser.role !== 'Admin') return '';
+  return `<details class="profile-card" style="margin-bottom:22px; max-width:760px;"><summary style="cursor:pointer;"><b>Rules: discount and refund limits</b> <span style="font-size:0.8rem;color:var(--ink-soft);">— who can do how much without the Admin</span></summary>
+    <p style="font-size:0.8rem;color:var(--ink-soft);margin:8px 0;">Above these limits only the Admin can give the discount or pay the refund. Vendor returns and stock adjustments are Admin only. The Admin has no limit. The server checks these too.</p>
+    <div class="table-wrap"><table><thead><tr><th>Role</th><th>Max discount (% of price)</th><th>Max refund without Admin (₹)</th></tr></thead><tbody>
+    ${IV_RULE_ROLES.map(r => { const l = ivLimits(r); return `<tr><td>${ivEsc(r)}</td><td><input type="number" class="input" min="0" max="100" step="1" id="ivpd_${r.replace(/\W/g, '')}" value="${l.discountPct}" style="max-width:110px;"></td><td><input type="number" class="input" min="0" step="1" id="ivpr_${r.replace(/\W/g, '')}" value="${l.refundLimit}" style="max-width:130px;"></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="ivSaveRules()">Save rules</button></details>`;
+}
+async function ivSaveRules(){
+  if(!currentUser || currentUser.role !== 'Admin') return;
+  const roles = {};
+  for(const r of IV_RULE_ROLES){
+    const k = r.replace(/\W/g, '');
+    const d = Number(document.getElementById('ivpd_' + k).value), f = Number(document.getElementById('ivpr_' + k).value);
+    if(!(d >= 0 && d <= 100) || !(f >= 0)){ showToast('Enter valid numbers for ' + r + '.'); return; }
+    roles[r] = { discountPct: d, refundLimit: f };
+  }
+  inventoryPolicy = { roles, updatedBy: currentUser.name, updatedAt: new Date().toISOString() };
+  if(!await saveKeySafely(INVENTORY_POLICY_KEY, inventoryPolicy, 'The rules')){ warnPartialAndReload('The rules were not saved. Reloading.'); return; }
+  showToast('Rules saved.', 'burst');
+}

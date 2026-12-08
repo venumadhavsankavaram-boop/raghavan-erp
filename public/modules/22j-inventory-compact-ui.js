@@ -36,7 +36,7 @@ function ivqMenu(id, ev){
   const isAdmin = currentUser.role === 'Admin';
   const disabled = it.active === false;
   const rows = [
-    canSub('inventory_items', 'inventory', 'edit') && it.quantity > 0 ? ['ret', 'Return to vendor', `openVendorReturnModal('${id}')`, ''] : null,
+    currentUser.role === 'Admin' && canSub('inventory_items', 'inventory', 'edit') && it.quantity > 0 ? ['ret', 'Return to vendor', `openVendorReturnModal('${id}')`, ''] : null,
     isAdmin ? [disabled ? 'on' : 'off', disabled ? 'Enable product' : 'Disable product', `toggleInventoryItemActive('${id}')`, ''] : null,
     isAdmin ? ['del', 'Delete', `deleteInventoryItem('${id}')`, 'is-danger'] : null
   ].filter(Boolean);
