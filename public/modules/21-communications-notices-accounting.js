@@ -328,7 +328,7 @@
     showToast('Settings saved.', 'burst');
   }
 
-  const TRANSPORT_TAB_PERM_KEYS = { routes:'transport_routes', assign:'transport_assign', roster:'transport_roster', buspass:'transport_buspass' };
+  const TRANSPORT_TAB_PERM_KEYS = { routes:'transport_routes', trips:'transport_trips', assign:'transport_assign', roster:'transport_roster', buspass:'transport_buspass' };
   function initTransportView(){
     const accessibleTabs = Object.keys(TRANSPORT_TAB_PERM_KEYS).filter(t => getTransportTabAccess(currentUser.role, TRANSPORT_TAB_PERM_KEYS[t]));
     Object.keys(TRANSPORT_TAB_PERM_KEYS).forEach(t => {
@@ -340,7 +340,7 @@
   }
   function switchTransportTab(tab){
     transportTab = tab;
-    ['routes','assign','roster','buspass'].forEach(t => {
+    ['routes','trips','assign','roster','buspass'].forEach(t => {
       const btn = document.getElementById('trtab-'+t);
       if(btn) btn.classList.toggle('active', t===tab);
     });
@@ -355,6 +355,7 @@
       return;
     }
     if(transportTab === 'routes') return trRouteView==='edit' ? renderRouteEditor(body) : renderRoutesList(body);
+    if(transportTab === 'trips') return renderTripsTab(body);
     if(transportTab === 'assign') return renderTransportAssignTab(body);
     if(transportTab === 'roster') return renderRouteRosterTab(body);
     if(transportTab === 'buspass') return renderBusPassTab(body);
@@ -363,7 +364,7 @@
   function studentsOnRoute(routeId){
     return students.filter(s => isActive(s) && s.needsTransport==='Yes' && s.transportRouteId===routeId);
   }
-  let trEditName = '', trEditBusNumber = '', trEditDriverName = '', trEditDriverPhone = '';
+  let trEditName = '', trEditBusNumber = '', trEditDriverName = '', trEditDriverPhone = '', trEditCapacity = '';
   function openRouteEditor(id){
     window.scrollTo({top:0,left:0,behavior:'instant'});
     editingRouteId = id || '';
@@ -373,6 +374,7 @@
     trEditBusNumber = r ? (r.busNumber||'') : '';
     trEditDriverName = r ? (r.driverName||'') : '';
     trEditDriverPhone = r ? (r.driverPhone||'') : '';
+    trEditCapacity = r ? (r.capacity||'') : '';
     trRouteView = 'edit';
     renderTransportBody();
   }
@@ -388,6 +390,7 @@
       trEditBusNumber = document.getElementById('trBusNumber').value;
       trEditDriverName = document.getElementById('trDriverName').value;
       trEditDriverPhone = document.getElementById('trDriverPhone').value;
+      const capEl = document.getElementById('trCapacity'); if(capEl) trEditCapacity = capEl.value;
     }
     const names = document.querySelectorAll('.tr-stop-name');
     if(names.length !== trEditStops.length) return;
@@ -413,7 +416,12 @@
     if(!name){ showToast('Enter a route name.'); return; }
     if(trEditStops.some(s => !s.name.trim())){ showToast('Every stop needs a name.'); return; }
     if(driverPhone && !isValidMobile(driverPhone)){ showToast('Driver Phone must be exactly 10 digits.'); return; }
-    const data = { name, busNumber, driverName, driverPhone, stops: trEditStops };
+    const capRaw = String(trEditCapacity || '').trim();
+    const capacity = capRaw === '' ? '' : Number(capRaw);
+    if(capRaw !== '' && (!Number.isInteger(capacity) || capacity < 1 || capacity > 200)){ showToast('Seats on the bus must be a whole number from 1 to 200.'); return; }
+    const usedStops = (typeof trvStopsInUse === 'function') ? trvStopsInUse(editingRouteId, trEditStops) : '';
+    if(usedStops){ showToast(usedStops); return; }
+    const data = { name, busNumber, driverName, driverPhone, capacity, stops: trEditStops };
     if(editingRouteId){
       const idx = transportRoutes.findIndex(x => x.id === editingRouteId);
       transportRoutes[idx] = { ...transportRoutes[idx], ...data };
@@ -428,6 +436,7 @@
   async function deleteRoute(id){
     const count = studentsOnRoute(id).length;
     if(count > 0){ showToast(`Can't delete — ${count} student(s) are still assigned to this route.`); return; }
+    if(typeof trvTrips !== 'undefined' && trvTrips.some(t => t.routeId === id)){ showToast("Can't delete — this route still has trips. Delete its trips first."); return; }
     if(!await showConfirmDialog('Delete this route?')) return;
     transportRoutes = transportRoutes.filter(x => x.id !== id);
     await storageSet(TRANSPORT_ROUTES_KEY, transportRoutes);
@@ -465,6 +474,7 @@
       s.transportRouteId = route.id;
       s.transportStopId = stop.id;
     });
+    if(typeof trvDropStaleRiders === 'function') await trvDropStaleRiders(targets);
     await persist();
     renderDashboard();
     trAssignStudentId = '';

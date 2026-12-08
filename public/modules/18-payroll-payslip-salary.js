@@ -403,6 +403,7 @@ function salaryDisbursementData(monthStr){
   let transportRoutes = [];
   async function loadTransport(){
     transportRoutes = await storageGet(TRANSPORT_ROUTES_KEY, []);
+    if(typeof loadTransportTrips === 'function') await loadTransportTrips();
   }
   let transportTab = 'routes';
   let trRouteView = 'list';

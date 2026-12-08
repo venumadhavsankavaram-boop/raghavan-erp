@@ -154,6 +154,7 @@ function renderRouteEditor(body){
           <div class="f-field full"><label for="trRouteName">Route name <span class="required-star">*</span></label><input type="text" id="trRouteName" value="${escapeHtml(trEditName)}" placeholder="e.g. Route 1 — Main Market Stop"></div>
           <div class="f-field"><label for="trBusNumber">Bus number</label><input type="text" id="trBusNumber" value="${escapeHtml(trEditBusNumber)}" placeholder="e.g. AP 03 TZ 4521"></div>
           <div class="f-field"><label for="trDriverName">Driver name</label><input type="text" id="trDriverName" value="${escapeHtml(trEditDriverName)}" placeholder="e.g. Ramesh Kumar"></div>
+          <div class="f-field"><label for="trCapacity">Seats on the bus</label><input type="number" id="trCapacity" value="${escapeHtml(trEditCapacity)}" min="1" max="200" placeholder="e.g. 40" inputmode="numeric"></div>
           <div class="f-field"><label for="trDriverPhone">Driver phone</label><input type="text" id="trDriverPhone" value="${escapeHtml(trEditDriverPhone)}" placeholder="10-digit mobile" inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,10)"></div>
         </div>
       </div>
