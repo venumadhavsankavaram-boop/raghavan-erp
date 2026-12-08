@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { load, test, done } from './helpers.mjs';
 
 const R2 = n => Math.round((Number(n) || 0) * 100) / 100;
-const NAMES = ['ivCalcMoney', 'ivNetSold', 'inventoryNetTotals', 'ivSumBy', 'ivReceivedQty', 'ivMovements', 'ivStockProof'];
+const NAMES = ['ivTcIsApproved', 'ivCalcMoney', 'ivNetSold', 'inventoryNetTotals', 'ivSumBy', 'ivReceivedQty', 'ivMovements', 'ivStockProof'];
 function box(o = {}) {
   return load('22m-inventory-integrity.js', NAMES, {
     inventoryItems: [], inventorySales: [], inventoryReturns: [], inventoryVendorReturns: [], inventoryPurchases: [],

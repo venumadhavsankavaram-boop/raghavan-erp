@@ -1,0 +1,81 @@
+// Teacher copies (free copies of books given to teachers) - the rules the SERVER enforces.
+// A browser can never be trusted to enforce an approval, so these checks run in server.js before a save is accepted.
+//
+//  - Only the Admin approves an issue or a return, and only the Admin can reject, edit or delete a decided record.
+//  - Anyone else with Inventory access may only ADD a request (status "pending") or add a "pending" return to an approved issue.
+//  - The Admin alone sets the current edition of a product and starts the stock check (baseline).
+//  - Stock adjustments are append-only for everyone except the Admin.
+//
+// Pure functions, no database: tests/inventory-copy-rules.test.mjs runs them directly.
+
+const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+const list = (v) => (Array.isArray(v) ? v : []);
+const byId = (arr) => { const m = new Map(); list(arr).forEach(x => { if (x && x.id) m.set(x.id, x); }); return m; };
+const deny = (error) => ({ status: 403, error });
+
+/** Returns null when the save is allowed, or { status, error } when refused. `prev` = saved now, `next` = what the browser sent. */
+export function checkTeacherIssuesWrite(role, prev, next) {
+  if (role === 'Admin') return null;
+  if (!Array.isArray(next)) return { status: 400, error: 'Invalid data.' };
+  const a = byId(prev), b = byId(next);
+  if (b.size !== next.filter(x => x && x.id).length) return { status: 400, error: 'Invalid data.' };
+  for (const [id, x] of b) {
+    if (!a.has(id)) {
+      if (x.status !== 'pending') return deny('A new teacher copy must wait for the Admin to approve it.');
+      if (x.approvedBy || x.approvedAt || x.ack || list(x.returns).length) return deny('A new request cannot arrive already approved or returned.');
+      continue;
+    }
+    const old = a.get(id);
+    // Everything except the returns list must be exactly as saved.
+    const strip = (r) => { const c = Object.assign({}, r); delete c.returns; return c; };
+    if (!same(strip(old), strip(x))) return deny('Only the Admin can change a teacher copy record.');
+    if ((old.status || 'approved') !== 'approved' && list(x.returns).length !== list(old.returns).length) return deny('Returns can only be added to an approved issue.');
+    const ra = byId(old.returns), rb = byId(x.returns);
+    if (rb.size !== list(x.returns).length) return { status: 400, error: 'Invalid data.' };
+    for (const [rid, r] of ra) { if (!rb.has(rid) || !same(r, rb.get(rid))) return deny('Only the Admin can change or remove a return.'); }
+    for (const [rid, r] of rb) {
+      if (ra.has(rid)) continue;
+      if (r.status !== 'pending' || r.approvedBy || r.approvedAt) return deny('A new return must wait for the Admin to approve it.');
+    }
+  }
+  for (const [id, old] of a) {
+    if (!b.has(id) && old.status !== 'pending') return deny('Only the Admin can delete a decided teacher copy record.');
+  }
+  return null;
+}
+
+/** Edition list and the stock-check baseline: Admin only. */
+export function checkAdminOnlyWrite(role) {
+  return role === 'Admin' ? null : deny('Only the Admin can change this.');
+}
+
+/** Stock adjustments: everyone may add a line, nobody but the Admin may change or delete one. */
+export function checkAppendOnlyWrite(role, prev, next) {
+  if (role === 'Admin') return null;
+  if (!Array.isArray(next)) return { status: 400, error: 'Invalid data.' };
+  const a = list(prev), b = list(next);
+  if (b.length < a.length) return deny('Only the Admin can remove a stock record.');
+  for (let i = 0; i < a.length; i++) if (!same(a[i], b[i])) return deny('Only the Admin can change a stock record.');
+  return null;
+}
+
+/** What a teacher may see about their own copies. Pending or rejected requests are shown too, so they know where things stand. */
+export function copiesForStaff(issues, staffId) {
+  if (!staffId) return [];
+  return list(issues).filter(i => i && i.staffId === staffId).map(i => ({
+    id: i.id, itemName: i.itemName, qty: i.qty, date: i.date, edition: i.edition || '', status: i.status || 'approved',
+    ackAt: i.ack && i.ack.at || null,
+    returns: list(i.returns).map(r => ({ date: r.date, qty: r.qty, condition: r.condition, status: r.status || 'approved' })),
+  }));
+}
+
+/** The teacher confirms "I received this". Returns { issues, changed } and never touches anyone else's record. */
+export function acknowledgeCopy(issues, staffId, issueId, byName, atISO) {
+  let changed = false;
+  const out = list(issues).map(i => {
+    if (!i || i.id !== issueId || i.staffId !== staffId || (i.status || 'approved') !== 'approved' || i.ack) return i;
+    changed = true;
+    return Object.assign({}, i, { ack: { at: atISO, by: byName || '' } });
+  });
+  return { issues: out, changed };
+}

@@ -26,6 +26,7 @@ import webpush from 'web-push';
 // yet added to the vendor dashboard), this does nothing at all.
 import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
 import * as scoutsAddon from './addons/scouts-guides.js';
+import * as copyRules from './inventory-copy-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
@@ -1675,6 +1676,18 @@ async function handleKv(req, res, key) {
     const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments'].includes(key)) {
+    // Approvals and stock-proof records are enforced here, not in the browser. The rules live in inventory-copy-rules.js.
+    const role = req.authUser ? req.authUser.role : '';
+    let refused = null;
+    if (key === 'inventory-editions' || key === 'inventory-baseline') refused = copyRules.checkAdminOnlyWrite(role);
+    else if (role !== 'Admin') {
+      const prevRows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+      let prev = prevRows.length ? prevRows[0].value : []; if (typeof prev === 'string') { try { prev = JSON.parse(prev); } catch (_) { prev = []; } }
+      refused = key === 'inventory-teacher-issues' ? copyRules.checkTeacherIssuesWrite(role, prev, req.body) : copyRules.checkAppendOnlyWrite(role, prev, req.body);
+    }
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+  }
   if (req.method === 'PUT' && key === 'syllabus-topics' && req.authUser && req.authUser.role === 'Teacher') {
     // The topics are one list saved as a whole. Every topic a Teacher adds, changes or removes must be for a class,
     // section and subject they teach; topics they did not touch are left exactly as they were.
@@ -2554,6 +2567,7 @@ const KV_KEY_TO_MODULE = {
   'inventory-returns': ['inventory'],
   'inventory-vendor-returns': ['inventory'],
   'inventory-purchases': ['inventory'],
+  'inventory-editions': ['inventory'],
   'inventory-baseline': ['inventory'],
   'inventory-adjustments': ['inventory'],
   'inventory-teacher-issues': ['inventory'],
@@ -7399,6 +7413,32 @@ function examIsReleased(rel, examId, className) {
 }
 // Which exams teachers have started entering marks for but that are not released yet, for the signed-in student's class.
 // Only exam ids are returned (never any marks) so the portal can say "marks coming soon".
+// A teacher sees only their own copies (never anyone else's), and can confirm "I received this".
+async function readTeacherIssues() {
+  const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'inventory-teacher-issues'`;
+  let v = r.length ? r[0].value : []; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = []; } }
+  return Array.isArray(v) ? v : [];
+}
+app.get('/api/my-copies', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });
+    const me = await getMyStaffRow(req.authUser.id);
+    if (!me) return res.status(200).json([]);
+    return res.status(200).json(copyRules.copiesForStaff(await readTeacherIssues(), me.id));
+  } catch (err) { console.error('my-copies error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/my-copies/:id/ack', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });
+    const me = await getMyStaffRow(req.authUser.id);
+    if (!me) return res.status(403).json({ error: 'Your login is not linked to a staff profile.' });
+    const { issues, changed } = copyRules.acknowledgeCopy(await readTeacherIssues(), me.id, req.params.id, req.authUser.name, new Date().toISOString());
+    if (!changed) return res.status(404).json({ error: 'Nothing to confirm for this copy.' });
+    const json = JSON.stringify(issues);
+    await sql`INSERT INTO kv_store (\`key\`, value, updated_at) VALUES ('inventory-teacher-issues', ${json}::jsonb, now()) ON DUPLICATE KEY UPDATE value = ${json}::jsonb, updated_at = now()`;
+    return res.status(200).json({ ok: true });
+  } catch (err) { console.error('my-copies ack error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 app.get('/api/my-exam-status', async (req, res) => {
   try {
     if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to access this.' });

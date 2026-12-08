@@ -12,7 +12,9 @@ OBJECT_BACKED_KEYS[INVENTORY_BASELINE_KEY] = '/api/kv/' + INVENTORY_BASELINE_KEY
 OBJECT_BACKED_KEYS[INVENTORY_ADJUSTMENTS_KEY] = '/api/kv/' + INVENTORY_ADJUSTMENTS_KEY;
 const INVENTORY_TEACHER_ISSUES_KEY = 'inventory-teacher-issues';
 OBJECT_BACKED_KEYS[INVENTORY_TEACHER_ISSUES_KEY] = '/api/kv/' + INVENTORY_TEACHER_ISSUES_KEY;
-let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues = [];
+const INVENTORY_EDITIONS_KEY = 'inventory-editions';
+OBJECT_BACKED_KEYS[INVENTORY_EDITIONS_KEY] = '/api/kv/' + INVENTORY_EDITIONS_KEY;
+let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues = [], inventoryEditions = {};
 
 (function(){
   const prevLoad = loadInventory;
@@ -24,6 +26,8 @@ let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues 
     if(!Array.isArray(inventoryAdjustments)) inventoryAdjustments = [];
     inventoryTeacherIssues = await storageGet(INVENTORY_TEACHER_ISSUES_KEY, []);
     if(!Array.isArray(inventoryTeacherIssues)) inventoryTeacherIssues = [];
+    inventoryEditions = await storageGet(INVENTORY_EDITIONS_KEY, {});
+    if(!inventoryEditions || typeof inventoryEditions !== 'object' || Array.isArray(inventoryEditions)) inventoryEditions = {};
   };
 })();
 
@@ -72,6 +76,8 @@ function inventoryNetTotals(){
 }
 
 /* ---------- Per-product stock proof ---------- */
+// A record with no status is an older one saved before approvals existed: it counts as approved.
+function ivTcIsApproved(x){ return !x.status || x.status === 'approved'; }
 function ivSumBy(list, itemId, f){ return list.filter(x => x.itemId === itemId).reduce((a, x) => a + (Number(f(x)) || 0), 0); }
 function ivReceivedQty(itemId){
   return inventoryPurchases.filter(o => o.itemId === itemId).reduce((a, o) => a + (o.receipts || []).reduce((b, r) => b + (Number(r.qty) || 0), 0), 0);
@@ -84,9 +90,30 @@ function ivMovements(itemId){
     vendorReturned: ivSumBy(inventoryVendorReturns, itemId, r => r.qty),
     adjusted: ivSumBy(inventoryAdjustments, itemId, a => a.qty),
     // Free teacher copies: out when issued; back in stock only when returned in good condition.
-    teacherOut: ivSumBy(inventoryTeacherIssues, itemId, i => i.qty),
-    teacherBack: inventoryTeacherIssues.filter(i => i.itemId === itemId).reduce((a, i) => a + (i.returns || []).filter(r => r.condition === 'Good').reduce((b, r) => b + (Number(r.qty) || 0), 0), 0),
+    // Only APPROVED issues and returns move stock. Waiting or rejected requests change nothing.
+    teacherOut: ivSumBy(inventoryTeacherIssues.filter(ivTcIsApproved), itemId, i => i.qty),
+    teacherBack: inventoryTeacherIssues.filter(i => i.itemId === itemId && ivTcIsApproved(i)).reduce((a, i) => a + (i.returns || []).filter(r => ivTcIsApproved(r) && r.condition === 'Good').reduce((b, r) => b + (Number(r.qty) || 0), 0), 0),
   };
+}
+/* ---------- Write-offs: the COST of copies and stock that left without bringing money in ----------
+   Teacher copies that were lost, came back damaged, or that the teacher keeps (approved only), plus Admin adjustments of
+   kind Damaged / Lost / Expired. Cost = quantity x the unit cost saved with the record (the product's cost today for older records). */
+const IV_WRITEOFF_KINDS = ['Damaged', 'Lost / missing', 'Expired'];
+function ivWriteOffs(){
+  const costOf = (rec, itemId) => { if(rec.unitCost != null && rec.unitCost !== '') return Number(rec.unitCost) || 0; const it = inventoryItems.find(x => x.id === itemId); return it ? Number(it.costPrice) || 0 : 0; };
+  const lines = [];
+  inventoryTeacherIssues.filter(ivTcIsApproved).forEach(i => (i.returns || []).filter(ivTcIsApproved).forEach(r => {
+    if(r.condition === 'Good') return;
+    const q = Number(r.qty) || 0; if(!q) return;
+    lines.push({ date: r.date, source: 'Teacher copy — ' + r.condition, itemId: i.itemId, itemName: i.itemName, qty: q, cost: ivR2(q * costOf(i, i.itemId)), who: i.staffName || '', note: r.note || '' });
+  }));
+  inventoryAdjustments.filter(a => IV_WRITEOFF_KINDS.includes(a.kind) && Number(a.qty) < 0).forEach(a => {
+    const q = -Number(a.qty);
+    lines.push({ date: a.date, source: 'Stock adjustment — ' + a.kind, itemId: a.itemId, itemName: a.itemName, qty: q, cost: ivR2(q * costOf(a, a.itemId)), who: a.by || '', note: a.reason || '' });
+  });
+  const total = ivR2(lines.reduce((a, l) => a + l.cost, 0));
+  const copies = ivR2(lines.filter(l => l.source.startsWith('Teacher')).reduce((a, l) => a + l.cost, 0));
+  return { lines, total, copies, adjustments: ivR2(total - copies) };
 }
 function ivStockProof(it){
   const mv = ivMovements(it.id);
@@ -127,7 +154,7 @@ async function ivStartStockCheck(){
     const diff = (Number(cur.quantity) || 0) - (p.editingId ? oldQty : 0);
     if(!diff) return;
     // A brand-new product typed in with an opening quantity, or a quantity typed over an old one: record it.
-    inventoryAdjustments.push({ id: 'iadj_' + Date.now() + '_' + cur.id, itemId: cur.id, itemName: cur.name, qty: diff, kind: p.editingId ? 'Typed in product form' : 'Opening stock of new product', reason: '', by: currentUser.name, date: new Date().toISOString().slice(0, 10) });
+    inventoryAdjustments.push({ id: 'iadj_' + Date.now() + '_' + cur.id, itemId: cur.id, itemName: cur.name, qty: diff, unitCost: Number(cur.costPrice) || 0, kind: p.editingId ? 'Typed in product form' : 'Opening stock of new product', reason: '', by: currentUser.name, date: new Date().toISOString().slice(0, 10) });
     await saveKeySafely(INVENTORY_ADJUSTMENTS_KEY, inventoryAdjustments, 'The stock change record');
   };
 })();
@@ -162,7 +189,7 @@ async function ivSubmitAdjust(){
   if(!inventoryBaseline){ showToast('Start the stock check first (Reconcile tab).'); return; }
   const before = Number(it.quantity) || 0;
   it.quantity = counted;
-  const rec = { id: 'iadj_' + Date.now() + '_' + it.id, itemId: it.id, itemName: it.name, qty: diff, kind, reason, by: currentUser.name, date: new Date().toISOString().slice(0, 10), before, after: counted };
+  const rec = { id: 'iadj_' + Date.now() + '_' + it.id, itemId: it.id, itemName: it.name, qty: diff, unitCost: Number(it.costPrice) || 0, kind, reason, by: currentUser.name, date: new Date().toISOString().slice(0, 10), before, after: counted };
   inventoryAdjustments.push(rec);
   let ok = await saveKeySafely(INVENTORY_ITEMS_KEY, inventoryItems, 'The stock quantity');
   ok = ok && await saveKeySafely(INVENTORY_ADJUSTMENTS_KEY, inventoryAdjustments, 'The adjustment record');
@@ -193,6 +220,8 @@ function renderInventoryReconcileTab(body){
       <tr><td><b>= Net sales</b></td><td><b>${fmtMoney(m.net)}</b></td><td></td></tr>
       <tr><td>− Collected (at the counter and later through Manage Fee, after refunds)</td><td>${fmtMoney(m.collected)}</td><td><a href="#" onclick="event.preventDefault(); ivDrill('collected')">View records →</a></td></tr>
       <tr><td><b>= Still to be collected</b></td><td><b>${fmtMoney(m.due)}</b></td><td><a href="#" onclick="event.preventDefault(); ivDrill('due')">View records →</a></td></tr>
+      <tr><td>Cost written off (teacher copies lost / damaged / kept, damaged and lost stock)</td><td>${fmtMoney(ivWriteOffs().total)}</td><td><a href="#" onclick="event.preventDefault(); ivDrill('writeoff')">View records →</a></td></tr>
+      <tr><td><b>Profit after write-offs</b> (profit ${fmtMoney(m.profit)} − write-offs)</td><td><b>${fmtMoney(ivR2(m.profit - ivWriteOffs().total))}</b></td><td></td></tr>
       ${m.credit > 0 ? `<tr><td>Paid more than owed (credit to give back or adjust)</td><td style="color:var(--magenta);"><b>${fmtMoney(m.credit)}</b></td><td><a href="#" onclick="event.preventDefault(); ivDrill('credit')">View records →</a></td></tr>` : ''}
     </tbody></table></div>
     <p style="font-size:0.8rem; margin-bottom:24px; color:${moneyOk ? '#0f6a63' : 'var(--magenta)'};">${moneyOk ? '✔ Billed − returns − collected = still to be collected. The money adds up.' : '✖ The money does not add up. Please tell SVM EdTech with a screenshot.'}</p>
@@ -236,7 +265,7 @@ function renderInventoryDrillTab(body){
   const titles = {
     sales: 'All sales', discounts: 'Sales with a discount', returns: 'Items returned by buyers', collected: 'Money collected', due: 'Money still to be collected',
     credit: 'Paid more than owed', profit: 'Profit by sale', vendor: 'Returned to vendor', products: 'All products', out: 'Out of stock', low: 'Low stock',
-    stockvalue: 'Stock value (at cost)', item: 'History of one product',
+    stockvalue: 'Stock value (at cost)', item: 'History of one product', writeoff: 'Write-offs (cost of copies and stock lost, damaged or kept)',
   };
   const buyer = s => s.buyerType === 'Student' ? (() => { const st = (typeof students !== 'undefined' ? students : []).find(x => x.id === s.studentId); return ivOpenStudentLedgerLink(s.studentId, st ? st.lastName + ' ' + st.firstName : 'Student'); })() : ivEsc(s.buyerName || s.buyerType);
   let head = '', rows = '', total = '';
@@ -275,6 +304,11 @@ function renderInventoryDrillTab(body){
     head = '<th>Product</th><th>In stock</th><th>Minimum</th><th>Cost each</th><th>Stock value</th>';
     rows = ls.map(it => `<tr><td class="name-cell">${ivEsc(typeof ivpItemLabel === 'function' ? ivpItemLabel(it) : it.name)}</td><td>${it.quantity}</td><td>${it.threshold}</td><td>${fmtMoney(it.costPrice)}</td><td>${fmtMoney(ivR2(it.quantity * it.costPrice))}</td></tr>`).join('');
     total = `Stock value ${fmtMoney(ivR2(ls.reduce((a, it) => a + it.quantity * it.costPrice, 0)))}`;
+  }else if(kind === 'writeoff'){
+    const w = ivWriteOffs();
+    head = '<th>Date</th><th>What</th><th>Product</th><th>Qty</th><th>Cost</th><th>Who</th><th>Note</th>';
+    rows = w.lines.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(l => `<tr><td>${ivEsc(l.date)}</td><td>${ivEsc(l.source)}</td><td class="name-cell">${ivEsc(l.itemName)}</td><td>${l.qty}</td><td>${fmtMoney(l.cost)}</td><td>${ivEsc(l.who)}</td><td>${ivEsc(l.note)}</td></tr>`).join('');
+    total = `Write-offs ${fmtMoney(w.total)} (teacher copies ${fmtMoney(w.copies)} · stock adjustments ${fmtMoney(w.adjustments)}) · Profit after write-offs ${fmtMoney(ivR2(m.profit - w.total))}`;
   }else if(kind === 'item'){
     const it = inventoryItems.find(x => x.id === itemId);
     const ev = [];
@@ -282,7 +316,7 @@ function renderInventoryDrillTab(body){
     inventorySales.filter(s => s.itemId === itemId).forEach(s => ev.push({ d: s.date, t: 'Sold', q: -(Number(s.qty) || 0), w: s.buyerType === 'Student' ? 'Student' : (s.buyerName || s.buyerType), by: s.soldBy || s.processedBy || '' }));
     inventoryReturns.filter(r => r.itemId === itemId).forEach(r => ev.push({ d: r.date, t: 'Returned by buyer', q: Number(r.qty) || 0, w: r.reason || '', by: r.processedBy || '' }));
     inventoryVendorReturns.filter(r => r.itemId === itemId).forEach(r => ev.push({ d: r.date, t: 'Returned to vendor', q: -(Number(r.qty) || 0), w: r.vendor || '', by: r.processedBy || '' }));
-    inventoryTeacherIssues.filter(i => i.itemId === itemId).forEach(i => { ev.push({ d: i.date, t: 'Issued to teacher', q: -(Number(i.qty) || 0), w: i.staffName || '', by: i.issuedBy || '' }); (i.returns || []).forEach(r => ev.push({ d: r.date, t: 'Teacher return (' + r.condition + ')', q: r.condition === 'Good' ? (Number(r.qty) || 0) : 0, w: (i.staffName || '') + (r.note ? ' · ' + r.note : '') + (r.condition !== 'Good' ? ' · ' + r.qty + ' not restocked' : ''), by: r.by || '' })); });
+    inventoryTeacherIssues.filter(i => i.itemId === itemId && ivTcIsApproved(i)).forEach(i => { ev.push({ d: i.date, t: 'Issued to teacher', q: -(Number(i.qty) || 0), w: i.staffName || '', by: i.issuedBy || '' }); (i.returns || []).filter(ivTcIsApproved).forEach(r => ev.push({ d: r.date, t: 'Teacher return (' + r.condition + ')', q: r.condition === 'Good' ? (Number(r.qty) || 0) : 0, w: (i.staffName || '') + (r.note ? ' · ' + r.note : '') + (r.condition !== 'Good' ? ' · ' + r.qty + ' not restocked' : ''), by: r.by || '' })); });
     inventoryAdjustments.filter(a => a.itemId === itemId).forEach(a => ev.push({ d: a.date, t: 'Adjustment: ' + a.kind, q: Number(a.qty) || 0, w: a.reason || '', by: a.by || '' }));
     ev.sort((a, b) => String(b.d).localeCompare(String(a.d)));
     head = '<th>Date</th><th>What happened</th><th>Quantity</th><th>Details</th><th>By</th>';
@@ -300,12 +334,18 @@ function renderInventoryDrillTab(body){
 const IV_CARD_TARGETS = {
   'Sale Done (Net Revenue)': 'sales', 'Amount Collected': 'collected', 'Amount To Be Collected': 'due', 'Total Profit': 'profit', 'Returned to Buyers': 'returns',
   'Sales Done (Transactions)': 'sales', 'Units Sold': 'sales', 'Average Sale Value': 'sales', 'Cost of Goods Sold': 'profit', 'Total Products': 'products',
+  'Write-offs (cost)': 'writeoff', 'Profit after write-offs': 'writeoff',
   'Out of Stock': 'out', 'Low Stock': 'low', 'Stock Value (at cost)': 'stockvalue', 'Returned to Vendor (Stock Write-down)': 'vendor',
 };
 (function(){
   const prev = renderInventoryStockOverviewTab;
   renderInventoryStockOverviewTab = function(body){
     prev(body);
+    const profitCard = [...body.querySelectorAll('.fee-sum-card')].find(c => ((c.querySelector('span') || {}).textContent || '').trim() === 'Total Profit');
+    if(profitCard && profitCard.parentElement){
+      const m = ivCalcMoney(), w = ivWriteOffs();
+      profitCard.parentElement.insertAdjacentHTML('afterend', `<div class="fee-summary-row" style="margin-top:10px;"><div class="fee-sum-card"><b>${fmtMoney(w.total)}</b><span>Write-offs (cost)</span></div><div class="fee-sum-card"><b style="color:${m.profit - w.total < 0 ? 'var(--magenta)' : 'inherit'};">${fmtMoney(ivR2(m.profit - w.total))}</b><span>Profit after write-offs</span></div></div>`);
+    }
     body.querySelectorAll('.fee-sum-card').forEach(card => {
       const label = (card.querySelector('span') || {}).textContent;
       const kind = IV_CARD_TARGETS[(label || '').trim()];

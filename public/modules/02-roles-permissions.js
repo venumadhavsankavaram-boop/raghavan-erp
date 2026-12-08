@@ -118,7 +118,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'inventory_approvals', label:'Approvals',         icon:'✅', category:'Facilities', parent:'inventory', isNew:true },
     { key:'inventory_saleshistory', label:'Sales History',  icon:'🧾', category:'Facilities', parent:'inventory', isNew:true },
     { key:'inventory_stockoverview', label:'Stock Overview', icon:'📊', category:'Facilities', parent:'inventory', isNew:true },
-    { key:'inventory_teachercopies', label:'Teacher Copies (free copies issued to teachers)', icon:'📚', category:'Facilities', parent:'inventory', isNew:true },
+    { key:'inventory_teachercopies', label:'Teacher Copies (request / return; approval is Admin only)', icon:'📚', category:'Facilities', parent:'inventory', isNew:true },
     { key:'transport',   label:'Transport',          icon:'🚌', category:'Facilities' },
     { key:'transport_routes', label:'Routes',            icon:'🚌', category:'Facilities', parent:'transport', isNew:true },
     { key:'transport_assign', label:'Assign Students',   icon:'🧾', category:'Facilities', parent:'transport', isNew:true },

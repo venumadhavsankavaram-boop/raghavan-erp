@@ -203,10 +203,25 @@
         </div>`;
       }
 
+      // My Copies: the books the school has given this teacher (confirmed by the teacher with one tap)
+      let copiesHtml = '';
+      try{
+        const cr = await fetch('/api/my-copies', { headers: typeof actorHeaders === 'function' ? actorHeaders() : {} });
+        const copies = cr.ok ? await cr.json() : [];
+        const shown = (Array.isArray(copies) ? copies : []).filter(c => c.status !== 'rejected');
+        if(shown.length){
+          copiesHtml = `<div class="md-card"><h3>My copies <span class="md-sm">books given to me by the school</span></h3>` + shown.map(c => {
+            const gone = (c.returns || []).filter(r => r.status === 'approved').map(r => `${r.qty} ${r.condition === 'Kept' ? 'kept' : r.condition === 'Good' ? 'returned' : String(r.condition).toLowerCase()}`).join(', ');
+            return `<div class="md-row"><div class="md-main"><b>${esc(c.itemName)}</b>${c.edition ? ` <span class="md-pill">${esc(c.edition)}</span>` : ''}<div class="md-sm">${c.qty} given on ${esc(c.date)}${gone ? ' · ' + esc(gone) : ''}${c.status === 'pending' ? ' · waiting for Admin approval' : ''}</div></div>
+              <div class="md-actions">${c.status === 'approved' ? (c.ackAt ? '<span class="md-tag now">Received ✔</span>' : `<button class="btn btn-primary btn-sm" onclick="myDayAckCopy('${esc(c.id)}')">I received this</button>`) : ''}</div></div>`;
+          }).join('') + `</div>`;
+        }
+      }catch(e){ copiesHtml = ''; }
+
       el.innerHTML = head +
         `<div class="md-card"><h3>Today's periods <span class="md-sm">${per.length} period${per.length === 1 ? '' : 's'}</span></h3>${perHtml}</div>` +
         `<div class="md-card"><h3>Needs your attention ${items.length + hw.length ? `<span class="md-pill">${items.length + hw.length}</span>` : ''}</h3>${todoHtml || '<div class="md-todo ok"><b>You are all caught up. 🎉</b></div>'}</div>` +
-        classHtml +
+        classHtml + copiesHtml +
         `<div class="md-card"><h3>Quick actions</h3><div class="md-quick">${quick(scope)}</div></div>`;
     }catch(err){
       console.error('my day', err);
@@ -214,6 +229,14 @@
     }finally{ busy = false; }
   }
   window.renderMyDay = render;
+  window.myDayAckCopy = async function(id){
+    try{
+      const r = await fetch('/api/my-copies/' + encodeURIComponent(id) + '/ack', { method: 'POST', headers: typeof actorHeaders === 'function' ? actorHeaders() : {} });
+      if(!r.ok) throw new Error('failed');
+      showToast('Thank you. Marked as received.');
+      render();
+    }catch(e){ showToast('Could not save. Please try again.'); }
+  };
 
   /* ---- hook into view switching ---- */
   const origSwitch = window.switchView;
