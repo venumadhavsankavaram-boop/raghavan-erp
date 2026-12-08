@@ -1,7 +1,7 @@
 // Teacher copies: server approval rules + write-off and stock effects.   Run:  node tests/inventory-copy-rules.test.mjs
 import assert from 'node:assert/strict';
 import { load, test, done } from './helpers.mjs';
-import { checkSalesWrite, checkReturnsWrite, limitsFor, checkTeacherIssuesWrite as chk, checkAdminOnlyWrite, checkAppendOnlyWrite, copiesForStaff, acknowledgeCopy } from '../inventory-copy-rules.js';
+import { checkSalesWrite, checkReturnsWrite, checkCollectionsWrite, checkClosingsWrite, describeItemChanges, limitsFor, checkTeacherIssuesWrite as chk, checkAdminOnlyWrite, checkAppendOnlyWrite, copiesForStaff, acknowledgeCopy } from '../inventory-copy-rules.js';
 
 const R2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const issue = (o = {}) => ({ id: 'i1', itemId: 'p1', itemName: 'Maths', qty: 1, staffId: 't1', staffName: 'Ravi', date: '2026-12-01', status: 'approved', returns: [], ...o });
@@ -109,5 +109,38 @@ test('a damaged buyer return is not restocked and its cost is written off', () =
     { id: 'a', itemId: 'p1', qty: 2, condition: 'Damaged', costReversed: 200, date: 'd', itemName: 'M' }, { id: 'b', itemId: 'p1', qty: 3 }] }));
   assert.equal(b.ivMovements('p1').returned, 3);
   assert.equal(b.ivWriteOffs().total, 200);
+});
+console.log('Bills, balances, day close');
+const DC = ['ivNextBillNo', 'ivIdTime', 'ivDayFigures', 'ivLatestClosing', 'ivAfterClose'];
+const dcBox = (o = {}) => load('22o-inventory-day-close.js', DC, { inventorySales: [], inventoryCollections: [], inventoryReturns: [], inventoryClosings: [], ivR2: R2, ...o });
+test('bill numbers count up per year from the highest existing one', () => {
+  const b = dcBox({ inventorySales: [{ billNo: 'B2026-000007' }, { billNo: 'B2025-000099' }, {}] });
+  assert.equal(b.ivNextBillNo('2026-12-08'), 'B2026-000008'); assert.equal(b.ivNextBillNo('2027-01-02'), 'B2027-000001');
+});
+test('expected cash = cash sales + cash balances - cash refunds; other modes listed apart', () => {
+  const b = dcBox({ inventorySales: [{ date: 'd', mode: 'Cash', paidAmount: 500 }, { date: 'd', mode: 'UPI', paidAmount: 300 }, { date: 'x', mode: 'Cash', paidAmount: 999 }],
+    inventoryCollections: [{ date: 'd', mode: 'Cash', amount: 200 }], inventoryReturns: [{ date: 'd', cashRefunded: 150, refundMode: 'Cash' }, { date: 'd', cashRefunded: 80, refundMode: 'UPI' }] });
+  const f = b.ivDayFigures('d'); assert.equal(f.expectedCash, 550); assert.equal(f.other.UPI, 300);
+});
+test('entries made after a day was closed are flagged', () => {
+  const t = 1790000000000, b = dcBox({ inventoryClosings: [{ date: 'd', at: new Date(t).toISOString() }], inventorySales: [{ id: 'isale_' + (t - 5000) + '_a', date: 'd', itemName: 'Old' }, { id: 'isale_' + (t + 5000) + '_b', date: 'd', itemName: 'Late' }] });
+  assert.deepEqual([...b.ivAfterClose('d')], ['Sale: Late']);
+});
+test('a balance collected later reduces what a staff buyer owes', () => {
+  const m = load('22m-inventory-integrity.js', ['ivTcIsApproved', 'ivCalcMoney'], { inventoryItems: [], inventoryReturns: [], studentExtraFees: [], ivR2: R2,
+    inventorySales: [{ id: 's', itemId: 'p', qty: 1, totalAmount: 1000, totalCost: 600, paidAmount: 400, buyerType: 'Staff' }], inventoryCollections: [{ saleId: 's', amount: 250 }] }).ivCalcMoney();
+  assert.equal(m.due, 350); assert.equal(m.collected, 650);
+});
+test('server: collections and closings are add-only, with amount, mode, and a note for any difference', () => {
+  assert.equal(checkCollectionsWrite('Accountant', [], [{ id: 'c', amount: 10, mode: 'Cash' }]), null);
+  refused(checkCollectionsWrite('Accountant', [], [{ id: 'c', amount: 0, mode: 'Cash' }]));
+  refused(checkCollectionsWrite('Accountant', [{ id: 'c', amount: 10, mode: 'Cash' }], [{ id: 'c', amount: 1, mode: 'Cash' }]));
+  assert.equal(checkClosingsWrite('Accountant', [], [{ id: 'k', expectedCash: 100, countedCash: 100 }]), null);
+  refused(checkClosingsWrite('Accountant', [], [{ id: 'k', expectedCash: 100, countedCash: 90 }]));
+  assert.equal(checkClosingsWrite('Accountant', [], [{ id: 'k', expectedCash: 100, countedCash: 90, note: 'change given' }]), null);
+});
+test('audit text shows price and cost changes before -> after', () => {
+  const d = describeItemChanges([{ id: 'a', name: 'Book', sellingPrice: 100, costPrice: 70 }], [{ id: 'a', name: 'Book', sellingPrice: 90, costPrice: 70 }]);
+  assert.equal(d, 'Book: selling price 100 -> 90');
 });
 done();

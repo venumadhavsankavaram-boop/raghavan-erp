@@ -72,6 +72,7 @@ function renderInventoryItemsList(body){
     ['inventory_saleshistory', 'saleshistory', '🧾 Sales History'],
     ['inventory_stockoverview', 'stockoverview', '📊 Stock Overview'],
     ['inventory_teachercopies', 'teachercopies', '📚 Teacher Copies'],
+    ['inventory_dayclose', 'dayclose', '💰 Day Close & Balances'],
     ['inventory_items', 'stockorders', `📥 Stock Orders${typeof ivpOpenCount === 'function' && ivpOpenCount() > 0 ? ` (${ivpOpenCount()})` : ''}`],
   ].filter(([perm]) => getInventoryTabAccess(currentUser.role, perm))
    .map(([, tab, label]) => `<button type="button" onclick="switchInventoryTab('${tab}')">${label}</button>`).join('');

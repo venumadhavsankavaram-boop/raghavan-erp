@@ -15,6 +15,10 @@ OBJECT_BACKED_KEYS[INVENTORY_TEACHER_ISSUES_KEY] = '/api/kv/' + INVENTORY_TEACHE
 const INVENTORY_POLICY_KEY = 'inventory-policy';
 OBJECT_BACKED_KEYS[INVENTORY_POLICY_KEY] = '/api/kv/' + INVENTORY_POLICY_KEY;
 let inventoryPolicy = {};
+const INVENTORY_COLLECTIONS_KEY = 'inventory-collections', INVENTORY_CLOSINGS_KEY = 'inventory-closings';
+OBJECT_BACKED_KEYS[INVENTORY_COLLECTIONS_KEY] = '/api/kv/' + INVENTORY_COLLECTIONS_KEY;
+OBJECT_BACKED_KEYS[INVENTORY_CLOSINGS_KEY] = '/api/kv/' + INVENTORY_CLOSINGS_KEY;
+let inventoryCollections = [], inventoryClosings = [];
 const INVENTORY_EDITIONS_KEY = 'inventory-editions';
 OBJECT_BACKED_KEYS[INVENTORY_EDITIONS_KEY] = '/api/kv/' + INVENTORY_EDITIONS_KEY;
 let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues = [], inventoryEditions = {};
@@ -29,6 +33,8 @@ let inventoryBaseline = null, inventoryAdjustments = [], inventoryTeacherIssues 
     if(!Array.isArray(inventoryAdjustments)) inventoryAdjustments = [];
     inventoryTeacherIssues = await storageGet(INVENTORY_TEACHER_ISSUES_KEY, []);
     if(!Array.isArray(inventoryTeacherIssues)) inventoryTeacherIssues = [];
+    inventoryCollections = await storageGet(INVENTORY_COLLECTIONS_KEY, []); if(!Array.isArray(inventoryCollections)) inventoryCollections = [];
+    inventoryClosings = await storageGet(INVENTORY_CLOSINGS_KEY, []); if(!Array.isArray(inventoryClosings)) inventoryClosings = [];
     inventoryPolicy = await storageGet(INVENTORY_POLICY_KEY, {});
     if(!inventoryPolicy || typeof inventoryPolicy !== 'object' || Array.isArray(inventoryPolicy)) inventoryPolicy = {};
     inventoryEditions = await storageGet(INVENTORY_EDITIONS_KEY, {});
@@ -46,6 +52,8 @@ function ivCalcMoney(){
     const b = retBySale[r.saleId] || (retBySale[r.saleId] = { qty: 0, value: 0, cash: 0, cost: 0 });
     b.qty += Number(r.qty) || 0; b.value += Number(r.refundAmount) || 0; b.cash += Number(r.cashRefunded) || 0; b.cost += Number(r.costReversed) || 0;
   });
+  const colBySale = {};
+  inventoryCollections.forEach(c => { colBySale[c.saleId] = (colBySale[c.saleId] || 0) + (Number(c.amount) || 0); });
   const sefById = {};
   (typeof studentExtraFees !== 'undefined' ? studentExtraFees : []).forEach(e => { sefById[e.id] = e; });
   const lines = inventorySales.map(s => {
@@ -53,7 +61,7 @@ function ivCalcMoney(){
     const netValue = ivR2((Number(s.totalAmount) || 0) - r.value);
     const sef = s.sefId ? sefById[s.sefId] : null;
     // A student's balance is paid later through Manage Fee, so the student's fee record is the truth for them.
-    const paidNet = sef ? ivR2(Number(sef.paidAmount) || 0) : ivR2((Number(s.paidAmount) || 0) - r.cash);
+    const paidNet = sef ? ivR2(Number(sef.paidAmount) || 0) : ivR2((Number(s.paidAmount) || 0) - r.cash + (colBySale[s.id] || 0));
     const due = Math.max(0, ivR2(netValue - paidNet));
     const credit = Math.max(0, ivR2(paidNet - netValue));
     const netCost = ivR2((Number(s.totalCost) || 0) - r.cost);

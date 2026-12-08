@@ -96,6 +96,7 @@
       invCart.forEach(c => { const lp = Math.max(0, Math.min(rem, c.price*c.qty - c.discount)); rem -= lp; if(lp > 0) nRcpt++; });
       if(nRcpt > 0) await rcEnsure(nRcpt);
     }
+    const billNo = typeof ivNextBillNo === 'function' ? ivNextBillNo(today) : '';
     let remainingPaid = paidAmountInput;
     const _saleBefore = payments.length;
     invCart.forEach(c => {
@@ -113,7 +114,7 @@
           payments.push({ id:'pay_'+Date.now()+'_'+c.itemId, receiptNo:nextReceiptNo(), studentId:invCheckoutStudentId, studentName:buyerStudent.lastName+' '+buyerStudent.firstName, category:'extra', extraFeeName:c.name, extraFeeId:sefId, mode:invCheckoutPaymentMode, amount:linePaid, discount:c.discount, instalment:'', date:today, note:notes, classAtPayment:buyerStudent.className });
         }
       }
-      inventorySales.push({ id:'isale_'+Date.now()+'_'+c.itemId, itemId:c.itemId, itemName:c.name, buyerType:invCheckoutBuyerType, studentId:invCheckoutBuyerType==='Student'?invCheckoutStudentId:'', buyerName, qty:c.qty, unitPrice:c.price, unitCost:c.cost, discount:c.discount, totalAmount:lineTotal, totalCost:lineCost, paidAmount:linePaid, mode:invCheckoutPaymentMode, notes, date:today, soldBy:currentUser.name, sefId });
+      inventorySales.push({ id:'isale_'+Date.now()+'_'+c.itemId, itemId:c.itemId, itemName:c.name, buyerType:invCheckoutBuyerType, studentId:invCheckoutBuyerType==='Student'?invCheckoutStudentId:'', buyerName, qty:c.qty, unitPrice:c.price, unitCost:c.cost, discount:c.discount, totalAmount:lineTotal, totalCost:lineCost, paidAmount:linePaid, mode:invCheckoutPaymentMode, notes, date:today, soldBy:currentUser.name, sefId, billNo });
     });
     // Receipts first: if they cannot be saved and the person stops, nothing else was written and the page reloads clean.
     if(invCheckoutBuyerType==='Student' && payments.length > _saleBefore){

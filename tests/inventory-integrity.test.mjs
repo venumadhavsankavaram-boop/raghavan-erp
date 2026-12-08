@@ -7,7 +7,7 @@ const NAMES = ['ivTcIsApproved', 'ivCalcMoney', 'ivNetSold', 'inventoryNetTotals
 function box(o = {}) {
   return load('22m-inventory-integrity.js', NAMES, {
     inventoryItems: [], inventorySales: [], inventoryReturns: [], inventoryVendorReturns: [], inventoryPurchases: [],
-    inventoryAdjustments: [], inventoryTeacherIssues: [], inventoryBaseline: null, studentExtraFees: [], ivR2: R2, ...o,
+    inventoryAdjustments: [], inventoryTeacherIssues: [], inventoryCollections: [], inventoryBaseline: null, studentExtraFees: [], ivR2: R2, ...o,
   });
 }
 const sale = (id, o = {}) => ({ id, itemId: 'i1', itemName: 'Shirt', qty: 2, totalAmount: 1000, totalCost: 600, discount: 0, paidAmount: 600, buyerType: 'Student', studentId: 's1', sefId: 'e_' + id, ...o });

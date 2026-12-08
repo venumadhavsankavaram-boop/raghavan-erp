@@ -116,3 +116,43 @@ export function checkReturnsWrite(role, prev, next, policy) {
   }
   return null;
 }
+
+/* ---------- Step C: balance collections, day closings, change history ---------- */
+/** Collections of a balance: add-only; every new one needs a positive amount and a payment mode. */
+export function checkCollectionsWrite(role, prev, next) {
+  if (role === 'Admin') return null;
+  const r = checkAppendOnlyWrite(role, prev, next);
+  if (r) return r;
+  const a = byId(prev);
+  for (const x of next) {
+    if (!x || a.has(x.id)) continue;
+    if (!(Number(x.amount) > 0)) return deny('The amount collected must be more than zero.');
+    if (!String(x.mode || '').trim()) return deny('Choose how the money was paid.');
+  }
+  return null;
+}
+/** Day closings: add-only; a difference between counted and expected cash needs a note. */
+export function checkClosingsWrite(role, prev, next) {
+  if (role === 'Admin') return null;
+  const r = checkAppendOnlyWrite(role, prev, next);
+  if (r) return r;
+  const a = byId(prev);
+  for (const x of next) {
+    if (!x || a.has(x.id)) continue;
+    if (!(Number(x.countedCash) >= 0)) return deny('Enter the cash counted.');
+    if (Math.abs((Number(x.countedCash) || 0) - (Number(x.expectedCash) || 0)) > 0.005 && !String(x.note || '').trim()) return deny('Explain the difference before closing the day.');
+  }
+  return null;
+}
+/** Plain-words before -> after for product price, cost and name changes (goes into the audit trail). */
+export function describeItemChanges(before, after) {
+  const a = byId(before), out = [];
+  for (const [id, n] of byId(after)) {
+    const o = a.get(id);
+    if (!o) { out.push(`new product ${n.name}`); continue; }
+    for (const [f, label] of [['sellingPrice', 'selling price'], ['costPrice', 'cost price'], ['name', 'name'], ['quantity', 'quantity']]) {
+      if (!same(o[f], n[f])) out.push(`${n.name || id}: ${label} ${o[f]} -> ${n[f]}`);
+    }
+  }
+  return out.slice(0, 12).join('; ');
+}

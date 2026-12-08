@@ -1676,7 +1676,7 @@ async function handleKv(req, res, key) {
     const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
-  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns'].includes(key)) {
+  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns', 'inventory-collections', 'inventory-closings'].includes(key)) {
     // Approvals and stock-proof records are enforced here, not in the browser. The rules live in inventory-copy-rules.js.
     const role = req.authUser ? req.authUser.role : '';
     let refused = null;
@@ -1692,6 +1692,8 @@ async function handleKv(req, res, key) {
       refused = key === 'inventory-teacher-issues' ? copyRules.checkTeacherIssuesWrite(role, prev, req.body)
         : key === 'inventory-sales' ? copyRules.checkSalesWrite(role, prev, req.body, pol)
         : key === 'inventory-returns' ? copyRules.checkReturnsWrite(role, prev, req.body, pol)
+        : key === 'inventory-collections' ? copyRules.checkCollectionsWrite(role, prev, req.body)
+        : key === 'inventory-closings' ? copyRules.checkClosingsWrite(role, prev, req.body)
         : copyRules.checkAppendOnlyWrite(role, prev, req.body);
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
@@ -1722,6 +1724,7 @@ async function handleKv(req, res, key) {
       let before = prev.length ? prev[0].value : {}; if (typeof before === 'string') { try { before = JSON.parse(before); } catch (_) {} }
       beforeVal = before;
       summary = kvChangeSummary(before, value === undefined ? {} : value);
+      if (key === 'inventory-items' && summary) { const d = copyRules.describeItemChanges(before, value); if (d) summary += ' | ' + d; }
     } catch (_) { summary = 'updated'; }
     await sql`
       INSERT INTO kv_store (\`key\`, value, updated_at) VALUES (${key}, ${json}::jsonb, now())
@@ -2577,6 +2580,8 @@ const KV_KEY_TO_MODULE = {
   'inventory-purchases': ['inventory'],
   'inventory-editions': ['inventory'],
   'inventory-policy': ['inventory'],
+  'inventory-collections': ['inventory'],
+  'inventory-closings': ['inventory'],
   'inventory-baseline': ['inventory'],
   'inventory-adjustments': ['inventory'],
   'inventory-teacher-issues': ['inventory'],
