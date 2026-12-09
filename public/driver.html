@@ -37,6 +37,15 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .card a.go{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.next{background:var(--chip);border-radius:14px;padding:12px;margin-top:12px}
+.next b{display:block;font-size:1.1rem}
+.kid{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kid:last-child{border:0}.kid .n{min-width:0}.kid .btns{display:flex;gap:6px;flex-shrink:0}
+.mk{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:40px;font-weight:700}
+.mk.on-go{background:var(--go);color:#fff;border-color:var(--go)}.mk.on-no{background:var(--stop);color:#fff;border-color:var(--stop)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;min-height:40px}
+.stophead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tick{color:var(--go);font-weight:700;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -67,14 +76,26 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
       else if(t.canFinish) btn = '<button class="big finish" data-a="finish" data-t="' + esc(t.tripId) + '">Finish trip</button>';
       else if(t.run && t.run.status === 'Completed') btn = '<div class="note" style="color:var(--go)">Finished' + (t.run.endedAt ? ' at ' + hm(t.run.endedAt) : '') + '. Thank you.</div>';
       else if(t.run && t.run.status === 'Cancelled') btn = '<div class="note">Cancelled today.</div>';
+      var pos = t.doneWord, neg = t.direction === 'Drop' ? 'NotDropped' : 'NoShow', posLbl = t.direction === 'Drop' ? 'Dropped' : 'Boarded', negLbl = t.direction === 'Drop' ? 'Not dropped' : 'Not coming';
       var stops = t.stops.map(function(s){
-        return '<div class="stop"><b>' + esc(s.name) + ' <span class="sub">(' + s.students.length + ')</span></b>' + (s.students.length ? '<ul class="kids">' + s.students.map(function(k){ return '<li>' + esc(k.name) + (k.className ? ' <span class="sub">· ' + esc(k.className) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="sub">No students</div>') + '</div>';
+        var left = s.students.filter(function(k){ return !k.mark; }).length;
+        var head = '<div class="stophead"><b>' + esc(s.name) + ' <span class="sub">(' + s.students.length + ')</span></b>' +
+          (t.canMark ? (s.arrivedAt ? '<span class="tick">Arrived ' + hm(s.arrivedAt) + '</span>' : '<button class="mini" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">Arrived</button>') : (s.arrivedAt ? '<span class="tick">Arrived ' + hm(s.arrivedAt) + '</span>' : '')) + '</div>';
+        var all = t.canMark && left > 1 ? '<div style="margin:6px 0"><button class="mini" data-b="all" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">Mark all ' + posLbl.toLowerCase() + ' (' + left + ')</button></div>' : '';
+        var kids = s.students.length ? s.students.map(function(k){
+          var ctl = t.canMark ? '<div class="btns"><button class="mk' + (k.mark === pos ? ' on-go' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + pos + '">' + posLbl + '</button><button class="mk' + (k.mark === neg ? ' on-no' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + neg + '">' + negLbl + '</button></div>' : (k.mark ? '<span class="sub">' + esc(k.mark === pos ? posLbl : negLbl) + '</span>' : '');
+          return '<div class="kid"><div class="n">' + esc(k.name) + (k.className ? ' <span class="sub">· ' + esc(k.className) + '</span>' : '') + '</div>' + ctl + '</div>';
+        }).join('') : '<div class="sub">No students</div>';
+        return '<div class="stop">' + head + all + kids + '</div>';
       }).join('');
+      var nextStop = t.nextStopId ? t.stops.filter(function(x){ return x.id === t.nextStopId; })[0] : null;
+      var nextCard = nextStop ? '<div class="next"><span class="sub">Next stop</span><b>' + esc(nextStop.name) + '</b><span class="sub">' + nextStop.students.length + ' student' + (nextStop.students.length === 1 ? '' : 's') + (t.direction === 'Drop' ? ' to drop' : ' to pick up') + '</span><button class="big start" style="margin-top:8px;min-height:50px" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(nextStop.id) + '">Arrived at ' + esc(nextStop.name) + '</button></div>' : '';
+      var prog = t.canMark || (t.run && t.run.status === 'Completed') ? '<div class="sub" style="margin-top:6px">' + t.doneCount + ' of ' + t.riders + ' ' + posLbl.toLowerCase() + (t.markedCount - t.doneCount > 0 ? ' · ' + (t.markedCount - t.doneCount) + ' ' + negLbl.toLowerCase() : '') + '</div>' : '';
       return '<section class="trip"><div class="row"><div><div class="name">' + esc(t.name) + '</div><div><span class="chip">' + esc(t.direction) + '</span><span class="chip">' + esc(t.startTime) + '</span><span class="chip">' + esc(t.busNumber || t.routeName) + '</span><span class="chip">' + t.riders + ' students</span></div></div>' +
         '<div class="state" style="color:' + tone(st.code) + '">' + esc(st.label || '') + '</div></div>' +
         (t.run && t.run.startedAt ? '<div class="sub" style="margin-top:6px">Started at ' + hm(t.run.startedAt) + '</div>' : '') +
-        btn + (t.note && !t.run ? '<div class="note">' + esc(t.note) + '</div>' : '') +
-        '<details><summary>Stops and students</summary>' + stops + '</details></section>';
+        prog + nextCard + btn + (t.note && !t.run ? '<div class="note">' + esc(t.note) + '</div>' : '') +
+        '<details' + (t.canMark ? ' open' : '') + '><summary>Stops and students</summary>' + stops + '</details></section>';
     }).join('') + tail;
   }
   async function call(url, opt){
@@ -84,14 +105,28 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
       var j = null; try{ j = await r.json(); }catch(e){}
       if(r.status === 401){ out.innerHTML = '<div class="msg"><p>Please sign in first.</p><p><a href="/#driver">Open sign in</a></p></div>'; return; }
       if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || 'No bus is assigned to you yet.') + '</div>'; } else showErr((j && j.error) || 'Something went wrong. Please try again.'); return; }
-      render(j);
+      lastData = j; render(j);
     }catch(e){ showErr('No signal. Please check your internet and press Refresh.'); }
   }
   function load(){ return call('/api/my-driver-trips'); }
+  var lastData = null;
   out.addEventListener('click', function(e){
+    var m = e.target.closest('button[data-b]');
+    if(m){
+      var base = '/api/my-driver-trips/' + encodeURIComponent(m.getAttribute('data-t')) + '/stops/' + encodeURIComponent(m.getAttribute('data-s')) + '/';
+      var kind = m.getAttribute('data-b'); m.disabled = true;
+      if(kind === 'arrive') call(base + 'arrive', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+      else if(kind === 'all') call(base + 'mark', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ all:true }) });
+      else call(base + 'mark', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ studentId:m.getAttribute('data-k'), status:m.getAttribute('data-v') }) });
+      return;
+    }
     var b = e.target.closest('button[data-a]'); if(!b) return;
     var a = b.getAttribute('data-a');
-    if(a === 'finish' && !confirm('Finish this trip now?')) return;
+    if(a === 'finish'){
+      var t = lastData && lastData.trips.filter(function(x){ return x.tripId === b.getAttribute('data-t'); })[0];
+      var left = t ? t.riders - t.markedCount : 0;
+      if(!confirm(left > 0 ? left + ' student(s) are not marked. Finish this trip anyway?' : 'Finish this trip now?')) return;
+    }
     if(a === 'start' && !confirm('Start this trip now?')) return;
     b.disabled = true;
     call('/api/my-driver-trips/' + encodeURIComponent(b.getAttribute('data-t')) + '/' + a, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });

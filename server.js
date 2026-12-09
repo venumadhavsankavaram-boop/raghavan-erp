@@ -1699,6 +1699,12 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && key === 'transport-boardings') {
+    // Boarding marks are written by the driver page only. Anyone else may read them; only the Admin may correct them.
+    const refused = copyRules.checkAdminOnlyWrite(req.authUser ? req.authUser.role : '');
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+    if (!Array.isArray(req.body)) return res.status(400).json({ error: 'Invalid boarding data.' });
+  }
   if (req.method === 'PUT' && key === 'transport-settings') {
     // The switch that shows buses and trips to parents is the Admin's alone.
     const refused = copyRules.checkAdminOnlyWrite(req.authUser ? req.authUser.role : '');
@@ -2624,6 +2630,7 @@ const KV_KEY_TO_MODULE = {
   'transport-trips': ['transport'],
   'transport-trip-riders': ['transport'],
   'transport-runs': ['transport'],
+  'transport-boardings': ['transport'],
   'transport-settings': ['transport'],
   'library-books': ['library'],
   'library-issues': ['library'],
@@ -7496,12 +7503,12 @@ async function driverContext(req) {
   return { staff: me, allStaff, routes };
 }
 async function driverBoard(ctx, nowMs) {
-  const [trips, riders, runs] = await Promise.all(['transport-trips', 'transport-trip-riders', 'transport-runs'].map(k => readKvAny(k, [])));
+  const [trips, riders, runs, boardings] = await Promise.all(['transport-trips', 'transport-trip-riders', 'transport-runs', 'transport-boardings'].map(k => readKvAny(k, [])));
   const myRoutes = tripRules.driverRoutesFor(ctx.staff, ctx.routes, ctx.allStaff).map(r => r.id);
   const tripIds = new Set(trips.filter(t => myRoutes.includes(t.routeId)).map(t => t.id));
   const ids = [...new Set(riders.filter(r => tripIds.has(r.tripId)).map(r => String(r.studentId)))];
   const students = ids.length ? (await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE deleted_at IS NULL`).filter(r => ids.includes(String(r.id))).map(r => ({ id: r.id, name: [r.first_name, r.last_name].filter(Boolean).join(' '), className: r.class_name, section: r.section })) : [];
-  return { trips, riders, runs, items: tripRules.driverTripsToday(ctx.staff, trips, riders, ctx.routes, runs, students, ctx.allStaff, nowMs) };
+  return { trips, riders, runs, items: tripRules.driverTripsToday(ctx.staff, trips, riders, ctx.routes, runs, students, ctx.allStaff, nowMs, boardings) };
 }
 // The cards on the driver home beside the trips: their bus and their own punches today. Read-only and only about this driver.
 async function driverExtras(ctx, nowMs, items) {
@@ -7542,6 +7549,27 @@ app.post('/api/my-driver-trips/:tripId/:action', async (req, res) => {
     const b = await driverBoard(ctx, result.now);
     return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(result.now), now: new Date(result.now).toISOString(), trips: b.items, ...(await driverExtras(ctx, result.now, b.items)) });
   } catch (err) { console.error('driver run error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/my-driver-trips/:tripId/stops/:stopId/:action', async (req, res) => {
+  try {
+    const ctx = await driverContext(req); if (ctx.error) return res.status(ctx.status).json({ error: ctx.error });
+    const action = req.params.action === 'arrive' ? 'arrive' : req.params.action === 'mark' ? 'mark' : '';
+    if (!action) return res.status(400).json({ error: 'Unknown action.' });
+    const bodyIn = req.body || {};
+    const result = await (driverRunQueue = driverRunQueue.catch(() => {}).then(async () => {
+      const now = Date.now();
+      const [trips, riders, runs, boardings] = await Promise.all(['transport-trips', 'transport-trip-riders', 'transport-runs', 'transport-boardings'].map(k => readKvAny(k, [])));
+      const myRoutes = tripRules.driverRoutesFor(ctx.staff, ctx.routes, ctx.allStaff).map(r => r.id);
+      const allowed = trips.filter(t => myRoutes.includes(t.routeId)).map(t => t.id);
+      const change = tripRules.driverBoardingChange({ action, tripId: String(req.params.tripId), stopId: String(req.params.stopId), studentId: bodyIn.studentId, status: bodyIn.status, all: bodyIn.all === true }, ctx.staff, trips, riders, runs, Array.isArray(boardings) ? boardings : [], now, allowed);
+      if (change.error) return change;
+      await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('transport-boardings', ${JSON.stringify(change.next)}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+      return { ok: true, now };
+    }));
+    if (result.error) return res.status(result.status || 400).json({ error: result.error });
+    const b = await driverBoard(ctx, result.now);
+    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(result.now), now: new Date(result.now).toISOString(), trips: b.items, ...(await driverExtras(ctx, result.now, b.items)) });
+  } catch (err) { console.error('driver boarding error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.get('/api/my-copies', async (req, res) => {
   try {

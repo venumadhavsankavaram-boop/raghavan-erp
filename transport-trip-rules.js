@@ -311,7 +311,7 @@ export function driverRoutesFor(staff, routes, allStaff) {
   return out;
 }
 /** Today's trips for a driver, in time order, with the students at each stop and what the driver may press now. */
-export function driverTripsToday(staff, trips, riders, routes, runs, students, allStaff, nowMs) {
+export function driverTripsToday(staff, trips, riders, routes, runs, students, allStaff, nowMs, boardings) {
   const date = runDateIST(nowMs), mine = driverRoutesFor(staff, routes, allStaff);
   const byId = new Map(tList(students).map(s => [String(s.id), s]));
   const out = [];
@@ -320,15 +320,21 @@ export function driverTripsToday(staff, trips, riders, routes, runs, students, a
     for (const t of own) {
       const run = tList(runs).find(u => u.tripId === t.id && u.date === date) || null;
       const st = tripRunState(t, run, nowMs, date);
+      const today = tList(boardings).filter(b => b.tripId === t.id && b.date === date);
       const stops = tList(t.stopIds).map(id => {
         const stop = tList(route.stops).find(x => x.id === id);
-        const kids = tList(riders).filter(r => r.tripId === t.id && r.stopId === id).map(r => { const s = byId.get(String(r.studentId)) || {}; return { name: s.name || 'Student', className: [s.className, s.section].filter(Boolean).join(' ') }; });
-        return { id, name: stop ? stop.name : '', students: kids.sort((x, y) => x.name.localeCompare(y.name)) };
+        const arr = today.find(b => b.kind === 'stop' && b.stopId === id);
+        const kids = tList(riders).filter(r => r.tripId === t.id && r.stopId === id).map(r => { const s = byId.get(String(r.studentId)) || {}; const m = today.find(b => b.kind === 'rider' && String(b.studentId) === String(r.studentId)); return { id: String(r.studentId), name: s.name || 'Student', className: [s.className, s.section].filter(Boolean).join(' '), mark: m ? m.status : '' }; });
+        return { id, name: stop ? stop.name : '', arrivedAt: arr ? arr.at : null, students: kids.sort((x, y) => x.name.localeCompare(y.name)) };
       });
+      const doneWord = t.direction === 'Drop' ? 'Dropped' : 'Boarded';
+      const doneCount = stops.reduce((n, sp) => n + sp.students.filter(k => k.mark === doneWord).length, 0);
+      const markedCount = stops.reduce((n, sp) => n + sp.students.filter(k => k.mark).length, 0);
+      const nextStop = run && run.status === 'Running' ? (stops.find(sp => !sp.arrivedAt) || null) : null;
       const earlierRunning = own.some(o => o.id !== t.id && o.startTime < t.startTime && tList(runs).some(u => u.tripId === o.id && u.date === date && u.status === 'Running'));
       const anyOtherRunning = own.some(o => o.id !== t.id && tList(runs).some(u => u.tripId === o.id && u.date === date && u.status === 'Running'));
       out.push({ tripId: t.id, name: t.name, direction: t.direction, startTime: t.startTime, routeName: route.name || '', busNumber: route.busNumber || '', state: st, run: run ? { id: run.id, status: run.status, startedAt: run.startedAt || null, endedAt: run.endedAt || null } : null,
-        riders: stops.reduce((n, s) => n + s.students.length, 0), stops,
+        riders: stops.reduce((n, s) => n + s.students.length, 0), stops, doneWord, doneCount, markedCount, nextStopId: nextStop ? nextStop.id : null, canMark: !!run && run.status === 'Running',
         canStart: !run && !anyOtherRunning, canFinish: !!run && run.status === 'Running',
         note: !run && anyOtherRunning ? 'Finish the trip that is running first.' : earlierRunning ? 'An earlier trip of this bus is still running.' : '' });
     }
@@ -350,6 +356,41 @@ export function driverRunChange(action, tripId, staff, trips, runs, nowMs, allow
   } else return { error: 'Unknown action.', status: 400 };
   const refused = checkRunsWrite('Driver', list, next, trips, nowMs);
   return refused ? { error: refused.error, status: refused.status } : { next };
+}
+
+export const BOARD_MARKS = { Pickup: ['Boarded', 'NoShow'], Drop: ['Dropped', 'NotDropped'] };
+/** A driver's stop arrival or a child's mark on a running trip. Returns { next } (the whole boardings list) or { error, status }. */
+export function driverBoardingChange(body, staff, trips, riders, runs, boardings, nowMs, allowedTripIds) {
+  const b = body || {}, tripId = String(b.tripId || ''), stopId = String(b.stopId || '');
+  if (!tList(allowedTripIds).includes(tripId)) return { error: 'This trip is not on your bus.', status: 403 };
+  const trip = tList(trips).find(t => t.id === tripId); if (!trip) return { error: 'Trip not found.', status: 404 };
+  const date = runDateIST(nowMs), iso = new Date(nowMs).toISOString();
+  const run = tList(runs).find(r => r.tripId === tripId && r.date === date);
+  if (!run) return { error: 'Start the trip first.', status: 400 };
+  if (run.status !== 'Running') return { error: 'This trip is not running, so it cannot be marked.', status: 400 };
+  if (!tList(trip.stopIds).includes(stopId)) return { error: 'That stop is not on this trip.', status: 400 };
+  const cutoff = new Date(nowMs - 60 * 86400000).toISOString().slice(0, 10);
+  let next = tList(boardings).filter(x => x && x.date >= cutoff);
+  const mk = (o) => ({ id: 'bd_' + nowMs + '_' + Math.random().toString(36).slice(2, 7), tripId, date, at: iso, by: staff.name, ...o });
+  const arrive = () => { if (!next.some(x => x.kind === 'stop' && x.tripId === tripId && x.date === date && x.stopId === stopId)) next.push(mk({ kind: 'stop', stopId, status: 'Arrived' })); };
+  const allowed = BOARD_MARKS[trip.direction] || [];
+  const here = tList(riders).filter(r => r.tripId === tripId && r.stopId === stopId);
+  if (b.action === 'arrive') { arrive(); return { next }; }
+  if (b.action !== 'mark') return { error: 'Unknown action.', status: 400 };
+  arrive();
+  const setMark = (studentId, status) => {
+    next = next.filter(x => !(x.kind === 'rider' && x.tripId === tripId && x.date === date && String(x.studentId) === String(studentId)));
+    next.push(mk({ kind: 'rider', stopId, studentId: String(studentId), status }));
+  };
+  if (b.all === true) {
+    const done = new Set(next.filter(x => x.kind === 'rider' && x.tripId === tripId && x.date === date).map(x => String(x.studentId)));
+    for (const r of here) if (!done.has(String(r.studentId))) setMark(r.studentId, allowed[0]);
+    return { next };
+  }
+  if (!allowed.includes(b.status)) return { error: 'Unknown mark.', status: 400 };
+  if (!here.some(r => String(r.studentId) === String(b.studentId))) return { error: 'This student is not on this trip at this stop.', status: 400 };
+  setMark(b.studentId, b.status);
+  return { next };
 }
 
 export function checkRoutesWrite(role, prev, next, trips) {

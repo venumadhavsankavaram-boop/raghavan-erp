@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { load, test, done } from './helpers.mjs';
-import { driverRoutesFor, driverTripsToday, driverRunChange, checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, busItemsForStudent, parentsMaySeeBus, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
+import { driverBoardingChange, driverRoutesFor, driverTripsToday, driverRunChange, checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, busItemsForStudent, parentsMaySeeBus, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
 
 const routes = [{ id: 'r1', name: 'Route 1', capacity: 3, stops: [{ id: 's1', name: 'Market' }, { id: 's2', name: 'Temple' }, { id: 's3', name: 'Park' }] }, { id: 'r2', name: 'Route 2', stops: [{ id: 'x1', name: 'Fort' }] }];
 const trip = (o = {}) => ({ id: 't1', routeId: 'r1', name: 'Morning Trip 1', direction: 'Pickup', startTime: '07:00', durationMin: 60, stopIds: ['s1', 's2'], active: true, ...o });
@@ -243,6 +243,30 @@ console.log('Driver app');
     assert.ok(driverRunChange('finish', 'tb', dStaff, dTrips, a.next, noon, ['ta', 'tb']).error);
     const running = driverTripsToday(dStaff, dTrips, dRiders, dRoutes, a.next, kids, allStaff, noon);
     assert.equal(running[0].canFinish, true); assert.equal(running[1].canStart, false);
+  });
+  test('boarding: only on a running trip, own stops, own riders; arrival is automatic with the first mark', () => {
+    const ids = ['ta', 'tb'], bd = (o, runs, prev = []) => driverBoardingChange({ tripId: 'ta', stopId: 's1', ...o }, dStaff, dTrips, dRiders, runs, prev, noon, ids);
+    assert.match(bd({ action: 'arrive' }, []).error, /Start the trip first/);
+    const run = driverRunChange('start', 'ta', dStaff, dTrips, [], noon, ids).next;
+    const a = bd({ action: 'arrive' }, run); assert.equal(a.next.length, 1); assert.equal(a.next[0].status, 'Arrived');
+    assert.equal(bd({ action: 'arrive' }, run, a.next).next.length, 1);                                 // arriving twice changes nothing
+    const m = bd({ action: 'mark', studentId: 'k1', status: 'Boarded' }, run); assert.equal(m.next.length, 2);   // arrival + mark
+    assert.ok(bd({ action: 'mark', studentId: 'k2', status: 'Boarded' }, run).error);                    // k2 is at stop s2, not s1
+    assert.ok(bd({ action: 'mark', studentId: 'k1', status: 'Dropped' }, run).error);                    // wrong word for a Pickup
+    assert.ok(bd({ action: 'mark', studentId: 'zz', status: 'Boarded' }, run).error);
+    assert.equal(driverBoardingChange({ action: 'arrive', tripId: 'tz', stopId: 'z1' }, dStaff, dTrips, dRiders, run, [], noon, ids).status, 403);
+    const fixed = bd({ action: 'mark', studentId: 'k1', status: 'NoShow' }, run, m.next);                // a driver can change their own mark
+    assert.equal(fixed.next.filter(x => x.kind === 'rider').length, 1); assert.equal(fixed.next.find(x => x.kind === 'rider').status, 'NoShow');
+    const done = run.map(r => ({ ...r, status: 'Completed', endedAt: new Date(noon).toISOString() }));
+    assert.match(bd({ action: 'arrive' }, done).error, /not running/);                                   // nothing after the trip is finished
+  });
+  test('mark all, and the driver view shows marks and the next stop', () => {
+    const ids = ['ta', 'tb'], run = driverRunChange('start', 'ta', dStaff, dTrips, [], noon, ids).next;
+    const all = driverBoardingChange({ action: 'mark', all: true, tripId: 'ta', stopId: 's1' }, dStaff, dTrips, dRiders, run, [], noon, ids);
+    assert.equal(all.next.filter(x => x.kind === 'rider').length, 1);                                    // only k1 is at s1
+    const view = driverTripsToday(dStaff, dTrips, dRiders, dRoutes, run, kids, allStaff, noon, all.next);
+    assert.equal(view[0].doneCount, 1); assert.equal(view[0].stops[0].students[0].mark, 'Boarded'); assert.equal(view[0].nextStopId, 's2'); assert.equal(view[0].canMark, true);
+    assert.equal(view[1].canMark, false);
   });
   test('a route may carry the driver login', () => assert.equal(checkRoutesWrite('Admin', [], [{ ...dRoutes[0] }], []), null));
 }

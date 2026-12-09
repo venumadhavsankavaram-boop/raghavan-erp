@@ -7,9 +7,10 @@
 const TRANSPORT_TRIPS_KEY = 'transport-trips', TRANSPORT_TRIP_RIDERS_KEY = 'transport-trip-riders', TRANSPORT_RUNS_KEY = 'transport-runs', TRANSPORT_SETTINGS_KEY = 'transport-settings';
 OBJECT_BACKED_KEYS[TRANSPORT_SETTINGS_KEY] = '/api/kv/' + TRANSPORT_SETTINGS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_RUNS_KEY] = '/api/kv/' + TRANSPORT_RUNS_KEY;
+const TRANSPORT_BOARDINGS_KEY = 'transport-boardings'; OBJECT_BACKED_KEYS[TRANSPORT_BOARDINGS_KEY] = '/api/kv/' + TRANSPORT_BOARDINGS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIPS_KEY] = '/api/kv/' + TRANSPORT_TRIPS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIP_RIDERS_KEY] = '/api/kv/' + TRANSPORT_TRIP_RIDERS_KEY;
-let trvTrips = [], trvRiders = [], trvRuns = [], trvSettings = {};
+let trvTrips = [], trvRiders = [], trvRuns = [], trvSettings = {}, trvBoardings = [];
 let trvView = 'today', trvBoardDate = '', trvTimer = null, trvRiderTripId = '', trvRiderQ = '', trvDrillKind = '', trvEdit = null;
 
 /* RULES-BEGIN */
@@ -211,6 +212,7 @@ function tripRunState(trip, run, nowMs, date) {
 async function loadTransportTrips(){
   const t = await storageGet(TRANSPORT_TRIPS_KEY, []), r = await storageGet(TRANSPORT_TRIP_RIDERS_KEY, []);
   const u = await storageGet(TRANSPORT_RUNS_KEY, []);
+  try{ const bd = await storageGet(TRANSPORT_BOARDINGS_KEY, []); trvBoardings = Array.isArray(bd) ? bd : []; }catch(e){ trvBoardings = []; }
   try{ const st = await storageGet(TRANSPORT_SETTINGS_KEY, {}); trvSettings = st && typeof st === 'object' && !Array.isArray(st) ? st : {}; }catch(e){ trvSettings = {}; }
   trvTrips = Array.isArray(t) ? t : []; trvRiders = Array.isArray(r) ? r : []; trvRuns = Array.isArray(u) ? u : [];
 }
@@ -367,6 +369,12 @@ function trvBoardRows(date){
     .sort((a, b) => tripTimeToMin(a.startTime) - tripTimeToMin(b.startTime) || ((trvRoute(a.routeId) || {}).name || '').localeCompare((trvRoute(b.routeId) || {}).name || ''))
     .map(t => { const run = trvRuns.find(r => r.tripId === t.id && r.date === date) || null; return { t, run, st: tripRunState(t, run, now, date) }; });
 }
+function trvMarkedCell(t, date, run){
+  if(!run || run.status === 'Cancelled') return '-';
+  const rows = trvBoardings.filter(b => b.tripId === t.id && b.date === date && b.kind === 'rider');
+  const word = t.direction === 'Drop' ? 'Dropped' : 'Boarded', yes = rows.filter(b => b.status === word).length, no = rows.length - yes, n = trvCount(t.id);
+  return `<span title="Marked by the driver">${yes} / ${n}</span>${no ? `<br><small style="color:#b26a00">${no} ${t.direction === 'Drop' ? 'not dropped' : 'not coming'}</small>` : ''}`;
+}
 function trvBoardHtml(){
   const today = runDateIST(Date.now()); if(!trvBoardDate) trvBoardDate = today;
   const date = trvBoardDate, isToday = date === today, rows = trvBoardRows(date);
@@ -389,12 +397,12 @@ function trvBoardHtml(){
       ${isToday ? '<span style="font-size:.8rem;color:var(--ink-soft);">Refreshes every minute. A trip is amber if it has not started 5 minutes after its time, red after 10.</span>' : '<span style="font-size:.8rem;color:var(--ink-soft);">Past day: view only.</span>'}
     </div>
     <section class="sf-card" id="trvBoard" style="overflow:auto;">
-      ${rows.length ? `<table class="table" style="width:100%;min-width:640px;font-size:.85rem;"><thead><tr><th>Planned</th><th>Bus</th><th>Trip</th><th>Status</th><th>Started</th><th>Ended</th><th>Riders</th><th></th></tr></thead><tbody>
+      ${rows.length ? `<table class="table" style="width:100%;min-width:640px;font-size:.85rem;"><thead><tr><th>Planned</th><th>Bus</th><th>Trip</th><th>Status</th><th>Started</th><th>Ended</th><th>Riders</th><th>Marked</th><th></th></tr></thead><tbody>
       ${rows.map(x => { const t = x.t, r = trvRoute(t.routeId) || {}, n = trvCount(t.id), allowed = tripAllowedRiders(t, r);
         return `<tr><td><b>${trvEsc(t.startTime)}</b></td><td>${trvEsc(r.name || '')}<br><small>${trvEsc(r.busNumber || '')}</small></td><td>${trvEsc(t.name)} <small>${t.direction}</small>${nextOnBus[t.routeId] === t.id ? ' <span class="sf-badge sf-badge--upcoming">Next on this bus</span>' : ''}</td>
           <td><b style="color:${chip[x.st.tone]}">${trvEsc(x.st.label)}</b>${x.run && x.run.status === 'Cancelled' ? '<br><small>' + trvEsc(x.run.cancelReason || '') + '</small>' : ''}</td>
           <td>${clock(x.run && x.run.startedAt)}${x.run && x.run.startedBy ? '<br><small>' + trvEsc(x.run.startedBy) + '</small>' : ''}</td><td>${clock(x.run && x.run.endedAt)}</td>
-          <td>${n}${allowed ? ' / ' + allowed : ''}</td>
+          <td>${n}${allowed ? ' / ' + allowed : ''}</td><td>${trvMarkedCell(t, date, x.run)}</td>
           <td style="white-space:nowrap;">${canRun ? trvRunButtons(x) : ''}</td></tr>`; }).join('')}</tbody></table>` : trxEmpty('No trips yet', 'Add trips in the Trips tab. They appear here every day.')}
     </section>`;
 }
