@@ -1699,6 +1699,13 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && key === 'transport-settings') {
+    // The switch that shows buses and trips to parents is the Admin's alone.
+    const refused = copyRules.checkAdminOnlyWrite(req.authUser ? req.authUser.role : '');
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+    const b = req.body;
+    if (!b || typeof b !== 'object' || Array.isArray(b) || (b.showToParents !== undefined && typeof b.showToParents !== 'boolean')) return res.status(400).json({ error: 'Invalid setting.' });
+  }
   if (req.method === 'PUT' && ['transport-routes', 'transport-trips', 'transport-trip-riders', 'transport-runs'].includes(key)) {
     // Bus trips, riders and daily runs are checked here, not only in the browser. The rules live in transport-trip-rules.js.
     const readKv = async (k, dflt) => {
@@ -2617,6 +2624,7 @@ const KV_KEY_TO_MODULE = {
   'transport-trips': ['transport'],
   'transport-trip-riders': ['transport'],
   'transport-runs': ['transport'],
+  'transport-settings': ['transport'],
   'library-books': ['library'],
   'library-issues': ['library'],
   'library-settings': ['library'],
@@ -7453,6 +7461,25 @@ async function readTeacherIssues() {
   let v = r.length ? r[0].value : []; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = []; } }
   return Array.isArray(v) ? v : [];
 }
+// Parents and students: the bus and trips of their own child, only while the Admin's switch is on.
+async function readKvAny(key, dflt) {
+  const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+  let v = r.length ? r[0].value : dflt; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = dflt; } }
+  return v === null || v === undefined ? dflt : v;
+}
+app.get('/api/my-bus', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'You do not have permission to access this.' });
+    if (!tripRules.parentsMaySeeBus(await readKvAny('transport-settings', {}))) return res.status(200).json({ enabled: false, items: [] });
+    const u = (await sql`SELECT linked_student_id, sibling_ids FROM users WHERE id = ${req.authUser.id}`)[0];
+    const ids = new Set(); if (u && u.linked_student_id) ids.add(String(u.linked_student_id));
+    if (u && await siblingsEnabled()) parseSibs(u.sibling_ids).forEach(x => ids.add(x));
+    const [trips, riders, routes, runs] = await Promise.all(['transport-trips', 'transport-trip-riders', 'transport-routes', 'transport-runs'].map(k => readKvAny(k, [])));
+    const now = Date.now(), items = [];
+    ids.forEach(id => items.push(...tripRules.busItemsForStudent(id, trips, riders, routes, runs, now)));
+    return res.status(200).json({ enabled: true, items });
+  } catch (err) { console.error('my-bus error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 app.get('/api/my-copies', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });

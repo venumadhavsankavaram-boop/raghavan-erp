@@ -4,11 +4,12 @@
    its stops IN VISITING ORDER, and its riders (students). The fee side (route + stop + fare) is untouched.
    Writes only to "transport-trips" and "transport-trip-riders". The server repeats every rule in transport-trip-rules.js.
    ============================================================================================ */
-const TRANSPORT_TRIPS_KEY = 'transport-trips', TRANSPORT_TRIP_RIDERS_KEY = 'transport-trip-riders', TRANSPORT_RUNS_KEY = 'transport-runs';
+const TRANSPORT_TRIPS_KEY = 'transport-trips', TRANSPORT_TRIP_RIDERS_KEY = 'transport-trip-riders', TRANSPORT_RUNS_KEY = 'transport-runs', TRANSPORT_SETTINGS_KEY = 'transport-settings';
+OBJECT_BACKED_KEYS[TRANSPORT_SETTINGS_KEY] = '/api/kv/' + TRANSPORT_SETTINGS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_RUNS_KEY] = '/api/kv/' + TRANSPORT_RUNS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIPS_KEY] = '/api/kv/' + TRANSPORT_TRIPS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIP_RIDERS_KEY] = '/api/kv/' + TRANSPORT_TRIP_RIDERS_KEY;
-let trvTrips = [], trvRiders = [], trvRuns = [];
+let trvTrips = [], trvRiders = [], trvRuns = [], trvSettings = {};
 let trvView = 'today', trvBoardDate = '', trvTimer = null, trvRiderTripId = '', trvRiderQ = '', trvDrillKind = '', trvEdit = null;
 
 /* RULES-BEGIN */
@@ -210,6 +211,7 @@ function tripRunState(trip, run, nowMs, date) {
 async function loadTransportTrips(){
   const t = await storageGet(TRANSPORT_TRIPS_KEY, []), r = await storageGet(TRANSPORT_TRIP_RIDERS_KEY, []);
   const u = await storageGet(TRANSPORT_RUNS_KEY, []);
+  try{ const st = await storageGet(TRANSPORT_SETTINGS_KEY, {}); trvSettings = st && typeof st === 'object' && !Array.isArray(st) ? st : {}; }catch(e){ trvSettings = {}; }
   trvTrips = Array.isArray(t) ? t : []; trvRiders = Array.isArray(r) ? r : []; trvRuns = Array.isArray(u) ? u : [];
 }
 const trvEsc = (v) => escapeHtml(String(v === undefined || v === null ? '' : v));
@@ -309,6 +311,7 @@ function renderTripsTab(body){
       ${['today|Today', 'trips|Trips', 'riders|Riders', 'checks|Checks (' + (bad + warn) + ')'].map(x => { const [k, l] = x.split('|'); return `<button type="button" class="${trvView === k ? 'active' : ''}" onclick="trvSetView('${k}')">${l}</button>`; }).join('')}
     </div>
     <div id="trvDrillBox"></div>
+    ${trvParentSwitchHtml()}
     <div id="trvBody"></div>`;
   trvPaint();
   if(trvDrillKind) trvDrill(trvDrillKind, true);
@@ -337,6 +340,25 @@ function trvDrill(kind, keep){
   box.innerHTML = `<section class="sf-card" style="margin-bottom:10px;"><b>${trvEsc(title)}</b> <small>(${rows.length})</small>${rows.length ? `<ul style="margin:8px 0 0 18px;font-size:.85rem;">${rows.map(r => `<li>${trvEsc(r)}</li>`).join('')}</ul>` : '<p class="trx-hint">Nothing here.</p>'}</section>`;
 }
 
+
+
+/* ---------- The Admin's switch: show buses and trips to parents ---------- */
+function trvParentSwitchHtml(){
+  const on = trvSettings.showToParents === true, admin = currentUser && currentUser.role === 'Admin';
+  return `<section class="sf-card" style="margin-bottom:10px;border-left:4px solid ${on ? '#1b7a3a' : '#b26a00'};">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
+      <div><b>Show buses and trips to parents: ${on ? 'ON' : 'OFF'}</b><br><span style="font-size:.82rem;color:var(--ink-soft);">${on ? 'Parents see their own child\'s trip, stop, time and whether the bus has started.' : 'Parents see nothing about buses or trips. Keep it off while you set up routes and trips, then turn it on.'}</span></div>
+      ${admin ? sfBtn(on ? 'soft' : 'primary', '', on ? 'Turn off' : 'Turn on', 'trvToggleParents()') : '<span style="font-size:.8rem;">Only the Admin can change this.</span>'}
+    </div></section>`;
+}
+async function trvToggleParents(){
+  if(!currentUser || currentUser.role !== 'Admin') return;
+  const turningOn = trvSettings.showToParents !== true;
+  if(turningOn && !await showConfirmDialog('Show each parent their own child\'s bus trips, stops and times? You can turn this off again at any time.')) return;
+  const prev = trvSettings; trvSettings = { ...trvSettings, showToParents: turningOn, changedBy: currentUser.name, changedAt: new Date().toISOString() };
+  if(!await trvSave(TRANSPORT_SETTINGS_KEY, trvSettings, 'The setting')){ trvSettings = prev; return; }
+  renderTransportBody(); showToast(turningOn ? 'Parents can now see their child\'s bus.' : 'Buses are now hidden from parents.', 'burst');
+}
 
 /* ---------- Today: the control board ---------- */
 function trvBoardRows(date){

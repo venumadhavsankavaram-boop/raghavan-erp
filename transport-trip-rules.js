@@ -268,6 +268,28 @@ export function checkRunsWrite(role, prev, next, trips, nowMs) {
   }
   return null;
 }
+
+/** What a parent may see of a child's bus today: no riders list, no other children, no driver phone. */
+export function busItemsForStudent(studentId, trips, riders, routes, runs, nowMs) {
+  const date = runDateIST(nowMs), out = [];
+  for (const r of tList(riders)) {
+    if (String(r.studentId) !== String(studentId)) continue;
+    const trip = tList(trips).find(t => t.id === r.tripId);
+    if (!trip || trip.active === false) continue;
+    const route = tripRouteById(routes, trip.routeId) || {};
+    const run = tList(runs).find(u => u.tripId === trip.id && u.date === date) || null;
+    const st = tripRunState(trip, run, nowMs, date);
+    const stop = tList(route.stops).find(x => x.id === r.stopId);
+    const text = st.code === 'cancelled' ? 'Cancelled today' + (run && run.cancelReason ? ': ' + run.cancelReason : '')
+      : st.code === 'running' || st.code === 'runningLate' || st.code === 'long' ? 'On the way'
+      : st.code === 'done' || st.code === 'doneLate' ? 'Finished' : 'Not started yet';
+    out.push({ studentId: String(studentId), direction: trip.direction, tripName: trip.name, planned: trip.startTime, stopName: stop ? stop.name : '', busNumber: route.busNumber || '', routeName: route.name || '', driverName: trip.driverName || route.driverName || '', status: { code: st.code, text } });
+  }
+  return out.sort((a, b) => (a.direction === b.direction ? a.planned.localeCompare(b.planned) : a.direction === 'Pickup' ? -1 : 1));
+}
+/** The Admin's switch for showing buses and trips to parents. Off unless the Admin has turned it on. */
+export function parentsMaySeeBus(settings) { return !!(settings && settings.showToParents === true); }
+
 export function checkRoutesWrite(role, prev, next, trips) {
   const e = checkRoutesData(next, trips);
   return e ? bad(e) : null;

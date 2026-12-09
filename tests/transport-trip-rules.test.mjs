@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { load, test, done } from './helpers.mjs';
-import { checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
+import { checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, busItemsForStudent, parentsMaySeeBus, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
 
 const routes = [{ id: 'r1', name: 'Route 1', capacity: 3, stops: [{ id: 's1', name: 'Market' }, { id: 's2', name: 'Temple' }, { id: 's3', name: 'Park' }] }, { id: 'r2', name: 'Route 2', stops: [{ id: 'x1', name: 'Fort' }] }];
 const trip = (o = {}) => ({ id: 't1', routeId: 'r1', name: 'Morning Trip 1', direction: 'Pickup', startTime: '07:00', durationMin: 60, stopIds: ['s1', 's2'], active: true, ...o });
@@ -137,6 +137,29 @@ test('a started trip is on time or late by its start; running past its end is fl
   assert.equal(tripRunState(T, ok, at('08:15'), '2026-12-09').code, 'long');
   assert.equal(tripRunState(T, { ...ok, status: 'Completed', endedAt: new Date(at('07:55')).toISOString() }, at('09:00'), '2026-12-09').code, 'done');
 });
+
+console.log('Parent view');
+test('the parent switch is off unless the Admin turned it on', () => {
+  assert.equal(parentsMaySeeBus(undefined), false); assert.equal(parentsMaySeeBus({}), false);
+  assert.equal(parentsMaySeeBus({ showToParents: 'true' }), false); assert.equal(parentsMaySeeBus({ showToParents: true }), true);
+});
+test('a parent sees only their own child, with no phone numbers and no other riders', () => {
+  const rts = routes.map(r => ({ ...r, busNumber: 'AP 03 TZ 4521', driverName: 'Ramesh', driverPhone: '9876543210' }));
+  const tr2 = [trip(), trip({ id: 't2', name: 'Evening Trip', direction: 'Drop', startTime: '15:30', stopIds: ['s1', 's2'] })];
+  const rid = [rider(), rider({ id: 'a2', tripId: 't2' }), rider({ id: 'a3', studentId: 'st2' })];
+  const items = busItemsForStudent('st1', tr2, rid, rts, [], NOW);
+  assert.equal(items.length, 2); assert.equal(items[0].direction, 'Pickup'); assert.equal(items[0].stopName, 'Market');
+  assert.equal(items.every(i => i.studentId === 'st1'), true);
+  assert.equal(JSON.stringify(items).includes('9876543210'), false);
+  assert.equal(items[0].status.text, 'Not started yet');
+});
+test('the parent sees "On the way", "Finished" and "Cancelled today" in plain words', () => {
+  const rid = [rider()];
+  const run1 = [run()]; assert.equal(busItemsForStudent('st1', [trip()], rid, routes, run1, NOW)[0].status.text, 'On the way');
+  const run2 = [run({ status: 'Completed', endedAt: new Date(NOW + 60000).toISOString() })]; assert.equal(busItemsForStudent('st1', [trip()], rid, routes, run2, NOW + 120000)[0].status.text, 'Finished');
+  const run3 = [{ id: 'c', tripId: 't1', date: TODAY, status: 'Cancelled', cancelReason: 'Bus under repair' }]; assert.equal(busItemsForStudent('st1', [trip()], rid, routes, run3, NOW)[0].status.text, 'Cancelled today: Bus under repair');
+});
+test('a switched-off trip is not shown to parents', () => assert.equal(busItemsForStudent('st1', [trip({ active: false })], [rider()], routes, [], NOW).length, 0));
 
 console.log('Browser copy of the rules');
 test('the rules in the browser module are exactly the server rules', () => {

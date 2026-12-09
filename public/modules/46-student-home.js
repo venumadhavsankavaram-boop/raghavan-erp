@@ -192,6 +192,18 @@
     cards.push(card(over.length ? 'warn' : 'ok', '📔', tr('hw'), hwBig,
       due.slice(0, 2).map(h => esc((h.subject || '') + ' — ' + (h.title || '') + ' (' + dmy(h.dueDate) + ')')).join('<br>'), tr('seeHw'), 'syllabushw'));
 
+    // bus (shown only while the Admin has turned it on)
+    try{
+      const r = await fetch('/api/my-bus', { credentials: 'include' });
+      if(r.ok){
+        const j = await r.json(), mineBus = (j.items || []).filter(x => String(x.studentId) === String(s.id));
+        if(j.enabled && mineBus.length){
+          const tone = mineBus.some(x => x.status.code === 'cancelled') ? 'warn' : (mineBus.some(x => /^running|^long/.test(x.status.code)) ? 'ok' : 'info');
+          cards.push(`<section class="sh-card ${tone}"><div class="sh-h"><i>🚌</i>School bus</div>${mineBus.map(x => `<div style="margin:6px 0;"><b>${esc(x.direction === 'Pickup' ? 'To school' : 'Back home')}</b> · ${esc(x.planned)} · ${esc(x.stopName)}<br><span class="sh-sub">${esc(x.tripName)}${x.busNumber ? ' · ' + esc(x.busNumber) : ''}${x.driverName ? ' · ' + esc(x.driverName) : ''}</span><br><b>${esc(x.status.text)}</b></div>`).join('')}</section>`);
+        }
+      }
+    }catch(e){}
+
     // today's classes
     const dayName = DAYS[new Date().getDay()];
     const order = new Map((timetablePeriods || []).map((p, i) => [p.id, i]));
