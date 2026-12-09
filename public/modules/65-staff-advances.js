@@ -16,6 +16,17 @@ function advMonthNext(monthStr){
   const d = new Date(y || new Date().getFullYear(), (m || (new Date().getMonth() + 1)), 1);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
+
+/* Payroll month a date belongs to: period is 11th to 10th, so 1-10 Dec is the December payroll, 11 Dec onward is January. */
+function advPayMonthOf(dateStr){
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return '';
+  const base = m[1] + '-' + m[2];
+  return Number(m[3]) <= 10 ? base : advMonthNext(base);
+}
+function advMonthApproved(staffId, monthStr){
+  return (typeof staffPayrollRecords !== 'undefined' ? staffPayrollRecords : []).some(r => r.staffId === staffId && String(r.month) === String(monthStr) && r.status === 'Approved');
+}
 function advRecoveredIn(advId, staffId, beforeMonth){
   // Only Approved months count. beforeMonth = exclusive upper bound; omit for "all months".
   let n = 0;
@@ -170,9 +181,14 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
       <div class="adv-form">
         <label>Staff member</label><select id="advStaff" ${a ? 'disabled' : ''} onchange="advPreview()"><option value="">Select staff</option>${staffOpts}</select>
         <label>Advance amount (₹)</label><input type="number" id="advAmt" min="1" step="1" value="${a ? a.amount : ''}" ${lockedAmt ? 'disabled' : ''} oninput="advPreview()">
-        <label>Date given</label><input type="date" id="advDate" value="${a ? esc(a.date) : today()}" ${a ? 'disabled' : ''}>
+        <label>Date given</label><input type="date" id="advDate" value="${a ? esc(a.date) : today()}" ${a ? 'disabled' : ''} onchange="advWhenChange()">
         <label>Reason (optional)</label><input type="text" id="advReason" value="${a ? esc(a.reason || '') : ''}" placeholder="e.g. medical, festival, rent">
         <label>Paid by</label><select id="advMode" ${a ? 'disabled' : ''}>${['Cash', 'Bank transfer', 'UPI'].map(m => `<option ${a && a.mode === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+        <label>Recovery option</label><select id="advWhen" onchange="advWhenChange()">
+          <option value="next">Instalments from next month's salary</option>
+          <option value="same_all">Whole amount from the same month's salary</option>
+          <option value="same_inst">Start from the same month's salary, then instalments</option>
+        </select>
         <label>Recover over how many months?</label><select id="advMonths" onchange="advPreview()">${[1,2,3,4,5,6,8,10,12].map(n => `<option value="${n}" ${a && a.instalment > 0 && Math.round(a.amount / a.instalment) === n ? 'selected' : (!a && n === 3 ? 'selected' : '')}>${n} month${n > 1 ? 's' : ''}</option>`).join('')}</select>
         <label>Start recovering from</label><select id="advStart" onchange="advPreview()">${monthOptions(startDef)}</select>
         <div class="adv-prev" id="advPrev"></div>
@@ -180,6 +196,18 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
         <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="advCloseForm()">Cancel</button><button type="button" class="btn btn-primary" onclick="advSave()">${a ? 'Save plan' : 'Give advance'}</button></div>
       </div>`;
     ov.classList.add('open'); advPreview();
+  };
+  window.advWhenChange = function(){
+    const w = $('advWhen') && $('advWhen').value; const d = $('advDate') && $('advDate').value;
+    const same = advPayMonthOf(d); const mo = $('advMonths'); const stt = $('advStart');
+    if(!w || !mo || !stt) return;
+    if(w === 'same_all'){ mo.value = '1'; mo.disabled = true; }
+    else mo.disabled = false;
+    if(w !== 'next' && same){
+      if(![...stt.options].some(o => o.value === same)){ const o = document.createElement('option'); o.value = same; o.textContent = monthLabel(same); stt.insertBefore(o, stt.firstChild); }
+      stt.value = same;
+    }else if(w === 'next' && same){ stt.value = advMonthNext(same); }
+    advPreview();
   };
   window.advCloseForm = function(){ const ov = $('advOverlay'); if(ov) ov.classList.remove('open'); };
   window.advPreview = function(){
@@ -197,6 +225,7 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
       const other = advActiveList(st).filter(x => !(editing && x.id === editing.advId)).reduce((s, x) => s + advOutstanding(x, st.id), 0);
       if(other > 0) extra += `<div class="adv-warn">This staff member already owes ${money(other)} from an earlier advance; both are recovered together.</div>`;
     }
+    if(st && !editing && advMonthApproved(st.id, start)) extra += `<div class="adv-warn" style="color:var(--magenta);">${monthLabel(start)} payroll for ${esc(st.firstName)} is already APPROVED, so nothing can be taken from it. Re-open that payroll first, or choose a later month.</div>`;
     p.innerHTML = `<b>${money(inst)}</b> a month from <b>${monthLabel(start)}</b>${n > 1 ? `, finishing about <b>${monthLabel(last)}</b>` : ''}.` + extra;
   };
   window.advSave = async function(){
@@ -213,6 +242,7 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
     if(!st){ err.textContent = 'Choose the staff member.'; return; }
     if(!(amt > 0)){ err.textContent = 'Enter the advance amount.'; return; }
     if(!$('advDate').value){ err.textContent = 'Choose the date given.'; return; }
+    if(advMonthApproved(st.id, start)){ err.textContent = monthLabel(start) + ' payroll for this staff member is already approved, so the advance cannot be recovered from it. Re-open that payroll first, or start from a later month.'; return; }
     const sal = Number(st.salary) || 0;
     if(sal && amt > sal && !await showConfirmDialog(`This advance (${money(amt)}) is more than ${esc(st.firstName)}'s monthly salary (${money(sal)}). Give it anyway?`)) return;
     const adv = {
