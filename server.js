@@ -7503,11 +7503,24 @@ async function driverBoard(ctx, nowMs) {
   const students = ids.length ? (await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE deleted_at IS NULL`).filter(r => ids.includes(String(r.id))).map(r => ({ id: r.id, name: [r.first_name, r.last_name].filter(Boolean).join(' '), className: r.class_name, section: r.section })) : [];
   return { trips, riders, runs, items: tripRules.driverTripsToday(ctx.staff, trips, riders, ctx.routes, runs, students, ctx.allStaff, nowMs) };
 }
+// The cards on the driver home beside the trips: their bus and their own punches today. Read-only and only about this driver.
+async function driverExtras(ctx, nowMs, items) {
+  const myRoutes = tripRules.driverRoutesFor(ctx.staff, ctx.routes, ctx.allStaff);
+  const bus = myRoutes.map(r => ({ name: r.name || '', busNumber: r.busNumber || '', seats: r.capacity || null, stops: (r.stops || []).length,
+    trips: items.filter(i => i.routeName === (r.name || '')).length, riders: items.filter(i => i.routeName === (r.name || '')).reduce((n, i) => Math.max(n, i.riders), 0) }));
+  let punches = [];
+  try {
+    const date = tripRules.runDateIST(nowMs), from = new Date(date + 'T00:00:00+05:30'), to = new Date(from.getTime() + 24 * 3600e3);
+    punches = (await sql`SELECT punched_at FROM biometric_punches WHERE staff_id = ${ctx.staff.id} AND punched_at >= ${from} AND punched_at < ${to} ORDER BY punched_at ASC`).map(r => new Date(r.punched_at).toISOString());
+  } catch (e) { punches = []; }
+  const done = items.filter(i => i.run && i.run.status === 'Completed').length, running = items.filter(i => i.run && i.run.status === 'Running').length;
+  return { bus, punches, summary: { trips: items.length, done, running, students: items.reduce((n, i) => n + i.riders, 0) } };
+}
 app.get('/api/my-driver-trips', async (req, res) => {
   try {
     const ctx = await driverContext(req); if (ctx.error) return res.status(ctx.status).json({ error: ctx.error });
     const now = Date.now(), b = await driverBoard(ctx, now);
-    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(now), now: new Date(now).toISOString(), trips: b.items });
+    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(now), now: new Date(now).toISOString(), trips: b.items, ...(await driverExtras(ctx, now, b.items)) });
   } catch (err) { console.error('my-driver-trips error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.post('/api/my-driver-trips/:tripId/:action', async (req, res) => {
@@ -7527,7 +7540,7 @@ app.post('/api/my-driver-trips/:tripId/:action', async (req, res) => {
     }));
     if (result.error) return res.status(result.status || 400).json({ error: result.error });
     const b = await driverBoard(ctx, result.now);
-    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(result.now), now: new Date(result.now).toISOString(), trips: b.items });
+    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(result.now), now: new Date(result.now).toISOString(), trips: b.items, ...(await driverExtras(ctx, result.now, b.items)) });
   } catch (err) { console.error('driver run error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.get('/api/my-copies', async (req, res) => {

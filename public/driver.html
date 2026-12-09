@@ -30,6 +30,13 @@ summary{cursor:pointer;font-weight:600}
 .kids{margin:4px 0 0 0;padding-left:18px;font-size:.92rem}
 .empty,.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
 .err{color:var(--stop);font-weight:600;margin:8px 0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.4rem}.kpi span{font-size:.75rem;color:var(--soft)}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card a.go{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
 </style>
 </head>
 <body>
@@ -49,8 +56,12 @@ summary{cursor:pointer;font-weight:600}
   function render(d){
     document.getElementById('who').textContent = d.driver ? 'Hello, ' + d.driver : 'My bus trips';
     document.getElementById('when').textContent = 'Today, ' + d.date;
-    if(!d.trips.length){ out.innerHTML = '<div class="empty">No trips are set up for your bus yet. Please tell the school office.</div>'; return; }
-    out.innerHTML = d.trips.map(function(t){
+    var sm = d.summary || {}, head = '<div class="sum"><div class="kpi"><b>' + (sm.trips || 0) + '</b><span>Trips today</span></div><div class="kpi"><b>' + (sm.done || 0) + '</b><span>Finished</span></div><div class="kpi"><b>' + (sm.students || 0) + '</b><span>Students</span></div></div>';
+    var busCards = (d.bus || []).map(function(b){ return '<div class="card"><div class="kv"><span>Bus</span><b>' + esc(b.busNumber || b.name) + '</b></div><div class="kv"><span>Route</span><b>' + esc(b.name) + '</b></div><div class="kv"><span>Seats</span><b>' + (b.seats ? esc(b.seats) : 'Not set') + '</b></div><div class="kv"><span>Stops</span><b>' + b.stops + '</b></div><div class="kv"><span>Trips set up</span><b>' + b.trips + '</b></div></div>'; }).join('');
+    var pn = d.punches || [], attCard = '<div class="card">' + (pn.length ? '<div class="kv"><span>First punch</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>Last punch</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') + '<div class="kv"><span>Punches today</span><b>' + pn.length + '</b></div>' : '<div class="sub">No fingerprint punch recorded yet today.</div>') + '</div>';
+    var tail = '<h2>My bus</h2>' + busCards + '<h2>My attendance today</h2>' + attCard + '<h2>School notices and messages</h2><div class="card"><div class="sub">Read notices and messages from the school office.</div><a class="go" href="/#office">Open notices</a></div>';
+    if(!d.trips.length){ out.innerHTML = head + '<div class="empty">No trips are set up for your bus yet. Please tell the school office.</div>' + tail; return; }
+    out.innerHTML = head + '<h2>Today\'s trips</h2>' + d.trips.map(function(t){
       var st = t.state || {}, btn = '';
       if(t.canStart) btn = '<button class="big start" data-a="start" data-t="' + esc(t.tripId) + '">Start trip</button>';
       else if(t.canFinish) btn = '<button class="big finish" data-a="finish" data-t="' + esc(t.tripId) + '">Finish trip</button>';
@@ -64,7 +75,7 @@ summary{cursor:pointer;font-weight:600}
         (t.run && t.run.startedAt ? '<div class="sub" style="margin-top:6px">Started at ' + hm(t.run.startedAt) + '</div>' : '') +
         btn + (t.note && !t.run ? '<div class="note">' + esc(t.note) + '</div>' : '') +
         '<details><summary>Stops and students</summary>' + stops + '</details></section>';
-    }).join('');
+    }).join('') + tail;
   }
   async function call(url, opt){
     showErr('');
