@@ -364,8 +364,9 @@
   function studentsOnRoute(routeId){
     return students.filter(s => isActive(s) && s.needsTransport==='Yes' && s.transportRouteId===routeId);
   }
-  let trEditName = '', trEditBusNumber = '', trEditDriverName = '', trEditDriverPhone = '', trEditCapacity = '';
-  function openRouteEditor(id){
+  let trEditName = '', trEditBusNumber = '', trEditDriverName = '', trEditDriverPhone = '', trEditCapacity = '', trEditDriverStaffId = '', trDriverStaff = [];
+  async function openRouteEditor(id){
+    try{ trDriverStaff = (await storageGet(STAFF_KEY, []) || []).filter(x => x && /driver/i.test(String(x.designation||'')) && (typeof staffIsActive !== 'function' || staffIsActive(x))).map(x => ({ id:x.id, name:(x.name || [x.firstName, x.lastName].filter(Boolean).join(' ') || x.id) })); }catch(e){ trDriverStaff = []; }
     window.scrollTo({top:0,left:0,behavior:'instant'});
     editingRouteId = id || '';
     const r = id ? transportRoutes.find(x => x.id === id) : null;
@@ -375,6 +376,7 @@
     trEditDriverName = r ? (r.driverName||'') : '';
     trEditDriverPhone = r ? (r.driverPhone||'') : '';
     trEditCapacity = r ? (r.capacity||'') : '';
+    trEditDriverStaffId = r ? (r.driverStaffId||'') : '';
     trRouteView = 'edit';
     renderTransportBody();
   }
@@ -391,6 +393,7 @@
       trEditDriverName = document.getElementById('trDriverName').value;
       trEditDriverPhone = document.getElementById('trDriverPhone').value;
       const capEl = document.getElementById('trCapacity'); if(capEl) trEditCapacity = capEl.value;
+      const dsEl = document.getElementById('trDriverStaff'); if(dsEl) trEditDriverStaffId = dsEl.value;
     }
     const names = document.querySelectorAll('.tr-stop-name');
     if(names.length !== trEditStops.length) return;
@@ -421,7 +424,8 @@
     if(capRaw !== '' && (!Number.isInteger(capacity) || capacity < 1 || capacity > 200)){ showToast('Seats on the bus must be a whole number from 1 to 200.'); return; }
     const usedStops = (typeof trvStopsInUse === 'function') ? trvStopsInUse(editingRouteId, trEditStops) : '';
     if(usedStops){ showToast(usedStops); return; }
-    const data = { name, busNumber, driverName, driverPhone, capacity, stops: trEditStops };
+    const driverStaffId = (document.getElementById('trDriverStaff') || {}).value || '';
+    const data = { name, busNumber, driverName, driverPhone, capacity, driverStaffId, stops: trEditStops };
     if(editingRouteId){
       const idx = transportRoutes.findIndex(x => x.id === editingRouteId);
       transportRoutes[idx] = { ...transportRoutes[idx], ...data };

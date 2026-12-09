@@ -7480,6 +7480,56 @@ app.get('/api/my-bus', async (req, res) => {
     return res.status(200).json({ enabled: true, items });
   } catch (err) { console.error('my-bus error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
+// ---------- Driver app: a driver sees and runs only the trips of their own bus ----------
+let driverRunQueue = Promise.resolve();   // one change at a time, so two drivers pressing Start together never overwrite each other
+async function driverContext(req) {
+  if (!req.authUser) return { status: 401, error: 'Please sign in.' };
+  if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) return { status: 403, error: 'You do not have permission to access this.' };
+  const staff = await getMyStaffFull(req.authUser.id);
+  if (!staff) return { status: 403, error: 'Your login is not linked to a staff profile yet.' };
+  const fullName = (r) => [r.first_name, r.last_name].filter(Boolean).join(' ').trim();
+  const allStaff = (await sql`SELECT id, first_name, last_name FROM staff`).map(r => ({ id: r.id, name: fullName(r) }));
+  const routes = await readKvAny('transport-routes', []);
+  const me = { id: staff.id, name: fullName(staff) };
+  const mine = tripRules.driverRoutesFor(me, routes, allStaff);
+  if (!mine.length) return { status: 403, error: 'No bus is assigned to you yet.' };
+  return { staff: me, allStaff, routes };
+}
+async function driverBoard(ctx, nowMs) {
+  const [trips, riders, runs] = await Promise.all(['transport-trips', 'transport-trip-riders', 'transport-runs'].map(k => readKvAny(k, [])));
+  const myRoutes = tripRules.driverRoutesFor(ctx.staff, ctx.routes, ctx.allStaff).map(r => r.id);
+  const tripIds = new Set(trips.filter(t => myRoutes.includes(t.routeId)).map(t => t.id));
+  const ids = [...new Set(riders.filter(r => tripIds.has(r.tripId)).map(r => String(r.studentId)))];
+  const students = ids.length ? (await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE deleted_at IS NULL`).filter(r => ids.includes(String(r.id))).map(r => ({ id: r.id, name: [r.first_name, r.last_name].filter(Boolean).join(' '), className: r.class_name, section: r.section })) : [];
+  return { trips, riders, runs, items: tripRules.driverTripsToday(ctx.staff, trips, riders, ctx.routes, runs, students, ctx.allStaff, nowMs) };
+}
+app.get('/api/my-driver-trips', async (req, res) => {
+  try {
+    const ctx = await driverContext(req); if (ctx.error) return res.status(ctx.status).json({ error: ctx.error });
+    const now = Date.now(), b = await driverBoard(ctx, now);
+    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(now), now: new Date(now).toISOString(), trips: b.items });
+  } catch (err) { console.error('my-driver-trips error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/my-driver-trips/:tripId/:action', async (req, res) => {
+  try {
+    const ctx = await driverContext(req); if (ctx.error) return res.status(ctx.status).json({ error: ctx.error });
+    const action = req.params.action, tripId = String(req.params.tripId || '');
+    if (!['start', 'finish'].includes(action)) return res.status(400).json({ error: 'Unknown action.' });
+    const result = await (driverRunQueue = driverRunQueue.catch(() => {}).then(async () => {
+      const now = Date.now();
+      const [trips, runs] = await Promise.all(['transport-trips', 'transport-runs'].map(k => readKvAny(k, [])));
+      const myRoutes = tripRules.driverRoutesFor(ctx.staff, ctx.routes, ctx.allStaff).map(r => r.id);
+      const allowed = trips.filter(t => myRoutes.includes(t.routeId)).map(t => t.id);
+      const change = tripRules.driverRunChange(action, tripId, ctx.staff, trips, runs, now, allowed);
+      if (change.error) return change;
+      await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('transport-runs', ${JSON.stringify(change.next)}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+      return { ok: true, now };
+    }));
+    if (result.error) return res.status(result.status || 400).json({ error: result.error });
+    const b = await driverBoard(ctx, result.now);
+    return res.status(200).json({ driver: ctx.staff.name, date: tripRules.runDateIST(result.now), now: new Date(result.now).toISOString(), trips: b.items });
+  } catch (err) { console.error('driver run error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 app.get('/api/my-copies', async (req, res) => {
   try {
     if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });

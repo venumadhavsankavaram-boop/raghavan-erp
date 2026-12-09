@@ -290,6 +290,68 @@ export function busItemsForStudent(studentId, trips, riders, routes, runs, nowMs
 /** The Admin's switch for showing buses and trips to parents. Off unless the Admin has turned it on. */
 export function parentsMaySeeBus(settings) { return !!(settings && settings.showToParents === true); }
 
+/** ---- Driver view: a driver sees and runs only the trips of the bus(es) assigned to them ---- */
+const nameTokens = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+/** Routes of this staff member. Uses the route's chosen driver profile; where none is chosen, a name that clearly
+ *  matches (every word of one name appears in the other) counts, but only when exactly one staff member matches. */
+export function driverRoutesFor(staff, routes, allStaff) {
+  if (!staff) return [];
+  const list = tList(routes);
+  const out = list.filter(r => r.driverStaffId && String(r.driverStaffId) === String(staff.id));
+  for (const r of list) {
+    if (r.driverStaffId || !r.driverName) continue;
+    const a = nameTokens(r.driverName); if (!a.length) continue;
+    const hits = tList(allStaff).filter(s => {
+      const b = nameTokens(s.name); if (!b.length) return false;
+      const [small, big] = a.length <= b.length ? [a, b] : [b, a];
+      return small.length >= 2 && small.every(w => big.includes(w));
+    });
+    if (hits.length === 1 && String(hits[0].id) === String(staff.id)) out.push(r);
+  }
+  return out;
+}
+/** Today's trips for a driver, in time order, with the students at each stop and what the driver may press now. */
+export function driverTripsToday(staff, trips, riders, routes, runs, students, allStaff, nowMs) {
+  const date = runDateIST(nowMs), mine = driverRoutesFor(staff, routes, allStaff);
+  const byId = new Map(tList(students).map(s => [String(s.id), s]));
+  const out = [];
+  for (const route of mine) {
+    const own = tList(trips).filter(t => t.routeId === route.id && t.active !== false).sort((a, b) => a.startTime.localeCompare(b.startTime));
+    for (const t of own) {
+      const run = tList(runs).find(u => u.tripId === t.id && u.date === date) || null;
+      const st = tripRunState(t, run, nowMs, date);
+      const stops = tList(t.stopIds).map(id => {
+        const stop = tList(route.stops).find(x => x.id === id);
+        const kids = tList(riders).filter(r => r.tripId === t.id && r.stopId === id).map(r => { const s = byId.get(String(r.studentId)) || {}; return { name: s.name || 'Student', className: [s.className, s.section].filter(Boolean).join(' ') }; });
+        return { id, name: stop ? stop.name : '', students: kids.sort((x, y) => x.name.localeCompare(y.name)) };
+      });
+      const earlierRunning = own.some(o => o.id !== t.id && o.startTime < t.startTime && tList(runs).some(u => u.tripId === o.id && u.date === date && u.status === 'Running'));
+      const anyOtherRunning = own.some(o => o.id !== t.id && tList(runs).some(u => u.tripId === o.id && u.date === date && u.status === 'Running'));
+      out.push({ tripId: t.id, name: t.name, direction: t.direction, startTime: t.startTime, routeName: route.name || '', busNumber: route.busNumber || '', state: st, run: run ? { id: run.id, status: run.status, startedAt: run.startedAt || null, endedAt: run.endedAt || null } : null,
+        riders: stops.reduce((n, s) => n + s.students.length, 0), stops,
+        canStart: !run && !anyOtherRunning, canFinish: !!run && run.status === 'Running',
+        note: !run && anyOtherRunning ? 'Finish the trip that is running first.' : earlierRunning ? 'An earlier trip of this bus is still running.' : '' });
+    }
+  }
+  return out.sort((a, b) => a.startTime.localeCompare(b.startTime));
+}
+/** The new runs list after a driver presses Start or Finish, or { error }. The usual run rules still judge it. */
+export function driverRunChange(action, tripId, staff, trips, runs, nowMs, allowedTripIds) {
+  if (!tList(allowedTripIds).includes(tripId)) return { error: 'This trip is not on your bus.', status: 403 };
+  const date = runDateIST(nowMs), iso = new Date(nowMs).toISOString(), list = tList(runs);
+  const old = list.find(r => r.tripId === tripId && r.date === date);
+  let next;
+  if (action === 'start') {
+    if (old) return { error: 'This trip already has a record today.', status: 400 };
+    next = list.concat([{ id: 'run_' + nowMs + '_' + String(tripId).slice(-4), tripId, date, status: 'Running', startedAt: iso, startedBy: staff.name, startSource: 'Driver' }]);
+  } else if (action === 'finish') {
+    if (!old || old.status !== 'Running') return { error: 'This trip is not running.', status: 400 };
+    next = list.map(r => r.id === old.id ? { ...r, status: 'Completed', endedAt: iso, endedBy: staff.name } : r);
+  } else return { error: 'Unknown action.', status: 400 };
+  const refused = checkRunsWrite('Driver', list, next, trips, nowMs);
+  return refused ? { error: refused.error, status: refused.status } : { next };
+}
+
 export function checkRoutesWrite(role, prev, next, trips) {
   const e = checkRoutesData(next, trips);
   return e ? bad(e) : null;

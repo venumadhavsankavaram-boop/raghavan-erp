@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { load, test, done } from './helpers.mjs';
-import { checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, busItemsForStudent, parentsMaySeeBus, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
+import { driverRoutesFor, driverTripsToday, driverRunChange, checkTripsWrite, checkRidersWrite, checkRoutesWrite, checkRunsWrite, checkRunsData, busItemsForStudent, parentsMaySeeBus, tripRunState, tripPlannedMs, runDateIST } from '../transport-trip-rules.js';
 
 const routes = [{ id: 'r1', name: 'Route 1', capacity: 3, stops: [{ id: 's1', name: 'Market' }, { id: 's2', name: 'Temple' }, { id: 's3', name: 'Park' }] }, { id: 'r2', name: 'Route 2', stops: [{ id: 'x1', name: 'Fort' }] }];
 const trip = (o = {}) => ({ id: 't1', routeId: 'r1', name: 'Morning Trip 1', direction: 'Pickup', startTime: '07:00', durationMin: 60, stopIds: ['s1', 's2'], active: true, ...o });
@@ -205,4 +205,46 @@ test('Today, Trips, Riders and Checks screens draw from sample data', () => {
   T.setTrip('t1'); h = T.riders(); assert.match(h, /On this trip, in stop order/); assert.match(h, /Ravi/); // Ravi still to add
   h = T.checks(); assert.match(h, /Students with no Pickup trip|Trips with no riders|Buses/);
 });
+console.log('Driver app');
+{
+  const dStaff = { id: 'sf1', name: 'HARISH KUMAR MUNGANIPALLE' }, other = { id: 'sf2', name: 'RAVI TEJA' };
+  const allStaff = [dStaff, other, { id: 'sf3', name: 'HARISH KUMAR REDDY' }];
+  const dRoutes = [{ id: 'r1', name: 'Route 1', capacity: 5, driverStaffId: 'sf1', stops: [{ id: 's1', name: 'Market' }, { id: 's2', name: 'Temple' }] },
+                   { id: 'r2', name: 'Route 2', driverName: 'M HARISH KUMAR', stops: [{ id: 'q1', name: 'Gate' }] },
+                   { id: 'r3', name: 'Route 3', driverName: 'RAVI TEJA', stops: [{ id: 'z1', name: 'Bridge' }] }];
+  const dTrips = [{ id: 'ta', routeId: 'r1', name: 'Morning', direction: 'Pickup', startTime: '07:00', durationMin: 60, stopIds: ['s1', 's2'], active: true },
+                  { id: 'tb', routeId: 'r1', name: 'Evening', direction: 'Drop', startTime: '16:00', durationMin: 60, stopIds: ['s2', 's1'], active: true },
+                  { id: 'tz', routeId: 'r3', name: 'Other bus', direction: 'Pickup', startTime: '07:00', durationMin: 60, stopIds: ['z1'], active: true }];
+  const dRiders = [{ id: 'x1', studentId: 'k1', tripId: 'ta', stopId: 's1' }, { id: 'x2', studentId: 'k2', tripId: 'ta', stopId: 's2' }];
+  const kids = [{ id: 'k1', name: 'Asha', className: '5', section: 'A' }, { id: 'k2', name: 'Ravi', className: '6', section: 'B' }];
+  const noon = new Date(runDateIST(Date.now()) + 'T01:30:00Z').getTime(); // 07:00 IST today
+  test('a driver gets the buses chosen for them, and a clear name match only when it is unique', () => {
+    assert.deepEqual(driverRoutesFor(dStaff, dRoutes, allStaff).map(r => r.id), ['r1']);   // "M HARISH KUMAR" matches two people, so it is not guessed
+    assert.deepEqual(driverRoutesFor(other, dRoutes, allStaff).map(r => r.id), ['r3']);
+    assert.deepEqual(driverRoutesFor(null, dRoutes, allStaff), []);
+  });
+  test('a driver sees only their own trips, with students at each stop', () => {
+    const items = driverTripsToday(dStaff, dTrips, dRiders, dRoutes, [], kids, allStaff, noon);
+    assert.deepEqual(items.map(i => i.tripId), ['ta', 'tb']);
+    assert.equal(items[0].riders, 2); assert.equal(items[0].stops[0].students[0].name, 'Asha');
+    assert.equal(items[0].canStart, true);
+  });
+  test('start, then finish, are recorded under the driver and pass the normal run rules', () => {
+    const a = driverRunChange('start', 'ta', dStaff, dTrips, [], noon, ['ta', 'tb']);
+    assert.ok(a.next && a.next[0].status === 'Running' && a.next[0].startedBy === dStaff.name && a.next[0].startSource === 'Driver');
+    const b = driverRunChange('finish', 'ta', dStaff, dTrips, a.next, noon + 3600e3, ['ta', 'tb']);
+    assert.ok(b.next && b.next[0].status === 'Completed' && b.next[0].endedBy === dStaff.name);
+  });
+  test('a driver cannot start another bus\'s trip, start twice, or run two trips at once', () => {
+    assert.equal(driverRunChange('start', 'tz', dStaff, dTrips, [], noon, ['ta', 'tb']).status, 403);
+    const a = driverRunChange('start', 'ta', dStaff, dTrips, [], noon, ['ta', 'tb']);
+    assert.ok(driverRunChange('start', 'ta', dStaff, dTrips, a.next, noon, ['ta', 'tb']).error);
+    assert.ok(driverRunChange('start', 'tb', dStaff, dTrips, a.next, noon, ['ta', 'tb']).error);
+    assert.ok(driverRunChange('finish', 'tb', dStaff, dTrips, a.next, noon, ['ta', 'tb']).error);
+    const running = driverTripsToday(dStaff, dTrips, dRiders, dRoutes, a.next, kids, allStaff, noon);
+    assert.equal(running[0].canFinish, true); assert.equal(running[1].canStart, false);
+  });
+  test('a route may carry the driver login', () => assert.equal(checkRoutesWrite('Admin', [], [{ ...dRoutes[0] }], []), null));
+}
+
 done();

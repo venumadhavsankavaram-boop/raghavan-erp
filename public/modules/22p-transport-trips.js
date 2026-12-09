@@ -664,3 +664,18 @@ function trvPrintManifest(tripId){
   w.document.close();
   setTimeout(() => { try{ w.print(); }catch(e){} }, 300);
 }
+
+/* ---------- Drivers go straight to their phone page after sign-in ---------- */
+(function trvDriverRedirect(){
+  if(typeof location === 'undefined' || typeof fetch === 'undefined') return;
+  if(location.hash === '#office' || /driver\.html$/.test(location.pathname)) return;
+  let tries = 0;
+  const timer = setInterval(async () => {
+    if(++tries > 40){ clearInterval(timer); return; }
+    let u = null; try{ u = (typeof currentUser !== 'undefined') ? currentUser : null; }catch(e){}
+    if(!u || !u.role) return;
+    clearInterval(timer);
+    if(['Admin','Principal','Accountant','Teacher','Parent','Student'].includes(u.role)) return;
+    try{ const r = await fetch('/api/my-driver-trips', { credentials:'same-origin' }); if(r.ok) location.replace('/driver.html'); }catch(e){}
+  }, 1500);
+})();
