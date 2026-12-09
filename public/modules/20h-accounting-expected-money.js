@@ -36,6 +36,7 @@
   function canSeeAdvances(){
     try{ return !!currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Principal' || canSub('staff_payroll', 'staff', 'view')); }catch(e){ return false; }
   }
+  const m = n => fmtMoney(n);
   const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s == null ? '' : s));
   const nameOf = s => s ? ((s.firstName || '') + ' ' + (s.lastName || '')).trim() : 'Student';
 
@@ -145,10 +146,35 @@
     for(let i = rows.length - 1; i >= 0; i--){ if(rows[i].key !== 'fee' && !(rows[i].total > 0.004)) rows.splice(i, 1); }   // hide heads with nothing due
     const fees = rows.reduce((a, h) => ({ overdue: r2(a.overdue + h.overdue), due: r2(a.due + h.due), later: r2(a.later + h.later), total: r2(a.total + h.total) }), { overdue: 0, due: 0, later: 0, total: 0 });
 
+    // Why the Dashboard Grand Total can differ. It adds up the whole school's payments against the whole school's fees, so
+    //  (a) payments of students who are no longer Active still reduce what active students owe, and
+    //  (b) one student's overpayment cancels another student's due.
+    // The student-wise figure here does not do either, so it is the one to chase.
+    const headKeys = Object.keys(CATS);
+    const leftPaid = {}, over = [];
+    payments.forEach(p => {
+      if(p.voided || actIds.has(p.studentId) || headKeys.indexOf(p.category) < 0) return;
+      const v = payNet(p) + (p.category === 'stock' ? 0 : (Number(p.discount) || 0)); if(v <= 0) return;
+      const s = stuById[p.studentId]; const k = s ? nameOf(s) + ' (' + (s.status || 'left') + ')' : 'Unknown student';
+      leftPaid[k] = r2((leftPaid[k] || 0) + v);
+    });
+    act.forEach(s => {
+      let f; try{ f = computeStudentFinance(s); }catch(e){ return; }
+      headKeys.forEach(c => {
+        const pc = f.perCat[c]; const ov = r2(pc.collected + pc.discount - pc.expected);
+        if(ov > 0.5) over.push({ studentId: s.id, who: nameOf(s), cls: s.className || '', head: CATS[c], total: ov, note: 'Paid ' + m(pc.collected) + ' against ' + m(pc.expected) + ' fee' });
+      });
+    });
+    const leftPaidList = Object.keys(leftPaid).map(k => ({ who: k, total: leftPaid[k] })).sort((a, b) => b.total - a.total);
+    const leftPaidTotal = r2(leftPaidList.reduce((t, x) => t + x.total, 0));
+    const overTotal = r2(over.reduce((t, x) => t + x.total, 0));
+    over.sort((a, b) => b.total - a.total);
+
     // Reconciliation against the Dashboard Grand Total (same money, calculated independently)
     let dash = null, diff = 0;
     try{ dash = r2(grandTotals().pending); diff = r2(fees.total - dash); }catch(e){}
-    return { rows, fees, adv, chq, left, late: { amount: r2(lateCouldRaise), count: lateCount }, grand: r2(fees.total + adv.total), collectNow: r2(fees.overdue + fees.due), dash, diff, at: new Date() };
+    const residual = r2(diff - leftPaidTotal - overTotal);
+    return { rows, fees, adv, chq, left, over, overTotal, leftPaidList, leftPaidTotal, residual,  late: { amount: r2(lateCouldRaise), count: lateCount }, grand: r2(fees.total + adv.total), collectNow: r2(fees.overdue + fees.due), dash, diff, at: new Date() };
   }
 
   /* ---------- drawing ---------- */
@@ -182,7 +208,6 @@
       @media (max-width:700px){.acx-em-big{font-size:1.6rem}.acx-em .table-wrap{overflow-x:auto}}`;
     document.head.appendChild(st);
   }
-  const m = n => fmtMoney(n);
 
   function listHtml(key){
     if(!emData) return '';
@@ -197,6 +222,14 @@
       title = 'Cheques not yet cleared'; n = emData.chq.list.length;
       head = '<tr><th>Student</th><th>Cheque</th><th>Receipt</th><th>Amount</th></tr>';
       body = emData.chq.list.slice(0, cap).map(c => `<tr><td>${stuLink(c.studentId, c.who)}</td><td class="acx-em-note">${esc(c.note)}</td><td>${esc(c.receipt)}</td><td><b>${m(c.total)}</b></td></tr>`).join('');
+    }else if(key === 'over'){
+      title = 'Students who paid more than their fee'; n = emData.over.length;
+      head = '<tr><th>Student</th><th>Class</th><th>Fee head</th><th>Paid</th><th>Extra paid</th></tr>';
+      body = emData.over.slice(0, cap).map(c => `<tr><td>${stuLink(c.studentId, c.who)}</td><td>${esc(c.cls)}</td><td>${esc(c.head)}</td><td class="acx-em-note">${esc(c.note)}</td><td><b>${m(c.total)}</b></td></tr>`).join('');
+    }else if(key === 'leftpaid'){
+      title = 'Payments by students who are no longer Active'; n = emData.leftPaidList.length;
+      head = '<tr><th>Student</th><th>Paid (fee heads)</th></tr>';
+      body = emData.leftPaidList.slice(0, cap).map(c => `<tr><td>${esc(c.who)}</td><td><b>${m(c.total)}</b></td></tr>`).join('');
     }else if(key === 'left'){
       title = 'Dues of students who have left'; n = emData.left.list.length;
       head = '<tr><th>Student</th><th>Class</th><th>Status</th><th>Due</th></tr>';
@@ -216,7 +249,13 @@
     const showAdv = canSeeAdvances();
     const recon = d.dash == null ? '' : (Math.abs(d.diff) <= 1
       ? `<div class="acx-em-okline">✓ Student dues match the Dashboard Grand Total (${m(d.dash)}).</div>`
-      : `<div class="acx-em-warn"><b>Check needed:</b> student-wise dues add up to ${m(d.fees.total)}, but the Dashboard Grand Total shows ${m(d.dash)} - a difference of <b>${m(Math.abs(d.diff))}</b> (${d.diff > 0 ? 'student-wise is higher' : 'Dashboard is higher'}). This usually means payments recorded against a student who is no longer in the same class or has left, or a fee marked paid without an amount. Open the lists below and compare with the student's fee ledger.</div>`);
+      : `<div class="acx-em-warn"><b>Check needed:</b> student-wise dues are ${m(d.fees.total)}; the Dashboard Grand Total shows ${m(d.dash)}. The ${m(Math.abs(d.diff))} difference ${Math.abs(d.residual) <= 1 ? 'is fully explained' : 'is partly explained'}:
+          <ul style="margin:6px 0 0 18px;padding:0;">
+            ${d.leftPaidTotal > 0 ? `<li><b>${m(d.leftPaidTotal)}</b> was paid by students who are no longer Active. The Dashboard subtracts it from active students' dues. ${lnk('leftpaid', 'See who')}</li>` : ''}
+            ${d.overTotal > 0 ? `<li><b>${m(d.overTotal)}</b> was paid above the fee by active students. The Dashboard lets it cancel other students' dues. ${lnk('over', 'See who')}</li>` : ''}
+            ${Math.abs(d.residual) > 1 ? `<li><b>${m(Math.abs(d.residual))}</b> is not explained yet - compare with the student ledgers.</li>` : ''}
+          </ul>
+          <div style="margin-top:6px;">The student-wise figure is the one to collect against. Settle the above (refund, move the payment, or fix the fee) and the two will agree.</div></div>`);
     const rowsHtml = d.rows.map(h => `<tr><td>${lnk(h.key, esc(h.label))}</td><td>${h.overdue ? `<span class="acx-out">${m(h.overdue)}</span>` : '—'}</td><td>${h.due ? m(h.due) : '—'}</td><td>${h.later ? m(h.later) : '—'}</td><td><b>${m(h.total)}</b></td></tr>`).join('');
     return `<section class="sf-card acx-em" id="acxExpectedCard">
       <div class="acx-em-head">
@@ -241,6 +280,7 @@
       <div id="acxEmList">${emOpen ? listHtml(emOpen) : ''}</div>
       <div class="acx-em-side">
         <div><span>Cheques not yet cleared</span><b>${m(d.chq.total)}</b>Already counted as income, but not in the bank yet${d.chq.later ? ' (' + m(d.chq.later) + ' post-dated)' : ''}. A bounce reverses it. ${d.chq.list.length ? lnk('chq', 'View cheques') : ''}</div>
+        ${d.overTotal > 0 ? `<div><span>Paid above the fee</span><b>${m(d.overTotal)}</b>Credit or refund to settle with ${d.over.length} student${d.over.length === 1 ? '' : 's'}. ${lnk('over', 'View list')}</div>` : ''}
         <div><span>Dues of students who have left</span><b>${m(d.left.total)}</b>Not included above - review and collect or write off. ${d.left.list.length ? lnk('left', 'View list') : ''}</div>
         <div><span>Late fees not yet raised</span><b>${m(d.late.amount)}</b>${d.late.count} fee head${d.late.count === 1 ? '' : 's'} past the grace period. Raise them in Manage Fee → Late fees.</div>
       </div>
