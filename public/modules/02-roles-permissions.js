@@ -93,6 +93,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'managefee_kpi_overdue', label:'Fee totals: Students overdue', icon:'🙈', category:'Finance', parent:'managefee', isNew:true, viewOnly:true },
     { key:'accounting',  label:'Accounting',         icon:'💼', category:'Finance' },
     { key:'accounting_overview', label:'Overview',   icon:'📊', category:'Finance', parent:'accounting' },
+    { key:'accounting_expected', label:'Expected money card (fees and advances still to come in)', icon:'🧾', category:'Finance', parent:'accounting', isNew:true, viewOnly:true },
     { key:'accounting_income', label:'Income',       icon:'💰', category:'Finance', parent:'accounting' },
     { key:'accounting_expenses', label:'Expenses',   icon:'💸', category:'Finance', parent:'accounting' },
     { key:'accounting_segments', label:'P&L by Account', icon:'📈', category:'Finance', parent:'accounting', isNew:true },
@@ -447,7 +448,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     // exactly as before those sub-permissions existed. An admin can then
     // selectively narrow individual sub-pages down afterward.
     const SUBMODULE_GROUPS_BY_PARENT = {
-      accounting: ['accounting_overview','accounting_income','accounting_expenses','accounting_segments','accounting_categories','accounting_chartofaccounts','accounting_journal','accounting_bank','accounting_assets','accounting_budget'],
+      accounting: ['accounting_overview','accounting_expected','accounting_income','accounting_expenses','accounting_segments','accounting_categories','accounting_chartofaccounts','accounting_journal','accounting_bank','accounting_assets','accounting_budget'],
       result: RESULT_SUBMODULE_KEYS,
       setup: SETUP_SUBMODULE_KEYS,
       staff: STAFF_SUBPAGE_KEYS,
