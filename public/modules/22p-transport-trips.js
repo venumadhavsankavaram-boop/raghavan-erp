@@ -4,11 +4,12 @@
    its stops IN VISITING ORDER, and its riders (students). The fee side (route + stop + fare) is untouched.
    Writes only to "transport-trips" and "transport-trip-riders". The server repeats every rule in transport-trip-rules.js.
    ============================================================================================ */
-const TRANSPORT_TRIPS_KEY = 'transport-trips', TRANSPORT_TRIP_RIDERS_KEY = 'transport-trip-riders';
+const TRANSPORT_TRIPS_KEY = 'transport-trips', TRANSPORT_TRIP_RIDERS_KEY = 'transport-trip-riders', TRANSPORT_RUNS_KEY = 'transport-runs';
+OBJECT_BACKED_KEYS[TRANSPORT_RUNS_KEY] = '/api/kv/' + TRANSPORT_RUNS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIPS_KEY] = '/api/kv/' + TRANSPORT_TRIPS_KEY;
 OBJECT_BACKED_KEYS[TRANSPORT_TRIP_RIDERS_KEY] = '/api/kv/' + TRANSPORT_TRIP_RIDERS_KEY;
-let trvTrips = [], trvRiders = [];
-let trvView = 'trips', trvRiderTripId = '', trvRiderQ = '', trvDrillKind = '', trvEdit = null;
+let trvTrips = [], trvRiders = [], trvRuns = [];
+let trvView = 'today', trvBoardDate = '', trvTimer = null, trvRiderTripId = '', trvRiderQ = '', trvDrillKind = '', trvEdit = null;
 
 /* RULES-BEGIN */
 const TRIP_DIRECTIONS = ['Pickup', 'Drop'];
@@ -129,11 +130,87 @@ function checkRoutesData(routes, trips) {
   }
   return null;
 }
+
+// ---- Daily runs: what actually happened on a trip today ----
+const RUN_STATUSES = ['Running', 'Completed', 'Cancelled'];
+const IST_OFFSET_MS = 330 * 60000;
+function runDateIST(ms) { return new Date(ms + IST_OFFSET_MS).toISOString().slice(0, 10); }
+// The planned start of a trip on a date (school time, India), as a timestamp.
+function tripPlannedMs(date, startTime) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || '')), min = tripTimeToMin(startTime);
+  if (!m || min < 0) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + min * 60000 - IST_OFFSET_MS;
+}
+// Returns null when the day's runs are fine, or a short plain message.
+function checkRunsData(runs, trips) {
+  if (!Array.isArray(runs)) return 'Invalid trip run data.';
+  const tripById = new Map(tList(trips).map(t => [t.id, t]));
+  const ids = new Set(), perDay = new Set();
+  for (const r of runs) {
+    if (!r || !r.id || ids.has(r.id)) return 'Invalid trip run data.';
+    ids.add(r.id);
+    const t = tripById.get(r.tripId);
+    if (!t) return 'A run is for a trip that does not exist.';
+    if (!Number.isFinite(tripPlannedMs(r.date, t.startTime))) return 'A run needs a valid date.';
+    const key = r.tripId + '|' + r.date;
+    if (perDay.has(key)) return 'Trip "' + t.name + '" already has a run for ' + r.date + '.';
+    perDay.add(key);
+    if (!RUN_STATUSES.includes(r.status)) return 'A run has an unknown status.';
+    const started = Date.parse(r.startedAt), ended = Date.parse(r.endedAt);
+    if (r.status !== 'Cancelled' && !Number.isFinite(started)) return 'A started trip needs its start time.';
+    if (r.status === 'Completed' && !(Number.isFinite(ended) && ended >= started)) return 'A finished trip needs an end time after its start time.';
+    if (r.status === 'Running' && r.endedAt) return 'A running trip cannot have an end time.';
+    if (r.status === 'Cancelled' && !String(r.cancelReason || '').trim()) return 'A cancelled trip needs a reason.';
+  }
+  // One bus, one trip at a time, and in the planned order: an earlier trip of the bus must be over before a later one starts.
+  const dates = new Set(runs.map(r => r.date));
+  for (const d of dates) {
+    const byRoute = {};
+    tList(trips).filter(t => t.active !== false).forEach(t => { (byRoute[t.routeId] = byRoute[t.routeId] || []).push(t); });
+    for (const rid of Object.keys(byRoute)) {
+      const order = byRoute[rid].slice().sort((a, b) => tripTimeToMin(a.startTime) - tripTimeToMin(b.startTime));
+      const runOf = (t) => runs.find(r => r.tripId === t.id && r.date === d);
+      if (order.filter(t => { const r = runOf(t); return r && r.status === 'Running'; }).length > 1) return 'A bus cannot run two trips at the same time.';
+      for (let i = 0; i < order.length; i++) {
+        const r = runOf(order[i]);
+        if (!r || r.status === 'Cancelled') continue;
+        for (let j = 0; j < i; j++) {
+          const e = runOf(order[j]);
+          if (e && e.status === 'Running') return 'Trip "' + order[j].name + '" is still running. Finish it before starting "' + order[i].name + '".';
+          if (e && e.status === 'Completed' && Date.parse(e.endedAt) > Date.parse(r.startedAt)) return 'Trip "' + order[i].name + '" cannot start before "' + order[j].name + '" ended.';
+        }
+      }
+    }
+  }
+  return null;
+}
+// Late-to-start and running-long limits, in minutes.
+const RUN_LATE_MIN = 5, RUN_MISSED_MIN = 10;
+// One word for how a trip is doing right now. Used by the control board and by the server-side checks.
+function tripRunState(trip, run, nowMs, date) {
+  const planned = tripPlannedMs(date, trip.startTime), end = planned + Number(trip.durationMin) * 60000;
+  if (run && run.status === 'Cancelled') return { code: 'cancelled', label: 'Cancelled', tone: 'info' };
+  if (run && run.status === 'Completed') {
+    const late = Math.round((Date.parse(run.startedAt) - planned) / 60000);
+    return late >= RUN_LATE_MIN ? { code: 'doneLate', label: 'Done, started ' + late + ' min late', tone: 'warn' } : { code: 'done', label: 'Done on time', tone: 'good' };
+  }
+  if (run && run.status === 'Running') {
+    const late = Math.round((Date.parse(run.startedAt) - planned) / 60000);
+    if (nowMs > end + RUN_MISSED_MIN * 60000) return { code: 'long', label: 'Running long', tone: 'bad' };
+    return late >= RUN_LATE_MIN ? { code: 'runningLate', label: 'Running, started ' + late + ' min late', tone: 'warn' } : { code: 'running', label: 'Running', tone: 'good' };
+  }
+  if (nowMs < planned) return { code: 'scheduled', label: 'Scheduled', tone: 'plain' };
+  const over = Math.round((nowMs - planned) / 60000);
+  if (over >= RUN_MISSED_MIN) return { code: 'missed', label: 'Not started, ' + over + ' min late', tone: 'bad' };
+  if (over >= RUN_LATE_MIN) return { code: 'late', label: 'Not started, ' + over + ' min late', tone: 'warn' };
+  return { code: 'due', label: 'Due now', tone: 'plain' };
+}
 /* RULES-END */
 
 async function loadTransportTrips(){
   const t = await storageGet(TRANSPORT_TRIPS_KEY, []), r = await storageGet(TRANSPORT_TRIP_RIDERS_KEY, []);
-  trvTrips = Array.isArray(t) ? t : []; trvRiders = Array.isArray(r) ? r : [];
+  const u = await storageGet(TRANSPORT_RUNS_KEY, []);
+  trvTrips = Array.isArray(t) ? t : []; trvRiders = Array.isArray(r) ? r : []; trvRuns = Array.isArray(u) ? u : [];
 }
 const trvEsc = (v) => escapeHtml(String(v === undefined || v === null ? '' : v));
 const trvClock = (min) => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
@@ -144,6 +221,7 @@ function trvStopName(route, id){ const s = route && (route.stops || []).find(x =
 function trvSortedTrips(){ return trvTrips.slice().sort((a, b) => (trvRoute(a.routeId) || {name:''}).name.localeCompare((trvRoute(b.routeId) || {name:''}).name) || tripTimeToMin(a.startTime) - tripTimeToMin(b.startTime)); }
 function trvCount(tripId){ return trvRiders.filter(r => r.tripId === tripId).length; }
 function trvCanManage(a){ return canSub('transport_trips', 'transport', a || 'edit'); }
+function trvCanRun(){ return canSub('transport_runs', 'transport', 'create'); }
 function trvCanRide(){ return canSub('transport_triprider', 'transport', 'edit'); }
 
 // Save one list safely. If the server refuses (a rule), reload the latest so the screen shows what is really saved.
@@ -219,16 +297,16 @@ function renderTripsTab(body){
   const fullCount = (issues.find(i => i.code === 'full') || { items: [] }).items.length;
   const kpi = (label, val, tone, note, kind) => `<div onclick="trvDrill('${kind}')" style="cursor:pointer" title="Click to see the records">${sfKpi(label, val, tone, note)}</div>`;
   body.innerHTML = `
-    <div class="sf-kpis">
+    ${trvView === 'today' ? '' : `<div class="sf-kpis">
       ${kpi('Trips', live.length, 'plain', 'live trips', 'trips')}
       ${kpi('Riders on trips', trvRiders.length, 'plain', 'places filled', 'riders')}
       ${kpi('Problems to fix', bad, bad ? 'bad' : 'good', 'must be fixed', 'bad')}
       ${kpi('Gaps to look at', warn, warn ? 'warn' : 'good', 'students or buses', 'warn')}
       ${kpi('Trips over seats', fullCount, fullCount ? 'bad' : 'good', 'needs Admin approval', 'full')}
-    </div>
+    </div>`}
     <p class="trx-note">Every bus does several trips a day. Set up each trip with its stops in the order the bus visits them, then put each student on one Pickup trip and one Drop trip. Live tracking will use exactly this.</p>
     <div class="sf-segments" role="group" aria-label="Trips view" style="margin:10px 0;">
-      ${['trips|Trips', 'riders|Riders', 'checks|Checks (' + (bad + warn) + ')'].map(x => { const [k, l] = x.split('|'); return `<button type="button" class="${trvView === k ? 'active' : ''}" onclick="trvSetView('${k}')">${l}</button>`; }).join('')}
+      ${['today|Today', 'trips|Trips', 'riders|Riders', 'checks|Checks (' + (bad + warn) + ')'].map(x => { const [k, l] = x.split('|'); return `<button type="button" class="${trvView === k ? 'active' : ''}" onclick="trvSetView('${k}')">${l}</button>`; }).join('')}
     </div>
     <div id="trvDrillBox"></div>
     <div id="trvBody"></div>`;
@@ -238,7 +316,9 @@ function renderTripsTab(body){
 function trvSetView(v){ trvView = v; trvDrillKind = ''; renderTransportBody(); }
 function trvPaint(){
   const box = document.getElementById('trvBody'); if(!box) return;
-  if(trvView === 'trips') box.innerHTML = trvTripsHtml();
+  if(trvTimer){ clearInterval(trvTimer); trvTimer = null; }
+  if(trvView === 'today'){ box.innerHTML = trvBoardHtml(); trvTimer = setInterval(() => { if(document.getElementById('trvBoard') && !document.getElementById('ivpModal')) trvPaint(); else { clearInterval(trvTimer); trvTimer = null; } }, 60000); }
+  else if(trvView === 'trips') box.innerHTML = trvTripsHtml();
   else if(trvView === 'riders') box.innerHTML = trvRidersHtml();
   else box.innerHTML = trvChecksHtml();
 }
@@ -251,9 +331,89 @@ function trvDrill(kind, keep){
   let title = '', rows = [];
   if(kind === 'trips'){ title = 'Live trips'; rows = trvSortedTrips().filter(t => t.active !== false).map(t => `${(trvRoute(t.routeId) || {}).name}: ${t.name} (${t.direction}, ${trvTimeRange(t)}), ${trvCount(t.id)} riders`); }
   else if(kind === 'riders'){ title = 'Riders on trips'; rows = trvSortedTrips().map(t => `${t.name} (${(trvRoute(t.routeId) || {}).name}): ${trvCount(t.id)} riders`); }
+  else if(kind.startsWith('run_')){ const f = kind.slice(4), rows0 = trvBoardRows(trvBoardDate || runDateIST(Date.now())); title = {all:'Trips on this day',running:'Running now',att:'Needs attention',done:'Finished'}[f]; rows = rows0.filter(x => f === 'all' || (f === 'running' && x.st.code.startsWith('running')) || (f === 'att' && ['bad','warn'].includes(x.st.tone)) || (f === 'done' && x.st.code.startsWith('done'))).map(x => `${trvTimeRange(x.t).slice(0,5)} ${(trvRoute(x.t.routeId) || {}).name}: ${x.t.name} - ${x.st.label}`); }
   else if(kind === 'full'){ title = 'Trips over their seats'; rows = ((issues.find(i => i.code === 'full') || { items: [] }).items).map(i => i.text); }
   else { const tone = kind; title = tone === 'bad' ? 'Problems to fix' : 'Gaps to look at'; issues.filter(i => i.tone === tone).forEach(i => i.items.forEach(x => rows.push(i.label + ' - ' + x.text))); }
   box.innerHTML = `<section class="sf-card" style="margin-bottom:10px;"><b>${trvEsc(title)}</b> <small>(${rows.length})</small>${rows.length ? `<ul style="margin:8px 0 0 18px;font-size:.85rem;">${rows.map(r => `<li>${trvEsc(r)}</li>`).join('')}</ul>` : '<p class="trx-hint">Nothing here.</p>'}</section>`;
+}
+
+
+/* ---------- Today: the control board ---------- */
+function trvBoardRows(date){
+  const now = Date.now();
+  return trvTrips.filter(t => t.active !== false).slice()
+    .sort((a, b) => tripTimeToMin(a.startTime) - tripTimeToMin(b.startTime) || ((trvRoute(a.routeId) || {}).name || '').localeCompare((trvRoute(b.routeId) || {}).name || ''))
+    .map(t => { const run = trvRuns.find(r => r.tripId === t.id && r.date === date) || null; return { t, run, st: tripRunState(t, run, now, date) }; });
+}
+function trvBoardHtml(){
+  const today = runDateIST(Date.now()); if(!trvBoardDate) trvBoardDate = today;
+  const date = trvBoardDate, isToday = date === today, rows = trvBoardRows(date);
+  const nextOnBus = {};
+  rows.forEach(x => { if(!x.run && !nextOnBus[x.t.routeId]) nextOnBus[x.t.routeId] = x.t.id; else if(x.run && x.run.status === 'Running') nextOnBus[x.t.routeId] = '-'; });
+  const att = rows.filter(x => ['bad', 'warn'].includes(x.st.tone)).length;
+  const kpi = (label, val, tone, note, kind) => `<div onclick="trvDrill('${kind}')" style="cursor:pointer" title="Click to see the trips">${sfKpi(label, val, tone, note)}</div>`;
+  const chip = { good: '#1b7a3a', warn: '#b26a00', bad: '#b00020', info: '#555', plain: '#555' };
+  const canRun = trvCanRun() && isToday;
+  const clock = (iso) => iso ? trvClock(Math.floor(((Date.parse(iso) + IST_OFFSET_MS) % 86400000) / 60000)) : '-';
+  return `
+    <div class="sf-kpis">
+      ${kpi('Trips on this day', rows.length, 'plain', 'live trips', 'run_all')}
+      ${kpi('Running now', rows.filter(x => x.st.code.startsWith('running')).length, 'good', 'on the road', 'run_running')}
+      ${kpi('Needs attention', att, att ? 'bad' : 'good', 'late or not started', 'run_att')}
+      ${kpi('Finished', rows.filter(x => x.st.code.startsWith('done')).length, 'plain', 'trips done', 'run_done')}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0;">
+      <div class="f-field"><label>Day</label><input type="date" value="${date}" max="${today}" onchange="trvBoardDate=this.value||''; trvPaint()"></div>
+      ${isToday ? '<span style="font-size:.8rem;color:var(--ink-soft);">Refreshes every minute. A trip is amber if it has not started 5 minutes after its time, red after 10.</span>' : '<span style="font-size:.8rem;color:var(--ink-soft);">Past day: view only.</span>'}
+    </div>
+    <section class="sf-card" id="trvBoard" style="overflow:auto;">
+      ${rows.length ? `<table class="table" style="width:100%;min-width:640px;font-size:.85rem;"><thead><tr><th>Planned</th><th>Bus</th><th>Trip</th><th>Status</th><th>Started</th><th>Ended</th><th>Riders</th><th></th></tr></thead><tbody>
+      ${rows.map(x => { const t = x.t, r = trvRoute(t.routeId) || {}, n = trvCount(t.id), allowed = tripAllowedRiders(t, r);
+        return `<tr><td><b>${trvEsc(t.startTime)}</b></td><td>${trvEsc(r.name || '')}<br><small>${trvEsc(r.busNumber || '')}</small></td><td>${trvEsc(t.name)} <small>${t.direction}</small>${nextOnBus[t.routeId] === t.id ? ' <span class="sf-badge sf-badge--upcoming">Next on this bus</span>' : ''}</td>
+          <td><b style="color:${chip[x.st.tone]}">${trvEsc(x.st.label)}</b>${x.run && x.run.status === 'Cancelled' ? '<br><small>' + trvEsc(x.run.cancelReason || '') + '</small>' : ''}</td>
+          <td>${clock(x.run && x.run.startedAt)}${x.run && x.run.startedBy ? '<br><small>' + trvEsc(x.run.startedBy) + '</small>' : ''}</td><td>${clock(x.run && x.run.endedAt)}</td>
+          <td>${n}${allowed ? ' / ' + allowed : ''}</td>
+          <td style="white-space:nowrap;">${canRun ? trvRunButtons(x) : ''}</td></tr>`; }).join('')}</tbody></table>` : trxEmpty('No trips yet', 'Add trips in the Trips tab. They appear here every day.')}
+    </section>`;
+}
+function trvRunButtons(x){
+  const id = x.t.id;
+  if(!x.run) return sfBtn('primary', '', 'Start now', `trvStartRun('${id}')`) + ' ' + sfBtn('soft', '', 'Cancel', `trvOpenCancel('${id}')`);
+  if(x.run.status === 'Running') return sfBtn('primary', '', 'Finish', `trvEndRun('${x.run.id}')`) + ' ' + sfBtn('soft', '', 'Cancel', `trvOpenCancel('${id}')`);
+  return '';
+}
+async function trvPutRuns(next){
+  const err = checkRunsData(next, trvTrips);
+  if(err){ showToast(err); return false; }
+  const prev = trvRuns; trvRuns = next;
+  if(!await trvSave(TRANSPORT_RUNS_KEY, trvRuns, 'The trip record')){ trvRuns = prev; return false; }
+  return true;
+}
+async function trvStartRun(tripId){
+  if(!trvCanRun()){ showToast('You do not have permission to do this.'); return; }
+  const t = trvTrips.find(x => x.id === tripId); if(!t) return;
+  const nowIso = new Date().toISOString(), date = runDateIST(Date.now());
+  if(trvRuns.some(r => r.tripId === tripId && r.date === date)){ showToast('This trip already has a record today.'); return; }
+  if(await trvPutRuns(trvRuns.concat([{ id: 'run_' + Date.now() + '_' + tripId.slice(-4), tripId, date, status: 'Running', startedAt: nowIso, startedBy: currentUser.name, startSource: 'Manual' }]))){ renderTransportBody(); showToast(t.name + ' started.', 'burst'); }
+}
+async function trvEndRun(runId){
+  if(!trvCanRun()) return;
+  const run = trvRuns.find(r => r.id === runId); if(!run || run.status !== 'Running') return;
+  if(await trvPutRuns(trvRuns.map(r => r.id === runId ? { ...r, status: 'Completed', endedAt: new Date().toISOString(), endedBy: currentUser.name } : r))){ renderTransportBody(); showToast('Trip finished.', 'burst'); }
+}
+function trvOpenCancel(tripId){
+  const t = trvTrips.find(x => x.id === tripId); if(!t) return;
+  ivpOpenModal(`<h4>Cancel ${trvEsc(t.name)} today</h4><p style="font-size:.82rem;margin:4px 0 10px;">Parents of this trip will not get live alerts for it today. Write why.</p>
+    <input type="hidden" id="cxTrip" value="${tripId}"><div class="f-field" style="margin-bottom:12px;"><label>Reason</label><input type="text" id="cxReason" maxlength="150" placeholder="e.g. Bus under repair, school holiday"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-ghost btn-sm" onclick="ivpCloseModal()">Back</button><button class="btn btn-primary btn-sm" onclick="trvSubmitCancel()">Cancel this trip</button></div>`);
+}
+async function trvSubmitCancel(){
+  const tripId = document.getElementById('cxTrip').value, reason = document.getElementById('cxReason').value.trim();
+  if(!reason){ showToast('Please write a reason.'); return; }
+  const date = runDateIST(Date.now()), old = trvRuns.find(r => r.tripId === tripId && r.date === date);
+  const rec = old ? { ...old, status: 'Cancelled', cancelReason: reason, endedAt: undefined } : { id: 'run_' + Date.now() + '_' + tripId.slice(-4), tripId, date, status: 'Cancelled', cancelReason: reason, startedBy: currentUser.name };
+  if(rec.endedAt === undefined) delete rec.endedAt;
+  if(await trvPutRuns(old ? trvRuns.map(r => r.id === old.id ? rec : r) : trvRuns.concat([rec]))){ ivpCloseModal(); renderTransportBody(); }
 }
 
 /* ---------- Trips view ---------- */

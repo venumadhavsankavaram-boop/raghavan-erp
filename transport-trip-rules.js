@@ -134,6 +134,81 @@ function checkRoutesData(routes, trips) {
   }
   return null;
 }
+
+// ---- Daily runs: what actually happened on a trip today ----
+const RUN_STATUSES = ['Running', 'Completed', 'Cancelled'];
+const IST_OFFSET_MS = 330 * 60000;
+function runDateIST(ms) { return new Date(ms + IST_OFFSET_MS).toISOString().slice(0, 10); }
+// The planned start of a trip on a date (school time, India), as a timestamp.
+function tripPlannedMs(date, startTime) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || '')), min = tripTimeToMin(startTime);
+  if (!m || min < 0) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + min * 60000 - IST_OFFSET_MS;
+}
+// Returns null when the day's runs are fine, or a short plain message.
+function checkRunsData(runs, trips) {
+  if (!Array.isArray(runs)) return 'Invalid trip run data.';
+  const tripById = new Map(tList(trips).map(t => [t.id, t]));
+  const ids = new Set(), perDay = new Set();
+  for (const r of runs) {
+    if (!r || !r.id || ids.has(r.id)) return 'Invalid trip run data.';
+    ids.add(r.id);
+    const t = tripById.get(r.tripId);
+    if (!t) return 'A run is for a trip that does not exist.';
+    if (!Number.isFinite(tripPlannedMs(r.date, t.startTime))) return 'A run needs a valid date.';
+    const key = r.tripId + '|' + r.date;
+    if (perDay.has(key)) return 'Trip "' + t.name + '" already has a run for ' + r.date + '.';
+    perDay.add(key);
+    if (!RUN_STATUSES.includes(r.status)) return 'A run has an unknown status.';
+    const started = Date.parse(r.startedAt), ended = Date.parse(r.endedAt);
+    if (r.status !== 'Cancelled' && !Number.isFinite(started)) return 'A started trip needs its start time.';
+    if (r.status === 'Completed' && !(Number.isFinite(ended) && ended >= started)) return 'A finished trip needs an end time after its start time.';
+    if (r.status === 'Running' && r.endedAt) return 'A running trip cannot have an end time.';
+    if (r.status === 'Cancelled' && !String(r.cancelReason || '').trim()) return 'A cancelled trip needs a reason.';
+  }
+  // One bus, one trip at a time, and in the planned order: an earlier trip of the bus must be over before a later one starts.
+  const dates = new Set(runs.map(r => r.date));
+  for (const d of dates) {
+    const byRoute = {};
+    tList(trips).filter(t => t.active !== false).forEach(t => { (byRoute[t.routeId] = byRoute[t.routeId] || []).push(t); });
+    for (const rid of Object.keys(byRoute)) {
+      const order = byRoute[rid].slice().sort((a, b) => tripTimeToMin(a.startTime) - tripTimeToMin(b.startTime));
+      const runOf = (t) => runs.find(r => r.tripId === t.id && r.date === d);
+      if (order.filter(t => { const r = runOf(t); return r && r.status === 'Running'; }).length > 1) return 'A bus cannot run two trips at the same time.';
+      for (let i = 0; i < order.length; i++) {
+        const r = runOf(order[i]);
+        if (!r || r.status === 'Cancelled') continue;
+        for (let j = 0; j < i; j++) {
+          const e = runOf(order[j]);
+          if (e && e.status === 'Running') return 'Trip "' + order[j].name + '" is still running. Finish it before starting "' + order[i].name + '".';
+          if (e && e.status === 'Completed' && Date.parse(e.endedAt) > Date.parse(r.startedAt)) return 'Trip "' + order[i].name + '" cannot start before "' + order[j].name + '" ended.';
+        }
+      }
+    }
+  }
+  return null;
+}
+// Late-to-start and running-long limits, in minutes.
+const RUN_LATE_MIN = 5, RUN_MISSED_MIN = 10;
+// One word for how a trip is doing right now. Used by the control board and by the server-side checks.
+function tripRunState(trip, run, nowMs, date) {
+  const planned = tripPlannedMs(date, trip.startTime), end = planned + Number(trip.durationMin) * 60000;
+  if (run && run.status === 'Cancelled') return { code: 'cancelled', label: 'Cancelled', tone: 'info' };
+  if (run && run.status === 'Completed') {
+    const late = Math.round((Date.parse(run.startedAt) - planned) / 60000);
+    return late >= RUN_LATE_MIN ? { code: 'doneLate', label: 'Done, started ' + late + ' min late', tone: 'warn' } : { code: 'done', label: 'Done on time', tone: 'good' };
+  }
+  if (run && run.status === 'Running') {
+    const late = Math.round((Date.parse(run.startedAt) - planned) / 60000);
+    if (nowMs > end + RUN_MISSED_MIN * 60000) return { code: 'long', label: 'Running long', tone: 'bad' };
+    return late >= RUN_LATE_MIN ? { code: 'runningLate', label: 'Running, started ' + late + ' min late', tone: 'warn' } : { code: 'running', label: 'Running', tone: 'good' };
+  }
+  if (nowMs < planned) return { code: 'scheduled', label: 'Scheduled', tone: 'plain' };
+  const over = Math.round((nowMs - planned) / 60000);
+  if (over >= RUN_MISSED_MIN) return { code: 'missed', label: 'Not started, ' + over + ' min late', tone: 'bad' };
+  if (over >= RUN_LATE_MIN) return { code: 'late', label: 'Not started, ' + over + ' min late', tone: 'warn' };
+  return { code: 'due', label: 'Due now', tone: 'plain' };
+}
 /* RULES-END */
 
 const deny = (error) => ({ status: 403, error });
@@ -161,8 +236,40 @@ export function checkRidersWrite(role, prev, next, trips, routes) {
   }
   return null;
 }
+
+/** Daily runs. Anyone who may start trips can add today's run and move it Running -> Completed or Cancelled.
+ *  Only the Admin can change a finished run, and then a note is required. Times must be real (close to the server clock). */
+export function checkRunsWrite(role, prev, next, trips, nowMs) {
+  const e = checkRunsData(next, trips);
+  if (e) return bad(e);
+  const before = new Map(tList(prev).map(r => [r.id, r]));
+  const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const today = runDateIST(now), SLACK = 10 * 60000;
+  const nextIds = new Set(next.map(r => r.id));
+  for (const [id] of before) { if (!nextIds.has(id) && role !== 'Admin') return deny('Only the Admin can delete a trip run.'); }
+  for (const r of next) {
+    const old = before.get(r.id);
+    if (old && same(old, r)) continue;
+    if (role === 'Admin') {
+      if (old && (old.status === 'Completed' || old.status === 'Cancelled') && !String(r.correctionNote || '').trim()) return bad('Changing a finished trip needs a note saying why.');
+      continue;
+    }
+    if (r.date !== today) return deny('You can only record today\'s trips.');
+    const near = (iso) => Math.abs(Date.parse(iso) - now) <= SLACK;
+    if (!old) {
+      if (r.status === 'Completed') return deny('A trip must be started before it can be finished.');
+      if (r.status === 'Running' && !near(r.startedAt)) return deny('The start time must be the time now.');
+    } else {
+      if (old.status !== 'Running') return deny('Only the Admin can change a finished trip.');
+      if (r.status === 'Running') return deny('This trip is already running.');
+      if (r.startedAt !== old.startedAt || r.startedBy !== old.startedBy || r.date !== old.date || r.tripId !== old.tripId) return deny('Only the Admin can change how a trip started.');
+      if (r.status === 'Completed' && !near(r.endedAt)) return deny('The end time must be the time now.');
+    }
+  }
+  return null;
+}
 export function checkRoutesWrite(role, prev, next, trips) {
   const e = checkRoutesData(next, trips);
   return e ? bad(e) : null;
 }
-export { checkTripsData, checkRidersData, checkRoutesData, tripAllowedRiders, tripTimeToMin, TRIP_DIRECTIONS };
+export { checkTripsData, checkRidersData, checkRoutesData, checkRunsData, tripRunState, tripPlannedMs, runDateIST, tripAllowedRiders, tripTimeToMin, TRIP_DIRECTIONS, RUN_STATUSES };

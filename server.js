@@ -27,6 +27,7 @@ import webpush from 'web-push';
 import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
 import * as scoutsAddon from './addons/scouts-guides.js';
 import * as copyRules from './inventory-copy-rules.js';
+import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
@@ -1698,6 +1699,22 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && ['transport-routes', 'transport-trips', 'transport-trip-riders', 'transport-runs'].includes(key)) {
+    // Bus trips, riders and daily runs are checked here, not only in the browser. The rules live in transport-trip-rules.js.
+    const readKv = async (k, dflt) => {
+      const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`;
+      let v = rows.length ? rows[0].value : dflt; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = dflt; } }
+      return Array.isArray(v) ? v : dflt;
+    };
+    const role = req.authUser ? req.authUser.role : '';
+    const prev = await readKv(key, []);
+    let refused = null;
+    if (key === 'transport-routes') refused = tripRules.checkRoutesWrite(role, prev, req.body, await readKv('transport-trips', []));
+    else if (key === 'transport-trips') refused = tripRules.checkTripsWrite(role, prev, req.body, await readKv('transport-routes', []), await readKv('transport-trip-riders', []));
+    else if (key === 'transport-trip-riders') refused = tripRules.checkRidersWrite(role, prev, req.body, await readKv('transport-trips', []), await readKv('transport-routes', []));
+    else refused = tripRules.checkRunsWrite(role, prev, req.body, await readKv('transport-trips', []));
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+  }
   if (req.method === 'PUT' && key === 'syllabus-topics' && req.authUser && req.authUser.role === 'Teacher') {
     // The topics are one list saved as a whole. Every topic a Teacher adds, changes or removes must be for a class,
     // section and subject they teach; topics they did not touch are left exactly as they were.
@@ -2597,6 +2614,9 @@ const KV_KEY_TO_MODULE = {
   // RESOURCE_TO_MODULE above) served from its own table, not this generic
   // kv_store blob.
   'transport-routes': ['transport'],
+  'transport-trips': ['transport'],
+  'transport-trip-riders': ['transport'],
+  'transport-runs': ['transport'],
   'library-books': ['library'],
   'library-issues': ['library'],
   'library-settings': ['library'],
