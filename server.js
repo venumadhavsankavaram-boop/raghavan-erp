@@ -7696,7 +7696,10 @@ app.post('/api/login', async (req, res) => {
         });
       }
     }
-    if (audience === 'staff' && !STAFF_LOGIN_ROLES.includes(user.role)) {
+    // Anyone who is not a Student or Parent is staff, including roles the
+    // school created itself (Driver, Librarian...). The old check allowed
+    // only a fixed list, so a custom role was wrongly sent to the other tab.
+    if (audience === 'staff' && PARENT_LOGIN_ROLES.includes(user.role)) {
       recordLoginSuccess(rateKey);
       return res.status(403).json({ error: 'This is a Parent/Student account — switch to the "Parent & Student" tab to sign in.', wrongAudience: true });
     }
