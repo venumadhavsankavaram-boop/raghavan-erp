@@ -120,7 +120,22 @@ function daysInPayrollMonth(monthStr){
     if(!getRolePermission(currentUser.role, 'staff', 'approve')){ showToast("You don't have permission to approve payroll."); return; }
     const rec = findPayrollRecord(staffId, monthStr);
     if(!rec){ showToast('Generate a draft first.'); return; }
-    if(!await showConfirmDialog(`Approve payroll for ${monthStr}? This locks in Net Salary of ${fmtMoney(rec.netSalary)} — it will not change even if salary or attendance is edited later.`)) return;
+    // Show the whole calculation, so an approval is never a blind click (what is deducted, what advance is being recovered).
+    const apSt = (typeof staffList !== 'undefined' ? staffList : []).find(x => x.id === staffId);
+    const apName = apSt ? ((apSt.firstName || '') + ' ' + (apSt.lastName || '')).trim() : '';
+    const apAdv = Number(rec.advanceDeduction) || 0, apOwed = Math.max(0, (Number(rec.advanceOutstanding) || 0) - apAdv);
+    const apLines = [
+      `Approve payroll for ${monthStr}${apName ? ' - ' + apName : ''}?`, '',
+      `Basic salary: ${fmtMoney(rec.basic)}` + (Number(rec.bonus) ? `   Bonus: ${fmtMoney(rec.bonus)}` : ''),
+      `Gross: ${fmtMoney(rec.grossSalary)}`,
+      `Loss of pay (${Number(rec.lopDays) || 0} day): -${fmtMoney(rec.lopDeduction || 0)}`,
+      `EPF: -${fmtMoney(rec.epfEmployee || 0)}   ESI: -${fmtMoney(rec.esiEmployee || 0)}   Other: -${fmtMoney(rec.otherDeductions || 0)}`,
+      apAdv ? `Salary advance recovered this month: -${fmtMoney(apAdv)}` : `Salary advance recovered this month: none`,
+      apOwed ? `Advance still owed after this month: ${fmtMoney(apOwed)}` : '',
+      `NET SALARY: ${fmtMoney(rec.netSalary)}`, '',
+      `This locks the numbers. They will not change even if salary or attendance is edited later (you can Reopen it if you must).`
+    ].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0));
+    if(!await showConfirmDialog(apLines.join('\n'), { title: 'Approve payroll', okText: 'Approve' })) return;
     rec.status = 'Approved';
     rec.approvedBy = currentUser.name;
     rec.approvedDate = new Date().toISOString().slice(0,10);
