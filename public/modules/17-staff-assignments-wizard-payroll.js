@@ -116,7 +116,8 @@ function daysInPayrollMonth(monthStr){
     showToast('Payroll draft saved.', 'burst');
     renderStaffBody();
   }
-  async function approvePayroll(staffId, monthStr){
+  async function approvePayroll(staffId, monthStr, opts){
+    const bulk = !!(opts && opts.bulk);
     if(!getRolePermission(currentUser.role, 'staff', 'approve')){ showToast("You don't have permission to approve payroll."); return; }
     const rec = findPayrollRecord(staffId, monthStr);
     if(!rec){ showToast('Generate a draft first.'); return; }
@@ -135,12 +136,50 @@ function daysInPayrollMonth(monthStr){
       `NET SALARY: ${fmtMoney(rec.netSalary)}`, '',
       `This locks the numbers. They will not change even if salary or attendance is edited later (you can Reopen it if you must).`
     ].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0));
-    if(!await showConfirmDialog(apLines.join('\n'), { title: 'Approve payroll', okText: 'Approve' })) return;
+    if(!bulk && !await showConfirmDialog(apLines.join('\n'), { title: 'Approve payroll', okText: 'Approve' })) return;
     rec.status = 'Approved';
     rec.approvedBy = currentUser.name;
     rec.approvedDate = new Date().toISOString().slice(0,10);
     await storageSet(STAFF_PAYROLL_KEY, staffPayrollRecords);
-    showToast('Payroll approved and locked in.', 'burst');
+    if(!bulk) showToast('Payroll approved and locked in.', 'burst');
+    renderStaffBody();
+  }
+  /* Approve all drafts shown on the page, in one go. Same permission as a single Approve, and the same approval code runs for
+     each person (advance recovery, accounting hooks). Only drafts whose saved numbers still match what the page shows are
+     approved; anything that changed since the draft was made is skipped and must be Recalculated first. */
+  function bulkApprovableDrafts(monthStr){
+    const list = payrollStaffList();
+    const deptF = document.getElementById('staffDeptFilter') ? document.getElementById('staffDeptFilter').value : '';
+    const out = { ok: [], stale: [] };
+    list.filter(st => !deptF || st.department === deptF).forEach(st => {
+      const d = staffPayrollRowData(st.id, monthStr);
+      if(!d.rec || d.rec.status !== 'Draft') return;
+      const saved = Math.round((Number(d.rec.netSalary) || 0) * 100), shown = Math.round((Number(d.preview.netSalary) || 0) * 100);
+      const name = ((st.firstName || '') + ' ' + (st.lastName || '')).trim();
+      if(saved !== shown || !(saved > 0)) out.stale.push({ st, name, saved: Number(d.rec.netSalary) || 0, shown: Number(d.preview.netSalary) || 0 });
+      else out.ok.push({ st, name, net: Number(d.rec.netSalary) || 0 });
+    });
+    return out;
+  }
+  async function approveAllPayroll(monthStr){
+    if(!getRolePermission(currentUser.role, 'staff', 'approve') || !getStaffSubpageAccess(currentUser.role, 'staff_payroll', 'approve')){ showToast("You don't have permission to approve payroll."); return; }
+    const g = bulkApprovableDrafts(monthStr);
+    if(!g.ok.length){ showToast(g.stale.length ? 'These drafts changed since they were made. Press Recalculate on them first.' : 'No drafts to approve.'); return; }
+    const total = g.ok.reduce((a, x) => a + x.net, 0);
+    const lines = [`Approve ${g.ok.length} payroll draft${g.ok.length === 1 ? '' : 's'} for ${monthStr}?`, '',
+      ...g.ok.map(x => `${x.name}: ${fmtMoney(x.net)}`), '', `TOTAL NET SALARY: ${fmtMoney(total)}`, ''];
+    if(g.stale.length) lines.push(`NOT included (changed since the draft, press Recalculate first): ${g.stale.map(x => x.name).join(', ')}`, '');
+    lines.push('This locks every number above. Each can be Reopened later if you must.');
+    if(!await showConfirmDialog(lines.join('\n'), { title: 'Approve all drafts', okText: `Approve ${g.ok.length}` })) return;
+    let done = 0, sum = 0;
+    for(const x of g.ok){
+      const cur = findPayrollRecord(x.st.id, monthStr);
+      if(!cur || cur.status !== 'Draft') continue;
+      try{ await window.approvePayroll(x.st.id, monthStr, { bulk: true }); }catch(e){ continue; }
+      const after = findPayrollRecord(x.st.id, monthStr);
+      if(after && after.status === 'Approved'){ done++; sum += Number(after.netSalary) || 0; }
+    }
+    showToast(`${done} payroll${done === 1 ? '' : 's'} approved, total ${fmtMoney(sum)}.${done < g.ok.length ? ' ' + (g.ok.length - done) + ' not approved.' : ''}`, 'burst');
     renderStaffBody();
   }
   async function reopenPayroll(staffId, monthStr){
@@ -210,6 +249,8 @@ function daysInPayrollMonth(monthStr){
         </div>
         <p style="font-size:0.74rem; color:var(--ink-soft); margin:10px 0 0;">Every active staff member above, whatever their approval status — this is the full month's payroll cost, not just what's ready to pay out today.</p>
       </div>
+      <style>.pay-approve-btn{background:#1f7a4d;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(31,122,77,.35);} .pay-approve-btn:hover{background:#186540;} .pay-approve-btn:focus-visible{outline:2px solid #1f7a4d;outline-offset:2px;}</style>
+      ${(() => { if(!canApprove) return ''; const g = bulkApprovableDrafts(staffPayrollMonth); if(!g.ok.length && !g.stale.length) return ''; const t = g.ok.reduce((a, x) => a + x.net, 0); return `<div class="pay-bulk" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;">${g.ok.length ? `<button class="pay-approve-btn" style="padding:9px 18px;font-size:.84rem;" onclick="approveAllPayroll('${staffPayrollMonth}')">✓ Approve all ${g.ok.length} draft${g.ok.length === 1 ? '' : 's'} · ${fmtMoney(t)}</button>` : ''}<span style="font-size:.76rem;color:var(--ink-soft);">You will see every name and amount before anything is approved.${g.stale.length ? ` ${g.stale.length} draft${g.stale.length === 1 ? ' needs' : 's need'} Recalculate first.` : ''}</span></div>`; })()}
       <div class="table-wrap">
         <table><thead><tr>
           <th>Staff</th><th>Department</th><th>Basic</th><th>Leaves (Taken/Quota)</th><th>LOP Deduction</th>
@@ -233,10 +274,10 @@ function daysInPayrollMonth(monthStr){
             <td>${rec ? `<span class="pill" style="${locked?'background:rgba(31,122,77,0.13); color:#1f7a4d;':'background:rgba(184,98,27,0.13); color:#b8621b;'}">${rec.status}</span>` : `<span class="pill">Not generated</span>`}</td>
             <td>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${rec && rec.status==='Draft' && canApprove ? `<button class="pay-approve-btn" onclick="approvePayroll('${st.id}','${staffPayrollMonth}')">✓ Approve</button>` : ``}
+                ${locked && canApprove ? `<button class="btn-edit-text" style="color:var(--magenta);" onclick="reopenPayroll('${st.id}','${staffPayrollMonth}')">Reopen</button>` : ``}
                 ${!rec && canEditPayroll ? `<button class="btn-edit-text" onclick="saveDraftPayroll('${st.id}','${staffPayrollMonth}')">Generate Draft</button>` : ``}
                 ${rec && rec.status==='Draft' && canEditPayroll ? `<button class="btn-edit-text" onclick="saveDraftPayroll('${st.id}','${staffPayrollMonth}')">Recalculate</button>` : ``}
-                ${rec && rec.status==='Draft' && canApprove ? `<button class="btn-edit-text" style="color:#1f7a4d;" onclick="approvePayroll('${st.id}','${staffPayrollMonth}')">Approve</button>` : ``}
-                ${locked && canApprove ? `<button class="btn-edit-text" style="color:var(--magenta);" onclick="reopenPayroll('${st.id}','${staffPayrollMonth}')">Reopen</button>` : ``}
                 ${rec && canPrintPayroll ? `<button class="btn-edit-text" onclick="printPayslip('${st.id}','${staffPayrollMonth}')">🧾 Payslip</button>` : ``}
                 ${canPrintPayroll ? `<button class="btn-edit-text" onclick="openLeaveStatement('${st.id}','${staffPayrollMonth}')">📄 Leave statement</button>` : ``}
               </div>
