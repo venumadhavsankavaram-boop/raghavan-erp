@@ -4950,7 +4950,10 @@ app.put('/api/held-messages/:id/decide', async (req, res) => {
       try {
         if (h.kind === 'comms') {
           const rec = Object.assign({}, payload.record, { approvedBy: me.name, approvedAt: new Date().toISOString().slice(0, 10), sentDate: new Date().toISOString().slice(0, 10) });
-          result = await replayAs(me, 'POST', '/api/comms-messages', rec);
+          // A retry after a half-finished approval must not post the notice a second time (the id is already in the table): skip straight to the send step.
+          let already = false;
+          if (rec.id) { try { already = (await sql`SELECT id FROM comms_messages WHERE id = ${String(rec.id)}`).length > 0; } catch (e) { already = false; } }
+          result = already ? { ok: true, status: 200, json: {} } : await replayAs(me, 'POST', '/api/comms-messages', rec);
           if (result.ok && (payload.studentIds.length || payload.staffIds.length) && (rec.channels || []).length) {
             result = await replayAs(me, 'POST', '/api/notifications/broadcast', { title: rec.title, body: rec.body, type: 'circular', url: '/?view=myprofile', studentIds: payload.studentIds, staffIds: payload.staffIds, push: !!payload.push });
           }
