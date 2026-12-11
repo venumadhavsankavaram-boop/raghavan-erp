@@ -28,6 +28,7 @@ function switchView(view){
     else if(setupPages.includes(view)) permitted = allowed.includes('setup');
     else if(view === 'deleteditems') permitted = ['Admin','Principal'].includes(currentUser.role);
     else if(adminOnlyPages.includes(view)) permitted = currentUser.role === 'Admin';
+    else if(view === 'staffappraisal') permitted = allowed.includes('staff_appraisal') && typeof window.initAppraisalView === 'function';
     else if(STAFF_SUBVIEWS[view]){
       const stab = STAFF_SUBVIEWS[view];
       if(stab === 'attendance') permitted = getStaffAttendanceAccess(currentUser.role);
@@ -74,6 +75,7 @@ function switchView(view){
     document.getElementById('view-transport').style.display = view === 'transport' ? 'block' : 'none';
     document.getElementById('view-library').style.display = view === 'library' ? 'block' : 'none';
     document.getElementById('view-hostel').style.display = view === 'hostel' ? 'block' : 'none';
+    { const v = document.getElementById('view-staffappraisal'); if(v) v.style.display = view === 'staffappraisal' ? 'block' : 'none'; }
     { const v = document.getElementById('view-scouts'); if(v) v.style.display = view === 'scouts' ? 'block' : 'none'; }
     document.getElementById('view-accounting').style.display = view === 'accounting' ? 'block' : 'none';
     document.getElementById('view-announcements').style.display = view === 'announcements' ? 'block' : 'none';
@@ -117,6 +119,7 @@ function switchView(view){
     document.getElementById('navTransport').classList.toggle('active', view === 'transport');
     document.getElementById('navLibrary').classList.toggle('active', view === 'library');
     document.getElementById('navHostel').classList.toggle('active', view === 'hostel');
+    { const b = document.getElementById('navStaffAppraisal'); if(b) b.classList.toggle('active', view === 'staffappraisal'); }
     { const b = document.getElementById('navScouts'); if(b) b.classList.toggle('active', view === 'scouts'); }
     document.getElementById('navAccounting').classList.toggle('active', view === 'accounting');
     document.getElementById('navAnnouncements').classList.toggle('active', view === 'announcements');
@@ -153,6 +156,7 @@ function switchView(view){
     if(view === 'transport'){ initTransportView(); }
     if(view === 'library'){ initLibraryView(); }
     if(view === 'hostel'){ initHostelView(); }
+    if(view === 'staffappraisal' && typeof window.initAppraisalView === 'function'){ window.initAppraisalView(); }
     if(view === 'scouts' && typeof initScoutsView === 'function'){ initScoutsView(); }
     if(view === 'accounting'){ initAccountingView(); }
     if(view === 'announcements'){ initCommsView(); }

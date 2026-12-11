@@ -56,6 +56,7 @@
     ['results',    '🏅', '#f9a825', 'Results',           'ఫలితాలు',         'Progress reports',          'ప్రోగ్రెస్ రిపోర్టులు',   { view: 'result' }, null, null],
     ['inbox',      '✉️', '#3949ab', 'Inbox',             'ఇన్‌బాక్స్',       'Parents and students',      'తల్లిదండ్రులు & విద్యార్థులు', { view: 'inbox' }, null, null],
     ['leave',      '🌴', '#2e7d32', 'Apply Leave',       'సెలవు',           'Request time off',          'సెలవు కోసం దరఖాస్తు',    { fn: 'openStaffLeaveModal' }, null, null],
+    ['appraisal',  '🌱', '#2e7d32', 'My Growth',         'నా అభివృద్ధి',     'Visits, feedback and plan', 'విజిట్లు, అభిప్రాయం, ప్లాన్', { fn: 'openMyAppraisal' }, null, null],
     ['account',    '👤', '#6d4c41', 'Profile & Payslips','ప్రొఫైల్',         'Your details and salary',   'మీ వివరాలు & జీతం',      { view: 'myaccount' }, null, null],
     ['scouts',     '⚜️', '#b8860b', 'Scouts & Guides',  'స్కౌట్స్ & గైడ్స్', 'Your unit, meetings, badges', 'మీ యూనిట్, సమావేశాలు, బ్యాడ్జీలు', { view: 'scouts', nav: 'navScouts' }, null, 'scoutLeader'],
     ['notices',    '📌', '#d84315', 'Notices',           'ప్రకటనలు',        'School announcements',      'పాఠశాల ప్రకటనలు',       { view: 'noticeboard' }, null, null],

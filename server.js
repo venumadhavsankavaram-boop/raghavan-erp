@@ -30,8 +30,9 @@ import * as copyRules from './inventory-copy-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
+import * as appraisalAddon from './addons/teacher-appraisal.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -7257,6 +7258,24 @@ async function biometricCheckPerm(req, action) {
   return ['Principal', 'Office Assistant'].includes(role);
 }
 biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, checkPerm: biometricCheckPerm, attendanceIsSingle, crypto, log: console.error, sendPush: sendPushToUser, staffUserId: getStaffUserId, once: insertNotificationEventIfNew });
+// The students a signed-in parent/student login covers (the child linked to the login, plus brothers/sisters on a family login).
+async function appraisalMyStudents(req) {
+  const u = (await sql`SELECT linked_student_id, sibling_ids FROM users WHERE id = ${req.authUser.id}`)[0];
+  if (!u) return [];
+  const ids = new Set();
+  if (u.linked_student_id) ids.add(String(u.linked_student_id));
+  if (await siblingsEnabled()) parseSibs(u.sibling_ids).forEach(x => ids.add(x));
+  const list = Array.from(ids); if (!list.length) return [];
+  const ph = list.map((_, i) => `$${i + 1}`).join(', ');
+  const rows = await sql.query(`SELECT id, first_name, last_name, extra FROM students WHERE id IN (${ph}) AND deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active')`, list);
+  return rows.map(r => ({ id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), extra: r.extra }));
+}
+// Teacher Appraisal add-on: class visits, anonymous student feedback, training record and growth plan. Rules live in addons/teacher-appraisal.js.
+appraisalAddon.installRoutes(app, {
+  sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote,
+  today: () => todayInSchoolTz(),
+  kvGet: async (key, dflt) => { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`; let v = r.length ? r[0].value : dflt; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = dflt; } } return Array.isArray(dflt) ? (Array.isArray(v) ? v : dflt) : (v || dflt); },
+});
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET
