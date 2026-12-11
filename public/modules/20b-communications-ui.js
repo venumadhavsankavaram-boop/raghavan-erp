@@ -44,7 +44,7 @@ function paintCmLog(){
   const n = document.getElementById('cmLogShown'); if(n) n.textContent = `${rows.length} shown`;
 }
 /* ---------- Delivery report: did each family actually get it? ---------- */
-const CM_DELIVERY_SCOPES = ['allstudents', 'everyone', 'class', 'classes', 'section', 'individual', 'defaulters'];
+const CM_DELIVERY_SCOPES = ['allstudents', 'everyone', 'groups', 'class', 'classes', 'section', 'individual', 'defaulters'];
 function cmDeliveryCan(m){
   return ['Admin', 'Principal', 'Accountant'].includes(currentUser.role) && CM_DELIVERY_SCOPES.includes(m.audienceScope)
     && (m.channels || []).some(c => c === 'In-App' || c === 'Push');
@@ -53,6 +53,7 @@ async function cmDeliveryStudentIds(m){
   const act = students.filter(s => isActive(s));
   const sc = m.audienceScope;
   if(sc === 'allstudents' || sc === 'everyone') return { ids: act.map(s => s.id) };
+  if(sc === 'groups') return { ids: Array.isArray(m.audienceGroups) && m.audienceGroups.includes('students') ? act.map(s => s.id) : [] };
   if(sc === 'class') return { ids: act.filter(s => s.className === m.audienceClass).map(s => s.id) };
   if(sc === 'classes') return { ids: act.filter(s => Array.isArray(m.audienceClasses) && m.audienceClasses.includes(s.className)).map(s => s.id) };
   if(sc === 'section') return { ids: act.filter(s => s.className === m.audienceClass && s.section === m.audienceSection).map(s => s.id) };

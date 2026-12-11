@@ -27,6 +27,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   let commsTab = 'compose';
   let commsAudienceScope = 'allstudents';
   let commsAudienceClass = '', commsAudienceSection = '';
+  let commsAudienceGroups = [];   // the ticked groups for the "Pick groups" audience (students, teachers, drivers, other staff: any mix)
   let commsAudienceClasses = [];   // the ticked classes for the "Several classes" audience
   let commsIndividualId = '';
   let commsPreparedRecipients = [];
@@ -165,7 +166,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   }
 
   /* --- Compose --- */
-  const COMMS_SCOPES = [['allstudents','All students & parents'],['allstaff','All staff'],['teachers','Teachers only'],['everyone','Everyone'],['class','One class'],['classes','Several classes'],['section','A class & section'],['defaulters','Fee defaulters'],['individual','One student']];
+  const COMMS_SCOPES = [['allstudents','All students & parents'],['allstaff','All staff'],['teachers','Teachers only'],['groups','Pick groups (students, teachers, drivers...)'],['everyone','Everyone'],['class','One class'],['classes','Several classes'],['section','A class & section'],['defaulters','Fee defaulters'],['individual','One student']];
   let commsPush = false, commsInApp = true, commsWa = false, commsSent = null;
   function setCommsScope(k){ commsAudienceScope = k; commsPreparedRecipients = []; const pv = document.getElementById('commsRecipientsPreview'); if(pv) pv.innerHTML = '';
     // a fee reminder should reach the app and the phone, not only WhatsApp
@@ -271,6 +272,14 @@ const COMMS_MESSAGES_KEY = "comms-messages";
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn btn-sm" onclick="commsTickClasses('all')">Tick all</button><button type="button" class="btn btn-sm" onclick="commsTickClasses('none')">Clear</button>
             <span style="font-size:.82rem;color:var(--ink-soft);">${commsAudienceClasses.length ? `${commsAudienceClasses.length} class${commsAudienceClasses.length===1?'':'es'} ticked · ${n} student${n===1?'':'s'}` : 'No class ticked yet'}</span></div>
         </div>`;
+    }else if(commsAudienceScope === 'groups'){
+      const gl = commsGroupList();
+      wrap.innerHTML = `
+        <div class="f-field full" style="margin-bottom:10px;">
+          <label>Tick every group that should get it (you can tick as many as you like)</label>
+          <div class="nbx-seg" id="commsGroupTicks" role="group" aria-label="Groups" style="flex-wrap:wrap;">${gl.map(g => `<button type="button" class="${commsAudienceGroups.includes(g.k)?'on':''}" aria-pressed="${commsAudienceGroups.includes(g.k)}" data-g="${g.k}" onclick="toggleCommsGroup(this.dataset.g)">${commsAudienceGroups.includes(g.k)?'✓ ':''}${g.t} (${g.n})</button>`).join('')}</div>
+          <span style="font-size:.82rem;color:var(--ink-soft);">${commsAudienceGroups.length ? `${commsAudienceGroups.length} group${commsAudienceGroups.length===1?'':'s'} ticked · ${commsAudienceTargets().length} people (nobody is counted twice)` : 'No group ticked yet'}</span>
+        </div>`;
     }else if(commsAudienceScope === 'individual'){
       wrap.innerHTML = `
         <div class="f-field full" style="margin-bottom:10px;">
@@ -286,6 +295,21 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     }else{
       wrap.innerHTML = '';
     }
+  }
+  // The groups that can be mixed freely: students (with their parents), teachers, drivers and the rest of the staff.
+  function commsGroupMembers(k){
+    if(k === 'students') return students.filter(isActive).map(s => ({ kind:'student', student:s }));
+    const act = staffList.filter(staffIsActive);
+    const isT = st => /teach/i.test(st.designation || '') || !!st.classTeacherClass;
+    const isD = st => /driver/i.test(String(st.designation || ''));
+    const pick = k === 'teachers' ? act.filter(isT) : k === 'drivers' ? act.filter(isD) : act.filter(st => !isT(st) && !isD(st));
+    return pick.map(st => ({ kind:'staff', staff:st }));
+  }
+  function commsGroupList(){ return [['students','Students & parents'],['teachers','Teachers'],['drivers','Drivers'],['otherstaff','Other staff']].map(([k,t]) => ({ k, t, n: commsGroupMembers(k).length })); }
+  function toggleCommsGroup(k){
+    commsAudienceGroups = commsAudienceGroups.includes(k) ? commsAudienceGroups.filter(x => x !== k) : commsAudienceGroups.concat([k]);
+    commsPreparedRecipients = []; const pv = document.getElementById('commsRecipientsPreview'); if(pv) pv.innerHTML = '';
+    renderCommsAudienceFields();
   }
   // the classes that can be ticked (a Teacher login is limited to the classes they teach, see 99-teacher-notice-scope.js)
   function commsClassChoices(){ try{ return typeof window.teacherClassFilter === 'function' ? window.teacherClassFilter(CLASS_LEVELS.slice()) : CLASS_LEVELS.slice(); }catch(e){ return CLASS_LEVELS.slice(); } }
@@ -324,6 +348,11 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     if(commsAudienceScope === 'allstudents') return students.filter(isActive).map(s => ({ kind:'student', student:s }));
     if(commsAudienceScope === 'allstaff') return staffList.filter(staffIsActive).map(st => ({ kind:'staff', staff:st }));
     if(commsAudienceScope === 'teachers') return staffList.filter(st => staffIsActive(st) && (/teach/i.test(st.designation || '') || !!st.classTeacherClass)).map(st => ({ kind:'staff', staff:st }));
+    if(commsAudienceScope === 'groups'){
+      const seen = new Set(), out = [];
+      commsAudienceGroups.forEach(k => commsGroupMembers(k).forEach(t => { const key = t.kind + ':' + (t.kind === 'student' ? t.student.id : t.staff.id); if(!seen.has(key)){ seen.add(key); out.push(t); } }));
+      return out;
+    }
     if(commsAudienceScope === 'everyone') return students.filter(isActive).map(s => ({ kind:'student', student:s })).concat(staffList.filter(staffIsActive).map(st => ({ kind:'staff', staff:st })));
     if(commsAudienceScope === 'class'){
       if(!commsAudienceClass) return [];
@@ -379,6 +408,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     if(!bodyText){ showToast('Enter a message.'); return; }
     if(!inApp && !push && !whatsapp){ showToast('Choose how it should reach them: in the app, phone alert or WhatsApp.'); return; }
     if(commsAudienceScope === 'classes' && !commsAudienceClasses.length){ showToast('Tick at least one class.'); return; }
+    if(commsAudienceScope === 'groups' && !commsAudienceGroups.length){ showToast('Tick at least one group.'); return; }
     const targets = commsAudienceTargets();
     if(targets.length === 0){ showToast('No recipients match this audience.'); return; }
     commsPreparedRecipients = targets;
@@ -402,10 +432,10 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     const targets = commsPreparedRecipients;
     if(!targets.length){ showToast('Press Review and send first.'); return; }
     const channels = [inApp?'In-App':null, push?'Push':null, whatsapp?'WhatsApp':null].filter(Boolean);
-    const audienceLabels = { allstudents:'All Students', allstaff:'All Staff', teachers:'Teachers', everyone:'Everyone (students + staff)', class:`${commsAudienceClass} (Whole Class)`, classes:`${commsAudienceClasses.length} classes: ${commsAudienceClasses.join(', ')}`, section:`${commsAudienceClass} — Section ${commsAudienceSection}`, defaulters:'Fee Defaulters', individual:'Individual Student' };
+    const audienceLabels = { allstudents:'All Students', allstaff:'All Staff', teachers:'Teachers', everyone:'Everyone (students + staff)', groups:'Groups: ' + commsAudienceGroups.map(k => ({ students:'Students & parents', teachers:'Teachers', drivers:'Drivers', otherstaff:'Other staff' })[k] || k).join(' + '), class:`${commsAudienceClass} (Whole Class)`, classes:`${commsAudienceClasses.length} classes: ${commsAudienceClasses.join(', ')}`, section:`${commsAudienceClass} — Section ${commsAudienceSection}`, defaulters:'Fee Defaulters', individual:'Individual Student' };
     const record = {
       id:'msg_'+Date.now(), type:typeName, title, body:bodyText, audienceLabel:audienceLabels[commsAudienceScope]||commsAudienceScope,
-      audienceScope: commsAudienceScope, audienceClasses: commsAudienceScope === 'classes' ? commsAudienceClasses.slice() : undefined, audienceClass: commsAudienceClass, audienceSection: commsAudienceSection, individualId: commsIndividualId,
+      audienceScope: commsAudienceScope, audienceGroups: commsAudienceScope === 'groups' ? commsAudienceGroups.slice() : undefined, audienceClasses: commsAudienceScope === 'classes' ? commsAudienceClasses.slice() : undefined, audienceClass: commsAudienceClass, audienceSection: commsAudienceSection, individualId: commsIndividualId,
       channels, toWebsite:false, recipientCount:targets.length, recipientIds: isFee ? targets.filter(t => t.kind==='student').map(t => t.student.id) : undefined, sentBy:currentUser.name, sentDate:new Date().toISOString().slice(0,10),
     };
     // Roles whose messages need approval (set by the Admin) do not send: the message waits for the Admin or Principal (99-message-approval.js).

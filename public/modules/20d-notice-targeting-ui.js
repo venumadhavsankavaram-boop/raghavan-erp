@@ -20,6 +20,7 @@ function nbxVisibleToStudent(n, s){
     return true;
   }
   if(sc === 'allstudents' || sc === 'everyone') return true;
+  if(sc === 'groups') return Array.isArray(n.audienceGroups) && n.audienceGroups.includes('students');
   if(sc === 'class') return n.audienceClass === s.className;
   if(sc === 'classes') return Array.isArray(n.audienceClasses) && n.audienceClasses.includes(s.className);
   if(sc === 'section') return n.audienceClass === s.className && n.audienceSection === s.section;

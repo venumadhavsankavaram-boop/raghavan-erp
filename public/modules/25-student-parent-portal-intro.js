@@ -88,6 +88,7 @@ let myProfileTab = 'notifications';
     switch(m.audienceScope){
       case 'allstudents': return true;
       case 'allstaff': return false;
+      case 'groups': return Array.isArray(m.audienceGroups) && m.audienceGroups.includes('students');
       case 'class': return m.audienceClass === s.className;
       case 'classes': return Array.isArray(m.audienceClasses) && m.audienceClasses.includes(s.className);
       case 'section': return m.audienceClass === s.className && m.audienceSection === s.section;

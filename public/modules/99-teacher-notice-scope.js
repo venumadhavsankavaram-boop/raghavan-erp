@@ -32,8 +32,8 @@
     // Communications > Compose: only the choices a Teacher is allowed to use (the server refuses the rest)
     const seg = document.getElementById('commsScopeSeg');
     if(seg){
-      ['allstudents', 'allstaff', 'teachers', 'everyone', 'defaulters'].forEach(v => { const o = seg.querySelector('button[data-k="' + v + '"]'); if(o) o.remove(); });
-      if(typeof commsAudienceScope !== 'undefined' && ['allstudents', 'allstaff', 'teachers', 'everyone', 'defaulters'].includes(commsAudienceScope)){ try{ setCommsScope('section'); }catch(e){} }
+      ['allstudents', 'allstaff', 'teachers', 'everyone', 'groups', 'defaulters'].forEach(v => { const o = seg.querySelector('button[data-k="' + v + '"]'); if(o) o.remove(); });
+      if(typeof commsAudienceScope !== 'undefined' && ['allstudents', 'allstaff', 'teachers', 'everyone', 'groups', 'defaulters'].includes(commsAudienceScope)){ try{ setCommsScope('section'); }catch(e){} }
     }
     const ticks = document.getElementById('commsClassTicks');
     if(ticks) Array.from(ticks.querySelectorAll('button[data-c]')).forEach(b => { if(!classes.has(b.dataset.c)) b.remove(); });

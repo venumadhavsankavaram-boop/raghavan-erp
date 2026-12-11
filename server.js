@@ -8519,6 +8519,7 @@ function noticeForStudent(m, s) {
     return true;
   }
   if (sc === 'allstudents' || sc === 'everyone') return true;
+  if (sc === 'groups') return Array.isArray(m.audienceGroups) && m.audienceGroups.includes('students');
   if (sc === 'class') return m.audienceClass === cls;
   if (sc === 'classes') return Array.isArray(m.audienceClasses) && m.audienceClasses.includes(cls);
   if (sc === 'section') return m.audienceClass === cls && m.audienceSection === sec;
@@ -8557,7 +8558,7 @@ async function handleCommsMessagesRead(req, res) {
   // themselves, not every parent notice or fee reminder in the school.
   if (!MANAGEMENT_ROLES.includes(req.authUser.role)) {
     const mine = String(req.authUser.name || '');
-    return res.status(200).json(all.filter(m => ['allstaff', 'teachers', 'everyone'].includes(m.audienceScope) || /^all staff|^teachers/i.test(String(m.audienceLabel || '')) || (mine && m.sentBy === mine)).map(stripRecipients));
+    return res.status(200).json(all.filter(m => ['allstaff', 'teachers', 'everyone'].includes(m.audienceScope) || (m.audienceScope === 'groups' && Array.isArray(m.audienceGroups) && m.audienceGroups.some(g => g !== 'students')) || /^all staff|^teachers/i.test(String(m.audienceLabel || '')) || (mine && m.sentBy === mine)).map(stripRecipients));
   }
   return res.status(200).json(all);
 }
