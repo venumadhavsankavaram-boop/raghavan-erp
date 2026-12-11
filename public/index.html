@@ -3300,6 +3300,7 @@
     <button type="button" class="sb-section-toggle" id="sbToggle-academics" style="--accent:#6FCF97;--accent-rgb:111,207,151;" onclick="toggleSbSection('academics')"><span class="sb-section-toggle-left"><span class="sb-section-icon"><svg class="sb-icon sb-section-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5 C4 4 5 3.5 7 3.5 C9.5 3.5 11 4.5 12 5.5 C13 4.5 14.5 3.5 17 3.5 C19 3.5 20 4 20 5 V18 C20 17 19 16.5 17 16.5 C14.5 16.5 13 17.5 12 18.5 C11 17.5 9.5 16.5 7 16.5 C5 16.5 4 17 4 18 Z"/><line x1="12" y1="5.5" x2="12" y2="18.5"/></svg></span><span>Academics</span></span><span class="sb-section-toggle-right"><span class="sb-section-count" id="sbCount-academics">9</span><span class="sb-chevron" id="sbChevron-academics">▾</span></span></button>
     <div class="sb-section-group" id="sbGroup-academics" style="--accent:#6FCF97;--accent-rgb:111,207,151;">
       <button class="sb-link" id="navAdmissions" onclick="switchView('admissions')"><span class="sb-icon-wrap"><svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5 L21 9 L12 13 L3 9 Z"/><path d="M7 11 V16 C7 17.5 9.2 19 12 19 C14.8 19 17 17.5 17 16 V11"/></svg></span> Manage Student</button>
+      <button class="sb-link" id="navAdmRetention" onclick="switchView('admretention')" style="display:none;"><span class="sb-icon-wrap"><svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span> Admissions &amp; Retention</button>
       <button class="sb-link" id="navAttendance" onclick="switchView('attendance')"><span class="sb-icon-wrap"><svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><path d="M8.5 15 L11 17.5 L16 12.5"/></svg></span> Manage Attendance</button>
       <button class="sb-link" id="navSubjects" onclick="switchView('subjects')"><span class="sb-icon-wrap"><svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5 C4 4 5 3.5 7 3.5 C9.5 3.5 11 4.5 12 5.5 C13 4.5 14.5 3.5 17 3.5 C19 3.5 20 4 20 5 V18 C20 17 19 16.5 17 16.5 C14.5 16.5 13 17.5 12 18.5 C11 17.5 9.5 16.5 7 16.5 C5 16.5 4 17 4 18 Z"/><line x1="12" y1="5.5" x2="12" y2="18.5"/></svg></span> Manage Subjects</button>
       <button class="sb-link" id="navExams" onclick="switchView('exams')"><span class="sb-icon-wrap"><svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="13.5" x2="16" y2="13.5"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span> Manage Exams</button>
@@ -3774,6 +3775,7 @@
 
     <div id="view-scouts" style="display:none;"></div>
     <div id="view-staffappraisal" style="display:none;"></div>
+    <div id="view-admretention" style="display:none;"></div>
     <div id="view-hostel" style="display:none;">
       <div class="topbar"><div><h1>Hostel</h1><p>Blocks, rooms, and bed allotment — assign a boarder and it flows straight into their fee ledger.</p></div></div>
       <div class="mf-tabs">
@@ -5116,6 +5118,7 @@
 <script src="modules/91-biometric.js"></script>
 <script src="modules/93-teacher-appraisal-calc.js"></script>
 <script src="modules/93b-teacher-appraisal-ui.js"></script>
+<script src="modules/94b-admissions-retention-ui.js"></script>
 <script src="modules/81-payroll-pro.js"></script>
 
 <!-- PWA installability — registered standalone, after everything else, so a

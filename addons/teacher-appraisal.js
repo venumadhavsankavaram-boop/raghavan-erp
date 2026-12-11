@@ -204,6 +204,8 @@ export function validatePlan(b) {
    ====================================================================================================== */
 export function installRoutes(app, d) {
   const { sql, addonOn, crypto, log, myStudents, getRoleOverride, getMyStaffRow, auditNote, today, kvGet } = d;
+  /* Admin Tools > Teacher portal / Parent portal switches. Off by default for a school; tests and old callers that pass nothing keep today's behaviour. */
+  const portalFlag = d.portalFlag || (async () => true);
   let ready = false;
   async function ensure() {
     if (ready) return;
@@ -244,8 +246,12 @@ export function installRoutes(app, d) {
     const ov = (role === 'Student' || role === 'Parent') ? undefined : await getRoleOverride(role);
     if (ov && role !== 'Admin' && ov.staff_appraisal && ov.staff_appraisal.view === false) { res.status(403).json({ error: 'Your role does not have access to teacher profiles.' }); return null; }
     const me = (role === 'Student' || role === 'Parent') ? null : await getMyStaffRow(req.authUser.id);
-    return { role, ov, staffId: me ? String(me.id) : '', all: !['Student', 'Parent'].includes(role) && canSeeAll(role, ov) };
+    const all = !['Student', 'Parent'].includes(role) && canSeeAll(role, ov);
+    /* a teacher's own "My Growth" is closed unless the school has switched it on (someone who records visits is a reviewer, not just a teacher) */
+    const ownOff = !all && !['Student', 'Parent'].includes(role) && !canRecordVisit(role, ov) && !(await portalFlag('teacher', 'myGrowth'));
+    return { role, ov, staffId: me ? String(me.id) : '', all, ownOff };
   };
+  const growthOff = (c, res) => { if (c.ownOff) { res.status(403).json({ error: 'My Growth is not switched on for teachers yet. Please ask the Admin or Principal.', code: 'TEACHER_FEATURE_OFF' }); return true; } return false; };
   const visitRow = (r) => ({
     id: r.id, staffId: r.staff_id, observer: r.observer_name, observerRole: r.observer_role, date: String(r.visit_date).slice(0, 10), term: r.term,
     className: r.class_name, section: r.section, subject: r.subject, ratings: JSON.parse(r.ratings || '{}'), score: visitScore(JSON.parse(r.ratings || '{}')),
@@ -273,7 +279,7 @@ export function installRoutes(app, d) {
   /* ---- class visits ---- */
   app.get('/api/appraisal/visits', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       const staffId = String(req.query.staffId || '');
       if (!c.all && staffId && staffId !== c.staffId) return res.status(403).json({ error: 'You can see only your own class visits.' });
       const who = c.all ? staffId : c.staffId;
@@ -320,7 +326,7 @@ export function installRoutes(app, d) {
   });
   app.post('/api/appraisal/visits/:id/reply', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       if (!noImpersonation(req, res)) return;
       const r = (await sql`SELECT id, staff_id, reply FROM appraisal_visits WHERE id = ${req.params.id}`)[0];
       if (!r || !c.staffId || String(r.staff_id) !== c.staffId) return res.status(403).json({ error: 'You can reply only to a visit about you.' });
@@ -338,6 +344,7 @@ export function installRoutes(app, d) {
     try {
       const c = await ctx(req, res); if (!c) return;
       if (!['Student', 'Parent'].includes(c.role)) return res.json({ open: false, items: [] });
+      if (!(await portalFlag('parent', 'teacherFeedback'))) return res.json({ open: false, items: [] });
       const set = await settings();
       if (!set.survey || !set.surveyOpen) return res.json({ open: false, items: [] });
       const kids = await myStudents(req);
@@ -360,6 +367,7 @@ export function installRoutes(app, d) {
     try {
       const c = await ctx(req, res); if (!c) return;
       if (!['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Only a student or parent login can give feedback.' });
+      if (!(await portalFlag('parent', 'teacherFeedback'))) return res.status(403).json({ error: 'Feedback is not switched on for the parent portal.' });
       if (!noImpersonation(req, res)) return;     // an Admin using "Log in as" must never answer for a child
       const set = await settings();
       if (!set.survey || !set.surveyOpen) return res.status(400).json({ error: 'Feedback is not open now.' });
@@ -429,7 +437,7 @@ export function installRoutes(app, d) {
   });
   app.post('/api/appraisal/plans/:id/acknowledge', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       if (!noImpersonation(req, res)) return;
       const r = (await sql`SELECT staff_id, acknowledged_at FROM appraisal_plans WHERE id = ${req.params.id}`)[0];
       if (!r || !c.staffId || String(r.staff_id) !== c.staffId) return res.status(403).json({ error: 'This plan is not yours to acknowledge.' });
@@ -442,7 +450,7 @@ export function installRoutes(app, d) {
   /* ---- one summary the screen turns into profiles. A teacher gets only their own row; managers get everyone. ---- */
   app.get('/api/appraisal/summary', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
       const set = await settings();
       const wanted = c.all ? null : (c.staffId ? [c.staffId] : []);
@@ -467,7 +475,7 @@ export function installRoutes(app, d) {
   });
   app.get('/api/appraisal/training', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       const staffId = c.all ? String(req.query.staffId || '') : c.staffId;
       if (!c.all && req.query.staffId && String(req.query.staffId) !== c.staffId) return res.status(403).json({ error: 'You can see only your own training.' });
       if (!staffId) return res.json({ training: [] });

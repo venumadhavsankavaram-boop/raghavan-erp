@@ -44,7 +44,7 @@
     managefee:'finance', accounting:'finance',
     announcements:'communication', inbox:'communication', noticeboard:'communication', contactvendor:'communication',
     insights:'overview', website:'website', websiteinquiries:'website', websitegallery:'website',
-    staffdirectory:'staffsec', staffdepts:'staffsec', staffidcards:'staffsec', staffpayroll:'staffsec', staffattendance:'staffsec', staffreports:'staffsec', staffactivity:'staffsec', staffappraisal:'staffsec',
+    staffdirectory:'staffsec', staffdepts:'staffsec', staffidcards:'staffsec', staffpayroll:'staffsec', staffattendance:'staffsec', staffreports:'staffsec', staffactivity:'staffsec', staffappraisal:'staffsec', admretention:'academics',
     inventory:'facilities', transport:'facilities', library:'facilities', hostel:'facilities', scouts:'facilities',
     reports:'reportssec',
     schoolprofile:'configuration', classessetup:'configuration', academicyear:'configuration', feestructuresetup:'configuration', promotions:'configuration', refundpolicy:'configuration', deleteditems:'configuration', usersroles:'configuration', rolespermissions:'configuration', admintools2:'configuration',

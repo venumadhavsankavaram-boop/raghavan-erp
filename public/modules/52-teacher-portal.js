@@ -18,7 +18,7 @@
   try{ OBJECT_BACKED_KEYS[KEY] = '/api/kv/' + KEY; }catch(e){}
 
   const DEFAULTS = {
-    features: { homework: true, studyMaterial: true, examPlans: true, onlineExams: true },
+    features: { homework: true, studyMaterial: true, examPlans: true, onlineExams: true, myGrowth: false },
     approvals: { examPlans: 'review', onlineExams: 'review' },
     windows: { attendanceBackDays: null, marksLockAfterRelease: true },
     visibility: { parentContacts: true, healthDetails: true, classTeacherSeesAllMarks: false },
@@ -56,7 +56,7 @@
     ['results',    '🏅', '#f9a825', 'Results',           'ఫలితాలు',         'Progress reports',          'ప్రోగ్రెస్ రిపోర్టులు',   { view: 'result' }, null, null],
     ['inbox',      '✉️', '#3949ab', 'Inbox',             'ఇన్‌బాక్స్',       'Parents and students',      'తల్లిదండ్రులు & విద్యార్థులు', { view: 'inbox' }, null, null],
     ['leave',      '🌴', '#2e7d32', 'Apply Leave',       'సెలవు',           'Request time off',          'సెలవు కోసం దరఖాస్తు',    { fn: 'openStaffLeaveModal' }, null, null],
-    ['appraisal',  '🌱', '#2e7d32', 'My Growth',         'నా అభివృద్ధి',     'Visits, feedback and plan', 'విజిట్లు, అభిప్రాయం, ప్లాన్', { fn: 'openMyAppraisal' }, null, null],
+    ['appraisal',  '🌱', '#2e7d32', 'My Growth',         'నా అభివృద్ధి',     'Visits, feedback and plan', 'విజిట్లు, అభిప్రాయం, ప్లాన్', { fn: 'openMyAppraisal' }, 'myGrowth', null],
     ['account',    '👤', '#6d4c41', 'Profile & Payslips','ప్రొఫైల్',         'Your details and salary',   'మీ వివరాలు & జీతం',      { view: 'myaccount' }, null, null],
     ['scouts',     '⚜️', '#b8860b', 'Scouts & Guides',  'స్కౌట్స్ & గైడ్స్', 'Your unit, meetings, badges', 'మీ యూనిట్, సమావేశాలు, బ్యాడ్జీలు', { view: 'scouts', nav: 'navScouts' }, null, 'scoutLeader'],
     ['notices',    '📌', '#d84315', 'Notices',           'ప్రకటనలు',        'School announcements',      'పాఠశాల ప్రకటనలు',       { view: 'noticeboard' }, null, null],
@@ -67,6 +67,8 @@
   function canOpen(t, scope){
     const how = t[7];
     if(t[9] === 'classTeacher' && !(scope && scope.classTeacherOf)) return false;
+    /* My Growth stays hidden until the Admin switches it on in Admin Tools > Teacher portal */
+    if(t[8] === 'myGrowth' && cfg.features.myGrowth !== true) return false;
     /* Scouts & Guides: only for a teacher who leads a unit (the menu button is switched on for them by the Scouts module). */
     if(t[9] === 'scoutLeader'){ const nb = $('navScouts'); return !!nb && nb.style.display !== 'none'; }
     if(how.fn) return typeof window[how.fn] === 'function';
@@ -248,7 +250,7 @@
     card.innerHTML = `<h3 style="margin:0 0 4px;">Teacher portal — controls</h3>
       <p style="margin:0 0 4px;color:#667;font-size:.88rem;">What teachers can use, what needs your approval, how long they can change records, and what they can see. Applies to <b>Teacher</b> logins only — Admin and Principal are never limited. Nothing changes until you press Save. The first values shown are today's behaviour.</p>
       ${sec('1 · Features', 'Switch a feature off and teachers see a locked tile; the server also refuses it.',
-        chk('features', 'homework', '📚 Homework', 'Teachers can set homework') + chk('features', 'studyMaterial', '📂 Study material', 'Teachers can upload notes, PDFs, videos') + chk('features', 'examPlans', '🗓️ Exam plans', 'Teachers can plan their exams') + chk('features', 'onlineExams', '⏱️ Online exams', 'Teachers can set quizzes and tests'))}
+        chk('features', 'homework', '📚 Homework', 'Teachers can set homework') + chk('features', 'studyMaterial', '📂 Study material', 'Teachers can upload notes, PDFs, videos') + chk('features', 'examPlans', '🗓️ Exam plans', 'Teachers can plan their exams') + chk('features', 'onlineExams', '⏱️ Online exams', 'Teachers can set quizzes and tests') + ((typeof isAddonOn === 'function' && isAddonOn('appraisal')) ? chk('features', 'myGrowth', '🌱 My Growth (switch on when ready)', 'Teachers see their own class visits, student feedback and growth plan. Off until you switch it on.') : ''))}
       ${sec('2 · Approval rules', 'Choose whether a teacher’s work waits for the Principal or goes live at once.',
         sel('approvals', 'examPlans', 'Exam plans', apr, st.approvals.examPlans) + sel('approvals', 'onlineExams', 'Online exams', apr, st.approvals.onlineExams))}
       ${sec('3 · Edit windows', 'Stop old records being changed quietly. Admin and Principal can always correct.',

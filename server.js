@@ -31,8 +31,9 @@ import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
 import * as appraisalAddon from './addons/teacher-appraisal.js';
+import * as retentionAddon from './addons/admissions-retention.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -1640,6 +1641,7 @@ async function handleKv(req, res, key) {
   if (key === 'date-lock-policy' && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if ((key === 'admit-card-policy' || key === 'admit-card-exceptions') && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the admit card fee rules.' });
   if (key === 'exam-releases' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can release marks to students.' });
+  if (key === 'portal-settings' && req.method === 'PUT') _ppCache = { at: 0, v: null };
   if (key === 'portal-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the parent portal settings.' });
   if (key === 'help-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the help content.' });
   if (key === 'teacher-portal-settings' && req.method === 'PUT') {
@@ -7272,10 +7274,12 @@ async function appraisalMyStudents(req) {
 }
 // Teacher Appraisal add-on: class visits, anonymous student feedback, training record and growth plan. Rules live in addons/teacher-appraisal.js.
 appraisalAddon.installRoutes(app, {
-  sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote,
+  sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote, portalFlag,
   today: () => todayInSchoolTz(),
   kvGet: async (key, dflt) => { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`; let v = r.length ? r[0].value : dflt; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = dflt; } } return Array.isArray(dflt) ? (Array.isArray(v) ? v : dflt) : (v || dflt); },
 });
+// Admissions & Retention add-on: enquiry tracker, reasons for leaving, referrals, strength, parent survey. Rules live in addons/admissions-retention.js.
+retentionAddon.installRoutes(app, { sql, addonOn, portalFlag, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, auditNote, today: () => todayInSchoolTz() });
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET
@@ -8579,7 +8583,7 @@ async function teacherMayTeach(scope, item) {
 // ---------- Teacher portal controls (Admin Tools > Teacher portal) ----------
 // kv 'teacher-portal-settings'. Defaults keep today's behaviour exactly; every rule is checked here on the server.
 const TP_DEFAULTS = {
-  features: { homework: true, studyMaterial: true, examPlans: true, onlineExams: true },
+  features: { homework: true, studyMaterial: true, examPlans: true, onlineExams: true, myGrowth: false },
   approvals: { examPlans: 'review', onlineExams: 'review' },
   windows: { attendanceBackDays: null, marksLockAfterRelease: true },
   visibility: { parentContacts: true, healthDetails: true, classTeacherSeesAllMarks: false },
@@ -8592,7 +8596,7 @@ function tpNormalize(b) {
   const bool = (x, def) => (typeof x === 'boolean' ? x : def);
   const back = (w.attendanceBackDays === null || w.attendanceBackDays === '' || w.attendanceBackDays === undefined) ? null : Math.max(0, Math.min(365, parseInt(w.attendanceBackDays, 10)));
   return {
-    features: { homework: bool(f.homework, d.features.homework), studyMaterial: bool(f.studyMaterial, d.features.studyMaterial), examPlans: bool(f.examPlans, d.features.examPlans), onlineExams: bool(f.onlineExams, d.features.onlineExams) },
+    features: { homework: bool(f.homework, d.features.homework), studyMaterial: bool(f.studyMaterial, d.features.studyMaterial), examPlans: bool(f.examPlans, d.features.examPlans), onlineExams: bool(f.onlineExams, d.features.onlineExams) , myGrowth: bool(f.myGrowth, false) },
     approvals: { examPlans: a.examPlans === 'auto' ? 'auto' : 'review', onlineExams: a.onlineExams === 'auto' ? 'auto' : 'review' },
     windows: { attendanceBackDays: Number.isFinite(back) ? back : null, marksLockAfterRelease: bool(w.marksLockAfterRelease, true) },
     visibility: { parentContacts: bool(v.parentContacts, true), healthDetails: bool(v.healthDetails, true), classTeacherSeesAllMarks: bool(v.classTeacherSeesAllMarks, false) },
@@ -8606,6 +8610,23 @@ async function teacherPortalSettings() {
   try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'teacher-portal-settings'`; v = r.length ? r[0].value : null; if (typeof v === 'string') v = JSON.parse(v); } catch (_) { v = null; }
   _tpCache = { at: Date.now(), v: tpNormalize(v) };
   return _tpCache.v;
+}
+// ---------- Parent portal extras (Admin Tools > Parent portal) ----------
+// kv 'portal-settings'.extras holds switches for the newer parent/student cards. They are OFF until the Admin switches them on, and the
+// add-on routes check them here on the server, so a hidden card is also a refused request.
+let _ppCache = { at: 0, v: null };
+async function parentPortalExtras() {
+  if (_ppCache.v && Date.now() - _ppCache.at < 8000) return _ppCache.v;
+  let v = null;
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'portal-settings'`; v = r.length ? r[0].value : null; if (typeof v === 'string') v = JSON.parse(v); } catch (_) { v = null; }
+  const x = (v && typeof v === 'object' && v.extras && typeof v.extras === 'object') ? v.extras : {};
+  _ppCache = { at: Date.now(), v: { teacherFeedback: x.teacherFeedback === true, referral: x.referral === true, survey: x.survey === true } };
+  return _ppCache.v;
+}
+// portalFlag('teacher', 'myGrowth') / portalFlag('parent', 'survey') -> true only when the school has switched it on
+async function portalFlag(area, key) {
+  if (area === 'teacher') return (await teacherPortalSettings()).features[key] === true;
+  return (await parentPortalExtras())[key] === true;
 }
 // A Teacher login is refused when the Admin/Principal has switched that feature off. Everyone else is unaffected.
 async function tpBlocked(req, res, feature, label) {

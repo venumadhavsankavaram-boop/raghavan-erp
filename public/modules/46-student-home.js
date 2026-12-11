@@ -56,7 +56,7 @@
     if(loaded) return settings;
     try{
       const v = await storageGet(KEY, {});
-      settings = { tabs: (v && typeof v.tabs === 'object' && v.tabs) || {}, language: v && v.language === 'te' ? 'te' : 'en' };
+      settings = { tabs: (v && typeof v.tabs === 'object' && v.tabs) || {}, language: v && v.language === 'te' ? 'te' : 'en', extras: (v && typeof v.extras === 'object' && v.extras) || {} };
     }catch(e){ settings = { ...DEFAULTS }; }
     loaded = true; return settings;
   }
@@ -323,6 +323,14 @@
     const start = () => { const v = $('view-admintools2'); if(!v) return setTimeout(start, 1000); new MutationObserver(() => { clearTimeout(t); t = setTimeout(check, 250); }).observe(v, { childList: true, subtree: true }); };
     start();
   }
+  /* switches for the newer cards; each shows only when its add-on is ticked for the school */
+  function extraRows(){
+    const on = k => { try{ return typeof isAddonOn === 'function' && isAddonOn(k); }catch(e){ return false; } };
+    const r = [];
+    if(on('appraisal')) r.push(['teacherFeedback', '⭐ Feedback about teachers', 'Students and parents rate their teachers (anonymous). Switch on only when a feedback round is open.']);
+    if(on('retention')){ r.push(['referral', '🤝 Referral code', 'Parents see their family\'s referral code to share with new families.']); r.push(['survey', '💬 School survey', 'Parents answer a short anonymous survey about the school (when the survey is open).']); }
+    return r;
+  }
   async function adminCard(){
     const host = $('adminTools2Body'); if(!host) return;
     let card = $('portalSettingsCard');
@@ -339,11 +347,16 @@
         <p style="margin:0 0 12px;color:#667;font-size:.88rem;">Choose what parents and students see. Home is always on. Hidden tabs disappear from their screen.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:12px;">
         ${TABS.filter(r => r[0] !== 'home').map(r => `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" data-tab="${r[0]}" ${st.tabs[r[0]] !== false ? 'checked' : ''}> ${r[1]} ${esc(r[2])}</label>`).join('')}</div>
+        ${extraRows().length ? `<h4 style="margin:6px 0 2px;color:#14325c;">New cards (off until you switch them on)</h4><p style="margin:0 0 8px;color:#667;font-size:.84rem;">These cards appear on the parent and student home only after you tick them. The server also refuses them while they are off.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-bottom:12px;">${extraRows().map(r => `<label style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #e6ebf5;border-radius:12px;background:#fafbfe;"><input type="checkbox" data-xt="${r[0]}" ${st.extras && st.extras[r[0]] === true ? 'checked' : ''}><span><b>${r[1]}</b><br><small style="color:#667;">${r[2]}</small></span></label>`).join('')}</div>` : ''}
         <label style="margin-right:14px;">Default language <select id="psLang"><option value="en" ${st.language === 'en' ? 'selected' : ''}>English</option><option value="te" ${st.language === 'te' ? 'selected' : ''}>తెలుగు (Telugu)</option></select></label>
         <button type="button" class="btn btn-primary btn-sm" id="psSave">Save</button> <span id="psMsg" style="margin-left:8px;color:#1d9b4d;"></span>`;
       $('psSave').onclick = async () => {
         const tabs = {}; card.querySelectorAll('input[data-tab]').forEach(i => { if(!i.checked) tabs[i.dataset.tab] = false; });
-        try{ await storageSet(KEY, { tabs, language: $('psLang').value }); st.tabs = tabs; st.language = $('psLang').value; $('psMsg').textContent = 'Saved ✓'; }
+        const extras = {}; card.querySelectorAll('input[data-xt]').forEach(i => { extras[i.dataset.xt] = i.checked; });
+        /* switches for add-ons that are not ticked for this school are kept as they were */
+        Object.keys(st.extras || {}).forEach(k => { if(extras[k] === undefined) extras[k] = st.extras[k]; });
+        try{ await storageSet(KEY, { tabs, language: $('psLang').value, extras }); st.tabs = tabs; st.language = $('psLang').value; st.extras = extras; $('psMsg').textContent = 'Saved ✓'; }
         catch(e){ if(typeof showToast === 'function') showToast('Could not save: ' + (e && e.message || 'try again')); }
       };
     };

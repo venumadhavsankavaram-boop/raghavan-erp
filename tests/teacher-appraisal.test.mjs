@@ -104,7 +104,7 @@ const U = {
   t1: { id: 'u-t1', role: 'Teacher', name: 'Anil' }, t2: { id: 'u-t2', role: 'Teacher', name: 'Bhavani' },
   s1: { id: 'u-s1', role: 'Student', name: 'Child 1' }, p2: { id: 'u-p2', role: 'Parent', name: 'Parent 2' },
 };
-function boot({ on = true, override } = {}) {
+function boot({ on = true, override, flags } = {}) {
   const sql = makeDb(); const { app, routes } = makeApp();
   sql.t.staff = [{ id: 't1', first_name: 'Anil', last_name: 'Rao' }, { id: 't2', first_name: 'Bhavani', last_name: 'Reddy' }];
   sql.t.students = [{ id: 'k1', class_name: '8th Class', section: 'A' }, { id: 'k2', class_name: '3rd Class', section: 'A' }];
@@ -113,7 +113,7 @@ function boot({ on = true, override } = {}) {
   const staffOf = { 'u-t1': 't1', 'u-t2': 't2' };
   const subjects = [{ name: 'Maths', className: '8th Class', sections: ['A'], sectionStaff: { A: ['t1'] } }, { name: 'Science', className: '8th Class', sections: ['A'], sectionStaff: { A: ['t2'] } }, { name: 'Maths', className: '3rd Class', sections: ['A'], sectionStaff: { A: ['t1'] } }];
   A.installRoutes(app, {
-    sql, addonOn: () => on, crypto, log() {}, today: () => '2026-12-10',
+    sql, addonOn: () => on, portalFlag: flags ? async (a, k) => flags[k] === true : undefined, crypto, log() {}, today: () => '2026-12-10',
     myStudents: async (req) => (links[req.authUser.id] || []).map(id => ({ id, name: id })),
     getRoleOverride: async () => override, getMyStaffRow: async (uid) => (staffOf[uid] ? { id: staffOf[uid] } : null),
     auditNote: async (...a) => { audits.push(a); }, kvGet: async (k, d) => (k === 'master-subjects' ? subjects : d),
@@ -249,6 +249,15 @@ const run = async () => {
     assert.equal(p.people.t1.visits.visits, 0, 'last year\'s visit is not counted');
     assert.equal(p.people.t1.trainingHours, 6, 'only this year\'s hours');
     assert.equal(p.people.t1.survey.n, 0, 'last year\'s feedback is not counted');
+  });
+  t('My Growth and the feedback card stay closed until the school switches them on (Admin Tools); managers are never blocked', async () => {
+    const off = boot({ flags: {} });
+    assert.equal((await call(off.routes, 'GET /api/appraisal/summary', { user: U.t1 })).code, 403, 'a plain teacher cannot open their own profile while it is off');
+    assert.equal((await call(off.routes, 'GET /api/appraisal/summary', { user: U.principal })).code, 200);
+    const fb = await call(off.routes, 'GET /api/appraisal/survey/open', { user: U.p2 }); assert.equal(fb.body.open, false);
+    assert.equal((await call(off.routes, 'POST /api/appraisal/survey/submit', { user: U.p2, body: {} })).code, 403);
+    const on = boot({ flags: { myGrowth: true, teacherFeedback: true } });
+    assert.equal((await call(on.routes, 'GET /api/appraisal/summary', { user: U.t1 })).code, 200);
   });
   for (const [name, fn] of results) { try { await fn(); console.log('  ok   ' + name); } catch (e) { console.error('  FAIL ' + name + '\n       ' + e.message); process.exitCode = 1; } }
 };
