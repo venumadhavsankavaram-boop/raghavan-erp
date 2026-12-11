@@ -41,7 +41,7 @@ test('every way a role can message families is held: notices, fee reminders, par
 });
 test('only Admin or Principal decide; an approval is sent once by the server through the normal route; a failed send stays waiting', () => {
   const d = route('put', '/api/held-messages/:id/decide');
-  assert.ok(d.includes('MANAGEMENT_ROLES.includes(req.authUser.role)') && d.includes('_heldInFlight') && d.includes("status = 'pending', error"));
+  assert.ok(d.includes('MANAGEMENT_ROLES.includes(req.authUser.role)') && d.includes("status = 'sending', claim") && d.includes("status = 'pending', claim = NULL, error"));
   assert.ok(d.includes('replayAs(me') && d.includes("'/api/comms-messages'") && d.includes("'/api/notifications/broadcast'"));
   assert.ok(d.includes("decision === 'approve'") && d.includes("status = 'rejected'") && d.includes('sendPushToUser(h.requested_by'));
 });
@@ -59,3 +59,61 @@ test('the screens: Compose holds instead of sending, the approver sees a waiting
   assert.ok(server.includes("title: 'A message is waiting for your approval'") && server.includes('heldMessages'));
 });
 done();
+
+// ---- Approving can never repeat: one winner, a notice is posted once, nobody is notified twice, an unknown outcome is not guessed again ----
+function decideHarness(row, comms = new Set()) {
+  const calls = [];
+  const sql = async (strings, ...v) => {
+    const t = strings.join('?').replace(/\s+/g, ' ');
+    if (/^SELECT \* FROM held_messages WHERE id/.test(t)) return row.id ? [{ ...row }] : [];
+    if (/^UPDATE held_messages SET status = 'sending'/.test(t)) { if (row.status === 'pending') { row.status = 'sending'; row.claim = v[0]; row.claimed_at = new Date(); } return []; }
+    if (/^SELECT status, claim FROM held_messages/.test(t)) return [{ status: row.status, claim: row.claim }];
+    if (/^SELECT id FROM comms_messages/.test(t)) return comms.has(v[0]) ? [{ id: v[0] }] : [];
+    if (/^UPDATE held_messages SET status = 'pending'/.test(t)) { row.status = 'pending'; row.claim = null; row.error = v[0]; return []; }
+    if (/^UPDATE held_messages SET status = 'approved'/.test(t)) { row.status = 'approved'; row.claim = null; return []; }
+    if (/^UPDATE held_messages SET status = 'unsure'/.test(t)) { row.status = 'unsure'; row.error = v[0]; return []; }
+    if (/^UPDATE held_messages SET status = 'rejected'/.test(t)) { row.status = 'rejected'; return []; }
+    throw new Error('unexpected sql: ' + t);
+  };
+  const src = route('put', '/api/held-messages/:id/decide');
+  const handler = new Function('app', 'sql', 'crypto', 'MANAGEMENT_ROLES', 'noteReplayBase', 'heldEnsureTable', 'auditNote', 'clientIp', 'sendPushToUser', 'shapeHeld', 'replayAs', 'console',
+    src.replace("app.put('/api/held-messages/:id/decide', ", 'return (') + '\n})');
+  return { calls, comms, sql, handler };
+}
+const mkRes = () => { const r = { code: 200, body: null, status(c) { r.code = c; return r; }, json(b) { r.body = b; return r; } }; return r; };
+function setup(row, replay, comms) {
+  const H = decideHarness(row, comms);
+  const replayAs = async (u, m, p, b) => { H.calls.push({ p, b }); return replay(p, b, H); };
+  const fn = H.handler({}, H.sql, { randomBytes: () => ({ toString: () => Math.random().toString(16).slice(2) }) }, ['Admin', 'Principal'], () => {}, async () => {}, () => {}, () => '1.1.1.1', async () => {}, r => ({ status: r.status }), replayAs, { error() {} });
+  const call = () => { const r = mkRes(); return fn({ params: { id: 'hm1' }, body: { decision: 'approve' }, authUser: { id: 'a1', name: 'Admin', role: 'Admin' } }, r).then(() => r); };
+  return { H, call };
+}
+const commsRow = () => ({ id: 'hm1', kind: 'comms', status: 'pending', summary: 's', payload: JSON.stringify({ record: { id: 'msg_1', title: 'T', body: 'B', channels: ['In-App', 'Push'] }, studentIds: ['s1'], staffIds: [], push: true }), requested_by: 'u9' });
+test('two approvals at once: only one runs, the notice is posted once', async () => {
+  const row = commsRow(); const comms = new Set();
+  const { H, call } = setup(row, async (p, b, h) => { if (p === '/api/comms-messages') comms.add(b.id); await new Promise(r => setTimeout(r, 20)); return { ok: true, status: 200, json: {} }; }, comms);
+  const [a, b] = await Promise.all([call(), call()]);
+  assert.deepEqual([a.code, b.code].sort(), [200, 400]);
+  assert.equal(H.calls.filter(c => c.p === '/api/comms-messages').length, 1);
+  assert.equal(row.status, 'approved');
+});
+test('a retry after the send step failed does not post the notice again, and the send carries a once-only key', async () => {
+  const row = commsRow(); const comms = new Set(); let failBroadcast = true;
+  const { H, call } = setup(row, async (p, b) => { if (p === '/api/comms-messages') { comms.add(b.id); return { ok: true, status: 200, json: {} }; } if (failBroadcast) return { ok: false, status: 500, json: { error: 'push down' } }; return { ok: true, status: 200, json: {} }; }, comms);
+  let r = await call(); assert.equal(r.code, 502); assert.equal(row.status, 'pending');
+  failBroadcast = false; r = await call(); assert.equal(r.code, 200); assert.equal(row.status, 'approved');
+  assert.equal(H.calls.filter(c => c.p === '/api/comms-messages').length, 1, 'posted once');
+  const sends = H.calls.filter(c => c.p === '/api/notifications/broadcast'); assert.equal(sends.length, 2);
+  assert.ok(sends.every(c => c.b.dedupeKey === 'held:hm1'));
+});
+test('when the answer never came back for a non-notice, it is marked unsure and never sent again by guesswork', async () => {
+  const row = { id: 'hm1', kind: 'fee', status: 'pending', summary: 'Fee reminder', payload: JSON.stringify({ method: 'POST', path: '/api/fee-reminders/send-now', body: { items: [1] } }), requested_by: 'u9' };
+  const { H, call } = setup(row, async () => { const e = new Error('timed out'); e.ambiguous = true; throw e; });
+  let r = await call(); assert.equal(r.code, 502); assert.equal(row.status, 'unsure');
+  r = await call(); assert.equal(r.code, 400); assert.equal(H.calls.length, 1);
+});
+test('a slow answer is never retried through the other address (that is how a job ran twice)', () => {
+  const body = grab('async function replayAs', 'function noteReplayBase');
+  assert.ok(body.includes("e.name === 'TimeoutError'") && body.includes('e.ambiguous = true; throw e'));
+  assert.ok(server.includes("claimed_at < DATE_SUB(now(), INTERVAL 3 MINUTE)") && server.includes("status = 'sending', claim = ${claim}"));
+});

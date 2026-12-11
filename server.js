@@ -4842,6 +4842,7 @@ async function heldEnsureTable() {
     requested_by VARCHAR(191), requested_by_name TEXT, requested_by_role VARCHAR(60), status VARCHAR(20) DEFAULT 'pending',
     decided_by_name TEXT, decided_at DATETIME NULL, decision_note TEXT, error TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`;
+  for (const col of ['claim VARCHAR(40) NULL', 'claimed_at DATETIME NULL']) { try { await sql.query('ALTER TABLE held_messages ADD COLUMN ' + col); } catch (e) { /* already there */ } }
   _heldReady = true;
 }
 function shapeHeld(r) {
@@ -4918,12 +4919,16 @@ async function replayAs(user, method, path, body) {
   let lastErr = null;
   for (const base of bases) {
     try {
-      const opts = { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, signal: AbortSignal.timeout(20000) };
+      const opts = { method, headers: { 'Content-Type': 'application/json', 'x-replay-token': REPLAY_TOKEN, 'x-replay-user': Buffer.from(JSON.stringify(user)).toString('base64') }, signal: AbortSignal.timeout(60000) };
       if (!/^(GET|HEAD)$/i.test(method)) opts.body = JSON.stringify(body || {});
       const r = await fetch(base + path, opts);
       let j = null; try { j = await r.json(); } catch (e) {}
       return { ok: r.ok, status: r.status, json: j, via: base === bases[0] ? 'internal' : 'public' };
-    } catch (e) { lastErr = e; }
+    } catch (e) {
+      lastErr = e;
+      // A timeout means the other side may have finished the job: trying again through another address could do it twice. Only a refused/unreachable connection moves on.
+      if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) { e.ambiguous = true; throw e; }
+    }
   }
   throw lastErr || new Error('fetch failed');
 }
@@ -4936,46 +4941,57 @@ app.put('/api/held-messages/:id/decide', async (req, res) => {
     await heldEnsureTable();
     const rows = await sql`SELECT * FROM held_messages WHERE id = ${req.params.id}`;
     if (!rows.length) return res.status(404).json({ error: 'Not found.' });
-    const h = rows[0]; if (h.status !== 'pending') return res.status(400).json({ error: 'This one has already been ' + h.status + '.' });
+    const h = rows[0];
+    const canReclaim = h.status === 'sending' && h.kind === 'comms' && h.claimed_at && (Date.now() - new Date(h.claimed_at).getTime()) > 3 * 60 * 1000;
+    if (h.status !== 'pending' && !canReclaim) return res.status(400).json({ error: h.status === 'sending' ? 'This one is being sent right now.' : h.status === 'unsure' ? 'This one may already have been sent. Check Communications before doing anything else.' : 'This one has already been ' + h.status + '.' });
     const decision = (req.body || {}).decision === 'approve' ? 'approve' : (req.body || {}).decision === 'reject' ? 'reject' : '';
     if (!decision) return res.status(400).json({ error: 'Choose approve or reject.' });
     const note = String((req.body || {}).note || '').trim().slice(0, 300);
     let payload = h.payload; if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch (e) { payload = {}; } }
     const me = { id: req.authUser.id, role: req.authUser.role, name: req.authUser.name };
+    // Claim it in the database first (not in memory): only one request can win, even across a double click, two tabs or a restart.
+    const claim = crypto.randomBytes(8).toString('hex');
+    await sql`UPDATE held_messages SET status = 'sending', claim = ${claim}, claimed_at = now() WHERE id = ${h.id} AND (status = 'pending' OR (status = 'sending' AND kind = 'comms' AND claimed_at < DATE_SUB(now(), INTERVAL 3 MINUTE)))`;
+    const mine = await sql`SELECT status, claim FROM held_messages WHERE id = ${h.id}`;
+    if (!mine.length || mine[0].status !== 'sending' || mine[0].claim !== claim) return res.status(400).json({ error: 'This one is being handled right now. Refresh the list.' });
     if (decision === 'approve') {
-      // claim it first so a double click cannot send twice
-      if (_heldInFlight.has(h.id)) return res.status(400).json({ error: 'This one is being sent right now.' });
-      _heldInFlight.add(h.id);
       let result;
       try {
         if (h.kind === 'comms') {
           const rec = Object.assign({}, payload.record, { approvedBy: me.name, approvedAt: new Date().toISOString().slice(0, 10), sentDate: new Date().toISOString().slice(0, 10) });
-          // A retry after a half-finished approval must not post the notice a second time (the id is already in the table): skip straight to the send step.
+          // Step 1: post the notice. If an earlier try already posted it (same id), carry on instead of posting again.
           let already = false;
           if (rec.id) { try { already = (await sql`SELECT id FROM comms_messages WHERE id = ${String(rec.id)}`).length > 0; } catch (e) { already = false; } }
           result = already ? { ok: true, status: 200, json: {} } : await replayAs(me, 'POST', '/api/comms-messages', rec);
+          // Step 2: tell the people. The dedupe key means no login is ever notified twice for this message, however many times this runs.
           if (result.ok && (payload.studentIds.length || payload.staffIds.length) && (rec.channels || []).length) {
-            result = await replayAs(me, 'POST', '/api/notifications/broadcast', { title: rec.title, body: rec.body, type: 'circular', url: '/?view=myprofile', studentIds: payload.studentIds, staffIds: payload.staffIds, push: !!payload.push });
+            result = await replayAs(me, 'POST', '/api/notifications/broadcast', { title: rec.title, body: rec.body, type: 'circular', url: '/?view=myprofile', studentIds: payload.studentIds, staffIds: payload.staffIds, push: !!payload.push, dedupeKey: 'held:' + h.id });
           }
         } else {
           result = await replayAs(me, payload.method || 'POST', payload.path, payload.body);
         }
-      } catch (e) { result = { ok: false, status: 0, json: { error: e && e.message } }; }
+      } catch (e) {
+        // The request may or may not have been carried out. A notice can safely be tried again (both steps above are repeat-proof); anything else must not be sent a second time by guesswork.
+        if (h.kind === 'comms') result = { ok: false, status: 0, json: { error: e && e.message } };
+        else {
+          await sql`UPDATE held_messages SET status = 'unsure', error = ${('It may or may not have been sent (' + String((e && e.message) || 'no answer') + '). Check before sending again.').slice(0, 300)} WHERE id = ${h.id}`;
+          auditNote(me.name, me.role, 'PUT', 'held-messages', h.id, 'approval outcome unknown, not retried: ' + String(h.summary).slice(0, 100), clientIp(req));
+          return res.status(502).json({ error: 'No answer came back, so it may already have been sent. It will not be sent again automatically. Please check, then tell the sender.' });
+        }
+      }
       if (!result.ok) {
-        _heldInFlight.delete(h.id);
-        await sql`UPDATE held_messages SET status = 'pending', error = ${String((result.json && result.json.error) || 'Could not send.').slice(0, 300)} WHERE id = ${h.id}`;
+        await sql`UPDATE held_messages SET status = 'pending', claim = NULL, error = ${String((result.json && result.json.error) || 'Could not send.').slice(0, 300)} WHERE id = ${h.id}`;
         return res.status(502).json({ error: 'It could not be sent: ' + ((result.json && result.json.error) || 'please try again.') });
       }
-      await sql`UPDATE held_messages SET status = 'approved', decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note}, error = NULL WHERE id = ${h.id}`;
-      _heldInFlight.delete(h.id);
+      await sql`UPDATE held_messages SET status = 'approved', claim = NULL, decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note}, error = NULL WHERE id = ${h.id}`;
     } else {
-      await sql`UPDATE held_messages SET status = 'rejected', decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note} WHERE id = ${h.id}`;
+      await sql`UPDATE held_messages SET status = 'rejected', claim = NULL, decided_by_name = ${me.name}, decided_at = now(), decision_note = ${note} WHERE id = ${h.id}`;
     }
     auditNote(me.name, me.role, 'PUT', 'held-messages', h.id, `message ${decision === 'approve' ? 'approved and sent' : 'rejected'}: ${String(h.summary).slice(0, 100)}`, clientIp(req));
     sendPushToUser(h.requested_by, { title: decision === 'approve' ? 'Your message was approved and sent' : 'Your message was not approved', body: `${String(h.summary).slice(0, 160)}${note ? ' — ' + note : ''}`, tag: 'held-decision', url: '/' }).catch(() => {});
     const out = await sql`SELECT * FROM held_messages WHERE id = ${h.id}`;
     return res.status(200).json(shapeHeld(out[0]));
-  } catch (err) { _heldInFlight.delete(req.params.id); console.error('held decide error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+  } catch (err) { console.error('held decide error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 // Admin-only check that the server can reach itself the way approvals need to (sends nothing, changes nothing).
