@@ -177,3 +177,38 @@ await t('settling-in days: no Late and no flags, presence still counts', () => {
 await t('part-time patterns are accepted and kept', () => {
   assert.equal(B.patternFor('afternoon', 'Teacher'), 'afternoon'); assert.equal(B.patternFor('morning', 'Teacher'), 'morning'); assert.ok(B.PATTERNS.includes('morning') && B.PATTERNS.includes('afternoon'));
 });
+await t('stays-at-school pattern: one punch is enough, afternoon counts only once lunch is over', () => {
+  const D = (hm) => new Date('2026-12-04T' + hm + ':00+05:30');
+  const R = B.DEFAULT_RULES;
+  assert.ok(B.PATTERNS.includes('stays')); assert.equal(B.patternFor('stays', 'Teacher'), 'stays');
+  // a finished day with ONE morning punch = present for both sessions, nothing to check, nothing flagged
+  let v = B.dayVerdict([D('08:45')], 'stays', R, false, { past: true });
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check, v.flags.length], [true, true, false, false, 0]);
+  assert.equal(v.times.aOut, null);
+  // the same punch while the morning is still on: Morning only (the afternoon has not started)
+  v = B.dayVerdict([D('08:45')], 'stays', R, false, { nowMin: 10 * 60 });
+  assert.deepEqual([v.morning, v.afternoon], [true, false]);
+  // once lunch is over the same single punch also marks the afternoon
+  v = B.dayVerdict([D('08:45')], 'stays', R, false, { nowMin: 13 * 60 + 30 });
+  assert.deepEqual([v.morning, v.afternoon], [true, true]);
+  // late in the morning is still flagged late
+  v = B.dayVerdict([D('09:30')], 'stays', R, false, { past: true });
+  assert.equal(v.late, true);
+  // a punch in the lunch break is NOT an out; an evening punch is the Out
+  v = B.dayVerdict([D('08:45'), D('12:50'), D('16:35')], 'stays', R, false, { past: true });
+  assert.equal(v.times.aOut.getTime(), D('16:35').getTime()); assert.equal(v.flags.length, 0); assert.equal(v.check, false);
+  v = B.dayVerdict([D('08:45'), D('12:50')], 'stays', R, false, { past: true });
+  assert.equal(v.times.aOut, null); assert.equal(v.afternoon, true);
+  // leaving early in the afternoon is flagged
+  v = B.dayVerdict([D('08:45'), D('14:10')], 'stays', R, false, { past: true });
+  assert.ok(v.flags.includes('Left early'));
+  // someone who first punches in the afternoon is present for the afternoon only
+  v = B.dayVerdict([D('13:40')], 'stays', R, false, { past: true });
+  assert.deepEqual([v.morning, v.afternoon], [false, true]);
+  // a single-session day behaves as for everyone: one punch = present
+  v = B.dayVerdict([D('08:45')], 'stays', R, true, { past: true });
+  assert.equal(v.morning, true);
+  // other patterns are unchanged: a teaching staff member with one punch is still flagged for the office
+  v = B.dayVerdict([D('08:45')], 'staff', R, false, { past: true });
+  assert.equal(v.check, true);
+});

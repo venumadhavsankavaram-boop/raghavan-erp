@@ -66,7 +66,7 @@ export const DEFAULT_RULES = {
   earlyOutBefore: '16:15',   // the last punch before this (once the day is over) = flagged "Left early"
   repeat: '00:10',           // punches within this many minutes of the previous one are repeat presses (kept in the list, not counted)
 };   // dutyTo = when the day's work ends (a missing evening punch-out is only flagged after it)
-export const PATTERNS = ['staff', 'driver', 'exempt', 'morning', 'afternoon'];   // morning / afternoon = part-time: comes for ONE session only   // exempt = management/partner: never tracked or marked by the device
+export const PATTERNS = ['staff', 'driver', 'exempt', 'morning', 'afternoon', 'stays'];   // stays = lunch at school: ONE punch is enough, no lunch-time out is expected   // morning / afternoon = part-time: comes for ONE session only   // exempt = management/partner: never tracked or marked by the device
 const toMin = (hhmm, fb) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : toMin(fb, '00:00'); };
 export function cleanRules(r) {
   const o = Object.assign({}, DEFAULT_RULES);
@@ -121,6 +121,18 @@ function dayVerdictCore(punches, pattern, rules, single, opts) {
   if (pattern === 'afternoon') {   // part-time, afternoon only (e.g. one afternoon period): any punch = present for the Afternoon; never late / early
     out.afternoon = true;
     out.times.aIn = kept[0]; out.times.aOut = kept.length > 1 ? kept[kept.length - 1] : null;
+    return out;
+  }
+  if (pattern === 'stays') {   // eats lunch at school and often punches only ONCE: one punch before lunch ends = present for the whole day
+    // (the Afternoon only counts once lunch is over, so nobody is marked for an afternoon that has not started). A later punch after lunch is the Out.
+    const fm = mins[0], came = fm < lt;
+    const afternoonStarted = !!o.past || (typeof o.nowMin === 'number' && o.nowMin >= lt);
+    out.morning = came; out.afternoon = !came || afternoonStarted;
+    out.late = came && fm > late;
+    if (came) out.times.mIn = kept[0]; else out.times.aIn = kept[0];
+    const lastI = kept.length - 1;
+    if (lastI > 0 && mins[lastI] >= lt) out.times.aOut = kept[lastI];   // punches in the lunch break are not an Out (they are not "going out")
+    if (o.past || (typeof o.nowMin === 'number' && o.nowMin >= end)) { if (out.times.aOut && mins[lastI] < earlyOut) out.flags.push('Left early'); }
     return out;
   }
   const idx = (f) => kept.map((t, i) => f(mins[i]) ? i : -1).filter(i => i >= 0);
