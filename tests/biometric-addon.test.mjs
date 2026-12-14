@@ -212,3 +212,23 @@ await t('stays-at-school pattern: one punch is enough, afternoon counts only onc
   v = B.dayVerdict([D('08:45')], 'staff', R, false, { past: true });
   assert.equal(v.check, true);
 });
+
+// ---- Staff Types ----
+{
+  const { BUILTIN_TYPES, suggestType, mergeTypes, verdictWords, dayVerdict: dv, cleanRules: cr } = await import('../addons/biometric.js');
+  const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok -', m); };
+  ok(BUILTIN_TYPES.length === 7, '7 ready-made types');
+  ok(suggestType('Mathematics Teacher') === 'regular' && suggestType('Assistant Teacher') === 'regular', 'teacher designations -> regular');
+  ok(suggestType('Bus Driver') === 'driver' && suggestType('Principal') === 'management' && suggestType('Clerk') === 'office' && suggestType('') === 'regular', 'driver / principal / clerk / empty');
+  const g = cr({ lateAfter: '09:15' });
+  const t = mergeTypes({ rules: { office: { lateAfter: '09:30', dutyTo: '17:00' } }, custom: [{ id: 'c_x', name: 'Night watchman', pattern: 'driver' }] }, g);
+  ok(t.length === 8 && t.find(x => x.id === 'c_x').custom, 'custom type listed');
+  ok(t.find(x => x.id === 'office').rules.lateAfter === '09:30' && t.find(x => x.id === 'regular').rules.lateAfter === '09:15', 'own timings override only that type');
+  const at = (h) => new Date(`2026-01-05T${h}:00+05:30`);
+  const off = t.find(x => x.id === 'office'), reg = t.find(x => x.id === 'regular');
+  ok(dv([at('09:20')], 'staff', off.rules, false, { past: true }).late === false && dv([at('09:20')], 'staff', reg.rules, false, { past: true }).late === true, '09:20 is on time for office, late for regular');
+  const stays = t.find(x => x.id === 'stays');
+  ok(/Present for the full day/.test(verdictWords(dv([at('08:45')], stays.pattern, stays.rules, false, { past: true }), stays.pattern)), 'stays: one punch = full day in words');
+  ok(/Not tracked/.test(verdictWords(dv([at('08:45')], 'exempt', g, false, {}), 'exempt')), 'management not tracked');
+  ok(mergeTypes({}, g).every(x => Object.keys(x.overrides).length === 0), 'empty store = school timings everywhere');
+}

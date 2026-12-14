@@ -62,11 +62,78 @@
   window.bioHM = hm;
   window.bioDayGo = function(v){ dayDate = v; paint(); };
 
+
+  /* ---------- Staff Types: pick a type for each person; timings stay hidden unless you open them ---------- */
+  const TK = [['dutyFrom','Duty starts'],['lateAfter','Late after'],['lunchFrom','Lunch starts'],['lunchTo','Lunch ends'],['dutyTo','Day ends'],['earlyOutBefore','Left early before']];
+  function typeOpts(ty, sel){ return '<option value="">— not set —</option>' + ty.types.map(t => `<option value="${esc(t.id)}" ${sel === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join(''); }
+  function typesHtml(ty, adm){
+    const cards = ty.types.map(t => {
+      const own = Object.keys(t.overrides || {}).length;
+      return `<div style="border:1px solid var(--line,#e5e0d6);border-radius:10px;padding:12px;min-width:220px;flex:1">
+        <b>${esc(t.name)}</b> <span class="pill">${t.count} ${t.count === 1 ? 'person' : 'people'}</span>
+        <div style="font-size:.82rem;color:var(--ink-soft);margin:4px 0 8px">${esc(t.desc)}</div>
+        ${t.pattern === 'exempt' ? '' : `<div style="font-size:.8rem;margin-bottom:8px">Arrives ${esc(t.rules.dutyFrom)} · Late after ${esc(t.rules.lateAfter)} · Leaves ${esc(t.rules.dutyTo)}${own ? ' <small style="color:#8a6a1f">(own timings)</small>' : ''}</div>`}
+        ${adm && t.pattern !== 'exempt' && t.pattern !== 'driver' ? `<a href="#" onclick="bioTypeEdit('${esc(t.id)}');return false;">Change timings</a>` : ''}
+        ${adm && t.custom ? ` · <a href="#" onclick="bioTypeDel('${esc(t.id)}');return false;" style="color:#b3261e">Delete type</a>` : ''}
+        <div id="bioTE_${esc(t.id)}"></div></div>`;
+    }).join('');
+    const rows = ty.people.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.designation || '—')}</td><td><select class="input bioTyp" data-id="${esc(p.id)}" data-sug="${esc(p.suggested)}" style="min-width:210px">${typeOpts(ty, p.typeId)}</select></td><td>${p.typeId ? '' : `<small style="color:var(--ink-soft)">suggested: ${esc((ty.types.find(t => t.id === p.suggested) || {}).name || '')}</small>`}</td></tr>`).join('');
+    const log = (ty.log || []).slice(0, 8).map(l => `<li>${esc(fmt(l.at))} · ${esc(l.by || '')} · ${esc(l.text)}</li>`).join('');
+    return `<div class="card" style="padding:16px;margin-bottom:16px;">
+      <h3 style="margin:0 0 4px">Staff Types</h3>
+      <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Give each person a type. The type decides how their punches are read. People with no type keep working exactly as before.</p>
+      ${ty.notSet ? `<div style="padding:10px;border-radius:8px;background:rgba(203,154,46,0.15);margin-bottom:12px"><b>${ty.notSet} ${ty.notSet === 1 ? 'person has' : 'people have'} no type yet.</b> ${adm ? 'Press <b>Fill suggestions</b> below, check the list, then <b>Save all</b>.' : ''}</div>` : '<div style="padding:10px;border-radius:8px;background:rgba(40,140,80,0.12);margin-bottom:12px"><b>Everyone has a type.</b></div>'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${cards}</div>
+      ${adm ? `<div style="margin-bottom:14px"><b>Add your own type</b> — copy of <select class="input" id="bioNewFrom" style="max-width:220px">${ty.types.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select> named <input class="input" id="bioNewName" placeholder="e.g. Night watchman" style="max-width:200px"> <button type="button" class="btn btn-ghost btn-sm" onclick="bioTypeAdd()">Add type</button></div>` : ''}
+      <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Designation</th><th>Staff type</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4">No staff yet.</td></tr>'}</tbody></table></div>
+      ${adm ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" onclick="bioTypeFill()">Fill suggestions</button><button type="button" class="btn btn-primary btn-sm" onclick="bioTypeSave()">Save all</button><button type="button" class="btn btn-ghost btn-sm" onclick="bioTypePrint()">Print list</button></div>` : '<small>Only the Admin can change types.</small>'}
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line,#e5e0d6)"><b>Test it</b> — nothing is saved<br>
+        <select class="input" id="bioTestType" style="max-width:240px">${ty.types.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>
+        <input class="input" id="bioTestTimes" placeholder="Punch times, e.g. 08:45 16:40" style="max-width:260px">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="bioTypeTest()">Show result</button>
+        <div id="bioTestOut" style="margin-top:6px;font-weight:600"></div></div>
+      ${log ? `<details style="margin-top:12px"><summary>Change history</summary><ul style="font-size:.8rem;color:var(--ink-soft)">${log}</ul></details>` : ''}
+    </div>`;
+  }
+  window.bioTypeFill = function(){ document.querySelectorAll('.bioTyp').forEach(s => { if(!s.value) s.value = s.dataset.sug; }); toast('Suggestions filled in. Check the list, then press Save all.'); };
+  window.bioTypeSave = async function(){
+    const a = [...document.querySelectorAll('.bioTyp')].filter(s => s.value).map(s => ({ staffId: s.dataset.id, typeId: s.value }));
+    try{ const d = await api('/api/biometric/types/assign', { method: 'POST', body: JSON.stringify({ assignments: a }) }); toast(d.changed ? d.changed + ' saved' : 'Nothing changed'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioTypeAdd = async function(){
+    const name = (document.getElementById('bioNewName') || {}).value || '', copyFrom = (document.getElementById('bioNewFrom') || {}).value || '';
+    try{ await api('/api/biometric/types/save', { method: 'POST', body: JSON.stringify({ name, copyFrom }) }); toast('Type added'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioTypeDel = async function(id){
+    if(!confirm('Delete this type?')) return;
+    try{ await api('/api/biometric/types/delete', { method: 'POST', body: JSON.stringify({ id }) }); toast('Deleted'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioTypeEdit = async function(id){
+    const box = document.getElementById('bioTE_' + id); if(!box) return;
+    if(box.innerHTML){ box.innerHTML = ''; return; }
+    const ty = await api('/api/biometric/types'); const t = ty.types.find(x => x.id === id); if(!t) return;
+    box.innerHTML = '<div style="margin-top:8px;display:grid;gap:6px">' + TK.map(([k, l]) => `<label style="font-size:.8rem">${l} <input type="time" class="input" id="bioTR_${esc(id)}_${k}" value="${esc(t.rules[k])}" style="max-width:130px"></label>`).join('') +
+      `<div><button type="button" class="btn btn-primary btn-sm" onclick="bioTypeRules('${esc(id)}')">Save</button> <button type="button" class="btn btn-ghost btn-sm" onclick="bioTypeRules('${esc(id)}',true)">Use school timings</button></div></div>`;
+  };
+  window.bioTypeRules = async function(id, reset){
+    const rules = {}; if(!reset) TK.forEach(([k]) => { rules[k] = (document.getElementById('bioTR_' + id + '_' + k) || {}).value || ''; });
+    try{ await api('/api/biometric/types/save', { method: 'POST', body: JSON.stringify({ id, rules }) }); toast('Saved'); paint(); }catch(e){ toast(e.message); }
+  };
+  window.bioTypeTest = async function(){
+    const typeId = (document.getElementById('bioTestType') || {}).value, times = (document.getElementById('bioTestTimes') || {}).value || '', out = document.getElementById('bioTestOut');
+    try{ const d = await api('/api/biometric/types/test', { method: 'POST', body: JSON.stringify({ typeId, times }) }); out.textContent = d.result; }catch(e){ out.textContent = e.message; }
+  };
+  window.bioTypePrint = async function(){
+    const ty = await api('/api/biometric/types');
+    const html = '<h2>Staff types</h2>' + ty.types.map(t => `<h3>${esc(t.name)} (${t.count})</h3><p>${esc(t.desc)}</p><ul>${ty.people.filter(p => p.typeId === t.id).map(p => '<li>' + esc(p.name) + '</li>').join('')}</ul>`).join('') + (ty.notSet ? `<h3>Not set (${ty.notSet})</h3><ul>${ty.people.filter(p => !p.typeId).map(p => '<li>' + esc(p.name) + '</li>').join('')}</ul>` : '');
+    const w = window.open('', '_blank'); if(!w){ toast('Allow pop-ups to print.'); return; } w.document.write('<html><body style="font-family:sans-serif">' + html + '</body></html>'); w.document.close(); w.print();
+  };
+
   async function paint(){
     if(!host || !host.isConnected) return;
     host.innerHTML = '<div class="empty-state">Loading…</div>';
-    let st, un, pu, rl;
-    try{ [st, un, pu, rl] = await Promise.all([api('/api/biometric/settings'), api('/api/biometric/unmapped'), api('/api/biometric/punches?limit=60'), api('/api/biometric/rules')]); }
+    let st, un, pu, rl, ty;
+    try{ [st, un, pu, rl, ty] = await Promise.all([api('/api/biometric/settings'), api('/api/biometric/unmapped'), api('/api/biometric/punches?limit=60'), api('/api/biometric/rules'), api('/api/biometric/types')]); }
     catch(e){ host.innerHTML = '<div class="empty-state"><b>Could not load</b>' + esc(e.message) + '</div>'; return; }
     const adm = !!st.isAdmin;
     const rules = rl.rules;
@@ -78,7 +145,7 @@
       return `<tr><td><input type="checkbox" class="bioHide" value="${esc(u.deviceUserId)}"></td><td>${esc(u.name || '—')}</td><td>${esc(u.deviceUserId)}</td><td><select class="input" id="bioSel_${esc(u.deviceUserId)}" style="min-width:200px">${opts}</select> ${best ? `<small style="color:var(--ink-soft)">suggested</small>` : ''}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="bioMatch('${esc(u.deviceUserId)}')">Match</button></td></tr>`;
     }).join('');
     const daily = await dailyHtml();
-    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td><select class="input" onchange="bioPattern('${esc(m.staffId)}', this.value)" style="min-width:150px"><option value="staff" ${(m.pattern || 'staff') === 'staff' ? 'selected' : ''}>Teaching / office</option><option value="driver" ${m.pattern === 'driver' ? 'selected' : ''}>Driver (1 punch per session)</option><option value="morning" ${m.pattern === 'morning' ? 'selected' : ''}>Part-time · morning only</option><option value="afternoon" ${m.pattern === 'afternoon' ? 'selected' : ''}>Part-time · afternoon only</option><option value="stays" ${m.pattern === 'stays' ? 'selected' : ''}>Stays at school (1 punch is enough)</option><option value="exempt" ${m.pattern === 'exempt' ? 'selected' : ''}>Not tracked</option></select></td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
+    const matchedRows = (un.matched || []).map(m => `<tr><td>${esc(m.staffName)}</td><td>${esc(m.deviceUserId)}</td><td>${esc(m.deviceName || '—')}</td><td>${m.typeId ? esc((ty.types.find(t => t.id === m.typeId) || {}).name || '') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not set</span>'}</td><td><button type="button" class="btn btn-ghost btn-sm" onclick="bioUnmatch('${esc(m.staffId)}')">Change / remove</button></td></tr>`).join('');
     host.innerHTML = `
       <div class="pay-summary-box" style="margin-bottom:16px;"><div class="pay-summary-grid">
         <div class="pay-summary-item"><span>Punches received</span><b>${st.punchCount}</b></div>
@@ -103,8 +170,9 @@
         <div style="font-size:.78rem;color:var(--ink-soft);margin-top:6px">Choose the day the device clock was correct. Earlier punches are kept in the list but never mark attendance.</div>`
         : `<b>${st.autoMark ? 'ON' : 'OFF'}</b>${st.startDate ? ' · from ' + esc(st.startDate) : ''}`}
       </div>
+      ${typesHtml(ty, adm)}
       <div class="card" style="padding:16px;margin-bottom:16px;max-width:760px;">
-        <h3 style="margin:0 0 8px">Timings — In and Out for the two sessions</h3>
+        <h3 style="margin:0 0 8px">School timings — used by every Staff Type unless you change them there</h3>
         <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">The device's own In/Out button is <b>never used</b> (people press it wrongly). Only the <b>time</b> of each punch counts, worked out in order: the first punch of the day is the <b>Morning In</b> (early arrivals are fine), a punch in the lunch window is the <b>Morning Out</b>, the next is the <b>Afternoon In</b>, and the last punch of the day is the <b>Afternoon Out</b>. Drivers need only <b>one punch per session</b>. On a <b>single-session day</b> (Attendance → Settings) <b>one punch is enough</b>. Flags (Late, Late back, Left early, Out not punched) are only shown, never changed by the device.</p>
         ${(() => { const f = (k, label, hint) => adm ? `<label style="min-width:150px">${label} <input type="time" class="input" id="bioR_${k}" value="${esc(rules[k])}"><small style="display:block;color:var(--ink-soft)">${hint}</small></label>` : `<div><small style="color:var(--ink-soft)">${label}</small><br><b>${esc(rules[k])}</b></div>`;
           return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
@@ -129,7 +197,7 @@
       ${matchedRows ? `<div class="card" style="padding:16px;margin-bottom:16px;">
         <h3 style="margin:0 0 8px">Already matched</h3>
         <p style="font-size:.85rem;color:var(--ink-soft);margin:0 0 10px">Matched the wrong person? Click <b>Change / remove</b>. The device user goes back to the list above and you can match again.</p>
-        <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Device ID</th><th>Name on device</th><th>Duty pattern</th><th></th></tr></thead><tbody>${matchedRows}</tbody></table></div></div>` : ''}
+        <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Device ID</th><th>Name on device</th><th>Staff type</th><th></th></tr></thead><tbody>${matchedRows}</tbody></table></div></div>` : ''}
       <div class="dash-section-title"><div><h3>Recent punches</h3></div></div>
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Device ID</th><th>Staff</th><th>Device</th></tr></thead><tbody>
       ${pu.length ? pu.map(p => `<tr><td>${fmt(p.punchedAt)}</td><td>${esc(p.deviceUserId)}</td><td>${p.matched ? esc(p.staffName || '—') : '<span class="pill" style="background:rgba(203,154,46,0.18);color:#8a6a1f;">Not matched</span>'}</td><td>${esc(p.deviceSerial || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty-state"><b>No punches yet</b>They appear here once the helper program starts sending.</div></td></tr>'}

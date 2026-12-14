@@ -78,6 +78,43 @@ export function patternFor(extraPattern, designation) {
   if (PATTERNS.includes(extraPattern)) return extraPattern;
   return /driver/i.test(String(designation || '')) ? 'driver' : 'staff';
 }
+/* ---------- Staff Types: ready-made groups (a duty pattern + optional own timings) the Admin assigns people to ---------- */
+export const BUILTIN_TYPES = [
+  { id: 'regular',    name: 'Regular teacher',              pattern: 'staff',     desc: 'Punches in the morning, at lunch and in the evening.' },
+  { id: 'stays',      name: 'Teacher who stays for lunch',  pattern: 'stays',     desc: 'Eats lunch at school, so ONE punch is enough for the whole day.' },
+  { id: 'morning',    name: 'Morning-only teacher',         pattern: 'morning',   desc: 'Part-time. Comes for the morning only; any punch = present.' },
+  { id: 'afternoon',  name: 'Afternoon-only teacher',       pattern: 'afternoon', desc: 'Part-time. Comes for the afternoon only; any punch = present.' },
+  { id: 'driver',     name: 'Driver or helper',             pattern: 'driver',    desc: 'One punch per session is enough.' },
+  { id: 'office',     name: 'Office staff',                 pattern: 'staff',     desc: 'Punches in the morning, at lunch and in the evening (own timings if you wish).' },
+  { id: 'management', name: 'Principal / management',       pattern: 'exempt',    desc: 'Not tracked: no marks, no flags.' },
+];
+export const TYPE_RULE_KEYS = ['dutyFrom', 'lateAfter', 'lunchFrom', 'lunchTo', 'dutyTo', 'inOpens', 'afterLateAfter', 'outFrom', 'earlyOutBefore', 'repeat'];
+/** A suggestion only - the Admin confirms it. Looks at the designation in the Staff Directory. */
+export function suggestType(designation) {
+  const d = String(designation || '').toLowerCase();
+  if (/driver|conductor|attender|peon|helper|cleaner|watchman|security|ayah/.test(d)) return 'driver';
+  if (/principal|director|correspondent|chairman|chairperson|trustee|partner|secretary|manager/.test(d)) return 'management';
+  if (/teacher|lecturer|tgt|pgt|prt|faculty|pet\b|instructor|coordinator|hod/.test(d)) return 'regular';
+  if (/office|clerk|account|admin|receptionist|assistant|librarian|operator|data entry/.test(d)) return 'office';
+  return 'regular';
+}
+/** Built-in types + the school's own, with each one's own timing overrides merged over the school timings. */
+export function mergeTypes(store, globalRules) {
+  const st = store && typeof store === 'object' ? store : {};
+  const ov = st.rules && typeof st.rules === 'object' ? st.rules : {};
+  const list = BUILTIN_TYPES.map(t => ({ ...t, custom: false })).concat((Array.isArray(st.custom) ? st.custom : []).filter(t => t && t.id && PATTERNS.includes(t.pattern)).map(t => ({ id: String(t.id), name: String(t.name || 'Custom type').slice(0, 60), pattern: t.pattern, desc: String(t.desc || '').slice(0, 200), custom: true })));
+  return list.map(t => { const o = {}; for (const k of TYPE_RULE_KEYS) if (ov[t.id] && /^\d{1,2}:\d{2}$/.test(String(ov[t.id][k] || ''))) o[k] = String(ov[t.id][k]).padStart(5, '0'); return { ...t, overrides: o, rules: cleanRules({ ...(globalRules || {}), ...o }) }; });
+}
+/** Plain-words summary of a verdict, for the "Test it" box. */
+export function verdictWords(v, pattern) {
+  if (pattern === 'exempt') return 'Not tracked - nothing is marked for this type.';
+  const bits = [];
+  bits.push(v.morning && v.afternoon ? 'Present for the full day' : v.morning ? 'Present for the morning' : v.afternoon ? 'Present for the afternoon' : 'Not marked present');
+  if (v.late) bits.push('Late');
+  for (const f of v.flags || []) bits.push(f);
+  if (v.check) bits.push(v.note || 'Office should check the punches');
+  return bits.join(' · ');
+}
 /**
  * punches: Date[] of ONE IST day. opts: { past: the day is over, nowMin: minutes since midnight IST when it is today }.
  * Returns { morning, afternoon, late, check, note, flags, times:{mIn,mOut,aIn,aOut}, count }.
@@ -193,10 +230,16 @@ export function installRoutes(app, d) {
   const fail = (res, e, what) => { (log || console.error)(`biometric ${what} error:`, e); return res.status(500).json({ error: 'Something went wrong on the server.' }); };
   const adminOnly = (req, res) => { if (!req.authUser || req.authUser.role !== 'Admin') { res.status(403).json({ error: 'Only the Admin can do this.' }); return false; } return true; };
   const viewer = async (req, res) => { if (!addonOn(ADDON.id)) { closed(res); return false; } await ensure(); if (d.checkPerm) { if (await can(req, 'view')) return true; res.status(403).json({ error: 'You do not have permission to access this.' }); return false; } return await checkModuleAccess(req, res, ['staff', 'attendance']); };
-  const staffRows = async () => (await sql`SELECT id, first_name, last_name, status, designation, extra FROM staff`).map(r => {
-    let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
-    return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '', designation: r.designation || '', pattern: patternFor(ex.dutyPattern, r.designation), patternSet: PATTERNS.includes(ex.dutyPattern) };
-  });
+  const getStore = async () => { try { return JSON.parse((await getSet('types')) || '{}') || {}; } catch (e) { return {}; } };
+  const getTypes = async () => mergeTypes(await getStore(), await getRules());
+  const staffRows = async () => {
+    const types = await getTypes();
+    return (await sql`SELECT id, first_name, last_name, status, designation, extra FROM staff`).map(r => {
+      let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } ex = ex || {};
+      const ty = types.find(t => t.id === ex.staffType) || null;
+      return { id: r.id, name: `${r.first_name || ''} ${r.last_name || ''}`.trim(), active: !r.status || r.status === 'Active', biometricId: ex.biometricId ? String(ex.biometricId) : '', designation: r.designation || '', typeId: ty ? ty.id : '', typeName: ty ? ty.name : '', typeRules: ty ? ty.rules : null, pattern: ty ? ty.pattern : patternFor(ex.dutyPattern, r.designation), patternSet: !!ty || PATTERNS.includes(ex.dutyPattern) };
+    });
+  };
   async function keyOk(headerValue) {
     const k = String(headerValue || '');
     if (!k) return false;
@@ -219,7 +262,7 @@ export function installRoutes(app, d) {
     // An approved full-day leave (a record with no session) or any record the office made is never touched or doubled up.
     const have = await sql`SELECT session FROM staff_attendance_records WHERE staff_id = ${st.id} AND date = ${date}`;
     if (have.some(h => !h.session)) return 0;
-    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date, await getSet('flags_from')));
+    const v = dayVerdict(await dayPunches(st.id, date), st.pattern, st.typeRules || await getRules(), single, dayOpts(date, await getSet('flags_from')));
     const sessions = [v.morning && 'Morning', v.afternoon && !single && 'Afternoon'].filter(Boolean);
     for (const session of sessions) {
       const status = (session === 'Morning' && v.late) ? 'Late' : 'Present';   // Late still counts as present everywhere
@@ -304,9 +347,99 @@ export function installRoutes(app, d) {
       const staffId = String((req.body && req.body.staffId) || '').trim(), pattern = String((req.body && req.body.pattern) || '');
       if (!staffId || !PATTERNS.includes(pattern)) return res.status(400).json({ error: 'Choose the staff member and the duty pattern.' });
       if (!(await staffRows()).some(s => s.id === staffId)) return res.status(404).json({ error: 'Staff member not found.' });
-      await sql`UPDATE staff SET extra = JSON_SET(COALESCE(extra, JSON_OBJECT()), '$.dutyPattern', ${pattern}) WHERE id = ${staffId}`;
+      await sql`UPDATE staff SET extra = JSON_REMOVE(JSON_SET(COALESCE(extra, JSON_OBJECT()), '$.dutyPattern', ${pattern}), '$.staffType') WHERE id = ${staffId}`;
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'pattern'); }
+  });
+
+
+  // ---- Staff Types: ready-made groups. Each has a duty pattern and (optionally) its own timings; the Admin assigns people to them ----
+  const typeLog = async (req, text) => { let l = []; try { l = JSON.parse((await getSet('types_log')) || '[]'); } catch (e) { l = []; } l.unshift({ at: new Date().toISOString(), by: (req.authUser && (req.authUser.name || req.authUser.username)) || '', text }); await putSet('types_log', JSON.stringify(l.slice(0, 100))); };
+  app.get('/api/biometric/types', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const types = await getTypes(), staff = (await staffRows()).filter(s => s.active);
+      let log = []; try { log = JSON.parse((await getSet('types_log')) || '[]').slice(0, 30); } catch (e) { log = []; }
+      return res.json({
+        types: types.map(t => ({ ...t, count: staff.filter(s => s.typeId === t.id).length })),
+        people: staff.map(s => ({ id: s.id, name: s.name, designation: s.designation, typeId: s.typeId, suggested: suggestType(s.designation), linked: !!s.biometricId })),
+        notSet: staff.filter(s => !s.typeId).length, log, defaults: DEFAULT_RULES, isAdmin: !!(req.authUser && req.authUser.role === 'Admin'),
+      });
+    } catch (e) { return fail(res, e, 'types'); }
+  });
+  app.post('/api/biometric/types/save', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const b = req.body || {}, store = await getStore(); store.rules = store.rules || {}; store.custom = Array.isArray(store.custom) ? store.custom : [];
+      const types = await getTypes();
+      let id = String(b.id || '');
+      if (!id) {   // a new type = a copy of an existing one
+        const from = types.find(t => t.id === String(b.copyFrom || ''));
+        const name = String(b.name || '').trim().slice(0, 60);
+        if (!from || !name) return res.status(400).json({ error: 'Give the new type a name and choose which type to copy.' });
+        if (types.some(t => t.name.toLowerCase() === name.toLowerCase())) return res.status(400).json({ error: 'A type with this name already exists.' });
+        id = 'c_' + Date.now().toString(36);
+        store.custom.push({ id, name, pattern: from.pattern, desc: String(b.desc || from.desc || '').slice(0, 200) });
+        store.rules[id] = { ...from.overrides };
+        await putSet('types', JSON.stringify(store)); await typeLog(req, `Added type "${name}" (copy of "${from.name}")`);
+        return res.json({ ok: true, id });
+      }
+      const t = types.find(x => x.id === id);
+      if (!t) return res.status(404).json({ error: 'Type not found.' });
+      if (b.rules && typeof b.rules === 'object') {
+        const merged = cleanRules({ ...(await getRules()), ...b.rules });
+        if (toMin(merged.lunchFrom) >= toMin(merged.lunchTo)) return res.status(400).json({ error: 'The lunch break must end after it starts.' });
+        const o = {}, g = await getRules();
+        for (const k of TYPE_RULE_KEYS) if (b.rules[k] && /^\d{1,2}:\d{2}$/.test(String(b.rules[k])) && merged[k] !== g[k]) o[k] = merged[k];   // only what differs from the school timings is stored
+        store.rules[id] = o;
+      }
+      if (t.custom) { const c = store.custom.find(x => x.id === id); if (c) { if (b.name) c.name = String(b.name).trim().slice(0, 60) || c.name; if (typeof b.desc === 'string') c.desc = b.desc.slice(0, 200); } }
+      await putSet('types', JSON.stringify(store)); await typeLog(req, `Changed timings/details of "${t.name}"`);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'types save'); }
+  });
+  app.post('/api/biometric/types/delete', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const id = String((req.body && req.body.id) || ''), store = await getStore();
+      const t = (store.custom || []).find(x => x.id === id);
+      if (!t) return res.status(400).json({ error: 'Only types you added can be deleted.' });
+      if ((await staffRows()).some(s => s.typeId === id)) return res.status(400).json({ error: 'Move the people in this type to another type first.' });
+      store.custom = store.custom.filter(x => x.id !== id); if (store.rules) delete store.rules[id];
+      await putSet('types', JSON.stringify(store)); await typeLog(req, `Deleted type "${t.name}"`);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'types delete'); }
+  });
+  app.post('/api/biometric/types/assign', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      if (!adminOnly(req, res)) return;
+      const list = Array.isArray(req.body && req.body.assignments) ? req.body.assignments.slice(0, 500) : [];
+      const types = await getTypes(), staff = await staffRows(); let n = 0; const names = new Set();
+      for (const a of list) {
+        const t = types.find(x => x.id === String(a && a.typeId || '')), s = staff.find(x => x.id === String(a && a.staffId || ''));
+        if (!t || !s || (s.typeId === t.id)) continue;
+        await sql`UPDATE staff SET extra = JSON_SET(COALESCE(extra, JSON_OBJECT()), '$.staffType', ${t.id}, '$.dutyPattern', ${t.pattern}) WHERE id = ${s.id}`;
+        n++; names.add(`${s.name} -> ${t.name}`);
+      }
+      if (n) await typeLog(req, `Set type for ${n} ${n === 1 ? 'person' : 'people'}: ${Array.from(names).slice(0, 6).join('; ')}${names.size > 6 ? '; ...' : ''}`);
+      return res.json({ ok: true, changed: n });
+    } catch (e) { return fail(res, e, 'types assign'); }
+  });
+  // "Test it": type the punch times, see what would happen. Nothing is saved.
+  app.post('/api/biometric/types/test', async (req, res) => {
+    try {
+      if (!(await viewer(req, res))) return;
+      const b = req.body || {}, t = (await getTypes()).find(x => x.id === String(b.typeId || ''));
+      if (!t) return res.status(404).json({ error: 'Choose a type.' });
+      const times = (Array.isArray(b.times) ? b.times : String(b.times || '').split(/[\s,;]+/)).map(x => String(x).trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).slice(0, 12);
+      if (!times.length) return res.json({ result: 'No punches - not marked present.', verdict: null });
+      const punches = times.map(x => new Date(`2026-01-05T${x.padStart(5, '0')}:00+05:30`));
+      const v = dayVerdict(punches, t.pattern, t.rules, false, { past: true });
+      return res.json({ result: verdictWords(v, t.pattern), verdict: v, type: t.name });
+    } catch (e) { return fail(res, e, 'types test'); }
   });
 
   // ---- One day at a glance: first punch (In), last punch (Out), hours and every punch time, per staff member ----
@@ -331,7 +464,7 @@ export function installRoutes(app, d) {
       }
       const rules = await getRules(); const single = !!(await attendanceIsSingle(date)); const dOpts = dayOpts(date, await getSet('flags_from'));
       const dutyBy = new Map(); for (const r of await sql`SELECT staff_id, session, duty_note FROM staff_attendance_records WHERE date = ${date} AND duty_note IS NOT NULL AND duty_note <> ''`) { const k = r.staff_id; dutyBy.set(k, (dutyBy.get(k) ? dutyBy.get(k) + '; ' : '') + String(r.duty_note) + (r.session ? ' (' + r.session + ')' : '')); }
-      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, rules, single, dOpts); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times, onDuty: dutyBy.get(s.id) || '' }; });
+      const list = staff.map(s => { const p = byStaff.get(s.id) || []; const v = dayVerdict(p, s.pattern, s.typeRules || rules, single, dOpts); return { staffId: s.id, name: s.name, linked: !!s.biometricId, pattern: s.pattern, typeName: s.typeName, punches: p, firstIn: p[0] || null, lastOut: p.length > 1 ? p[p.length - 1] : null, count: p.length, manual: manualBy.get(s.id) || [], morning: v.morning, afternoon: v.afternoon, late: v.late, check: v.check, note: v.note, flags: v.flags, times: v.times, onDuty: dutyBy.get(s.id) || '' }; });
       return res.json({ date, today, single, rules, staff: list, unmatchedPunches: Array.from(unknown.entries()).map(([id, p]) => ({ deviceUserId: id, punches: p })) });
     } catch (e) { return fail(res, e, 'daily'); }
   });
@@ -347,7 +480,7 @@ export function installRoutes(app, d) {
       const un = users.filter(u => !mapped.has(String(u.device_user_id)) && !ign.has(String(u.device_user_id))).map(u => ({ deviceUserId: String(u.device_user_id), name: u.name || '', deviceSerial: u.serial }));
       const out = suggest(un, staff.filter(s => s.active));
       const devName = new Map(users.map(u => [String(u.device_user_id), u.name || '']));
-      const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, pattern: s.pattern, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
+      const matched = staff.filter(s => s.biometricId).map(s => ({ staffId: s.id, staffName: s.name, pattern: s.pattern, typeId: s.typeId, deviceUserId: String(s.biometricId), deviceName: devName.get(String(s.biometricId)) || '' }));
       return res.json({ unmapped: out, hidden: ign.size, matched, staff: staff.filter(s => s.active).map(s => ({ id: s.id, name: s.name, biometricId: s.biometricId })) });
     } catch (e) { return fail(res, e, 'unmapped'); }
   });
@@ -483,13 +616,13 @@ export function installRoutes(app, d) {
       const uid = await d.staffUserId(st.id); if (!uid) return;
       if (d.once && !(await d.once('u:' + uid, 'bio_punch', punchId))) return;
       const date = istParts(punchedAt).date, single = !!(await attendanceIsSingle(date));
-      const v = dayVerdict(await dayPunches(st.id, date), st.pattern, await getRules(), single, dayOpts(date, await getSet('flags_from')));
+      const v = dayVerdict(await dayPunches(st.id, date), st.pattern, st.typeRules || await getRules(), single, dayOpts(date, await getSet('flags_from')));
       const same = (x) => !!x && Math.abs(new Date(x).getTime() - punchedAt.getTime()) < 1000;
       const T = v.times || {};
       const label = same(T.mIn) ? (single ? 'In' : 'Morning In') : same(T.mOut) ? (single ? 'Out' : 'Morning Out') : same(T.aIn) ? 'Afternoon In' : same(T.aOut) ? 'Afternoon Out' : '';
       const hm = new Date(punchedAt.getTime() + 5.5 * 3600e3), h = hm.getUTCHours(), m = String(hm.getUTCMinutes()).padStart(2, '0');
       const time = `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`;
-      const lateNote = same(T.mIn) && v.late ? ` You are marked Late (after ${cleanRules(await getRules()).lateAfter}).` : '';
+      const lateNote = same(T.mIn) && v.late ? ` You are marked Late (after ${cleanRules(st.typeRules || await getRules()).lateAfter}).` : '';
       await d.sendPush(uid, { title: 'Attendance punch', body: `Punch recorded at ${time}${label ? ' — ' + label : ''}.${lateNote}`, tag: 'bio-punch', url: '/?view=myday' });
     } catch (e) { (log || console.error)('biometric teacher alert error:', e && e.message); }
   }
