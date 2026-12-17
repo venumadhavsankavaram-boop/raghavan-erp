@@ -12,7 +12,11 @@
    - Changes that matter (a level confirmed or changed, a mark overridden, a lesson edited, a level marked Reviewed) are
      saved with who, when, the old value and the reason.
    - Every setting is per school, because each school decides its own limits, targets and timings.
-   The screens are public/modules/95-spoken-english-ui.js. Voice notes and recordings come in the next phase. */
+   The screens are public/modules/95-spoken-english-ui.js.
+   Voice notes (Phase 2): a learner records a 20-60 second answer to the unit's speaking prompt; the teacher listens and marks it
+   on the rubric (1-4 on four skills, descriptor beside every score). Children's recordings need a parent's consent first (this
+   purpose only, can be withdrawn, and withdrawing deletes the recordings). Recordings are kept for the school's retention period
+   (default 60 days) and then deleted; scores and comments stay. Every listen, mark, change and deletion is logged. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,7 +62,7 @@ export const CAPS = [
   { key: 'assign', en: 'Give class assignments with a due date and minimum score' },
   { key: 'confirmLevel', en: 'Confirm or change a student\'s level (reason saved)' },
   { key: 'editPlan', en: 'Add or remove a lesson in a learner\'s personal plan (reason saved)' },
-  { key: 'markVoice', en: 'Mark voice notes on the rubric (next phase)' },
+  { key: 'markVoice', en: 'Listen to and mark voice notes on the rubric (own classes; teachers\' notes: Principal, Admin and named assessors)' },
   { key: 'seeAll', en: 'See every student and teacher by name, school summary and reports' },
   { key: 'compulsory', en: 'Set compulsory modules for teachers with due dates' },
   { key: 'overrideMarks', en: 'Change a mark (old mark and reason saved, learner sees both)' },
@@ -85,7 +89,16 @@ export const DEFAULT_SETTINGS = {
   dailyMinutes: 20,             // the daily plan: about 20 minutes, then "done for today"
   dailyLimitOn: false,          // no hard limit by default; the school can switch one on
   maxLessonsPerDay: 3,          // used only when dailyLimitOn is on
-  retentionDays: 60,            // voice recordings (next phase): kept this many days, then deleted
+  retentionDays: 60,            // voice recordings: kept this many days, then the sound is deleted (the scores and comments stay)
+  voiceOn: true,                // voice notes switched on (children still need a parent's consent first)
+  voicePerWeek: 1,              // target: voice notes a week
+  voiceMinSeconds: 20,          // shortest and longest recording
+  voiceMaxSeconds: 60,
+  voiceLevelUpCount: 3,         // level-up needs the last N marked voice notes...
+  voiceLevelUpAvg: 3,           // ...to average at least this (out of 4)
+  spotCheckPerMonth: 5,         // the Principal re-listens to this many marked notes a month (fair marking)
+  voiceAssessorIds: [],         // staff who may mark teachers' voice notes (besides the Principal and Admin)
+  rubric: null,                 // null = the standard rubric below; the Principal can change the words (CBSE alignment is the Principal's call)
   leaderboard: false,           // no class ranking unless the school switches it on
   slotMinutesPerDay: 15,        // the daily English slot in the timetable
   slotPeriod: '',               // which period, in the school's own words (for example "Period 1, after assembly")
@@ -164,7 +177,72 @@ export function normalizeSettings(raw) {
     skipSubjects: Array.isArray(s.skipSubjects) ? Array.from(new Set(s.skipSubjects.map(x => clean(x, 40)).filter(Boolean))).slice(0, 60) : d.skipSubjects.slice(),
     skipStaffIds: idList(s.skipStaffIds), includeStaffIds: idList(s.includeStaffIds),
     teachingStaffOnly: bool('teachingStaffOnly'),
+    voiceOn: bool('voiceOn'), voicePerWeek: intIn(s.voicePerWeek, 0, 7, d.voicePerWeek),
+    voiceMinSeconds: intIn(s.voiceMinSeconds, 5, 120, d.voiceMinSeconds),
+    voiceMaxSeconds: Math.max(intIn(s.voiceMaxSeconds, 20, 300, d.voiceMaxSeconds), intIn(s.voiceMinSeconds, 5, 120, d.voiceMinSeconds) + 10),
+    voiceLevelUpCount: intIn(s.voiceLevelUpCount, 1, 10, d.voiceLevelUpCount), voiceLevelUpAvg: intIn(s.voiceLevelUpAvg, 1, 4, d.voiceLevelUpAvg),
+    spotCheckPerMonth: intIn(s.spotCheckPerMonth, 0, 50, d.spotCheckPerMonth),
+    voiceAssessorIds: idList(s.voiceAssessorIds),
+    rubric: normalizeRubric(s.rubric),
   };
+}
+
+/* ---------- voice notes: rubric and marking rules ---------- */
+export const DEFAULT_RUBRIC = [
+  { key: 'pronunciation', en: 'Pronunciation', te: 'ఉచ్చారణ', levels: ['Mostly hard to follow', 'Understood with effort', 'Clear, a few slips', 'Clear and natural'] },
+  { key: 'fluency', en: 'Fluency', te: 'ధారాళత', levels: ['Single words, long pauses', 'Short phrases, many pauses', 'Mostly smooth', 'Smooth, steady pace'] },
+  { key: 'grammar', en: 'Grammar', te: 'వ్యాకరణం', levels: ['Mostly wrong', 'Some right, many errors', 'Mostly right', 'Right, with variety'] },
+  { key: 'vocabulary', en: 'Vocabulary', te: 'పదజాలం', levels: ['Very few words', 'Basic words only', 'Suitable words', 'Rich, accurate words'] },
+];
+/** The school's rubric, cleaned: 2 to 6 skills, each with a name and four descriptors (scores 1 to 4). Anything broken falls back to the standard rubric. */
+export function normalizeRubric(r) {
+  if (!Array.isArray(r)) return JSON.parse(JSON.stringify(DEFAULT_RUBRIC));
+  const out = [], seen = new Set();
+  for (const x of r.slice(0, 6)) {
+    if (!x || typeof x !== 'object') continue;
+    const en = clean(x.en, 40); if (!en) continue;
+    let key = clean(x.key, 30).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!key || seen.has(key)) continue; seen.add(key);
+    const levels = Array.isArray(x.levels) ? x.levels.slice(0, 4).map(v => clean(v, 120)) : [];
+    if (levels.length !== 4 || levels.some(v => !v)) continue;
+    out.push({ key, en, te: clean(x.te, 40), levels });
+  }
+  return out.length >= 2 ? out : JSON.parse(JSON.stringify(DEFAULT_RUBRIC));
+}
+/** Check a teacher's scores against the rubric: every skill needs a whole number from 1 to 4. Returns { ok, scores, avg } or { ok: false, error }. */
+export function voiceScore(scores, rubric) {
+  const r = normalizeRubric(rubric); const s = scores && typeof scores === 'object' ? scores : {}; const out = {};
+  for (const k of r) { const n = Number(s[k.key]); if (!Number.isInteger(n) || n < 1 || n > 4) return { ok: false, error: 'Give a score from 1 to 4 for ' + k.en + '.' }; out[k.key] = n; }
+  const vals = Object.values(out);
+  return { ok: true, scores: out, avg: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 };
+}
+/** Level-up, voice part: the last `count` marked notes (newest first) must average at least `min` out of 4. */
+export function voiceLevelUp(markedAvgs, count, min) {
+  const last = (markedAvgs || []).filter(x => x != null && !isNaN(x)).slice(0, count);
+  const avg = last.length ? Math.round(last.reduce((a, b) => a + Number(b), 0) / last.length * 10) / 10 : 0;
+  return { n: last.length, need: count, avg, min, ok: last.length >= count && avg >= min };
+}
+/** The speaking task for a unit: the unit's own voicePrompt if the content has one, otherwise one made from the unit and its speaking lesson. */
+export function voicePromptFor(unit, track) {
+  const u = unit || {}; if (u.voicePrompt) return { en: String(u.voicePrompt), te: String(u.voicePromptTe || ''), examples: [] };
+  const ls = u.lessons || [];
+  const speakL = ls.slice().reverse().find(l => /^speak/i.test(String(l.title || '')) || l.skill === 'fluency') || ls[ls.length - 1] || {};
+  const examples = (speakL.say || []).slice(0, 3);
+  const topic = String(speakL.title || u.title || '').replace(/^speak:\s*/i, '');
+  return track === 'teacher'
+    ? { en: `Record yourself speaking as you would in class about "${topic}". Say 4 to 6 sentences, clearly and at a steady pace.`, te: `"${topic}" గురించి తరగతిలో మాట్లాడినట్టు 4 నుండి 6 వాక్యాలు స్పష్టంగా రికార్డ్ చేయండి.`, examples }
+    : { en: `Talk about "${topic}". Say 4 or 5 sentences. You can use the sentences from this unit.`, te: `"${topic}" గురించి 4 లేదా 5 వాక్యాలు మాట్లాడండి. ఈ యూనిట్ వాక్యాలను వాడవచ్చు.`, examples };
+}
+/** Is this a recording we accept? Base64 text, an audio type, and a sensible size. */
+export function checkAudio(b64, mime, maxBytes) {
+  const m = clean(mime, 80).toLowerCase();
+  if (!/^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-m4a|m4a)(;\s*codecs=[a-z0-9.,"' -]+)?$/.test(m)) return { ok: false, error: 'This kind of recording is not supported. Please try another browser.' };
+  const s = String(b64 || '');
+  if (!s || s.length % 4 === 1 || !/^[A-Za-z0-9+/]+={0,2}$/.test(s)) return { ok: false, error: 'The recording did not arrive. Please try again.' };
+  const bytes = Math.floor(s.length * 3 / 4) - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0);
+  if (bytes < 800) return { ok: false, error: 'The recording is empty. Please check the microphone and try again.' };
+  if (bytes > maxBytes) return { ok: false, error: 'The recording is too large. Please keep it under the time limit.' };
+  return { ok: true, mime: m.split(';')[0], bytes };
 }
 
 /** A saved matrix, cleaned: only known audiences and capabilities, true/false only, Admin always all. */
@@ -560,9 +638,10 @@ export function validateAssignment(b, today) {
 }
 
 /* ---------- badges and targets ---------- */
-export function badgesFor({ lessonsDone = 0, unitsDone = 0, levelDone = false, weeksStreak = 0 }) {
+export function badgesFor({ lessonsDone = 0, unitsDone = 0, levelDone = false, weeksStreak = 0, voiceNotes = 0 }) {
   const b = [];
   if (lessonsDone >= 1) b.push({ key: 'first', en: 'First lesson', te: 'మొదటి పాఠం' });
+  if (voiceNotes >= 1) b.push({ key: 'voice', en: 'First voice note', te: 'మొదటి వాయిస్ నోట్' });
   if (lessonsDone >= 5) b.push({ key: 'five', en: '5 lessons done', te: '5 పాఠాలు పూర్తి' });
   if (unitsDone >= 1) b.push({ key: 'unit', en: 'Unit complete', te: 'యూనిట్ పూర్తి' });
   if (levelDone) b.push({ key: 'level', en: 'Level complete', te: 'స్థాయి పూర్తి' });
@@ -580,15 +659,19 @@ export function weeksStreak(completedDates, perWeek, today) {
   for (;;) { if ((count[w] || 0) >= perWeek) { n++; const d = new Date(w + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); w = d.toISOString().slice(0, 10); } else break; }
   return n;
 }
-/** Level-up check (Phase 1 part): 80% of units and an average select/type score of 75%. Voice notes and the term test come later. */
-export function levelUpCheck(course, progress, units) {
+/** Level-up check: 80% of units, an average select/type score of 75%, and (when voice notes are on) the last 3 marked voice notes
+ *  averaging 3 of 4. The term test comes later; the teacher always confirms. voice = { on, count, min, avgs (newest first) }. */
+export function levelUpCheck(course, progress, units, voice) {
   const us = (course && course.units) || [];
   const ready = us.filter(u => (u.lessons || []).some(l => l.ready !== false));
   const doneUnits = ready.filter(u => (units[u.id] && units[u.id].status === 'mastered') || (u.lessons || []).filter(l => l.ready !== false).every(l => progress[l.id] && progress[l.id].completed));
   const scores = Object.values(progress).filter(p => p && p.course === course.key && p.bestPct != null).map(p => p.bestPct);
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   const unitsPct = us.length ? Math.round(doneUnits.length / us.length * 100) : 0;
-  return { unitsPct, avg, unitsOk: unitsPct >= 80, avgOk: avg >= 75, ready: unitsPct >= 80 && avg >= 75, pending: ['3 voice notes averaging 3 of 4 (next phase)', 'term test at 70% (later phase)', 'teacher confirms'] };
+  const v = voice && voice.on ? voiceLevelUp(voice.avgs, voice.count, voice.min) : null;
+  const base = unitsPct >= 80 && avg >= 75;
+  return { unitsPct, avg, unitsOk: unitsPct >= 80, avgOk: avg >= 75, voice: v, voiceOk: v ? v.ok : null, ready: base && (!v || v.ok),
+    pending: ['term test at 70% (later phase)', 'teacher confirms'] };
 }
 
 /* ======================================================================================================
@@ -624,6 +707,16 @@ export function installRoutes(app, d) {
       by_name VARCHAR(200), by_role VARCHAR(60), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sec_l (learner_id))`;
     await sql`CREATE TABLE IF NOT EXISTS se_content (lesson_id VARCHAR(80) PRIMARY KEY, course VARCHAR(8) NOT NULL, body MEDIUMTEXT NOT NULL, updated_by VARCHAR(200), updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     await sql`CREATE TABLE IF NOT EXISTS se_reviews (id VARCHAR(40) PRIMARY KEY, course VARCHAR(8) NOT NULL, note TEXT, by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
+    // voice notes. Consent rows are only ever added (the newest row for a child decides), so the history is never lost.
+    await sql`CREATE TABLE IF NOT EXISTS se_consent (id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, status VARCHAR(12) NOT NULL, parent_name VARCHAR(200), relation VARCHAR(40),
+      method VARCHAR(12) NOT NULL, note TEXT, by_name VARCHAR(200), by_role VARCHAR(60), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_secs (student_id, at))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_voice (id VARCHAR(40) PRIMARY KEY, learner_id VARCHAR(200) NOT NULL, unit_id VARCHAR(60), course VARCHAR(8), prompt TEXT, mime VARCHAR(40), bytes INT NOT NULL DEFAULT 0,
+      seconds INT NOT NULL DEFAULT 0, status VARCHAR(12) NOT NULL DEFAULT 'waiting', scores TEXT, avg10 INT NULL, comment TEXT, marked_by VARCHAR(200), marked_role VARCHAR(60), marked_at DATETIME NULL,
+      spot_checked TINYINT(1) NOT NULL DEFAULT 0, retry_of VARCHAR(40), by_user VARCHAR(200), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, audio_deleted_at DATETIME NULL, deleted_reason TEXT,
+      INDEX idx_sev_l (learner_id, created_at), INDEX idx_sev_s (status, created_at))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_voice_audio (voice_id VARCHAR(40) PRIMARY KEY, data MEDIUMTEXT NOT NULL)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_voice_log (id VARCHAR(40) PRIMARY KEY, voice_id VARCHAR(40), learner_id VARCHAR(200), action VARCHAR(16) NOT NULL, detail TEXT, by_name VARCHAR(200), by_role VARCHAR(60),
+      at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sevl_v (voice_id), INDEX idx_sevl_l (learner_id, at))`;
     ready = true;
   }
   const rnd = (n) => crypto.randomBytes(n).toString('hex');
@@ -682,6 +775,7 @@ export function installRoutes(app, d) {
     const role = req.authUser.role;
     const ov = (role === 'Student' || role === 'Parent') ? undefined : await getRoleOverride(role);
     if (ov && role !== 'Admin' && ov.spoken_english && ov.spoken_english.view === false) { res.status(403).json({ error: 'Your role does not have access to Spoken English.' }); return null; }
+    await purgeOld().catch(e => (log || console.error)('spoken voice purge error:', e));
     const { settings, matrix } = await readSettings();
     const staff = (role === 'Student' || role === 'Parent') ? null : await getMyStaffRow(req.authUser.id);
     const staffId = staff ? String(staff.id) : '';
@@ -787,7 +881,8 @@ export function installRoutes(app, d) {
     const unitsDone = Object.keys(units).filter(u => units[u].status === 'mastered').length + (course ? course.units.filter(u => !units[u.id] && (u.lessons || []).some(l => l.ready !== false) && (u.lessons || []).filter(l => l.ready !== false).every(l => progress[l.id] && progress[l.id].completed)).length : 0);
     const streak = weeksStreak(completedDates, set.lessonsPerWeek[tk], todayStr());
     const todayDone = completedDates.filter(x => x === todayStr()).length;
-    const lu = course ? levelUpCheck(course, progress, units) : null;
+    const voice = await voiceSummary(L, c, progress, units);
+    const lu = course ? levelUpCheck(course, progress, units, { on: set.voiceOn, count: set.voiceLevelUpCount, min: set.voiceLevelUpAvg, avgs: voice.markedAvgs }) : null;
     const skills = SKILLS.map(s => {
       const sc = skillScores[s.key] || { right: 0, total: 0 };
       const placed = L.placement && L.placement.skills && L.placement.skills[s.key] ? L.placement.skills[s.key].level : '';
@@ -806,7 +901,7 @@ export function installRoutes(app, d) {
         todayDone, dailyMinutes: set.dailyMinutes, dailyLimitOn: set.dailyLimitOn, maxLessonsPerDay: set.maxLessonsPerDay,
         dailyDone: set.dailyLimitOn ? todayDone >= set.maxLessonsPerDay : todayDone >= 1,
       },
-      badges: badgesFor({ lessonsDone: completedDates.length, unitsDone, levelDone: !!(lu && lu.ready), weeksStreak: streak }), streak,
+      badges: badgesFor({ lessonsDone: completedDates.length, unitsDone, levelDone: !!(lu && lu.ready), weeksStreak: streak, voiceNotes: voice.total }), streak, voice,
       levelUp: lu, levelSkipOffered: levelSkipOffered(units, course, set.levelSkipAfter),
       attempts: attempts.map(a => ({ id: a.id, kind: a.kind, ref: a.ref, points: Number(a.points), max: Number(a.max_points), pct: Number(a.pct), overridePct: a.override_pct == null ? null : Number(a.override_pct), overrideReason: a.override_reason || '', overrideBy: a.override_by || '', at: a.at })),
       changes: changes.map(x => ({ what: x.what, ref: x.ref, before: x.before_v, after: x.after_v, reason: x.reason, by: x.by_name, role: x.by_role, at: x.at })),
@@ -1429,5 +1524,284 @@ export function installRoutes(app, d) {
       const rows = await sql`SELECT what, ref, reason, by_name, at FROM se_changes WHERE what IN ('content', 'review') ORDER BY at DESC LIMIT 100`;
       return res.json({ log: rows.map(x => ({ what: x.what, ref: x.ref, reason: x.reason, by: x.by_name, at: x.at })) });
     } catch (e) { return fail(res, e, 'content log'); }
+  });
+  /* ======================= voice notes (Phase 2) =======================
+     Children: a parent's consent first (this purpose only; withdrawing deletes the recordings). Teachers' own notes need no consent.
+     Who can listen: the learner (for a child, the family login), the child's English teacher (or whoever has "markVoice" for that
+     class), the Principal and the Admin; teachers' notes: the teacher, the Principal, the Admin and named assessors. Every listen is
+     logged. The sound is deleted after the school's retention period; the scores and comments stay. */
+  const MAX_AUDIO = 3 * 1024 * 1024;
+  const iso = (v) => (v instanceof Date ? v.toISOString() : String(v || ''));
+  const sortableId = (p) => p + Date.now().toString(36).padStart(9, '0') + rnd(4);
+  const isFamily = (c, L) => L.kind === 'S' && (c.role === 'Student' || c.role === 'Parent') && c.kids.some(k => String(k.id) === L.ref);
+  const isAssessor = (c) => !!c.staffId && c.settings.voiceAssessorIds.includes(c.staffId);
+  const isOffice = (c) => !!(c.caps.seeAll && c.caps.settings);   // Principal and Admin by default
+  function canHear(c, L) {
+    if (c.caps.seeAll) return true;
+    if (L.kind === 'T') return (!!c.staffId && L.ref === c.staffId) || (!!c.caps.markVoice && isAssessor(c));
+    if (isFamily(c, L)) return true;
+    return !!c.caps.markVoice && inRooms(c, L);
+  }
+  function canMark(c, L) {
+    if (!c.caps.markVoice) return false;
+    if (L.kind === 'T') return !(c.staffId && L.ref === c.staffId) && (c.caps.seeAll || isAssessor(c));   // nobody marks their own note
+    return c.caps.seeAll || inRooms(c, L);
+  }
+  async function consentOf(studentId) {
+    const r = (await sql`SELECT status, parent_name, relation, method, note, by_name, by_role, at FROM se_consent WHERE student_id = ${studentId} ORDER BY id DESC LIMIT 1`)[0];
+    return r ? { given: r.status === 'given', status: r.status, parentName: r.parent_name || '', relation: r.relation || '', method: r.method || '', note: r.note || '', by: r.by_name || '', at: iso(r.at) }
+      : { given: false, status: 'none', parentName: '', relation: '', method: '', note: '', by: '', at: '' };
+  }
+  async function logVoice(voiceId, learnerKey, action, detail, req, role) {
+    await sql`INSERT INTO se_voice_log (id, voice_id, learner_id, action, detail, by_name, by_role) VALUES (${sortableId('svl_')}, ${voiceId || null}, ${learnerKey || null}, ${action},
+      ${detail ? String(detail).slice(0, 600) : null}, ${req ? who(req) : 'System'}, ${role || 'System'})`;
+  }
+  async function dropAudio(rows, reason, req, role, action) {
+    for (const v of rows) {
+      await sql`DELETE FROM se_voice_audio WHERE voice_id = ${v.id}`;
+      await sql`UPDATE se_voice SET audio_deleted_at = NOW(), deleted_reason = ${reason} WHERE id = ${v.id}`;
+      await logVoice(v.id, v.learner_id, action, reason, req, role);
+    }
+  }
+  /* recordings older than the school's retention period lose their sound (scores and comments stay); runs at most hourly, and every 6 hours */
+  let lastPurge = 0;
+  async function purgeOld(force) {
+    if (!force && Date.now() - lastPurge < 3600e3) return 0;
+    lastPurge = Date.now();
+    const { settings } = await readSettings();
+    const cutoff = new Date(Date.now() - settings.retentionDays * 86400e3).toISOString();
+    const old = await sql`SELECT id, learner_id FROM se_voice WHERE audio_deleted_at IS NULL AND created_at < ${cutoff} LIMIT 1000`;
+    await dropAudio(old, `Kept ${settings.retentionDays} days, then deleted automatically`, null, null, 'expired');
+    return old.length;
+  }
+  const purgeTimer = setInterval(() => {
+    try { if (addonOn(ADDON.id)) ensure().then(() => purgeOld(true)).catch(e => (log || console.error)('spoken voice purge error:', e)); } catch (_) { /* never stop the server */ }
+  }, 6 * 3600e3);
+  if (purgeTimer && purgeTimer.unref) purgeTimer.unref();
+
+  function voiceOut(r, c, L) {
+    const gone = !!r.audio_deleted_at;
+    return { id: r.id, unitId: r.unit_id || '', course: r.course || '', prompt: r.prompt || '', seconds: Number(r.seconds) || 0, status: r.status,
+      scores: J(r.scores, null), avg: r.avg10 == null ? null : Number(r.avg10) / 10, comment: r.comment || '', markedBy: r.marked_by || '', markedAt: r.marked_at ? iso(r.marked_at) : '',
+      at: iso(r.created_at), retryOf: r.retry_of || '', spotChecked: !!Number(r.spot_checked || 0), hasAudio: !gone, deletedReason: gone ? (r.deleted_reason || '') : '',
+      canHear: !gone && canHear(c, L), canMark: canMark(c, L) && (!gone || r.status === 'marked') };
+  }
+  async function voiceSummary(L, c, progress, units) {
+    const set = c.settings;
+    const rows = await sql`SELECT id, learner_id, unit_id, course, prompt, seconds, status, scores, avg10, comment, marked_by, marked_at, spot_checked, retry_of, created_at, audio_deleted_at, deleted_reason
+      FROM se_voice WHERE learner_id = ${L.key} ORDER BY created_at DESC LIMIT 60`;
+    const consent = L.kind === 'S' ? await consentOf(L.ref) : null;
+    const wk = weekStart(todayStr());
+    const ct = await content(); const course = ct.courses[courseKey(L.track, L.level)];
+    const us = (course && course.units) || [];
+    const prompts = us.map(u => Object.assign({ unitId: u.id, no: u.no, title: u.title, titleTe: u.titleTe || '' }, voicePromptFor(u, L.track)));
+    const open = us.find(u => !(units[u.id] && units[u.id].status === 'mastered') && (u.lessons || []).some(l => l.ready !== false && !(progress[l.id] && progress[l.id].completed)));
+    return { on: set.voiceOn, needsConsent: L.kind === 'S', consent, minSeconds: set.voiceMinSeconds, maxSeconds: set.voiceMaxSeconds, perWeek: set.voicePerWeek,
+      thisWeek: rows.filter(r => iso(r.created_at).slice(0, 10) >= wk).length, total: rows.length,
+      markedAvgs: rows.filter(r => r.status === 'marked' && r.avg10 != null).map(r => Number(r.avg10) / 10),
+      canRecord: !!(set.voiceOn && canLearnAs(c, L) && (L.kind !== 'S' || (consent && consent.given))),
+      canConsent: L.kind === 'S' && (isFamily(c, L) || isOffice(c)), canDelete: isOffice(c),
+      rubric: set.rubric, prompts, suggestedUnit: open ? open.id : (us.length ? us[us.length - 1].id : ''),
+      notes: rows.slice(0, 20).map(r => voiceOut(r, c, L)) };
+  }
+
+  /* consent: the parent (family login) gives or withdraws it in the app; the Principal or Admin records a signed paper form */
+  app.get('/api/spoken/consent/:key', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const L = await learner(req.params.key, false);
+      if (!L || L.kind !== 'S') return res.status(404).json({ error: 'Student not found.' });
+      if (!canSee(c, L) && !isFamily(c, L)) return deny(res, 'You cannot see this student.');
+      const hist = await sql`SELECT status, parent_name, relation, method, note, by_name, by_role, at FROM se_consent WHERE student_id = ${L.ref} ORDER BY id DESC LIMIT 50`;
+      return res.json({ consent: await consentOf(L.ref), history: hist.map(r => ({ status: r.status, parentName: r.parent_name || '', relation: r.relation || '', method: r.method, note: r.note || '', by: r.by_name || '', role: r.by_role || '', at: iso(r.at) })),
+        canConsent: isFamily(c, L) || isOffice(c) });
+    } catch (e) { return fail(res, e, 'consent'); }
+  });
+  app.post('/api/spoken/consent', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const b = req.body || {};
+      const L = await learner(String(b.learner || ''), false);
+      if (!L || L.kind !== 'S') return res.status(404).json({ error: 'Student not found.' });
+      const family = isFamily(c, L), office = isOffice(c);
+      if (!family && !office) return deny(res, 'Only the parent, the Principal or the Admin can record consent for voice notes.');
+      const give = b.give === true;
+      const parentName = clean(b.parentName, 200), relation = clean(b.relation, 40), note = clean(b.note, MAX.reason);
+      if (give) {
+        if (family && b.iAmParent !== true) return res.status(400).json({ error: 'Please tick to confirm that you are the parent or guardian.' });
+        if (parentName.length < 2) return res.status(400).json({ error: 'Write the parent\'s or guardian\'s name.' });
+        if (!family && note.length < 3) return res.status(400).json({ error: 'Write where the signed consent form is kept (for example: "Signed form in the class file").' });
+      } else if (!family && note.length < 3) return res.status(400).json({ error: 'Write a short reason (for example: "The parent asked by phone").' });
+      const prev = await consentOf(L.ref);
+      const method = family ? 'app' : 'paper';
+      await sql`INSERT INTO se_consent (id, student_id, status, parent_name, relation, method, note, by_name, by_role) VALUES (${sortableId('scs_')}, ${L.ref}, ${give ? 'given' : 'withdrawn'},
+        ${parentName || prev.parentName || null}, ${relation || prev.relation || null}, ${method}, ${note || null}, ${who(req)}, ${c.role})`;
+      await logVoice(null, L.key, give ? 'consent' : 'withdraw', (give ? 'Consent given' : 'Consent withdrawn') + ' (' + (method === 'app' ? 'in the app' : 'paper form') + ')' + (note ? ': ' + note : ''), req, c.role);
+      let deleted = 0;
+      if (!give) {
+        const rows = await sql`SELECT id, learner_id FROM se_voice WHERE learner_id = ${L.key} AND audio_deleted_at IS NULL`;
+        await dropAudio(rows, 'Deleted because consent was withdrawn', req, c.role, 'deleted'); deleted = rows.length;
+      }
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-consent', L.key, (give ? 'Voice-note consent given' : 'Voice-note consent withdrawn') + ` (${method})` + (deleted ? `; ${deleted} recording(s) deleted` : ''), req.ip);
+      return res.json({ ok: true, consent: await consentOf(L.ref), deleted });
+    } catch (e) { return fail(res, e, 'consent save'); }
+  });
+
+  /* a learner sends a voice note (the sound arrives as base64 inside JSON) */
+  app.post('/api/spoken/voice', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.settings.voiceOn) return deny(res, 'Voice notes are switched off for the school.');
+      const L = await learnerFromBody(c, req, res); if (!L) return;
+      const b = req.body || {};
+      if (L.kind === 'S' && !(await consentOf(L.ref)).given) return res.status(403).json({ error: 'A parent needs to give consent before voice notes can be recorded.', needConsent: true });
+      const ct = await content(); const hit = ct.unitIx.get(String(b.unitId || ''));
+      if (!hit || hit.c.key[0] !== L.kind) return res.status(400).json({ error: 'Choose a unit.' });
+      if (!isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
+      const secs = Math.round(Number(b.seconds) || 0);
+      if (secs < c.settings.voiceMinSeconds) return res.status(400).json({ error: `Please speak for at least ${c.settings.voiceMinSeconds} seconds.` });
+      if (secs > c.settings.voiceMaxSeconds + 5) return res.status(400).json({ error: `Please keep it under ${c.settings.voiceMaxSeconds} seconds.` });
+      const a = checkAudio(b.audio, b.mime, MAX_AUDIO); if (!a.ok) return res.status(400).json({ error: a.error });
+      const n = (await sql`SELECT COUNT(*) AS n FROM se_voice WHERE learner_id = ${L.key} AND created_at >= ${todayStr() + ' 00:00:00'}`)[0];
+      if (Number((n || {}).n || 0) >= 10) return res.status(429).json({ error: 'That is enough voice notes for today. Please try again tomorrow.' });
+      let retryOf = null;
+      if (b.retryOf) { const r = (await sql`SELECT id, learner_id FROM se_voice WHERE id = ${String(b.retryOf).slice(0, 40)}`)[0]; if (r && r.learner_id === L.key) retryOf = r.id; }
+      const id = sortableId('svn_');
+      await sql`INSERT INTO se_voice (id, learner_id, unit_id, course, prompt, mime, bytes, seconds, status, retry_of, by_user) VALUES (${id}, ${L.key}, ${hit.u.id}, ${hit.c.key},
+        ${voicePromptFor(hit.u, L.track).en}, ${a.mime}, ${a.bytes}, ${secs}, 'waiting', ${retryOf}, ${who(req)})`;
+      await sql`INSERT INTO se_voice_audio (voice_id, data) VALUES (${id}, ${String(b.audio)})`;
+      if (retryOf) await sql`UPDATE se_voice SET status = 'retried' WHERE id = ${retryOf} AND status = 'returned'`;
+      await logVoice(id, L.key, 'recorded', `${secs} seconds, unit ${hit.u.no}`, req, c.role);
+      return res.json({ ok: true, id });
+    } catch (e) { return fail(res, e, 'voice save'); }
+  });
+
+  /* the marking queue (oldest first), or with ?spot=1 the Principal's monthly spot-check of marked notes */
+  app.get('/api/spoken/voice/queue', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.markVoice) return deny(res, 'You cannot mark voice notes.');
+      await purgeOld();
+      const spot = String(req.query.spot || '') === '1';
+      if (spot && !c.caps.seeAll) return deny(res, 'Only the Principal or Admin does the spot-check.');
+      const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+      let left = 0;
+      if (spot) { const d = (await sql`SELECT COUNT(*) AS n FROM se_voice_log WHERE action = 'spotcheck' AND at >= ${since}`)[0]; left = Math.max(0, c.settings.spotCheckPerMonth - Number((d || {}).n || 0)); }
+      const rows = spot
+        ? await sql`SELECT id, learner_id, unit_id, course, prompt, seconds, status, scores, avg10, comment, marked_by, marked_at, spot_checked, retry_of, created_at, audio_deleted_at, deleted_reason
+            FROM se_voice WHERE status = 'marked' AND spot_checked = 0 AND audio_deleted_at IS NULL AND marked_at >= ${since} ORDER BY id DESC LIMIT 400`
+        : await sql`SELECT id, learner_id, unit_id, course, prompt, seconds, status, scores, avg10, comment, marked_by, marked_at, spot_checked, retry_of, created_at, audio_deleted_at, deleted_reason
+            FROM se_voice WHERE status = 'waiting' AND audio_deleted_at IS NULL ORDER BY created_at LIMIT 400`;
+      const seen = new Map(), out = [];
+      for (const r of rows) {
+        if (spot && out.length >= left) break;
+        if (!seen.has(r.learner_id)) seen.set(r.learner_id, await learner(r.learner_id, false));
+        const L = seen.get(r.learner_id);
+        if (!L || !canMark(c, L)) continue;
+        if (spot && r.marked_by === who(req)) continue;   // a spot-check is of someone else's marking
+        out.push(Object.assign(voiceOut(r, c, L), { learner: { key: L.key, name: L.name, className: L.className, section: L.section, level: L.level, track: L.track } }));
+      }
+      return res.json({ rows: out, rubric: c.settings.rubric, spot, spotLeft: spot ? left : null });
+    } catch (e) { return fail(res, e, 'voice queue'); }
+  });
+
+  /* play a recording: every listen is logged */
+  app.get('/api/spoken/voice/:id/audio', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;   // nobody listens to a child's voice while using "Log in as"
+      const v = (await sql`SELECT id, learner_id, mime, created_at, audio_deleted_at FROM se_voice WHERE id = ${req.params.id}`)[0];
+      if (!v) return res.status(404).json({ error: 'Voice note not found.' });
+      const L = await learner(v.learner_id, false);
+      if (!L || !canHear(c, L)) return deny(res, 'You cannot listen to this voice note.');
+      const madeAt = Date.parse(iso(v.created_at));
+      if (!v.audio_deleted_at && !isNaN(madeAt) && Date.now() - madeAt > c.settings.retentionDays * 86400e3) { await purgeOld(true); v.audio_deleted_at = 'now'; }
+      const a = v.audio_deleted_at ? null : (await sql`SELECT data FROM se_voice_audio WHERE voice_id = ${v.id}`)[0];
+      if (!a) return res.status(410).json({ error: 'This recording has been deleted. The scores and comments are kept.' });
+      await logVoice(v.id, L.key, 'listen', null, req, c.role);
+      res.set('Cache-Control', 'no-store'); res.set('Content-Type', v.mime || 'audio/webm');
+      return res.send(Buffer.from(String(a.data), 'base64'));
+    } catch (e) { return fail(res, e, 'voice audio'); }
+  });
+
+  /* mark on the rubric, or send back with a comment for another try. A changed score keeps the old one and the reason. */
+  app.post('/api/spoken/voice/:id/mark', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const v = (await sql`SELECT * FROM se_voice WHERE id = ${req.params.id}`)[0];
+      if (!v) return res.status(404).json({ error: 'Voice note not found.' });
+      const L = await learner(v.learner_id, false);
+      if (!L || !canMark(c, L)) return deny(res, 'You cannot mark this voice note.');
+      if (v.audio_deleted_at && v.status !== 'marked') return res.status(410).json({ error: 'This recording has been deleted, so it cannot be marked.' });
+      if (v.status === 'retried') return res.status(400).json({ error: 'The learner has already sent a new try. Please mark that one.' });
+      const b = req.body || {};
+      const back = b.returnForRetry === true, spot = b.spot === true && !!c.caps.seeAll;
+      const comment = clean(b.comment, 1000), reason = clean(b.reason, MAX.reason);
+      const remark = v.status === 'marked';
+      if (back && remark) return res.status(400).json({ error: 'This note is already marked. Change the score instead.' });
+      if (back && comment.length < 3) return res.status(400).json({ error: 'Write what to correct, so the learner can try again.' });
+      let sc = null;
+      if (!back || (b.scores && Object.keys(b.scores).length)) { sc = voiceScore(b.scores, c.settings.rubric); if (!sc.ok) return res.status(400).json({ error: sc.error }); }
+      const oldScores = J(v.scores, null);
+      const changed = remark && JSON.stringify(oldScores) !== JSON.stringify(sc && sc.scores);
+      if (changed && reason.length < 5) return res.status(400).json({ error: 'Write why the score is being changed. The old score and your reason are kept.' });
+      const avg10 = sc ? Math.round(sc.avg * 10) : null;
+      await sql`UPDATE se_voice SET status = ${back ? 'returned' : 'marked'}, scores = ${sc ? JSON.stringify(sc.scores) : null}, avg10 = ${avg10}, comment = ${comment || null},
+        marked_by = ${remark && !changed ? (v.marked_by || who(req)) : who(req)}, marked_role = ${remark && !changed ? (v.marked_role || c.role) : c.role}, marked_at = ${remark && !changed && v.marked_at ? iso(v.marked_at) : new Date().toISOString()},
+        spot_checked = ${spot ? 1 : Number(v.spot_checked || 0)} WHERE id = ${v.id}`;
+      const fmt = (s, a) => (s ? Object.entries(s).map(([k, n]) => k + ' ' + n).join(', ') + (a == null ? '' : ' (average ' + (Number(a) / 10) + ')') : '');
+      if (changed) {
+        await addChange(L, 'voice-mark', v.id, fmt(oldScores, v.avg10), fmt(sc.scores, avg10), reason, req, c.role);
+        await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-voice-mark', v.id, `Voice-note score changed: ${fmt(oldScores, v.avg10)} -> ${fmt(sc.scores, avg10)}: ${reason}`, req.ip);
+      }
+      const action = spot ? 'spotcheck' : back ? 'returned' : remark ? 'remarked' : 'marked';
+      await logVoice(v.id, L.key, action, back ? 'Sent back: ' + comment : (spot && !changed ? 'Spot-check: score confirmed' : fmt(sc && sc.scores, avg10)), req, c.role);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'voice mark'); }
+  });
+
+  /* the Principal or Admin deletes a recording (or all of a learner's) on request; the scores stay and the deletion is logged */
+  app.post('/api/spoken/voice/:id/delete', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!isOffice(c)) return deny(res, 'Only the Principal or Admin can delete a recording.');
+      const reason = clean((req.body || {}).reason, MAX.reason);
+      if (reason.length < 5) return res.status(400).json({ error: 'Write a short reason (for example: "The parent asked").' });
+      const v = (await sql`SELECT id, learner_id, audio_deleted_at FROM se_voice WHERE id = ${req.params.id}`)[0];
+      if (!v) return res.status(404).json({ error: 'Voice note not found.' });
+      if (!v.audio_deleted_at) await dropAudio([v], 'Deleted on request: ' + reason, req, c.role, 'deleted');
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-voice-delete', v.id, 'Voice recording deleted: ' + reason, req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'voice delete'); }
+  });
+  app.post('/api/spoken/learner/:key/voice/delete', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!isOffice(c)) return deny(res, 'Only the Principal or Admin can delete recordings.');
+      const reason = clean((req.body || {}).reason, MAX.reason);
+      if (reason.length < 5) return res.status(400).json({ error: 'Write a short reason (for example: "The parent asked").' });
+      const L = await learner(req.params.key, false); if (!L) return res.status(404).json({ error: 'Learner not found.' });
+      const rows = await sql`SELECT id, learner_id FROM se_voice WHERE learner_id = ${L.key} AND audio_deleted_at IS NULL`;
+      await dropAudio(rows, 'Deleted on request: ' + reason, req, c.role, 'deleted');
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-voice-delete', L.key, `All voice recordings deleted (${rows.length}): ${reason}`, req.ip);
+      return res.json({ ok: true, deleted: rows.length });
+    } catch (e) { return fail(res, e, 'voice delete all'); }
+  });
+
+  /* who listened, marked, deleted, gave or withdrew consent: the Principal and Admin see it, and so does the family (or the teacher, for their own notes) */
+  app.get('/api/spoken/voice-log/:key', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const L = await learner(req.params.key, false); if (!L) return res.status(404).json({ error: 'Learner not found.' });
+      const own = L.kind === 'T' && !!c.staffId && L.ref === c.staffId;
+      if (!c.caps.seeAll && !isFamily(c, L) && !own) return deny(res, 'You cannot see this log.');
+      const rows = await sql`SELECT voice_id, action, detail, by_name, by_role, at FROM se_voice_log WHERE learner_id = ${L.key} ORDER BY id DESC LIMIT 300`;
+      return res.json({ log: rows.map(r => ({ voiceId: r.voice_id || '', action: r.action, detail: r.detail || '', by: r.by_name || '', role: r.by_role || '', at: iso(r.at) })) });
+    } catch (e) { return fail(res, e, 'voice log'); }
   });
 }

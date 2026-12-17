@@ -177,7 +177,7 @@ function makeApp() { const routes = {}; const app = {}; ['get', 'post', 'put'].f
 const call = async (routes, key, { user, params = {}, query = {}, body = {} }) => {
   const [verb, p] = key.split(' ');
   const h = routes[key] || routes[Object.keys(routes).find(k => k.split(' ')[0] === verb && new RegExp('^' + k.split(' ')[1].replace(/:\w+/g, '[^/]+') + '$').test(p))];
-  const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+  const res = { code: 200, body: null, headers: {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, set(k, v) { this.headers[k] = v; return this; }, send(b) { this.body = b; return this; } };
   await h({ authUser: user, params, query, body, ip: '1.1.1.1' }, res); return res;
 };
 const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 'u-p', role: 'Principal', name: 'Principal' }, teacher: { id: 'u-t', role: 'Teacher', name: 'Teacher' },
@@ -305,6 +305,156 @@ await routeTest('routes: skipped teachers are not shown, counted or given work; 
         const full = await call(e.routes, 'GET /api/spoken/content/lesson/x', { user: who, params: { id: l.id } }); assert.equal(full.code, 200); } }
     const ready = Object.values(all).reduce((a, co) => a + co.units.reduce((b, u) => b + u.lessons.filter(l => l.ready !== false).length, 0), 0); assert.ok(ready >= 20); assert.equal(n, 2 * ready); }
 });
+/* ---------- voice notes (Phase 2) ---------- */
+test('voice notes: rubric, scores, level-up rule, audio checks, settings and badge', () => {
+  assert.equal(S.normalizeRubric(null).length, 4);
+  assert.deepEqual(S.normalizeRubric(null).map(k => k.key), ['pronunciation', 'fluency', 'grammar', 'vocabulary']);
+  assert.equal(S.normalizeRubric([{ en: 'Only one', levels: ['a', 'b', 'c', 'd'] }]).length, 4, 'fewer than 2 skills falls back to the standard rubric');
+  const own = S.normalizeRubric([{ en: 'Clarity', levels: ['a', 'b', 'c', 'd'] }, { en: 'Confidence', levels: ['a', 'b', 'c', 'd'] }, { en: 'Broken', levels: ['a', 'b'] }, { en: 'Clarity', levels: ['a', 'b', 'c', 'd'] }]);
+  assert.deepEqual(own.map(k => k.key), ['clarity', 'confidence'], 'a skill needs four descriptors; names are not repeated');
+  assert.equal(S.voiceScore({ pronunciation: 3, fluency: 3, grammar: 4 }, null).ok, false, 'every skill needs a score');
+  assert.equal(S.voiceScore({ pronunciation: 3, fluency: 3, grammar: 4, vocabulary: 5 }, null).ok, false, 'scores are 1 to 4');
+  assert.equal(S.voiceScore({ pronunciation: 3, fluency: 3, grammar: 4, vocabulary: 2.5 }, null).ok, false);
+  const sc = S.voiceScore({ pronunciation: 3, fluency: 3, grammar: 4, vocabulary: 4 }, null); assert.equal(sc.ok, true); assert.equal(sc.avg, 3.5);
+  assert.equal(S.voiceLevelUp([4, 4], 3, 3).ok, false, 'needs 3 marked notes');
+  assert.equal(S.voiceLevelUp([3, 3, 3, 1], 3, 3).ok, true, 'only the last 3 count');
+  assert.equal(S.voiceLevelUp([3, 2.5, 3], 3, 3).ok, false);
+  const course = { key: 'S-F', units: [{ id: 'u', lessons: [{ id: 'A' }] }] }, prog = { A: { completed: true, bestPct: 90, course: 'S-F' } };
+  assert.equal(S.levelUpCheck(course, prog, {}, { on: true, count: 3, min: 3, avgs: [4, 3] }).ready, false, 'voice notes are part of level-up when on');
+  assert.equal(S.levelUpCheck(course, prog, {}, { on: true, count: 3, min: 3, avgs: [4, 3, 3] }).ready, true);
+  assert.equal(S.levelUpCheck(course, prog, {}, { on: false, count: 3, min: 3, avgs: [] }).ready, true, 'a school with voice notes off is not blocked');
+  const b64 = Buffer.alloc(2000, 7).toString('base64');
+  assert.equal(S.checkAudio(b64, 'audio/webm;codecs=opus', 3e6).ok, true);
+  assert.equal(S.checkAudio(b64, 'audio/webm;codecs=opus', 3e6).mime, 'audio/webm');
+  assert.equal(S.checkAudio(b64, 'video/mp4', 3e6).ok, false, 'audio only');
+  assert.equal(S.checkAudio(b64, 'text/html', 3e6).ok, false);
+  assert.equal(S.checkAudio('<script>', 'audio/webm', 3e6).ok, false, 'base64 only');
+  assert.equal(S.checkAudio(Buffer.alloc(100).toString('base64'), 'audio/webm', 3e6).ok, false, 'not empty');
+  assert.equal(S.checkAudio(b64, 'audio/webm', 1000).ok, false, 'size cap');
+  const st = S.normalizeSettings({});
+  assert.equal(st.voiceOn, true); assert.equal(st.retentionDays, 60); assert.equal(st.voiceMinSeconds, 20); assert.equal(st.voiceMaxSeconds, 60); assert.equal(st.voicePerWeek, 1);
+  assert.equal(st.voiceLevelUpCount, 3); assert.equal(st.voiceLevelUpAvg, 3); assert.equal(st.rubric.length, 4);
+  assert.equal(S.normalizeSettings({ voiceMinSeconds: 60, voiceMaxSeconds: 30 }).voiceMaxSeconds, 70, 'the longest is always above the shortest');
+  assert.equal(S.normalizeSettings({ voiceOn: 'no' }).voiceOn, true, 'only a real true/false changes a switch');
+  assert.ok(S.badgesFor({ voiceNotes: 1 }).some(b => b.en === 'First voice note'));
+  const u = S.loadCourseFiles()['S-L2'].units[0]; const p = S.voicePromptFor(u, 'student');
+  assert.ok(/where I live/.test(p.en) && p.examples.length > 0, 'the prompt comes from the unit\'s speaking lesson');
+  for (const co of Object.values(S.loadCourseFiles())) for (const un of co.units) assert.ok(S.voicePromptFor(un, co.track).en.length > 20, 'every unit has a voice prompt');
+});
+
+await routeTest('routes: voice notes need consent, who can listen (logged), marking, re-marking, deleting, withdrawing and the 60-day delete', async () => {
+  const unitF = S.loadCourseFiles()['S-F'].units[0];
+  const audio = Buffer.alloc(3000, 5).toString('base64');
+  const send = { learner: 'S:k1', unitId: unitF.id, seconds: 30, mime: 'audio/webm;codecs=opus', audio };
+  const GIVEN = [/FROM se_consent WHERE student_id/, [{ status: 'given', parent_name: 'Lakshmi', relation: 'Mother', method: 'app', at: '2026-12-14 10:00:00' }]];
+  const ENG5A = { classTeacherOf: null, subjectSections: [{ className: '5th Class', section: 'A', subject: 'English' }] };
+  const ENG6B = { classTeacherOf: null, subjectSections: [{ className: '6th Class', section: 'B', subject: 'English' }] };
+  const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const NOTE = (extra) => [/FROM se_voice WHERE id/, [Object.assign({ id: 'svn_1', learner_id: 'S:k1', mime: 'audio/webm', status: 'waiting', created_at: now, audio_deleted_at: null, scores: null, avg10: null }, extra || {})]];
+  const AUDIO = [/FROM se_voice_audio WHERE voice_id/, [{ data: audio }]];
+  const logged = (e, action) => e.log.some(q => /INSERT INTO se_voice_log/.test(q.text) && q.vals.includes(action));
+  // no consent: no recording (every other lesson still works)
+  { const e = boot({ answers: [KID, OPEN], staff: null });
+    const r = await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: send }); assert.equal(r.code, 403); assert.equal(r.body.needConsent, true); }
+  // consent given: the note is saved, too short or not audio is refused, "Log in as" cannot record
+  { const e = boot({ answers: [KID, OPEN, GIVEN], staff: null });
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: Object.assign({}, send, { seconds: 8 }) })).code, 400, 'too short');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: Object.assign({}, send, { mime: 'text/html' }) })).code, 400, 'audio only');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: Object.assign({}, send, { unitId: S.loadCourseFiles()['T-F'].units[0].id }) })).code, 400, 'a student records for a student unit');
+    const r = await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: send }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.ok(e.log.some(q => /INSERT INTO se_voice_audio/.test(q.text))); assert.ok(logged(e, 'recorded'));
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.imp, body: send })).code, 403); }
+  // another child's family cannot record for k1; the student course must be open
+  { const e = boot({ answers: [KID, OPEN, GIVEN], staff: null, kids: [{ id: 'k9' }] }); assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.parent, body: send })).code, 403); }
+  { const e = boot({ answers: [KID, GIVEN], staff: null }); assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: send })).code, 403, 'student course closed'); }
+  { const e = boot({ on: false }); assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.student, body: send })).code, 403, 'add-on off'); }
+  // who can listen: the child's English teacher yes, another class's teacher no, the family yes, Principal yes; each listen logged
+  { const e = boot({ answers: [KID, STAFF, NOTE(), AUDIO], scope: ENG5A });
+    const r = await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.teacher, params: { id: 'svn_1' } });
+    assert.equal(r.code, 200, JSON.stringify(r.body)); assert.ok(Buffer.isBuffer(r.body) && r.body.length === 3000); assert.equal(r.headers['Cache-Control'], 'no-store'); assert.ok(logged(e, 'listen')); }
+  { const e = boot({ answers: [KID, STAFF, NOTE(), AUDIO], scope: ENG6B });
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.teacher, params: { id: 'svn_1' } })).code, 403); assert.ok(!logged(e, 'listen')); }
+  { const e = boot({ answers: [KID, STAFF, NOTE(), AUDIO], scope: { classTeacherOf: { className: '5th Class', section: 'A' }, subjectSections: [{ className: '5th Class', section: 'A', subject: 'Maths' }] } });
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.teacher, params: { id: 'svn_1' } })).code, 403, 'a class teacher who does not teach English does not listen (unless the matrix allows)'); }
+  { const e = boot({ answers: [KID, OPEN, NOTE(), AUDIO], staff: null });
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.parent, params: { id: 'svn_1' } })).code, 200, 'the family hears its own child');
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.principal, params: { id: 'svn_1' } })).code, 200);
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.imp, params: { id: 'svn_1' } })).code, 403, 'no listening while using Log in as'); }
+  { const e = boot({ answers: [KID, OPEN, NOTE(), AUDIO], staff: null, kids: [{ id: 'k9' }] }); assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.parent, params: { id: 'svn_1' } })).code, 403, 'not another family\'s child'); }
+  // older than the retention period: not played, the sound is deleted
+  { const old = new Date(Date.now() - 90 * 86400e3);
+    const e = boot({ answers: [KID, NOTE({ created_at: old }), AUDIO], staff: null });
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/svn_1/audio', { user: U.principal, params: { id: 'svn_1' } })).code, 410); }
+  // the 60-day delete runs on its own: the sound goes, the scores stay, and it is logged
+  { const e = boot({ answers: [[/WHERE audio_deleted_at IS NULL AND created_at </, [{ id: 'svn_old', learner_id: 'S:k1' }]]], staff: null });
+    await call(e.routes, 'GET /api/spoken/me', { user: U.principal });
+    const q = e.log.find(x => /WHERE audio_deleted_at IS NULL AND created_at </.test(x.text)); const cutoff = Date.parse(q.vals[0]);
+    assert.ok(Math.abs(Date.now() - 60 * 86400e3 - cutoff) < 60e3, 'cutoff is 60 days ago');
+    assert.ok(e.log.some(x => /DELETE FROM se_voice_audio/.test(x.text) && x.vals[0] === 'svn_old'));
+    assert.ok(!e.log.some(x => /DELETE FROM se_voice\b(?!_)/.test(x.text)), 'the note itself (scores, comments) is kept'); assert.ok(logged(e, 'expired')); }
+  // marking: every skill on the rubric, by the child's English teacher only
+  { const full = { pronunciation: 3, fluency: 3, grammar: 2, vocabulary: 4 };
+    const e = boot({ answers: [KID, STAFF, NOTE()], scope: ENG5A });
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { scores: { pronunciation: 3 } } })).code, 400);
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { returnForRetry: true } })).code, 400, 'sending back needs a comment');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { returnForRetry: true, comment: 'Say "three", not "tree".' } })).code, 200);
+    assert.ok(logged(e, 'returned'));
+    const r = await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { scores: full, comment: 'Good' } }); assert.equal(r.code, 200);
+    const upd = e.log.filter(x => /UPDATE se_voice SET status/.test(x.text)).pop(); assert.ok(upd.vals.includes('marked') && upd.vals.includes(30), 'average 3.0 saved'); assert.ok(logged(e, 'marked')); }
+  { const e = boot({ answers: [KID, STAFF, NOTE()], scope: ENG6B });
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { scores: { pronunciation: 3, fluency: 3, grammar: 3, vocabulary: 3 } } })).code, 403); }
+  // a changed score keeps the old one and the reason
+  { const marked = NOTE({ status: 'marked', scores: JSON.stringify({ pronunciation: 2, fluency: 2, grammar: 2, vocabulary: 2 }), avg10: 20, marked_by: 'Teacher' });
+    const e = boot({ answers: [KID, marked], staff: null }); const sc = { pronunciation: 3, fluency: 3, grammar: 3, vocabulary: 3 };
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.principal, params: { id: 'svn_1' }, body: { scores: sc } })).code, 400, 'reason needed');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.principal, params: { id: 'svn_1' }, body: { scores: sc, reason: 'Spot-check: clearer than marked', spot: true } })).code, 200);
+    const ch = e.log.find(x => /INSERT INTO se_changes/.test(x.text)); assert.ok(ch && ch.vals.includes('voice-mark') && ch.vals.some(v => /average 2/.test(String(v))) && ch.vals.some(v => /average 3/.test(String(v))));
+    assert.ok(logged(e, 'spotcheck')); assert.ok(e.audits.some(a => /Voice-note score changed/.test(a[5]))); }
+  // teachers' own notes: nobody marks their own; the Principal does
+  { const tnote = NOTE({ learner_id: 'T:s1' }); const sc = { pronunciation: 3, fluency: 3, grammar: 3, vocabulary: 3 };
+    { const e = boot({ answers: [STAFF, tnote], scope: ENG5A }); assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.teacher, params: { id: 'svn_1' }, body: { scores: sc } })).code, 403); }
+    { const e = boot({ answers: [STAFF, tnote], staff: null }); assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/mark', { user: U.principal, params: { id: 'svn_1' }, body: { scores: sc } })).code, 200); }
+    { const e = boot({ answers: [STAFF, tnote, AUDIO], staff: { id: 's2' }, scope: ENG5A }); assert.equal((await call(e.routes, 'GET /api/spoken/voice/x/audio', { user: U.teacher, params: { id: 'svn_1' } })).code, 403, 'teachers do not hear other teachers'); } }
+  // deleting on request: Principal or Admin only, with a reason; the deletion is logged
+  { const e = boot({ answers: [KID, STAFF, NOTE()], scope: ENG5A });
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/delete', { user: U.teacher, params: { id: 'svn_1' }, body: { reason: 'Parent asked' } })).code, 403); }
+  { const e = boot({ answers: [KID, NOTE()], staff: null });
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/delete', { user: U.principal, params: { id: 'svn_1' }, body: {} })).code, 400);
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice/x/delete', { user: U.principal, params: { id: 'svn_1' }, body: { reason: 'Parent asked' } })).code, 200);
+    assert.ok(e.log.some(x => /DELETE FROM se_voice_audio/.test(x.text))); assert.ok(logged(e, 'deleted')); assert.ok(e.audits.some(a => /deleted/.test(a[5]))); }
+  // consent: the family ticks "I am the parent"; withdrawing deletes the recordings; a teacher cannot give it
+  { const e = boot({ answers: [KID, OPEN, [/SELECT id, learner_id FROM se_voice WHERE learner_id/, [{ id: 'svn_1', learner_id: 'S:k1' }, { id: 'svn_2', learner_id: 'S:k1' }]]], staff: null });
+    assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.parent, body: { learner: 'S:k1', give: true, parentName: 'Lakshmi' } })).code, 400, 'tick needed');
+    assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.parent, body: { learner: 'S:k1', give: true, parentName: 'Lakshmi', iAmParent: true } })).code, 200);
+    assert.ok(e.log.some(x => /INSERT INTO se_consent/.test(x.text) && x.vals.includes('given') && x.vals.includes('app')));
+    const w = await call(e.routes, 'POST /api/spoken/consent', { user: U.parent, body: { learner: 'S:k1', give: false } }); assert.equal(w.code, 200); assert.equal(w.body.deleted, 2);
+    assert.equal(e.log.filter(x => /DELETE FROM se_voice_audio/.test(x.text)).length, 2); assert.ok(logged(e, 'withdraw'));
+    assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.imp, body: { learner: 'S:k1', give: true } })).code, 403); }
+  { const e = boot({ answers: [KID, STAFF], scope: ENG5A }); assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.teacher, body: { learner: 'S:k1', give: true, parentName: 'X', iAmParent: true } })).code, 403); }
+  { const e = boot({ answers: [KID], staff: null });
+    assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.principal, body: { learner: 'S:k1', give: true, parentName: 'Lakshmi' } })).code, 400, 'a paper form needs where it is kept');
+    assert.equal((await call(e.routes, 'POST /api/spoken/consent', { user: U.principal, body: { learner: 'S:k1', give: true, parentName: 'Lakshmi', note: 'Signed form in the class file' } })).code, 200);
+    assert.ok(e.log.some(x => /INSERT INTO se_consent/.test(x.text) && x.vals.includes('paper'))); }
+  // the marking queue: only the teacher's own classes, oldest first
+  { const rows = [{ id: 'a', learner_id: 'S:k1', status: 'waiting', created_at: '2026-12-01 09:00:00' }, { id: 'b', learner_id: 'S:k2', status: 'waiting', created_at: '2026-12-02 09:00:00' }, { id: 'c', learner_id: 'S:k1', status: 'waiting', created_at: '2026-12-03 09:00:00' }];
+    const studs = [/FROM students WHERE id/, (vals) => [{ id: vals[0], first_name: vals[0], last_name: '', class_name: vals[0] === 'k1' ? '5th Class' : '7th Class', section: 'A' }]];
+    const e = boot({ answers: [studs, STAFF, [/FROM se_voice WHERE status = 'waiting'/, rows]], scope: ENG5A });
+    const r = await call(e.routes, 'GET /api/spoken/voice/queue', { user: U.teacher }); assert.equal(r.code, 200); assert.deepEqual(r.body.rows.map(x => x.id), ['a', 'c']);
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice/queue', { user: U.teacher, query: { spot: '1' } })).code, 403, 'spot-check is the Principal\'s');
+    const e2 = boot({ answers: [KID, STAFF], scope: { classTeacherOf: null, subjectSections: [] } });
+    assert.equal((await call(e2.routes, 'GET /api/spoken/voice/queue', { user: U.teacher })).code, 403, 'an ordinary teacher has no marking queue'); }
+  // the log: Principal and the family see it, a teacher does not
+  { const e = boot({ answers: [KID, STAFF], scope: ENG5A }); assert.equal((await call(e.routes, 'GET /api/spoken/voice-log/x', { user: U.teacher, params: { key: 'S:k1' } })).code, 403); }
+  { const e = boot({ answers: [KID, OPEN], staff: null });
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice-log/x', { user: U.parent, params: { key: 'S:k1' } })).code, 200);
+    assert.equal((await call(e.routes, 'GET /api/spoken/voice-log/x', { user: U.principal, params: { key: 'S:k1' } })).code, 200); }
+  // the learner's own summary shows consent, the prompts and the level-up voice part
+  { const e = boot({ answers: [KID, OPEN, GIVEN, [/FROM se_voice WHERE learner_id = \? ORDER BY created_at DESC/, [{ id: 'm1', status: 'marked', avg10: 35, scores: '{"pronunciation":4}', created_at: new Date(), audio_deleted_at: null }]]], staff: null });
+    const r = await call(e.routes, 'GET /api/spoken/me', { user: U.student }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    const v = r.body.learners[0].voice; assert.equal(v.consent.given, true); assert.equal(v.canRecord, true); assert.ok(v.prompts.length === 8); assert.equal(v.notes[0].canHear, true);
+    assert.deepEqual(v.markedAvgs, [3.5]); assert.equal(r.body.learners[0].levelUp.voice.n, 1); assert.ok(r.body.learners[0].badges.some(b => b.key === 'voice')); }
+});
+
 test('wiring: server, menu, permissions, view switching, teacher portal and the screen file', () => {
   const server = read('server.js');
   assert.ok(/import \* as spokenAddon from '\.\/addons\/spoken-english\.js'/.test(server));
@@ -321,7 +471,7 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   assert.ok(read('public/modules/52-teacher-portal.js').includes("'addonSpoken'")); assert.ok(read('public/modules/52-teacher-portal.js').includes('window.seVisible()'), 'teacher tile hidden until open');
   assert.ok(perm.includes('window.seVisible()'), 'menu hidden until open'); assert.ok(vs.includes('window.seVisible()'));
   const ui = read('public/modules/95-spoken-english-ui.js'); new Function(ui);
-  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
+  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
 });
 
 done('Spoken English' + (routeFails ? ' (route tests failed)' : ''));

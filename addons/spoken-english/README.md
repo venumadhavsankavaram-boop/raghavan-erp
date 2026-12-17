@@ -40,3 +40,16 @@ Telugu, Hindi, PET and similar teachers do not need the course (Venu, 17 Dec 202
 - Non-teaching staff are never counted. These are staff with no subject, no class, no Teacher sign-in, and a job title without "teacher" in it (the "Count teaching staff only" setting).
 - A skipped teacher does not see the teachers' course, is not counted in any figure or list, and gets no compulsory work. A skipped class teacher still sees their own class.
 - **Teacher Growth (later phase):** Spoken English may only *add* to the Teacher Growth score of teachers who take the course. It must never lower any score, and skipped teachers get no Spoken English line at all.
+
+## Voice notes
+
+Once a week a learner records a short spoken answer (20 to 60 seconds) to the speaking task of a unit and sends it to the teacher.
+
+- **Parent consent first.** A child can record only after a parent gives consent, either in the app (the family login ticks "I am the parent or guardian") or on a signed paper form that the Principal or Admin records. Consent is for this purpose only. The parent can withdraw it at any time, and withdrawing deletes the child's recordings. Every other lesson works without consent. Teachers' own voice notes need no consent.
+- **Who can listen.** For a child: the child (family login), the child's English teacher, the Principal and the Admin. For a teacher: the teacher, the Principal, the Admin and any assessors the school names in Settings. Nobody listens while using "Log in as". Every listen is logged, and the Principal, the Admin and the family can see the log.
+- **Marking.** The teacher gives 1 to 4 on each skill of the rubric (Pronunciation, Fluency, Grammar, Vocabulary). The words for each score show beside it. The teacher can also send a note back with a comment for another try. A changed score keeps the old score and the reason.
+- **Spot-check.** Each month the Principal listens again to a few notes marked by others (Voice notes tab, "Monthly spot-check"). The number is a setting.
+- **Deleting.** Recordings are deleted after the school's retention period (60 days unless the school changes it). The scores and comments stay. The Principal or Admin can also delete one recording, or all of a learner's, on request. Every deletion is logged.
+- **Level-up.** When voice notes are on, moving up a level also needs the last 3 marked notes to average at least 3 out of 4. Both numbers are settings.
+- **The rubric** can be changed in Settings → Voice notes. Each skill needs four short descriptions. CBSE alignment is the Principal's decision.
+- **Writing a unit's speaking task.** A unit can have its own `"voicePrompt"` (and `"voicePromptTe"`). Without one, the task is made from the unit's last speaking lesson and its "Say it" sentences.

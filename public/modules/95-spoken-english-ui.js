@@ -164,6 +164,7 @@
     if(c.learn && S.cfg.myKeys.length) r.push(['learn', parent ? t('myChild') : t('myCourse')]);
     if((c.seeOwn || c.seeChild) && S.cfg.myKeys.length) r.push(['progress', parent ? t('myProgress').replace('My', 'Child\'s') : t('myProgress')]);
     if(c.seeClass || c.seeAll) r.push(['class', t('cls')]);
+    if(c.markVoice && S.cfg.settings.voiceOn) r.push(['voice', tt('Voice notes', 'వాయిస్ నోట్స్')]);
     if(c.assign || c.compulsory) r.push(['asg', t('asg')]);
     if(c.seeAll) r.push(['school', t('school')]);
     if(c.editContent || c.reviewContent || c.seeAll) r.push(['content', t('content')]);
@@ -183,6 +184,7 @@
       if(S.tab === 'learn') await paintLearn();
       else if(S.tab === 'progress') await paintProgress();
       else if(S.tab === 'class') await paintClass();
+      else if(S.tab === 'voice') await paintVoice();
       else if(S.tab === 'asg') await paintAsg();
       else if(S.tab === 'school') await paintSchool();
       else if(S.tab === 'content') await paintContent();
@@ -190,7 +192,7 @@
     }catch(e){ $('seBody').innerHTML = `<div class="se-note">${esc(e.message)}</div>`; }
   }
   const SE = window.SE = {
-    close: closeOv,
+    close: id => { if(id === 'seRec') recCleanup(); closeOv(id); },
     tab: k => { S.tab = k; paint(); },
     lang: () => { S.te = !S.te; try{ localStorage.setItem('portalLang', S.te ? 'te' : 'en'); }catch(e){} paint(); },
     say: (btn, slow) => speak(btn.getAttribute('data-say'), !!slow),
@@ -219,6 +221,7 @@
       <div class="se-hint">${esc(tt(`Daily plan: about ${tg.dailyMinutes} minutes.`, `రోజువారీ ప్రణాళిక: సుమారు ${tg.dailyMinutes} నిమిషాలు.`))}${tg.dailyLimitOn ? esc(tt(` The school allows up to ${tg.maxLessonsPerDay} lessons a day.`, ` పాఠశాల రోజుకు ${tg.maxLessonsPerDay} పాఠాల వరకు అనుమతిస్తుంది.`)) : ''}</div></div>`;
     if(!L.placement && st.canLearn) h += `<div class="se-banner"><div><b>🧭 ${esc(t('placement'))}</b><div class="se-hint" style="margin:2px 0 0">${esc(t('placementSub'))}</div></div><button class="se-btn pri" onclick="SE.placement()">${esc(t('takeTest'))}</button></div>`;
     if(st.levelSkipOffered) h += `<div class="se-note">🚀 ${esc(t('levelSkip'))}</div>`;
+    if(st.released) h += voiceCard(st);
     if(st.assignments.length){
       h += `<div class="se-card"><h4>📌 ${esc(t('asg'))}</h4>${st.assignments.map(a => { const s = a.state.state; const tone = s === 'late' ? 'red' : (s === 'done' || s === 'done late') ? 'green' : 'gold';
         return `<div class="se-step"><div><b>${esc(a.title)}</b>${a.compulsory ? ` <span class="se-tag red">${esc(tt('Compulsory', 'తప్పనిసరి'))}</span>` : ''}<small>${esc(t('due'))} ${esc(dmy(a.due))} · ${a.state.done}/${a.state.total} · ${esc(tt('min. score', 'కనీస స్కోరు'))} ${a.minPct}%</small></div><span class="se-tag ${tone}">${esc(s)}</span></div>`; }).join('')}</div>`;
@@ -461,9 +464,10 @@
     const recent = st.attempts.filter(a => a.kind === 'lesson').slice(0, 5); const recentAvg = recent.length ? Math.round(recent.reduce((s, a) => s + (a.overridePct == null ? a.pct : a.overridePct), 0) / recent.length) : null;
     let h = `<div class="se-card"><h4>${esc(L.name)} ${L.className ? `<span class="se-tag">${esc(L.className + ' ' + L.section)}</span>` : ''}</h4><div class="se-hint" style="margin:0">${levelLine(st)}</div></div>`;
     h += `<div class="se-card"><h4>📊 ${esc(forTeacher ? tt('Nine skills', 'తొమ్మిది నైపుణ్యాలు') : t('skills'))}</h4>${st.skills.map(s => `<div class="se-bar"><span>${esc(tt(s.en, s.te))}</span>${meter(s.pct)}<b style="width:120px;font-size:.78rem">${s.pct == null ? '—' : s.pct + '%'}${s.level ? ' · ' + esc(levelName(s.level)) : ''}</b></div>`).join('')}
-      <p class="se-hint">${esc(tt('Pronunciation, stress and intonation are fully marked by the teacher from voice notes (next phase). Here they show the listening questions only.', 'ఉచ్చారణ, ఒత్తిడి, స్వరం వాయిస్ నోట్స్ ద్వారా టీచర్ మార్కులు వేస్తారు (తదుపరి దశ).'))}</p></div>`;
+      <p class="se-hint">${esc(tt('These bars come from the lesson questions. Speaking itself is marked by the teacher from voice notes (below).', 'ఈ బార్లు పాఠాల ప్రశ్నల నుండి. మాట్లాడటాన్ని టీచర్ వాయిస్ నోట్స్ ద్వారా మార్కులు వేస్తారు (క్రింద).'))}</p></div>`;
     h += `<div class="se-card"><h4>📈 ${esc(t('growth'))}</h4><p>${placed == null ? esc(tt('No placement test yet.', 'ఇంకా స్థాయి పరీక్ష లేదు.')) : `${esc(tt('Placement test', 'స్థాయి పరీక్ష'))}: <b>${placed}%</b> → ${esc(tt('last 5 lessons', 'చివరి 5 పాఠాలు'))}: <b>${recentAvg == null ? '—' : recentAvg + '%'}</b>`}</p>
-      ${st.levelUp ? `<div class="se-hint">${esc(tt('Level-up check', 'స్థాయి పెంపు పరిశీలన'))}: ${esc(tt('units', 'యూనిట్లు'))} ${st.levelUp.unitsPct}% ${st.levelUp.unitsOk ? '✔' : '(80% needed)'} · ${esc(tt('average', 'సగటు'))} ${st.levelUp.avg}% ${st.levelUp.avgOk ? '✔' : '(75% needed)'} · ${esc(tt('still to come', 'ఇంకా రావలసినవి'))}: ${esc(st.levelUp.pending.join('; '))}</div>` : ''}</div>`;
+      ${st.levelUp ? `<div class="se-hint">${esc(tt('Level-up check', 'స్థాయి పెంపు పరిశీలన'))}: ${esc(tt('units', 'యూనిట్లు'))} ${st.levelUp.unitsPct}% ${st.levelUp.unitsOk ? '✔' : '(80% needed)'} · ${esc(tt('average', 'సగటు'))} ${st.levelUp.avg}% ${st.levelUp.avgOk ? '✔' : '(75% needed)'}${st.levelUp.voice ? ` · ${esc(tt('voice notes', 'వాయిస్ నోట్స్'))} ${st.levelUp.voice.n}/${st.levelUp.voice.need}, ${esc(tt('average', 'సగటు'))} ${st.levelUp.voice.avg} / 4 ${st.levelUp.voice.ok ? '✔' : '(' + st.levelUp.voice.min + ' needed)'}` : ''} · ${esc(tt('still to come', 'ఇంకా రావలసినవి'))}: ${esc(st.levelUp.pending.join('; '))}</div>` : ''}</div>`;
+    h += voiceListHtml(st, forTeacher);
     h += `<div class="se-card" id="seMistakes"><h4>📒 ${esc(t('mistakes'))}</h4>${st.mistakes.filter(m => !m.resolved).length ? `<table class="se-table"><thead><tr><th>${esc(tt('Topic', 'అంశం'))}</th><th>${esc(t('yourAnswer'))}</th><th>${esc(t('correct'))}</th><th>${esc(tt('Times', 'సార్లు'))}</th><th></th></tr></thead><tbody>
       ${st.mistakes.filter(m => !m.resolved).slice(0, 40).map(m => `<tr><td>${esc(m.topic || skillName(m.skill))}<small style="display:block;color:var(--ink-soft)">${esc(m.why || '')}</small></td><td>${esc(m.wrong || '—')}</td><td><b>${esc(m.expected || '')}</b></td><td>${m.misses}${m.streak ? ` <span class="se-tag green">${m.streak}/3 ✔</span>` : ''}</td>
       <td>${!forTeacher && st.canLearn ? `<button class="se-btn se-sm" onclick="SE.practice('${esc(m.itemId)}')">${esc(t('tryAgain'))}</button>` : ''}</td></tr>`).join('')}</tbody></table>
@@ -696,7 +700,14 @@
     body.innerHTML = `<p class="se-hint">Every setting here belongs to this school only, so each school can choose its own.</p>
       <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Off: teachers do not see Spoken English at all (only Admin and Principal do). Switch on when the course is complete and checked. Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Off: students and parents do not see Spoken English at all. Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Learners see only levels marked Reviewed', 'Recommended: the Principal checks each level first.')}</div></div>
       <div class="se-card"><h4>Daily practice</h4><div class="se-f"><div class="se-grid2">${num('dailyMinutes', 'Daily plan (minutes)', 5, 120)}${num('maxLessonsPerDay', 'Most lessons a day (when the limit is on)', 1, 20)}</div>${chk('dailyLimitOn', 'Hard daily limit', 'Off: after the daily plan the app says "done for today" but the child may practise more. On: no more lessons after the number above.')}</div></div>
-      <div class="se-card"><h4>Recordings (used from the next phase)</h4><div class="se-f">${num('retentionDays', 'Keep voice recordings for (days), then delete', 7, 365)}<p class="se-hint">Recording starts only after a parent consents. Every listen is logged. No public use without written consent.</p></div></div>
+      <div class="se-card"><h4>🎙️ Voice notes</h4><div class="se-f">${chk('voiceOn', 'Voice notes on', 'Learners record a short spoken answer once a week and the teacher marks it on the rubric. Children can record only after a parent gives consent (always needed).')}
+        <div class="se-grid2">${num('retentionDays', 'Keep recordings for (days), then delete the sound', 7, 365)}${num('voicePerWeek', 'Voice notes a week (target)', 0, 7)}</div>
+        <div class="se-grid2">${num('voiceMinSeconds', 'Shortest recording (seconds)', 5, 120)}${num('voiceMaxSeconds', 'Longest recording (seconds)', 20, 300)}</div>
+        <div class="se-grid2">${num('voiceLevelUpCount', 'Level-up: last how many marked notes', 1, 10)}${num('voiceLevelUpAvg', 'Level-up: their average at least (out of 4)', 1, 4)}</div>
+        ${num('spotCheckPerMonth', 'Principal\'s spot-check: notes a month to listen to again', 0, 50)}
+        <label>Who may mark teachers' voice notes (as well as the Principal and Admin)<select id="seS_assess" multiple size="5" ${canSet ? '' : 'disabled'}>${staff.map(x => `<option value="${esc(x.key.slice(2))}" ${(s.voiceAssessorIds || []).includes(x.key.slice(2)) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <p class="se-hint">Who can listen: the learner (for a child, the family login), the child's English teacher, the Principal and the Admin. Every listen is logged. The scores and comments stay after a recording is deleted.</p>
+        <b style="font-size:.82rem">Marking rubric</b>${rubricEditor(canSet)}</div></div>
       <div class="se-card"><h4>Class leaderboard</h4><div class="se-f">${chk('leaderboard', 'Allow a class leaderboard', 'Off by default: each child is compared only with their own start.')}</div></div>
       <div class="se-card"><h4>Timetable slot</h4><div class="se-f"><div class="se-grid2">${num('slotMinutesPerDay', 'Daily English slot (minutes)', 0, 90)}${num('labPeriodsPerWeek', 'Language lab or phone-room periods a week', 0, 10)}</div>
         <label>Which period (in the school's words)<input id="seS_slotPeriod" maxlength="60" value="${esc(s.slotPeriod)}" placeholder="For example: Period 1, after assembly" ${canSet ? '' : 'disabled'}></label></div></div>
@@ -715,6 +726,9 @@
   SE.saveSettings = async () => {
     const b = {};
     ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders', 'teachingStaffOnly'].forEach(k => { b[k] = $('seS_' + k).checked; });
+    b.voiceOn = $('seS_voiceOn').checked; b.rubric = readRubric();
+    b.voiceAssessorIds = Array.from(($('seS_assess') || { selectedOptions: [] }).selectedOptions).map(o => o.value);
+    ['voicePerWeek', 'voiceMinSeconds', 'voiceMaxSeconds', 'voiceLevelUpCount', 'voiceLevelUpAvg', 'spotCheckPerMonth'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['dailyMinutes', 'maxLessonsPerDay', 'retentionDays', 'slotMinutesPerDay', 'labPeriodsPerWeek', 'unitsPerTerm', 'testOutPct', 'levelSkipAfter', 'reviewHoursPerWeek'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['slotPeriod', 'termLabel', 'termStart'].forEach(k => { b[k] = $('seS_' + k).value; });
     ['lessonsPerWeek', 'minScore', 'termPoints'].forEach(k => { b[k] = {}; });
@@ -728,6 +742,219 @@
     document.querySelectorAll('.seMx').forEach(x => { (m[x.dataset.a] = m[x.dataset.a] || {})[x.dataset.c] = x.checked; });
     try{ const d = await put('/api/spoken/matrix', { matrix: m }); S.cfg.matrix = d.matrix; toast('Saved. People see the change the next time they open Spoken English.'); }catch(e){ toast(e.message); }
   };
+
+  /* ======================= voice notes ======================= */
+  const VSTAT = { waiting: ['Waiting for the teacher', 'టీచర్ కోసం వేచి ఉంది', 'gold'], marked: ['Marked', 'మార్కులు వేశారు', 'green'], returned: ['Try again', 'మళ్ళీ ప్రయత్నించండి', 'red'], retried: ['Sent again', 'మళ్ళీ పంపారు', ''] };
+  const vStat = s => { const v = VSTAT[s] || [s, s, '']; return `<span class="se-tag ${v[2]}">${esc(tt(v[0], v[1]))}</span>`; };
+  const rubricOf = () => (S.cfg && S.cfg.settings && S.cfg.settings.rubric) || [];
+  const scoresHtml = (n, rubric) => n.scores ? `<div style="margin:4px 0">${(rubric || rubricOf()).map(k => n.scores[k.key] ? `<div class="se-hint" style="margin:1px 0">${esc(tt(k.en, k.te))}: <b>${n.scores[k.key]} / 4</b> · ${esc(k.levels[n.scores[k.key] - 1] || '')}</div>` : '').join('')}<b>${esc(tt('Average', 'సగటు'))}: ${n.avg} / 4</b></div>` : '';
+  /** the voice-note card on My course */
+  function voiceCard(st){
+    const v = st.voice; if(!v || !v.on) return '';
+    const L = st.learner;
+    let h = `<div class="se-card"><h4>🎙️ ${esc(tt('Voice note', 'వాయిస్ నోట్'))}</h4>`;
+    if(v.needsConsent && !(v.consent && v.consent.given)){
+      h += `<p>${esc(tt('Voice notes need a parent\'s consent first. Every other lesson works without it.', 'వాయిస్ నోట్స్ కోసం ముందుగా తల్లిదండ్రుల అనుమతి కావాలి. మిగతా పాఠాలన్నీ అనుమతి లేకుండానే పనిచేస్తాయి.'))}</p>
+        ${v.canConsent ? `<button class="se-btn pri" onclick="SE.consent('${esc(L.key)}')">${esc(tt('Read and give consent', 'చదివి అనుమతి ఇవ్వండి'))}</button>` : ''}</div>`;
+      return h;
+    }
+    h += `<p class="se-hint" style="margin-top:0">${esc(tt(`Once a week: speak for ${v.minSeconds} to ${v.maxSeconds} seconds and send it to your teacher.`, `వారానికి ఒకసారి: ${v.minSeconds} నుండి ${v.maxSeconds} సెకన్లు మాట్లాడి టీచర్‌కు పంపండి.`))}</p>
+      <div class="se-kpis">${kpi(v.thisWeek + ' / ' + v.perWeek, tt('Voice notes this week', 'ఈ వారం వాయిస్ నోట్స్'), '', v.thisWeek >= v.perWeek ? 'good' : '')}</div>`;
+    const back = v.notes.filter(n => n.status === 'returned');
+    back.forEach(n => { h += `<div class="se-note">↩️ ${esc(tt('Your teacher says', 'మీ టీచర్ సూచన'))}: <b>${esc(n.comment)}</b>${v.canRecord ? ` <button class="se-btn se-sm pri" onclick="SE.record('${esc(L.key)}','${esc(n.unitId)}','${esc(n.id)}')">${esc(tt('Try again', 'మళ్ళీ ప్రయత్నించండి'))}</button>` : ''}</div>`; });
+    if(v.canRecord) h += `<button class="se-btn pri" onclick="SE.record('${esc(L.key)}','${esc(v.suggestedUnit)}','')">🎙️ ${esc(tt('Record a voice note', 'వాయిస్ నోట్ రికార్డ్ చేయండి'))}</button>`;
+    return h + `</div>`;
+  }
+  /** the voice-note history: on My progress and on the learner detail for teachers */
+  function voiceListHtml(st, forTeacher){
+    const v = st.voice; if(!v) return '';
+    const L = st.learner;
+    let h = `<div class="se-card"><h4>🎙️ ${esc(tt('Voice notes', 'వాయిస్ నోట్స్'))}</h4>`;
+    if(v.needsConsent){
+      const c = v.consent || {};
+      h += `<p class="se-hint" style="margin-top:0">${esc(tt('Parent consent', 'తల్లిదండ్రుల అనుమతి'))}: ${c.given ? `<span class="se-tag green">✔ ${esc(tt('Given', 'ఇచ్చారు'))}</span> ${esc(c.parentName)}${c.relation ? ' (' + esc(c.relation) + ')' : ''} · ${esc(dmy(c.at.slice(0, 10)))} · ${esc(c.method === 'paper' ? 'paper form' : 'in the app')}`
+        : c.status === 'withdrawn' ? `<span class="se-tag red">${esc(tt('Withdrawn', 'ఉపసంహరించారు'))}</span> ${esc(dmy(c.at.slice(0, 10)))}` : `<span class="se-tag gold">${esc(tt('Not given yet', 'ఇంకా ఇవ్వలేదు'))}</span>`}
+        ${v.canConsent ? ` <button class="se-btn se-sm" onclick="SE.consent('${esc(L.key)}')">${esc(c.given ? tt('Withdraw consent', 'అనుమతి ఉపసంహరించండి') : tt('Give consent', 'అనుమతి ఇవ్వండి'))}</button>` : ''}</p>`;
+    }
+    h += v.notes.length ? v.notes.map(n => `<div class="se-step" style="align-items:flex-start"><div style="flex:1"><b>${esc(dmy(n.at.slice(0, 10)))}</b> · ${n.seconds} s ${vStat(n.status)}${n.spotChecked ? ` <span class="se-tag">${esc(tt('Spot-checked', 'పునఃపరిశీలన'))}</span>` : ''}
+        <small>${esc(n.prompt)}</small>${scoresHtml(n)}${n.comment ? `<div class="se-hint" style="margin:2px 0">💬 ${esc(n.comment)}${n.markedBy ? ' · ' + esc(n.markedBy) : ''}</div>` : ''}
+        ${n.hasAudio ? '' : `<div class="se-hint" style="margin:2px 0">🗑️ ${esc(n.deletedReason || tt('Recording deleted', 'రికార్డింగ్ తొలగించారు'))}</div>`}<div id="seAud_${esc(n.id)}"></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${n.canHear ? `<button class="se-btn se-sm" onclick="SE.play('${esc(n.id)}')">▶ ${esc(t('play'))}</button>` : ''}
+        ${forTeacher && n.canMark && n.status !== 'retried' ? `<button class="se-btn se-sm navy" onclick="SE.markVoice('${esc(n.id)}')">${esc(n.status === 'marked' ? 'Change score' : 'Mark')}</button>` : ''}
+        ${v.canDelete && n.hasAudio ? `<button class="se-btn se-sm" onclick="SE.delVoice('${esc(n.id)}','${esc(L.key)}')">🗑️ Delete</button>` : ''}</div></div>`).join('')
+      : `<p class="se-hint">${esc(t('empty'))}</p>`;
+    if(v.canDelete || (!forTeacher && (role() === 'Student' || role() === 'Parent' || L.kind === 'T'))) h += `<button class="se-btn se-sm" onclick="SE.voiceLog('${esc(L.key)}')">📜 ${esc(tt('Who listened (log)', 'ఎవరు విన్నారు (లాగ్)'))}</button> `;
+    if(v.canDelete && v.notes.some(n => n.hasAudio)) h += `<button class="se-btn se-sm" onclick="SE.delVoice('','${esc(L.key)}')">🗑️ Delete all recordings</button>`;
+    if(forTeacher) S.voiceNotes = Object.assign(S.voiceNotes || {}, Object.fromEntries(v.notes.map(n => [n.id, Object.assign({ learner: { key: L.key, name: L.name, className: L.className, section: L.section } }, n)])));
+    return h + `</div>`;
+  }
+  const refreshAfterVoice = (key) => { if(S.detail && S.detail.learner.key === key && $('seLearner')){ closeOv('seLearner'); SE.learner(key); } else paint(); };
+
+  /* consent */
+  SE.consent = async (key) => {
+    let d; try{ d = await get('/api/spoken/consent/' + enc(key)); }catch(e){ toast(e.message); return; }
+    const c = d.consent, family = ['Student', 'Parent'].includes(role());
+    const days = S.cfg.settings.retentionDays;
+    let h = `<h3>🎙️ ${esc(tt('Consent for voice notes', 'వాయిస్ నోట్స్ కోసం అనుమతి'))}</h3>
+      <div class="se-card"><p style="margin-top:0">${esc(tt('In Spoken English your child can record short voice notes (20 to 60 seconds) for the English teacher to listen to and mark.', 'స్పోకెన్ ఇంగ్లీష్‌లో మీ పిల్లలు చిన్న వాయిస్ నోట్స్ (20 నుండి 60 సెకన్లు) రికార్డ్ చేసి ఇంగ్లీష్ టీచర్‌కు పంపవచ్చు.'))}</p>
+      <ul><li>${esc(tt('Used only to help your child speak English. Never shown in public or shared outside the school.', 'మీ పిల్లల ఇంగ్లీష్ కోసం మాత్రమే. బయట ఎవరికీ చూపించరు, పంచుకోరు.'))}</li>
+      <li>${esc(tt('Only your child, the English teacher, the Principal and the Admin can listen. Every listen is recorded, and you can see who listened.', 'మీ పిల్లలు, ఇంగ్లీష్ టీచర్, ప్రిన్సిపాల్, అడ్మిన్ మాత్రమే వినగలరు. ప్రతి వినడం నమోదవుతుంది.'))}</li>
+      <li>${esc(tt(`Recordings are deleted after ${days} days. The marks and comments stay.`, `రికార్డింగ్‌లు ${days} రోజుల తర్వాత తొలగిస్తారు. మార్కులు, వ్యాఖ్యలు ఉంటాయి.`))}</li>
+      <li>${esc(tt('You can withdraw consent at any time. The recordings are then deleted. All other lessons work without consent.', 'మీరు ఎప్పుడైనా అనుమతి ఉపసంహరించవచ్చు. అప్పుడు రికార్డింగ్‌లు తొలగిస్తారు. మిగతా పాఠాలు అనుమతి లేకుండా పనిచేస్తాయి.'))}</li></ul></div>`;
+    if(!d.canConsent){ h += `<p class="se-hint">${esc(tt('Only the parent, the Principal or the Admin can change this.', 'తల్లిదండ్రులు, ప్రిన్సిపాల్ లేదా అడ్మిన్ మాత్రమే మార్చగలరు.'))}</p>`; }
+    else if(c.given){
+      h += `<p>${esc(tt('Consent is given', 'అనుమతి ఇచ్చారు'))}: <b>${esc(c.parentName)}</b>${c.relation ? ' (' + esc(c.relation) + ')' : ''}, ${esc(dmy(c.at.slice(0, 10)))}.</p>
+        ${family ? '' : `<div class="se-f"><label>Reason (for example: the parent asked by phone)<input id="seCnN" maxlength="400"></label></div>`}
+        <button class="se-btn" onclick="SE.consentSave('${esc(key)}',false)">${esc(tt('Withdraw consent and delete the recordings', 'అనుమతి ఉపసంహరించి రికార్డింగ్‌లు తొలగించండి'))}</button>`;
+    } else {
+      h += `<div class="se-f"><div class="se-grid2"><label>${esc(tt('Parent or guardian\'s name', 'తల్లి/తండ్రి/సంరక్షకుని పేరు'))}<input id="seCnName" maxlength="200" value="${esc(c.parentName || '')}"></label>
+        <label>${esc(tt('Relation', 'సంబంధం'))}<select id="seCnRel"><option>Mother</option><option>Father</option><option>Guardian</option></select></label></div>
+        ${family ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="seCnMe"> ${esc(tt('I am the parent or guardian of this child, and I agree to the voice notes above.', 'నేను ఈ పిల్లల తల్లి/తండ్రి/సంరక్షకుడిని. పై వాయిస్ నోట్స్‌కు అంగీకరిస్తున్నాను.'))}</label>`
+          : `<label>Where the signed paper form is kept<input id="seCnN" maxlength="400" placeholder="For example: Signed form in the class file"></label>`}</div>
+        <button class="se-btn pri" onclick="SE.consentSave('${esc(key)}',true)">${esc(tt('Give consent', 'అనుమతి ఇవ్వండి'))}</button>`;
+    }
+    if(d.history.length) h += `<div class="se-card" style="margin-top:12px"><h4>${esc(tt('History', 'చరిత్ర'))}</h4>${d.history.map(x => `<div class="se-hint" style="margin:2px 0">${esc(dmy(x.at.slice(0, 10)))} · ${esc(x.status)} · ${esc(x.method === 'paper' ? 'paper form' : 'in the app')} · ${esc(x.by)}${x.note ? ' · ' + esc(x.note) : ''}</div>`).join('')}</div>`;
+    overlay(h, 'seConsent');
+  };
+  SE.consentSave = async (key, give) => {
+    const b = { learner: key, give, parentName: ($('seCnName') || {}).value || '', relation: ($('seCnRel') || {}).value || '', note: ($('seCnN') || {}).value || '', iAmParent: !!($('seCnMe') && $('seCnMe').checked) };
+    try{ const r = await post('/api/spoken/consent', b); closeOv('seConsent'); toast(give ? tt('Thank you. Voice notes are now open.', 'ధన్యవాదాలు. వాయిస్ నోట్స్ ఇప్పుడు అందుబాటులో ఉన్నాయి.') : tt('Consent withdrawn.', 'అనుమతి ఉపసంహరించారు.') + (r.deleted ? ' ' + r.deleted + ' recording(s) deleted.' : '')); refreshAfterVoice(key); }
+    catch(e){ toast(e.message); }
+  };
+
+  /* recording */
+  const R = { rec: null, stream: null, chunks: [], blob: null, url: '', secs: 0, timer: null, started: 0, key: '', unit: '', retryOf: '', v: null };
+  const pickMime = () => { try{ for(const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m; }catch(e){} return ''; };
+  function stopStream(){ try{ if(R.stream) R.stream.getTracks().forEach(x => x.stop()); }catch(e){} R.stream = null; clearInterval(R.timer); R.timer = null; }
+  SE.record = (key, unitId, retryOf) => {
+    const st = S.learners.find(x => x.learner.key === key); if(!st) return;
+    Object.assign(R, { key, unit: unitId || st.voice.suggestedUnit, retryOf: retryOf || '', v: st.voice, blob: null, secs: 0 });
+    if(R.url){ try{ URL.revokeObjectURL(R.url); }catch(e){} R.url = ''; }
+    drawRec();
+  };
+  function drawRec(){
+    const v = R.v; const p = v.prompts.find(x => x.unitId === R.unit) || v.prompts[0] || { en: '', examples: [] };
+    const recording = !!(R.rec && R.rec.state === 'recording');
+    const can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    let h = `<h3>🎙️ ${esc(tt('Voice note', 'వాయిస్ నోట్'))}</h3>
+      ${R.retryOf ? '' : `<div class="se-f"><label>${esc(tt('Unit', 'యూనిట్'))}<select onchange="SE.recUnit(this.value)" ${recording ? 'disabled' : ''}>${v.prompts.map(x => `<option value="${esc(x.unitId)}" ${x.unitId === R.unit ? 'selected' : ''}>${esc(tt('Unit', 'యూనిట్'))} ${x.no}: ${esc(tt(x.title, x.titleTe))}</option>`).join('')}</select></label></div>`}
+      <div class="se-card"><p style="font-size:1.05rem;font-weight:600;margin-top:0">${esc(p.en)}</p>${p.te && (S.te || S.cfg.settings.teluguHints) ? `<p class="se-te">${esc(p.te)}</p>` : ''}
+      ${p.examples.length ? `<div class="se-hint">${esc(tt('Ideas', 'ఆలోచనలు'))}:</div>${p.examples.map(x => `<div class="se-step"><span>${esc(x)}</span>${sayBtns(x)}</div>`).join('')}` : ''}</div>`;
+    if(!can) h += `<div class="se-note">${esc(tt('This browser cannot record sound. Please use Chrome on a phone or computer.', 'ఈ బ్రౌజర్ రికార్డ్ చేయలేదు. దయచేసి ఫోన్ లేదా కంప్యూటర్‌లో Chrome వాడండి.'))}</div>`;
+    else {
+      h += `<div style="text-align:center;margin:14px 0"><div style="font-size:2rem;font-weight:700" id="seRecT">${R.secs}s</div><div class="se-hint">${esc(tt(`Speak for ${v.minSeconds} to ${v.maxSeconds} seconds.`, `${v.minSeconds} నుండి ${v.maxSeconds} సెకన్లు మాట్లాడండి.`))}</div>
+        ${recording ? `<button class="se-btn pri" onclick="SE.recStop()">⏹ ${esc(tt('Stop', 'ఆపండి'))}</button>` : `<button class="se-btn ${R.blob ? '' : 'pri'}" onclick="SE.recStart()">🔴 ${esc(R.blob ? tt('Record again', 'మళ్ళీ రికార్డ్ చేయండి') : tt('Start recording', 'రికార్డింగ్ ప్రారంభించండి'))}</button>`}</div>`;
+      if(R.blob && !recording) h += `<div style="text-align:center"><audio controls src="${esc(R.url)}" style="width:100%;max-width:420px"></audio>
+        <p class="se-hint">${esc(tt('Listen to it first. Happy? Send it to your teacher.', 'ముందుగా వినండి. బాగుంటే టీచర్‌కు పంపండి.'))}</p>
+        <button class="se-btn pri" id="seRecSend" onclick="SE.recSend()" ${R.secs < v.minSeconds ? 'disabled' : ''}>📤 ${esc(tt('Send to my teacher', 'టీచర్‌కు పంపండి'))}</button>
+        ${R.secs < v.minSeconds ? `<p class="se-hint">${esc(tt(`Too short: please speak for at least ${v.minSeconds} seconds.`, `చాలా చిన్నది: కనీసం ${v.minSeconds} సెకన్లు మాట్లాడండి.`))}</p>` : ''}</div>`;
+    }
+    const ov = $('seRec');
+    if(ov) ov.querySelector('.se-box').innerHTML = `<button class="se-x" onclick="SE.close('seRec')" aria-label="Close">&times;</button>` + h;   // redraw in place: the microphone keeps running
+    else overlay(h, 'seRec');
+  }
+  function recCleanup(){ R.cancelled = true; try{ if(R.rec && R.rec.state === 'recording') R.rec.stop(); }catch(e){} stopStream(); }
+  SE.recUnit = u => { R.unit = u; drawRec(); };
+  SE.recStart = async () => {
+    try{ R.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch(e){ toast(tt('Please allow the microphone, then try again.', 'దయచేసి మైక్రోఫోన్ అనుమతించి మళ్ళీ ప్రయత్నించండి.')); return; }
+    const mime = pickMime();
+    try{ R.rec = new MediaRecorder(R.stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); }catch(e){ R.rec = new MediaRecorder(R.stream); }
+    R.chunks = []; R.blob = null; R.secs = 0; R.started = Date.now(); R.cancelled = false;
+    R.rec.ondataavailable = ev => { if(ev.data && ev.data.size) R.chunks.push(ev.data); };
+    R.rec.onstop = () => { R.secs = Math.round((Date.now() - R.started) / 1000); R.blob = new Blob(R.chunks, { type: (R.rec.mimeType || mime || 'audio/webm') }); if(R.url) try{ URL.revokeObjectURL(R.url); }catch(e){} R.url = URL.createObjectURL(R.blob); stopStream(); if($('seRec') && !R.cancelled) drawRec(); };
+    R.rec.start(1000);
+    R.timer = setInterval(() => { R.secs = Math.round((Date.now() - R.started) / 1000); const el = $('seRecT'); if(el) el.textContent = R.secs + 's'; if(R.secs >= R.v.maxSeconds) SE.recStop(); }, 250);
+    drawRec();
+  };
+  SE.recStop = () => { clearInterval(R.timer); R.timer = null; try{ if(R.rec && R.rec.state === 'recording') R.rec.stop(); }catch(e){} };
+  SE.recSend = async () => {
+    if(!R.blob) return; const btn = $('seRecSend'); if(btn){ btn.disabled = true; btn.textContent = tt('Sending…', 'పంపుతోంది…'); }
+    try{
+      const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = no; fr.readAsDataURL(R.blob); });
+      await post('/api/spoken/voice', { learner: R.key, unitId: R.unit, retryOf: R.retryOf, seconds: Math.min(R.secs, R.v.maxSeconds), mime: R.blob.type || 'audio/webm', audio: b64 });
+      closeOv('seRec'); toast(tt('Sent! Your teacher will listen and give you marks.', 'పంపారు! మీ టీచర్ విని మార్కులు ఇస్తారు.')); paint();
+    }catch(e){ toast(e.message); if(btn){ btn.disabled = false; btn.textContent = tt('Send to my teacher', 'టీచర్‌కు పంపండి'); } }
+  };
+
+  /* playing: fetched once per press, so each press is one logged listen */
+  SE.play = async (id) => {
+    const box = $('seAud_' + id) || $('seAudM');
+    try{
+      const r = await fetch('/api/spoken/voice/' + enc(id) + '/audio', { credentials: 'include' });
+      if(!r.ok){ let d = null; try{ d = await r.json(); }catch(e){} throw new Error((d && d.error) || 'Could not play the recording.'); }
+      const url = URL.createObjectURL(await r.blob());
+      if(box){ box.innerHTML = `<audio controls autoplay src="${esc(url)}" style="width:100%;max-width:420px;margin-top:6px"></audio>`; }
+    }catch(e){ toast(e.message); }
+  };
+
+  /* marking */
+  SE.markVoice = (id, spot) => {
+    const n = (S.voiceNotes || {})[id]; if(!n) return;
+    const rubric = rubricOf(); const remark = n.status === 'marked';
+    let h = `<h3>${esc(spot ? 'Spot-check' : remark ? 'Change the score' : 'Mark the voice note')}</h3>
+      <div class="se-card"><b>${esc(n.learner.name)}</b>${n.learner.className ? ` <span class="se-tag">${esc(n.learner.className + ' ' + n.learner.section)}</span>` : ''} · ${esc(dmy(n.at.slice(0, 10)))} · ${n.seconds} s
+      <div class="se-hint">${esc(n.prompt)}</div><button class="se-btn se-sm" onclick="SE.play('${esc(id)}')">▶ ${esc(t('play'))}</button><div id="seAudM"></div>
+      ${remark ? `<div class="se-hint">Marked by ${esc(n.markedBy)} on ${esc(dmy(n.markedAt.slice(0, 10)))}</div>` : ''}</div>
+      <table class="se-table"><thead><tr><th>Skill</th>${[1, 2, 3, 4].map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>
+      ${rubric.map(k => `<tr><td><b>${esc(k.en)}</b></td>${k.levels.map((d, i) => `<td><label style="display:flex;gap:6px;align-items:flex-start;font-size:.8rem;cursor:pointer"><input type="radio" name="seRb_${esc(k.key)}" value="${i + 1}" ${n.scores && n.scores[k.key] === i + 1 ? 'checked' : ''}> <span><b>${i + 1}</b> ${esc(d)}</span></label></td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="se-f"><label>Comment for the learner (what went well, what to fix)<textarea id="seVmC" rows="2" maxlength="1000">${esc(n.comment || '')}</textarea></label>
+      ${remark ? `<label>Reason, if you change the score (the old score and your reason are kept)<input id="seVmR" maxlength="400"></label>` : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="se-btn navy" onclick="SE.markSave('${esc(id)}',false,${spot ? 'true' : 'false'})">${spot ? 'Save (keep or change the score)' : 'Save marks'}</button>
+      ${remark ? '' : `<button class="se-btn" onclick="SE.markSave('${esc(id)}',true,false)">↩️ Send back for another try</button>`}</div>`;
+    overlay(h, 'seVm');
+  };
+  SE.markSave = async (id, back, spot) => {
+    const n = (S.voiceNotes || {})[id]; const scores = {};
+    rubricOf().forEach(k => { const x = document.querySelector(`input[name="seRb_${k.key}"]:checked`); if(x) scores[k.key] = Number(x.value); });
+    try{
+      await post('/api/spoken/voice/' + enc(id) + '/mark', { scores: back && !Object.keys(scores).length ? undefined : scores, comment: $('seVmC').value, reason: ($('seVmR') || {}).value || '', returnForRetry: back, spot });
+      closeOv('seVm'); toast(back ? 'Sent back with your comment.' : 'Saved.');
+      if($('seLearner') && S.detail) refreshAfterVoice(S.detail.learner.key); else paint();
+    }catch(e){ toast(e.message); }
+  };
+  SE.delVoice = (id, key) => {
+    overlay(`<h3>🗑️ ${esc(id ? 'Delete this recording' : 'Delete all recordings of this learner')}</h3><p class="se-hint">The sound is deleted for good. The scores and comments stay, and the deletion is logged.</p>
+      <div class="se-f"><label>Reason (for example: the parent asked)<input id="seDelR" maxlength="400"></label></div>
+      <button class="se-btn navy" onclick="SE.delVoiceGo('${esc(id)}','${esc(key)}')">Delete</button>`, 'seDel');
+  };
+  SE.delVoiceGo = async (id, key) => {
+    const reason = $('seDelR').value;
+    try{ const r = await post(id ? '/api/spoken/voice/' + enc(id) + '/delete' : '/api/spoken/learner/' + enc(key) + '/voice/delete', { reason }); closeOv('seDel'); toast(id ? 'Recording deleted.' : (r.deleted || 0) + ' recording(s) deleted.'); refreshAfterVoice(key); }
+    catch(e){ toast(e.message); }
+  };
+  const VACT = { listen: '▶ Listened', recorded: '🎙️ Recorded', marked: '✔ Marked', remarked: '✏️ Score changed', returned: '↩️ Sent back', spotcheck: '🔎 Spot-check', deleted: '🗑️ Deleted', expired: '🗑️ Deleted (time limit)', consent: '✅ Consent given', withdraw: '⛔ Consent withdrawn' };
+  SE.voiceLog = async (key) => {
+    let d; try{ d = await get('/api/spoken/voice-log/' + enc(key)); }catch(e){ toast(e.message); return; }
+    overlay(`<h3>📜 ${esc(tt('Voice-note log', 'వాయిస్ నోట్ లాగ్'))}</h3><p class="se-hint">${esc(tt('Every listen, mark, deletion and consent change, newest first.', 'ప్రతి వినడం, మార్కు, తొలగింపు, అనుమతి మార్పు.'))}</p>
+      ${d.log.length ? `<table class="se-table"><thead><tr><th>When</th><th>What</th><th>Who</th><th></th></tr></thead><tbody>${d.log.map(x => `<tr><td>${esc(dmy(x.at.slice(0, 10)))} ${esc(x.at.slice(11, 16))}</td><td>${esc(VACT[x.action] || x.action)}</td><td>${esc(x.by)} <small>(${esc(x.role)})</small></td><td><small>${esc(x.detail)}</small></td></tr>`).join('')}</tbody></table>` : `<p class="se-hint">${esc(t('empty'))}</p>`}`, 'seVLog');
+  };
+
+  /* the marking tab */
+  async function paintVoice(){
+    const body = $('seBody'); const spot = !!S.voiceSpot && caps().seeAll;
+    const d = await get('/api/spoken/voice/queue' + (spot ? '?spot=1' : ''));
+    S.voiceNotes = Object.assign(S.voiceNotes || {}, Object.fromEntries(d.rows.map(n => [n.id, n])));
+    let h = caps().seeAll ? `<div class="se-card"><button class="se-btn ${spot ? '' : 'pri'}" onclick="SE.voiceSpot(false)">Waiting for marks</button> <button class="se-btn ${spot ? 'pri' : ''}" onclick="SE.voiceSpot(true)">🔎 Monthly spot-check</button></div>` : '';
+    h += spot ? `<p class="se-hint">Listen again to a few notes marked by others this month and check the marks are fair. ${d.spotLeft} left this month (Settings → Voice notes).</p>`
+      : `<p class="se-hint">Oldest first. Listen, then give 1 to 4 on each skill. The rubric words show beside every score.</p>`;
+    h += d.rows.length ? `<div class="se-card">${d.rows.map(n => `<div class="se-step"><div><b>${esc(n.learner.name)}</b> ${n.learner.className ? `<span class="se-tag">${esc(n.learner.className + ' ' + n.learner.section)}</span>` : `<span class="se-tag">${esc(n.learner.track === 'teacher' ? 'Teacher' : '')}</span>`}
+        <small>${esc(dmy(n.at.slice(0, 10)))} · ${n.seconds} s · ${esc(n.prompt)}${spot ? ` · marked ${n.avg} / 4 by ${esc(n.markedBy)}` : ''}${n.retryOf ? ' · second try' : ''}</small></div>
+        <button class="se-btn pri" onclick="SE.markVoice('${esc(n.id)}',${spot ? 'true' : 'false'})">${spot ? 'Check' : 'Mark'}</button></div>`).join('')}</div>`
+      : `<div class="se-note">${esc(spot ? 'Nothing to spot-check right now.' : 'No voice notes are waiting. Well done!')}</div>`;
+    body.innerHTML = h;
+  }
+  SE.voiceSpot = on => { S.voiceSpot = !!on; paint(); };
+
+  /* the rubric editor in Settings */
+  function rubricEditor(canSet){
+    return `<table class="se-table"><thead><tr><th>Skill</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>${rubricOf().concat(canSet && rubricOf().length < 6 ? [{ key: '', en: '', levels: ['', '', '', ''] }] : []).map((k, r) => `<tr class="seRbRow" data-key="${esc(k.key)}">
+      <td><input class="seRbEn" maxlength="40" value="${esc(k.en)}" placeholder="${k.en ? '' : 'Add a skill'}" style="width:110px" ${canSet ? '' : 'disabled'}></td>${k.levels.map(d => `<td><input class="seRbL" maxlength="120" value="${esc(d)}" ${canSet ? '' : 'disabled'}></td>`).join('')}</tr>`).join('')}</tbody></table>
+      <p class="se-hint">2 to 6 skills, each with four short descriptions (1 = lowest, 4 = best). Clear a skill's name to remove it. CBSE alignment is the Principal's decision.</p>`;
+  }
+  function readRubric(){
+    return Array.from(document.querySelectorAll('.seRbRow')).map(tr => ({ key: tr.dataset.key, en: tr.querySelector('.seRbEn').value.trim(), te: ((rubricOf().find(k => k.key === tr.dataset.key) || {}).te) || '', levels: Array.from(tr.querySelectorAll('.seRbL')).map(x => x.value.trim()) })).filter(k => k.en);
+  }
 
   /* ======================= hooks into the rest of the ERP ======================= */
   window.initSpokenView = function(){ S.classes = null; S.courses = null; init(); };
