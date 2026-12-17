@@ -59,6 +59,7 @@
     ['appraisal',  '🌱', '#2e7d32', 'My Growth',         'నా అభివృద్ధి',     'Visits, feedback and plan', 'విజిట్లు, అభిప్రాయం, ప్లాన్', { fn: 'openMyAppraisal' }, 'myGrowth', null],
     ['account',    '👤', '#6d4c41', 'Profile & Payslips','ప్రొఫైల్',         'Your details and salary',   'మీ వివరాలు & జీతం',      { view: 'myaccount' }, null, null],
     ['scouts',     '⚜️', '#b8860b', 'Scouts & Guides',  'స్కౌట్స్ & గైడ్స్', 'Your unit, meetings, badges', 'మీ యూనిట్, సమావేశాలు, బ్యాడ్జీలు', { view: 'scouts', nav: 'navScouts' }, null, 'scoutLeader'],
+    ['spoken',     '🗣️', '#00897b', 'Spoken English',    'స్పోకెన్ ఇంగ్లీష్', 'Your course and classes',  'మీ కోర్సు, తరగతులు',     { view: 'spoken', nav: 'navSpoken' }, null, 'addonSpoken'],
     ['notices',    '📌', '#d84315', 'Notices',           'ప్రకటనలు',        'School announcements',      'పాఠశాల ప్రకటనలు',       { view: 'noticeboard' }, null, null],
   ];
   const OFF_MSG = ['Switched off by the school', 'పాఠశాల ఈ సదుపాయాన్ని నిలిపివేసింది'];
@@ -71,6 +72,8 @@
     if(t[8] === 'myGrowth' && cfg.features.myGrowth !== true) return false;
     /* Scouts & Guides: only for a teacher who leads a unit (the menu button is switched on for them by the Scouts module). */
     if(t[9] === 'scoutLeader'){ const nb = $('navScouts'); return !!nb && nb.style.display !== 'none'; }
+    /* Spoken English add-on: only when the school has it ticked and the screen is loaded */
+    if(t[9] === 'addonSpoken') return typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (function(){ try{ return (getRoleViews(role()) || []).includes('spoken_english'); }catch(e){ return false; } })();
     if(how.fn) return typeof window[how.fn] === 'function';
     let views = []; try{ views = getRoleViews(role()) || []; }catch(e){}
     if(how.nav) return !!$(how.nav) || views.includes(how.view);

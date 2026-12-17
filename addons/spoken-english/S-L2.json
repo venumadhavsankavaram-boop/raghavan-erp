@@ -1,0 +1,321 @@
+{
+ "title": "Level 2 (A2), usually Classes 6 to 8",
+ "titleTe": "స్థాయి 2 (A2), సాధారణంగా 6 నుండి 8 తరగతులు",
+ "track": "student",
+ "level": "L2",
+ "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
+ "units": [
+  {
+   "no": 1,
+   "title": "My village and town",
+   "titleTe": "నా ఊరు, పట్టణం",
+   "lessons": [
+    {
+     "title": "New words: near, far, market, temple, road",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "my village and town"
+     ]
+    },
+    {
+     "title": "Grammar: there is / there are; 5 sentences",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "my village and town"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "my village and town"
+     ]
+    },
+    {
+     "title": "Speak: where I live",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "my village and town"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Yesterday",
+   "titleTe": "నిన్న",
+   "lessons": [
+    {
+     "title": "New words: went, saw, played, ate",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "yesterday"
+     ]
+    },
+    {
+     "title": "Grammar: simple past; correct \"I go yesterday\"",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "yesterday"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "yesterday"
+     ]
+    },
+    {
+     "title": "Speak: what I did yesterday",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "yesterday"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "Plans",
+   "titleTe": "ప్రణాళికలు",
+   "lessons": [
+    {
+     "title": "New words: will, going to, tomorrow, next week",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "plans"
+     ]
+    },
+    {
+     "title": "Grammar: will or going to",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "plans"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "plans"
+     ]
+    },
+    {
+     "title": "Speak: my plan for Sunday",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "plans"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Shop and market",
+   "titleTe": "దుకాణం, మార్కెట్",
+   "lessons": [
+    {
+     "title": "New words: How much, rupees, cheap, expensive",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "shop and market"
+     ]
+    },
+    {
+     "title": "Grammar: a shop dialogue; prices in words",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "shop and market"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "shop and market"
+     ]
+    },
+    {
+     "title": "Speak: buying fruit",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "shop and market"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Health",
+   "titleTe": "ఆరోగ్యం",
+   "lessons": [
+    {
+     "title": "New words: fever, cough, headache, doctor",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "health"
+     ]
+    },
+    {
+     "title": "Grammar: You should ___",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "health"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "health"
+     ]
+    },
+    {
+     "title": "Speak: at the doctor",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "health"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Directions and travel",
+   "titleTe": "దారి, ప్రయాణం",
+   "lessons": [
+    {
+     "title": "New words: turn left, straight, bus stand, ticket",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "directions and travel"
+     ]
+    },
+    {
+     "title": "Grammar: directions; prepositions of place",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "directions and travel"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "directions and travel"
+     ]
+    },
+    {
+     "title": "Speak: directions to the library",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "directions and travel"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Friends and hobbies",
+   "titleTe": "స్నేహితులు, అభిరుచులు",
+   "lessons": [
+    {
+     "title": "New words: enjoy, because, cricket, drawing",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "friends and hobbies"
+     ]
+    },
+    {
+     "title": "Grammar: I enjoy ___ because ___",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "friends and hobbies"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "friends and hobbies"
+     ]
+    },
+    {
+     "title": "Speak: my best friend",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "friends and hobbies"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Telephone and polite talk",
+   "titleTe": "ఫోన్, మర్యాదగా మాట్లాడటం",
+   "lessons": [
+    {
+     "title": "New words: May I speak to, call back, message",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "telephone and polite talk"
+     ]
+    },
+    {
+     "title": "Grammar: a phone dialogue; correct the mistake",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "telephone and polite talk"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "telephone and polite talk"
+     ]
+    },
+    {
+     "title": "Speak: a phone call",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "telephone and polite talk"
+     ]
+    }
+   ]
+  }
+ ]
+}

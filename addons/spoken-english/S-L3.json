@@ -1,0 +1,321 @@
+{
+ "title": "Level 3 (A2+ to B1), usually Classes 9 to 10",
+ "titleTe": "స్థాయి 3 (A2+ నుండి B1), సాధారణంగా 9, 10 తరగతులు",
+ "track": "student",
+ "level": "L3",
+ "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
+ "units": [
+  {
+   "no": 1,
+   "title": "Morning assembly speech",
+   "titleTe": "ప్రార్థనా సమావేశ ప్రసంగం",
+   "lessons": [
+    {
+     "title": "New words: thought for the day, news, request",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "morning assembly speech"
+     ]
+    },
+    {
+     "title": "Grammar: order a speech; fix 5 mistakes",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "morning assembly speech"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "morning assembly speech"
+     ]
+    },
+    {
+     "title": "Speak: a 1-minute assembly speech",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "morning assembly speech"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Explaining a project",
+   "titleTe": "ప్రాజెక్ట్ వివరణ",
+   "lessons": [
+    {
+     "title": "New words: first, then, next, finally, because",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "explaining a project"
+     ]
+    },
+    {
+     "title": "Grammar: sequencing words; 6-sentence explanation",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "explaining a project"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "explaining a project"
+     ]
+    },
+    {
+     "title": "Speak: explain a science project",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "explaining a project"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "Giving opinions",
+   "titleTe": "అభిప్రాయాలు చెప్పడం",
+   "lessons": [
+    {
+     "title": "New words: I think, in my opinion, agree, disagree",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "giving opinions"
+     ]
+    },
+    {
+     "title": "Grammar: opinion paragraph",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "giving opinions"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "giving opinions"
+     ]
+    },
+    {
+     "title": "Speak: my opinion on homework",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "giving opinions"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Debate: mobile phones in school",
+   "titleTe": "చర్చ: పాఠశాలలో మొబైల్ ఫోన్లు",
+   "lessons": [
+    {
+     "title": "New words: for, against, advantage, danger",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "debate: mobile phones in school"
+     ]
+    },
+    {
+     "title": "Grammar: a 4-line argument",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "debate: mobile phones in school"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "debate: mobile phones in school"
+     ]
+    },
+    {
+     "title": "Speak: speak for or against",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "debate: mobile phones in school"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Telling a story",
+   "titleTe": "కథ చెప్పడం",
+   "lessons": [
+    {
+     "title": "New words: once, suddenly, finally, past tenses",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "telling a story"
+     ]
+    },
+    {
+     "title": "Grammar: fix tenses in a story",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "telling a story"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "telling a story"
+     ]
+    },
+    {
+     "title": "Speak: a story in 1 minute",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "telling a story"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Interview and introduction",
+   "titleTe": "ఇంటర్వ్యూ, పరిచయం",
+   "lessons": [
+    {
+     "title": "New words: strengths, hobbies, future plans",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "interview and introduction"
+     ]
+    },
+    {
+     "title": "Grammar: interview answers; correct the mistake",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "interview and introduction"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "interview and introduction"
+     ]
+    },
+    {
+     "title": "Speak: \"Tell me about yourself\"",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "interview and introduction"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Environment and community",
+   "titleTe": "పర్యావరణం, సమాజం",
+   "lessons": [
+    {
+     "title": "New words: pollution, save water, plant trees",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "environment and community"
+     ]
+    },
+    {
+     "title": "Grammar: read an article; a short appeal",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "environment and community"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "environment and community"
+     ]
+    },
+    {
+     "title": "Speak: an appeal to save water",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "environment and community"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Presenting a topic",
+   "titleTe": "అంశాన్ని ప్రదర్శించడం",
+   "lessons": [
+    {
+     "title": "New words: introduce, point, example, conclude",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "presenting a topic"
+     ]
+    },
+    {
+     "title": "Grammar: a presentation outline",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "presenting a topic"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "presenting a topic"
+     ]
+    },
+    {
+     "title": "Speak: a 2-minute talk",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "presenting a topic"
+     ]
+    }
+   ]
+  }
+ ]
+}

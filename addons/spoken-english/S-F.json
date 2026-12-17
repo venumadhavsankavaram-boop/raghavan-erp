@@ -1,0 +1,388 @@
+{
+  "title": "Foundation (Pre-A1), usually Classes 1 to 2",
+  "titleTe": "ప్రాథమిక స్థాయి (Pre-A1), సాధారణంగా 1, 2 తరగతులు",
+  "track": "student",
+  "level": "F",
+  "status": "Draft by Claude for the Principal's review. Units 1 to 3 are complete; units 4 to 8 are outlines.",
+  "sources": [
+    "British Council LearnEnglish Kids (learnenglishkids.britishcouncil.org): greetings, family, colours, body, numbers",
+    "Cambridge English Pre A1 Starters word list (cambridgeenglish.org)",
+    "Cambridge Dictionary (dictionary.cambridge.org) for meanings and examples"
+  ],
+  "units": [
+    {
+      "no": 1, "title": "Hello and me", "titleTe": "హలో, నేను",
+      "testOut": [
+        { "type": "pick", "skill": "listening", "topic": "greetings", "lesson": "S-F-U1-L1", "prompt": "Listen. Which word do you hear?", "say": "Hello", "options": ["Hello", "Yellow", "Hen"], "answer": 0, "why": "You heard \"hello\"." },
+        { "type": "type", "skill": "grammar", "topic": "my name is", "lesson": "S-F-U1-L2", "prompt": "Fill the gap: My ___ is Ravi.", "answers": ["name"], "why": "We say \"My name is ...\"." },
+        { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "lesson": "S-F-U1-L3", "prompt": "Sita is a ___.", "options": ["boy", "girl"], "answer": 1, "why": "Sita is a girl's name." },
+        { "type": "pick", "skill": "vocabulary", "topic": "numbers 1-10", "lesson": "S-F-U1-L4", "prompt": "Which number is \"six\"?", "options": ["5", "6", "9"], "answer": 1, "why": "Six is 6." },
+        { "type": "order", "skill": "grammar", "topic": "i am years old", "lesson": "S-F-U1-L4", "prompt": "Put the words in order.", "words": ["I", "am", "six", "years", "old"], "answers": ["I am six years old"], "why": "We say \"I am six years old.\"" },
+        { "type": "truefalse", "skill": "reading", "topic": "greetings", "lesson": "S-F-U1-L1", "prompt": "We say \"Good morning\" in the morning.", "answer": true, "why": "Morning is the start of the day." }
+      ],
+      "lessons": [
+        {
+          "title": "Hello!", "titleTe": "హలో!", "skill": "listening", "topics": ["greetings"],
+          "goal": "Today you will say hello, good morning and goodbye.", "goalTe": "ఈ రోజు మీరు హలో, గుడ్ మార్నింగ్, గుడ్‌బై చెప్పడం నేర్చుకుంటారు.",
+          "explain": "When we meet someone, we say \"Hello\". In the morning we say \"Good morning\". When we leave, we say \"Goodbye\".",
+          "explainTe": "ఎవరినైనా కలిసినప్పుడు \"Hello\" అంటాం. ఉదయం \"Good morning\" అంటాం. వెళ్లేటప్పుడు \"Goodbye\" అంటాం.",
+          "examples": ["Hello, Ravi!", "Good morning, teacher!", "Goodbye, see you tomorrow!"],
+          "words": [
+            { "en": "hello", "te": "హలో (పలకరింపు)", "example": "Hello, Sita!" },
+            { "en": "good morning", "te": "శుభోదయం", "example": "Good morning, sir!" },
+            { "en": "goodbye", "te": "వెళ్ళొస్తాను", "example": "Goodbye, mother!" },
+            { "en": "thank you", "te": "ధన్యవాదాలు", "example": "Thank you, teacher!" },
+            { "en": "please", "te": "దయచేసి", "example": "Water, please." }
+          ],
+          "passage": "Ravi: Good morning, teacher!\nTeacher: Good morning, Ravi!\nRavi: Hello, Sita!\nSita: Hello, Ravi!",
+          "say": ["Good morning, teacher!", "Hello, Sita!", "Thank you!"],
+          "recap": ["Say \"Hello\" when you meet someone.", "Say \"Good morning\" in the morning.", "Say \"Goodbye\" when you leave."],
+          "recapTe": ["కలిసినప్పుడు \"Hello\".", "ఉదయం \"Good morning\".", "వెళ్లేటప్పుడు \"Goodbye\"."],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "prompt": "Listen. Which word do you hear?", "say": "Goodbye", "options": ["Good morning", "Goodbye", "Hello"], "answer": 1, "why": "You heard \"goodbye\"." },
+            { "type": "pick", "skill": "vocabulary", "prompt": "It is 8 o'clock in the morning. You meet your teacher. You say:", "options": ["Goodbye", "Good morning", "Thank you"], "answer": 1, "why": "In the morning we say \"Good morning\".", "whyTe": "ఉదయం \"Good morning\" అంటాం." },
+            { "type": "pick", "skill": "vocabulary", "prompt": "Your friend gives you a pencil. You say:", "options": ["Thank you", "Hello", "Goodbye"], "answer": 0, "why": "When someone gives us something, we say \"Thank you\"." },
+            { "type": "truefalse", "skill": "reading", "passage": "Ravi: Good morning, teacher!\nTeacher: Good morning, Ravi!", "prompt": "Ravi says hello to his teacher in the morning.", "answer": true, "why": "Ravi says \"Good morning, teacher!\"" },
+            { "type": "match", "skill": "vocabulary", "prompt": "Match the English with the Telugu.", "pairs": [["thank you", "ధన్యవాదాలు"], ["please", "దయచేసి"], ["good morning", "శుభోదయం"]], "why": "These are the words from today." },
+            { "type": "type", "skill": "spelling", "prompt": "Listen and type the word.", "say": "hello", "answers": ["hello"], "why": "h - e - l - l - o: two l's.", "allowSlip": false }
+          ],
+          "source": "British Council LearnEnglish Kids, greetings"
+        },
+        {
+          "title": "My name is ...", "titleTe": "నా పేరు ...", "skill": "grammar", "topics": ["my name is", "what is your name"],
+          "goal": "Today you will say your name and ask a friend's name.", "goalTe": "ఈ రోజు మీ పేరు చెప్పడం, స్నేహితుడి పేరు అడగడం నేర్చుకుంటారు.",
+          "explain": "To say your name: \"My name is Ravi.\" To ask a friend: \"What is your name?\" We can also say \"What's your name?\"",
+          "explainTe": "మీ పేరు చెప్పడానికి: \"My name is Ravi.\" (నా పేరు రవి). స్నేహితుడిని అడగడానికి: \"What is your name?\" (నీ పేరు ఏమిటి?)",
+          "examples": ["My name is Sita.", "What is your name?", "My name is Arjun."],
+          "words": [
+            { "en": "name", "te": "పేరు", "example": "My name is Ravi." },
+            { "en": "my", "te": "నా", "example": "my book" },
+            { "en": "your", "te": "నీ / మీ", "example": "your bag" },
+            { "en": "what", "te": "ఏమిటి", "example": "What is your name?" }
+          ],
+          "passage": "Teacher: What is your name?\nGirl: My name is Lakshmi.\nTeacher: Hello, Lakshmi!",
+          "say": ["My name is Ravi.", "What is your name?"],
+          "recap": ["My name is ... = నా పేరు ...", "What is your name? = నీ పేరు ఏమిటి?", "Start a name with a capital letter: Ravi."],
+          "exercises": [
+            { "type": "type", "skill": "grammar", "topic": "my name is", "prompt": "Fill the gap: My ___ is Ravi.", "answers": ["name"], "why": "We say \"My name is ...\".", "rule": "My name is + your name." },
+            { "type": "pick", "skill": "grammar", "topic": "what is your name", "prompt": "Choose the question.", "options": ["What is your name?", "Your name what?", "Name is what?"], "answer": 0, "why": "The question is \"What is your name?\"" },
+            { "type": "order", "skill": "grammar", "topic": "my name is", "prompt": "Put the words in order.", "words": ["is", "My", "Sita", "name"], "answers": ["My name is Sita"], "why": "My + name + is + Sita." },
+            { "type": "pick", "skill": "listening", "topic": "my name is", "prompt": "Listen. What is the girl's name?", "say": "Hello. My name is Lakshmi.", "options": ["Lalitha", "Lakshmi", "Latha"], "answer": 1, "why": "She said \"My name is Lakshmi\"." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: What is your name?\nGirl: My name is Lakshmi.", "prompt": "The girl's name is Lakshmi.", "answer": true, "why": "She says \"My name is Lakshmi\"." },
+            { "type": "type", "skill": "grammar", "topic": "what is your name", "prompt": "Fill the gap: What is ___ name?", "answers": ["your"], "why": "We ask about another person with \"your\": What is your name?" }
+          ],
+          "source": "Cambridge Dictionary: name, your; British Council LearnEnglish Kids"
+        },
+        {
+          "title": "I am a boy. I am a girl.", "titleTe": "నేను అబ్బాయిని. నేను అమ్మాయిని.", "skill": "grammar", "topics": ["boy girl", "i am a"],
+          "goal": "Today you will say \"I am a boy\" or \"I am a girl\".", "goalTe": "ఈ రోజు \"I am a boy\" లేదా \"I am a girl\" అనడం నేర్చుకుంటారు.",
+          "explain": "We say \"I am a boy.\" or \"I am a girl.\" Before one thing we say \"a\": a boy, a girl, a pen.",
+          "explainTe": "\"I am a boy\" = నేను అబ్బాయిని. \"I am a girl\" = నేను అమ్మాయిని. ఒక వస్తువు ముందు \"a\" వస్తుంది: a boy, a girl.",
+          "examples": ["I am a boy.", "I am a girl.", "Ravi is a boy."],
+          "words": [
+            { "en": "boy", "te": "అబ్బాయి", "example": "Ravi is a boy." },
+            { "en": "girl", "te": "అమ్మాయి", "example": "Sita is a girl." },
+            { "en": "friend", "te": "స్నేహితుడు / స్నేహితురాలు", "example": "Sita is my friend." },
+            { "en": "I am", "te": "నేను", "example": "I am a boy." }
+          ],
+          "passage": "I am Ravi. I am a boy.\nThis is Sita. Sita is a girl.\nSita is my friend.",
+          "say": ["I am a boy.", "I am a girl.", "Sita is my friend."],
+          "recap": ["I am a boy. / I am a girl.", "Use \"a\" before one thing: a boy.", "\"I\" is always a capital letter."],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "prompt": "Ravi is a ___.", "options": ["boy", "girl"], "answer": 0, "why": "Ravi is a boy's name." },
+            { "type": "type", "skill": "grammar", "topic": "i am a", "prompt": "Fill the gap: I ___ a girl.", "answers": ["am"], "why": "With \"I\" we use \"am\": I am.", "rule": "I + am." },
+            { "type": "order", "skill": "grammar", "topic": "i am a", "prompt": "Put the words in order.", "words": ["a", "I", "boy", "am"], "answers": ["I am a boy"], "why": "I + am + a + boy." },
+            { "type": "truefalse", "skill": "reading", "passage": "I am Ravi. I am a boy. This is Sita. Sita is a girl. Sita is my friend.", "prompt": "Sita is Ravi's friend.", "answer": true, "why": "Ravi says \"Sita is my friend\"." },
+            { "type": "pick", "skill": "listening", "topic": "boy girl", "prompt": "Listen. Which word do you hear?", "say": "girl", "options": ["girl", "boy", "good"], "answer": 0, "why": "You heard \"girl\"." },
+            { "type": "dictation", "skill": "spelling", "topic": "boy girl", "prompt": "Listen and type.", "say": "a boy", "answers": ["a boy"], "why": "a boy: b - o - y." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: boy, girl, friend"
+        },
+        {
+          "title": "How old are you?", "titleTe": "నీ వయస్సు ఎంత?", "skill": "vocabulary", "topics": ["numbers 1-10", "i am years old"],
+          "goal": "Today you will count to ten and say your age.", "goalTe": "ఈ రోజు పది వరకు లెక్కపెట్టడం, మీ వయస్సు చెప్పడం నేర్చుకుంటారు.",
+          "explain": "Count: one, two, three, four, five, six, seven, eight, nine, ten. To say your age: \"I am six years old.\" To ask: \"How old are you?\"",
+          "explainTe": "ఒకటి నుండి పది: one, two, three, four, five, six, seven, eight, nine, ten. వయస్సు చెప్పడానికి: \"I am six years old\" (నాకు ఆరు సంవత్సరాలు).",
+          "examples": ["How old are you?", "I am seven years old.", "I have two hands."],
+          "words": [
+            { "en": "one", "te": "ఒకటి", "example": "one nose" },
+            { "en": "two", "te": "రెండు", "example": "two eyes" },
+            { "en": "five", "te": "ఐదు", "example": "five fingers" },
+            { "en": "six", "te": "ఆరు", "example": "I am six years old." },
+            { "en": "ten", "te": "పది", "example": "ten toes" },
+            { "en": "old", "te": "వయస్సు (years old)", "example": "I am seven years old." }
+          ],
+          "passage": "Teacher: How old are you, Ravi?\nRavi: I am seven years old.\nTeacher: How old are you, Sita?\nSita: I am six years old.",
+          "say": ["How old are you?", "I am seven years old."],
+          "recap": ["one, two, three, four, five, six, seven, eight, nine, ten", "How old are you? = నీ వయస్సు ఎంత?", "I am ___ years old."],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "numbers 1-10", "prompt": "Listen. Which number do you hear?", "say": "eight", "options": ["3", "8", "6"], "answer": 1, "why": "You heard \"eight\", that is 8." },
+            { "type": "match", "skill": "vocabulary", "topic": "numbers 1-10", "prompt": "Match the number to the word.", "pairs": [["2", "two"], ["5", "five"], ["9", "nine"], ["10", "ten"]], "why": "2 two, 5 five, 9 nine, 10 ten." },
+            { "type": "type", "skill": "spelling", "topic": "numbers 1-10", "prompt": "Type the word for 3.", "answers": ["three"], "why": "3 is t - h - r - e - e.", "allowSlip": false },
+            { "type": "order", "skill": "grammar", "topic": "i am years old", "prompt": "Put the words in order.", "words": ["old", "am", "I", "years", "seven"], "answers": ["I am seven years old"], "why": "I am + number + years old." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: How old are you, Sita?\nSita: I am six years old.", "prompt": "Sita is seven years old.", "answer": false, "why": "Sita says \"I am six years old\"." },
+            { "type": "pick", "skill": "grammar", "topic": "i am years old", "prompt": "Choose the right question.", "options": ["How old are you?", "How old you are?", "Old how are you?"], "answer": 0, "why": "We ask \"How old are you?\"" }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: numbers 1-20"
+        }
+      ]
+    },
+    {
+      "no": 2, "title": "Body and colours", "titleTe": "శరీరం, రంగులు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "body parts", "lesson": "S-F-U2-L1", "prompt": "We see with our ___.", "options": ["ears", "eyes", "legs"], "answer": 1, "why": "We see with our eyes." },
+        { "type": "pick", "skill": "listening", "topic": "colours", "lesson": "S-F-U2-L2", "prompt": "Listen. Which colour do you hear?", "say": "green", "options": ["green", "grey", "red"], "answer": 0, "why": "You heard \"green\"." },
+        { "type": "type", "skill": "spelling", "topic": "colours", "lesson": "S-F-U2-L2", "prompt": "Type the colour of milk.", "answers": ["white"], "why": "Milk is white: w - h - i - t - e.", "allowSlip": false },
+        { "type": "pick", "skill": "grammar", "topic": "colour before thing", "lesson": "S-F-U2-L3", "prompt": "Choose the right words.", "options": ["a red apple", "a apple red", "red a apple"], "answer": 0, "why": "The colour comes before the thing: a red apple." },
+        { "type": "pick", "skill": "grammar", "topic": "plural s", "lesson": "S-F-U2-L4", "prompt": "I have two ___.", "options": ["hand", "hands"], "answer": 1, "why": "Two or more: add s. hands." },
+        { "type": "truefalse", "skill": "reading", "topic": "colours", "lesson": "S-F-U2-L3", "prompt": "The sky is green.", "answer": false, "why": "The sky is blue." }
+      ],
+      "lessons": [
+        {
+          "title": "My body", "titleTe": "నా శరీరం", "skill": "vocabulary", "topics": ["body parts"],
+          "goal": "Today you will name the parts of your body.", "goalTe": "ఈ రోజు శరీర భాగాల పేర్లు నేర్చుకుంటారు.",
+          "explain": "Touch and say: head, eyes, ears, nose, mouth, hands, legs. We see with our eyes and hear with our ears.",
+          "explainTe": "తాకి చెప్పండి: head (తల), eyes (కళ్ళు), ears (చెవులు), nose (ముక్కు), mouth (నోరు), hands (చేతులు), legs (కాళ్ళు).",
+          "examples": ["This is my head.", "I see with my eyes.", "I hear with my ears."],
+          "words": [
+            { "en": "head", "te": "తల", "example": "Touch your head." },
+            { "en": "eye", "te": "కన్ను", "example": "Close your eyes." },
+            { "en": "ear", "te": "చెవి", "example": "I hear with my ears." },
+            { "en": "nose", "te": "ముక్కు", "example": "Touch your nose." },
+            { "en": "mouth", "te": "నోరు", "example": "Open your mouth." },
+            { "en": "hand", "te": "చేయి", "example": "Raise your hand." },
+            { "en": "leg", "te": "కాలు", "example": "I run with my legs." }
+          ],
+          "passage": "Touch your head.\nTouch your nose.\nClose your eyes.\nOpen your eyes.\nRaise your hand.",
+          "say": ["Touch your head.", "I see with my eyes.", "I hear with my ears."],
+          "recap": ["head, eyes, ears, nose, mouth, hands, legs", "I see with my eyes.", "I hear with my ears."],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "body parts", "prompt": "We hear with our ___.", "options": ["ears", "eyes", "nose"], "answer": 0, "why": "We hear with our ears." },
+            { "type": "match", "skill": "vocabulary", "topic": "body parts", "prompt": "Match the English with the Telugu.", "pairs": [["head", "తల"], ["nose", "ముక్కు"], ["hand", "చేయి"], ["leg", "కాలు"]], "why": "head తల, nose ముక్కు, hand చేయి, leg కాలు." },
+            { "type": "pick", "skill": "listening", "topic": "body parts", "prompt": "Listen. Which word do you hear?", "say": "nose", "options": ["knows", "nose", "no"], "answer": 1, "why": "You heard \"nose\". (\"knows\" sounds the same, but here we mean the body part.)" },
+            { "type": "type", "skill": "spelling", "topic": "body parts", "prompt": "Listen and type the word.", "say": "head", "answers": ["head"], "why": "h - e - a - d.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Touch your head. Touch your nose. Close your eyes.", "prompt": "The teacher says: open your mouth.", "answer": false, "why": "The teacher says head, nose and eyes, not mouth." },
+            { "type": "pick", "skill": "vocabulary", "topic": "body parts", "prompt": "We have one ___.", "options": ["nose", "hands", "eyes"], "answer": 0, "why": "We have one nose, two hands and two eyes." }
+          ],
+          "source": "British Council LearnEnglish Kids: body; Cambridge Pre A1 Starters word list"
+        },
+        {
+          "title": "Colours", "titleTe": "రంగులు", "skill": "vocabulary", "topics": ["colours"],
+          "goal": "Today you will name six colours.", "goalTe": "ఈ రోజు ఆరు రంగుల పేర్లు నేర్చుకుంటారు.",
+          "explain": "Red, blue, green, yellow, black and white. A mango is yellow. A leaf is green. The sky is blue.",
+          "explainTe": "red (ఎరుపు), blue (నీలం), green (ఆకుపచ్చ), yellow (పసుపు), black (నలుపు), white (తెలుపు).",
+          "examples": ["A leaf is green.", "Milk is white.", "A crow is black."],
+          "words": [
+            { "en": "red", "te": "ఎరుపు", "example": "A red flower." },
+            { "en": "blue", "te": "నీలం", "example": "The sky is blue." },
+            { "en": "green", "te": "ఆకుపచ్చ", "example": "A leaf is green." },
+            { "en": "yellow", "te": "పసుపు", "example": "A mango is yellow." },
+            { "en": "black", "te": "నలుపు", "example": "A crow is black." },
+            { "en": "white", "te": "తెలుపు", "example": "Milk is white." }
+          ],
+          "passage": "The sky is blue.\nThe leaf is green.\nThe crow is black.\nThe milk is white.",
+          "say": ["The sky is blue.", "A leaf is green.", "A crow is black."],
+          "recap": ["red, blue, green, yellow, black, white", "The sky is blue.", "Milk is white."],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "colours", "prompt": "A crow is ___.", "options": ["white", "black", "yellow"], "answer": 1, "why": "A crow is black." },
+            { "type": "pick", "skill": "listening", "topic": "colours", "prompt": "Listen. Which colour do you hear?", "say": "yellow", "options": ["hello", "yellow", "yes"], "answer": 1, "why": "You heard \"yellow\"." },
+            { "type": "match", "skill": "vocabulary", "topic": "colours", "prompt": "Match the thing to its colour.", "pairs": [["sky", "blue"], ["leaf", "green"], ["milk", "white"]], "why": "sky blue, leaf green, milk white." },
+            { "type": "type", "skill": "spelling", "topic": "colours", "prompt": "Type the colour: r _ d", "answers": ["red"], "why": "r - e - d.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "The sky is blue. The leaf is green. The crow is black.", "prompt": "The leaf is green.", "answer": true, "why": "The passage says \"The leaf is green\"." },
+            { "type": "dictation", "skill": "listening", "topic": "colours", "prompt": "Listen and type.", "say": "The sky is blue", "answers": ["The sky is blue"], "why": "The sky is blue." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: colours"
+        },
+        {
+          "title": "A red apple", "titleTe": "ఎర్రని ఆపిల్", "skill": "grammar", "topics": ["colour before thing", "colours"],
+          "goal": "Today you will put the colour before the thing: a red apple.", "goalTe": "ఈ రోజు రంగును వస్తువు ముందు చెప్పడం నేర్చుకుంటారు: a red apple.",
+          "explain": "In English the colour comes first, then the thing: a red apple, a green leaf, a black crow. We can also say: The apple is red.",
+          "explainTe": "ఇంగ్లీషులో రంగు ముందు, వస్తువు తర్వాత: a red apple (ఎర్రని ఆపిల్). లేదా: The apple is red.",
+          "examples": ["a red apple", "a yellow mango", "The bag is blue."],
+          "words": [
+            { "en": "apple", "te": "ఆపిల్ పండు", "example": "a red apple" },
+            { "en": "mango", "te": "మామిడి పండు", "example": "a yellow mango" },
+            { "en": "leaf", "te": "ఆకు", "example": "a green leaf" },
+            { "en": "crow", "te": "కాకి", "example": "a black crow" },
+            { "en": "bag", "te": "సంచి", "example": "a blue bag" }
+          ],
+          "passage": "I have a blue bag.\nIn my bag I have a red apple and a yellow mango.",
+          "say": ["a red apple", "I have a blue bag.", "The mango is yellow."],
+          "recap": ["Colour first, then the thing: a red apple.", "Or: The apple is red.", "Not: an apple red."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "colour before thing", "prompt": "Choose the right words.", "options": ["a leaf green", "a green leaf", "green a leaf"], "answer": 1, "why": "The colour comes before the thing: a green leaf.", "rule": "Colour + thing." },
+            { "type": "order", "skill": "grammar", "topic": "colour before thing", "prompt": "Put the words in order.", "words": ["a", "mango", "yellow"], "answers": ["a yellow mango"], "why": "a + colour + thing." },
+            { "type": "type", "skill": "grammar", "topic": "colour before thing", "prompt": "Correct the mistake: I have a bag blue.", "answers": ["I have a blue bag", "I have a blue bag."], "points": 3, "why": "The colour comes before the thing: a blue bag.", "rule": "Colour + thing." },
+            { "type": "truefalse", "skill": "reading", "passage": "I have a blue bag. In my bag I have a red apple and a yellow mango.", "prompt": "The apple is yellow.", "answer": false, "why": "The apple is red. The mango is yellow." },
+            { "type": "pick", "skill": "vocabulary", "topic": "colours", "prompt": "A ___ crow.", "options": ["black", "white", "red"], "answer": 0, "why": "A crow is black." },
+            { "type": "dictation", "skill": "listening", "topic": "colour before thing", "prompt": "Listen and type.", "say": "a red apple", "answers": ["a red apple"], "why": "a red apple." }
+          ],
+          "source": "Cambridge Grammar (dictionary.cambridge.org/grammar): adjectives before nouns"
+        },
+        {
+          "title": "One hand, two hands", "titleTe": "ఒక చేయి, రెండు చేతులు", "skill": "grammar", "topics": ["plural s", "body parts"],
+          "goal": "Today you will add -s for more than one: two hands.", "goalTe": "ఈ రోజు ఒకటి కంటే ఎక్కువ ఉంటే -s చేర్చడం నేర్చుకుంటారు: two hands.",
+          "explain": "One thing: a hand. Two or more: hands. Add -s: eye, eyes. ear, ears. leg, legs.",
+          "explainTe": "ఒకటి ఉంటే: a hand. రెండు లేదా ఎక్కువ ఉంటే చివర -s: hands, eyes, ears, legs.",
+          "examples": ["I have one nose.", "I have two eyes.", "I have two legs."],
+          "words": [
+            { "en": "hands", "te": "చేతులు", "example": "I have two hands." },
+            { "en": "eyes", "te": "కళ్ళు", "example": "I have two eyes." },
+            { "en": "ears", "te": "చెవులు", "example": "I have two ears." },
+            { "en": "fingers", "te": "వేళ్ళు", "example": "I have ten fingers." }
+          ],
+          "passage": "I have one head and one nose.\nI have two eyes and two ears.\nI have two hands and ten fingers.",
+          "say": ["I have two eyes.", "I have ten fingers.", "I have one nose."],
+          "recap": ["One: a hand.", "Two or more: hands (add -s).", "eye - eyes, ear - ears, leg - legs."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have two ___.", "options": ["ear", "ears"], "answer": 1, "why": "Two or more: add -s. ears.", "rule": "More than one: add -s." },
+            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have one ___.", "options": ["nose", "noses"], "answer": 0, "why": "One thing: no -s. nose." },
+            { "type": "type", "skill": "grammar", "topic": "plural s", "prompt": "Fill the gap: I have ten ___ (finger).", "answers": ["fingers"], "why": "Ten is more than one: fingers.", "rule": "More than one: add -s." },
+            { "type": "order", "skill": "grammar", "topic": "plural s", "prompt": "Put the words in order.", "words": ["two", "I", "have", "eyes"], "answers": ["I have two eyes"], "why": "I + have + two + eyes." },
+            { "type": "truefalse", "skill": "reading", "passage": "I have one head and one nose. I have two eyes and two ears.", "prompt": "I have two noses.", "answer": false, "why": "We have one nose." },
+            { "type": "type", "skill": "grammar", "topic": "plural s", "prompt": "Correct the mistake: I have two leg.", "answers": ["I have two legs"], "points": 3, "why": "Two is more than one: legs.", "rule": "More than one: add -s." }
+          ],
+          "source": "Cambridge Grammar: plural nouns"
+        }
+      ]
+    },
+    {
+      "no": 3, "title": "My family", "titleTe": "నా కుటుంబం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "family words", "lesson": "S-F-U3-L1", "prompt": "My father's mother is my ___.", "options": ["sister", "grandmother", "brother"], "answer": 1, "why": "Your father's mother is your grandmother." },
+        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my mother. ___ is kind.", "options": ["He", "She"], "answer": 1, "why": "For a woman or girl we say \"she\"." },
+        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my brother. ___ is tall.", "options": ["He", "She"], "answer": 0, "why": "For a man or boy we say \"he\"." },
+        { "type": "type", "skill": "grammar", "topic": "this is my", "lesson": "S-F-U3-L3", "prompt": "Fill the gap: ___ is my sister.", "answers": ["this"], "why": "We show someone with \"This is my ...\"." },
+        { "type": "type", "skill": "spelling", "topic": "family words", "lesson": "S-F-U3-L1", "prompt": "Listen and type the word.", "say": "mother", "answers": ["mother"], "why": "m - o - t - h - e - r.", "allowSlip": false },
+        { "type": "order", "skill": "grammar", "topic": "i have", "lesson": "S-F-U3-L4", "prompt": "Put the words in order.", "words": ["one", "I", "brother", "have"], "answers": ["I have one brother"], "why": "I + have + one + brother." }
+      ],
+      "lessons": [
+        {
+          "title": "My family", "titleTe": "నా కుటుంబం", "skill": "vocabulary", "topics": ["family words"],
+          "goal": "Today you will name the people in your family.", "goalTe": "ఈ రోజు మీ కుటుంబ సభ్యుల పేర్లు ఇంగ్లీషులో నేర్చుకుంటారు.",
+          "explain": "mother, father, sister, brother, grandmother, grandfather. In English, \"sister\" is both akka and chelli, and \"brother\" is both anna and thammudu.",
+          "explainTe": "mother (అమ్మ), father (నాన్న), sister (అక్క / చెల్లి), brother (అన్న / తమ్ముడు), grandmother (నానమ్మ / అమ్మమ్మ), grandfather (తాత).",
+          "examples": ["This is my mother.", "This is my grandfather.", "I have one sister."],
+          "words": [
+            { "en": "mother", "te": "అమ్మ", "example": "My mother cooks rice." },
+            { "en": "father", "te": "నాన్న", "example": "My father works in the field." },
+            { "en": "sister", "te": "అక్క / చెల్లి", "example": "My sister goes to school." },
+            { "en": "brother", "te": "అన్న / తమ్ముడు", "example": "My brother plays cricket." },
+            { "en": "grandmother", "te": "నానమ్మ / అమ్మమ్మ", "example": "My grandmother tells stories." },
+            { "en": "grandfather", "te": "తాత", "example": "My grandfather reads the paper." }
+          ],
+          "passage": "This is my family.\nThis is my mother and this is my father.\nThis is my sister. This is my grandfather.",
+          "say": ["This is my mother.", "This is my father.", "This is my family."],
+          "recap": ["mother, father, sister, brother", "grandmother, grandfather", "sister = అక్క or చెల్లి; brother = అన్న or తమ్ముడు"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "family words", "prompt": "Match the English with the Telugu.", "pairs": [["mother", "అమ్మ"], ["father", "నాన్న"], ["grandfather", "తాత"]], "why": "mother అమ్మ, father నాన్న, grandfather తాత." },
+            { "type": "pick", "skill": "vocabulary", "topic": "family words", "prompt": "Your mother's father is your ___.", "options": ["brother", "grandfather", "father"], "answer": 1, "why": "Your mother's father is your grandfather." },
+            { "type": "pick", "skill": "listening", "topic": "family words", "prompt": "Listen. Which word do you hear?", "say": "brother", "options": ["mother", "brother", "father"], "answer": 1, "why": "You heard \"brother\"." },
+            { "type": "type", "skill": "spelling", "topic": "family words", "prompt": "Type the word: f a t _ e r", "answers": ["father"], "why": "f - a - t - h - e - r.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "This is my family. This is my mother and this is my father. This is my sister.", "prompt": "The child shows a brother.", "answer": false, "why": "The child shows a mother, a father and a sister." },
+            { "type": "pick", "skill": "vocabulary", "topic": "family words", "prompt": "\"Chelli\" in English is ___.", "options": ["sister", "brother", "mother"], "answer": 0, "why": "అక్క and చెల్లి are both \"sister\" in English." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: family"
+        },
+        {
+          "title": "He and she", "titleTe": "He మరియు She", "skill": "grammar", "topics": ["he she"],
+          "goal": "Today you will use \"he\" for a boy or man and \"she\" for a girl or woman.", "goalTe": "ఈ రోజు అబ్బాయి / పురుషుడికి \"he\", అమ్మాయి / స్త్రీకి \"she\" వాడటం నేర్చుకుంటారు.",
+          "explain": "A boy or a man: he. A girl or a woman: she. \"This is my father. He is a farmer.\" \"This is my mother. She is a teacher.\"",
+          "explainTe": "అబ్బాయి లేదా పురుషుడు: he (అతను). అమ్మాయి లేదా స్త్రీ: she (ఆమె).",
+          "examples": ["This is Ravi. He is my friend.", "This is my sister. She is nine.", "My father is kind. He is a farmer."],
+          "words": [
+            { "en": "he", "te": "అతను", "example": "He is my brother." },
+            { "en": "she", "te": "ఆమె", "example": "She is my sister." },
+            { "en": "kind", "te": "దయగల", "example": "My mother is kind." },
+            { "en": "farmer", "te": "రైతు", "example": "He is a farmer." }
+          ],
+          "passage": "This is my father. He is a farmer.\nThis is my mother. She is kind.\nThis is my brother. He is ten.",
+          "say": ["He is my brother.", "She is my sister.", "He is a farmer."],
+          "recap": ["Boy or man: he.", "Girl or woman: she.", "This is my mother. She is kind."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my sister. ___ is nine.", "options": ["He", "She"], "answer": 1, "why": "A sister is a girl: she.", "rule": "Girl or woman: she." },
+            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my grandfather. ___ is old.", "options": ["He", "She"], "answer": 0, "why": "A grandfather is a man: he.", "rule": "Boy or man: he." },
+            { "type": "type", "skill": "grammar", "topic": "he she", "prompt": "Fill the gap: This is Ravi. ___ is my friend.", "answers": ["he"], "why": "Ravi is a boy: he." },
+            { "type": "type", "skill": "grammar", "topic": "he she", "prompt": "Correct the mistake: This is my mother. He is kind.", "answers": ["This is my mother. She is kind", "She is kind"], "points": 3, "why": "A mother is a woman: she.", "rule": "Girl or woman: she." },
+            { "type": "truefalse", "skill": "reading", "passage": "This is my father. He is a farmer. This is my mother. She is kind.", "prompt": "The mother is a farmer.", "answer": false, "why": "The father is a farmer. The mother is kind." },
+            { "type": "pick", "skill": "listening", "topic": "he she", "prompt": "Listen. Who is the sentence about?", "say": "She is my sister.", "options": ["a boy", "a girl"], "answer": 1, "why": "\"She\" is for a girl." }
+          ],
+          "source": "Cambridge Grammar: personal pronouns"
+        },
+        {
+          "title": "This is my ...", "titleTe": "ఇది నా ...", "skill": "grammar", "topics": ["this is my", "my your"],
+          "goal": "Today you will show people and things: \"This is my sister.\"", "goalTe": "ఈ రోజు మనుషులను, వస్తువులను చూపించడం: \"This is my sister.\"",
+          "explain": "We use \"This is my ...\" to show someone or something near us. \"my\" = mine. \"your\" = yours. \"Is this your pen?\" \"Yes, it is my pen.\"",
+          "explainTe": "దగ్గరగా ఉన్నవాటిని చూపించడానికి \"This is my ...\" (ఇది నా ...). my = నా, your = నీ / మీ.",
+          "examples": ["This is my sister.", "Is this your bag?", "This is my house."],
+          "words": [
+            { "en": "this", "te": "ఇది / ఈ", "example": "This is my book." },
+            { "en": "house", "te": "ఇల్లు", "example": "This is my house." },
+            { "en": "your", "te": "నీ / మీ", "example": "Is this your pen?" }
+          ],
+          "passage": "Ravi: Is this your bag, Sita?\nSita: Yes, this is my bag.\nRavi: And this is my book.",
+          "say": ["This is my sister.", "Is this your bag?", "Yes, this is my bag."],
+          "recap": ["This is my ... = ఇది నా ...", "Is this your ...? = ఇది నీదా?", "my = నా, your = నీ"],
+          "exercises": [
+            { "type": "type", "skill": "grammar", "topic": "this is my", "prompt": "Fill the gap: ___ is my brother.", "answers": ["this"], "why": "We show someone with \"This is my ...\"." },
+            { "type": "pick", "skill": "grammar", "topic": "my your", "prompt": "Ravi asks Sita: \"Is this ___ pen?\"", "options": ["your", "my"], "answer": 0, "why": "When we ask about another person's thing, we say \"your\"." },
+            { "type": "order", "skill": "grammar", "topic": "this is my", "prompt": "Put the words in order.", "words": ["my", "This", "house", "is"], "answers": ["This is my house"], "why": "This + is + my + house." },
+            { "type": "truefalse", "skill": "reading", "passage": "Ravi: Is this your bag, Sita? Sita: Yes, this is my bag.", "prompt": "The bag is Sita's.", "answer": true, "why": "Sita says \"this is my bag\"." },
+            { "type": "dictation", "skill": "listening", "topic": "this is my", "prompt": "Listen and type.", "say": "This is my sister", "answers": ["This is my sister"], "why": "This is my sister." },
+            { "type": "pick", "skill": "listening", "topic": "my your", "prompt": "Listen. Which word do you hear?", "say": "your", "options": ["you", "your", "yes"], "answer": 1, "why": "You heard \"your\"." }
+          ],
+          "source": "Cambridge Grammar: this, that; possessive determiners"
+        },
+        {
+          "title": "I have one brother", "titleTe": "నాకు ఒక తమ్ముడు ఉన్నాడు", "skill": "fluency", "topics": ["i have", "family words"],
+          "goal": "Today you will talk about your family in three short sentences.", "goalTe": "ఈ రోజు మీ కుటుంబం గురించి మూడు చిన్న వాక్యాలు చెబుతారు.",
+          "explain": "Say how many: \"I have one brother.\" \"I have two sisters.\" \"I have no brother.\" Then say one thing: \"My mother is kind.\"",
+          "explainTe": "ఎంతమంది ఉన్నారో చెప్పండి: \"I have one brother\" (నాకు ఒక అన్న / తమ్ముడు ఉన్నాడు). తర్వాత ఒక విషయం: \"My mother is kind.\"",
+          "examples": ["I have one brother and one sister.", "I have two sisters.", "My grandmother tells stories."],
+          "words": [
+            { "en": "have", "te": "ఉన్నారు / ఉంది", "example": "I have one sister." },
+            { "en": "and", "te": "మరియు", "example": "a brother and a sister" },
+            { "en": "love", "te": "ప్రేమ / ఇష్టం", "example": "I love my family." }
+          ],
+          "passage": "My name is Sita. I have one brother and two sisters.\nMy mother is kind. My grandmother tells stories.\nI love my family.",
+          "say": ["I have one brother.", "My mother is kind.", "I love my family."],
+          "recap": ["I have one brother. / I have two sisters.", "My mother is kind.", "I love my family."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "i have", "prompt": "I ___ two sisters.", "options": ["have", "has", "am"], "answer": 0, "why": "With \"I\" we say \"have\": I have.", "rule": "I + have." },
+            { "type": "order", "skill": "grammar", "topic": "i have", "prompt": "Put the words in order.", "words": ["two", "have", "sisters", "I"], "answers": ["I have two sisters"], "why": "I + have + two + sisters." },
+            { "type": "truefalse", "skill": "reading", "passage": "My name is Sita. I have one brother and two sisters. My grandmother tells stories.", "prompt": "Sita has two brothers.", "answer": false, "why": "Sita has one brother and two sisters." },
+            { "type": "pick", "skill": "reading", "passage": "My name is Sita. I have one brother and two sisters. My grandmother tells stories.", "prompt": "Who tells stories?", "options": ["Sita's mother", "Sita's grandmother", "Sita's brother"], "answer": 1, "points": 2, "why": "\"My grandmother tells stories.\"" },
+            { "type": "type", "skill": "grammar", "topic": "plural s", "prompt": "Fill the gap: I have two ___ (brother).", "answers": ["brothers"], "why": "Two: add -s. brothers." },
+            { "type": "dictation", "skill": "listening", "topic": "i have", "prompt": "Listen and type.", "say": "I love my family", "answers": ["I love my family"], "why": "I love my family." }
+          ],
+          "source": "Cambridge Grammar: have; British Council LearnEnglish Kids: family"
+        }
+      ]
+    },
+    { "no": 4, "title": "School things", "titleTe": "పాఠశాల వస్తువులు", "lessons": [
+      { "title": "Book, pen, bag", "ready": false, "skill": "vocabulary", "topics": ["school things"] },
+      { "title": "I have a ...", "ready": false, "skill": "grammar", "topics": ["i have a"] },
+      { "title": "Listen and pick", "ready": false, "skill": "listening", "topics": ["school things"] },
+      { "title": "Point and say", "ready": false, "skill": "fluency", "topics": ["this is a"] } ] },
+    { "no": 5, "title": "Animals and birds", "titleTe": "జంతువులు, పక్షులు", "lessons": [
+      { "title": "Cow, dog, cat", "ready": false, "skill": "vocabulary", "topics": ["animals"] },
+      { "title": "Parrot and crow", "ready": false, "skill": "vocabulary", "topics": ["birds"] },
+      { "title": "Animal sounds", "ready": false, "skill": "listening", "topics": ["animals"] },
+      { "title": "Name five animals", "ready": false, "skill": "fluency", "topics": ["animals"] } ] },
+    { "no": 6, "title": "Food and fruits", "titleTe": "ఆహారం, పండ్లు", "lessons": [
+      { "title": "Rice, milk, egg", "ready": false, "skill": "vocabulary", "topics": ["food"] },
+      { "title": "Mango and banana", "ready": false, "skill": "vocabulary", "topics": ["fruits"] },
+      { "title": "I like ...", "ready": false, "skill": "grammar", "topics": ["i like"] },
+      { "title": "Three things I like", "ready": false, "skill": "fluency", "topics": ["i like"] } ] },
+    { "no": 7, "title": "Numbers and days", "titleTe": "సంఖ్యలు, రోజులు", "lessons": [
+      { "title": "Eleven to twenty", "ready": false, "skill": "vocabulary", "topics": ["numbers 11-20"] },
+      { "title": "Days of the week", "ready": false, "skill": "vocabulary", "topics": ["days"] },
+      { "title": "Spell the numbers", "ready": false, "skill": "spelling", "topics": ["numbers 11-20"] },
+      { "title": "Count to twenty", "ready": false, "skill": "fluency", "topics": ["numbers 11-20"] } ] },
+    { "no": 8, "title": "Classroom words", "titleTe": "తరగతి గది మాటలు", "lessons": [
+      { "title": "Stand up, sit down", "ready": false, "skill": "listening", "topics": ["commands"] },
+      { "title": "Open and close", "ready": false, "skill": "vocabulary", "topics": ["commands"] },
+      { "title": "Please ...", "ready": false, "skill": "grammar", "topics": ["please"] },
+      { "title": "Give three commands", "ready": false, "skill": "fluency", "topics": ["commands"] } ] }
+  ]
+}

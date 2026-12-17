@@ -32,9 +32,10 @@ import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
 import * as appraisalAddon from './addons/teacher-appraisal.js';
 import * as retentionAddon from './addons/admissions-retention.js';
+import * as spokenAddon from './addons/spoken-english.js';
 import * as helperAddon from './addons/helper-app.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON, helperAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON, helperAddon.ADDON, spokenAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -7301,6 +7302,8 @@ appraisalAddon.installRoutes(app, {
 // Admissions & Retention add-on: enquiry tracker, reasons for leaving, referrals, strength, parent survey. Rules live in addons/admissions-retention.js.
 helperAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, crypto, log: console.error, getMyStaffRow });
 retentionAddon.installRoutes(app, { sql, addonOn, portalFlag, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, auditNote, today: () => todayInSchoolTz() });
+// Spoken English add-on: course for teachers and students, placement, lessons, assignments, dashboards. Rules live in addons/spoken-english.js.
+spokenAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote, today: () => todayInSchoolTz(), teacherScope: getTeacherScope });
 
 // ---------- Login ----------
 // The only place a username/password pair is ever checked now that GET

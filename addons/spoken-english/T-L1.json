@@ -1,0 +1,277 @@
+{
+  "title": "Teachers, Level 1 (A2)",
+  "titleTe": "ఉపాధ్యాయులు, స్థాయి 1 (A2)",
+  "track": "teacher",
+  "level": "L1",
+  "status": "Draft by Claude for the Principal's review. Unit 1 (Sounds) and Unit 4 (Tenses) are complete; the other units are outlines.",
+  "sources": [
+    "British Council LearnEnglish (learnenglish.britishcouncil.org): past simple, future forms, present perfect",
+    "Cambridge Dictionary and Cambridge Grammar (dictionary.cambridge.org): pronunciation, verb forms",
+    "Oxford Learner's Dictionaries (oxfordlearnersdictionaries.com): pronunciation of minimal pairs"
+  ],
+  "units": [
+    {
+      "no": 1, "title": "Sounds: short and long vowels", "titleTe": "శబ్దాలు: హ్రస్వ, దీర్ఘ అచ్చులు",
+      "testOut": [
+        { "type": "pick", "skill": "pronunciation", "topic": "short i long ee", "lesson": "T-L1-U1-L1", "prompt": "Listen. Which word do you hear?", "say": "sheep", "options": ["ship", "sheep"], "answer": 1, "why": "\"Sheep\" has the long /iː/ sound." },
+        { "type": "pick", "skill": "pronunciation", "topic": "short u long oo", "lesson": "T-L1-U1-L2", "prompt": "Listen. Which word do you hear?", "say": "pool", "options": ["pull", "pool"], "answer": 1, "why": "\"Pool\" has the long /uː/ sound." },
+        { "type": "pick", "skill": "pronunciation", "topic": "v w", "lesson": "T-L1-U1-L3", "prompt": "Listen. Which word do you hear?", "say": "west", "options": ["vest", "west"], "answer": 1, "why": "\"West\" starts with /w/: round lips, no teeth on the lip." },
+        { "type": "pick", "skill": "pronunciation", "topic": "short i long ee", "lesson": "T-L1-U1-L1", "prompt": "Which word has the LONG sound?", "options": ["sit", "seat", "bit"], "answer": 1, "why": "\"Seat\" has the long /iː/." },
+        { "type": "pick", "skill": "pronunciation", "topic": "t th", "lesson": "T-L1-U1-L3", "prompt": "Listen. Which word do you hear?", "say": "three", "options": ["tree", "three"], "answer": 1, "why": "\"Three\" starts with /θ/: tongue between the teeth." },
+        { "type": "pick", "skill": "pronunciation", "topic": "long vowels in class words", "lesson": "T-L1-U1-L4", "prompt": "In \"school\", the \"oo\" is:", "options": ["short, like in \"book\"", "long, like in \"pool\""], "answer": 1, "why": "school /skuːl/ has the long /uː/." }
+      ],
+      "lessons": [
+        {
+          "title": "Ship or sheep? Short i and long ee", "titleTe": "Ship లేదా sheep? హ్రస్వ i, దీర్ఘ ee", "skill": "pronunciation", "topics": ["short i long ee"],
+          "goal": "Today you will hear and say the difference between short /ɪ/ (ship) and long /iː/ (sheep).",
+          "goalTe": "ఈ రోజు ship (చిన్న ఇ) మరియు sheep (పొడవైన ఈ) మధ్య తేడా వినడం, పలకడం.",
+          "explain": "Short /ɪ/ is quick and relaxed: sit, ship, live, fill. Long /iː/ is longer, with a smile: seat, sheep, leave, feel. If both sound the same, \"Please sit\" can be heard as \"Please seat\". Mouth: for /iː/ spread your lips a little and hold the sound.",
+          "explainTe": "చిన్న /ɪ/ = \"ఇ\" లాగా త్వరగా: sit, ship. పొడవైన /iː/ = \"ఈ\" లాగా సాగదీసి: seat, sheep. రెండూ ఒకేలా పలికితే అర్థం మారుతుంది.",
+          "examples": ["Please sit down. (short)", "Take your seat. (long)", "Fill the bottle. / I feel well."],
+          "words": [
+            { "en": "sit / seat", "te": "కూర్చో / సీటు", "example": "Sit in your seat." },
+            { "en": "ship / sheep", "te": "ఓడ / గొర్రె", "example": "The sheep is on the ship." },
+            { "en": "live / leave", "te": "నివసించు / వెళ్ళిపో", "example": "I live here. I leave at five." },
+            { "en": "fill / feel", "te": "నింపు / అనిపించు", "example": "Fill the form. I feel happy." }
+          ],
+          "passage": "Good morning, children. Please sit in your seats. Leave your bags under the desk. Do you feel ready? Let us begin.",
+          "say": ["Please sit in your seats.", "Leave your bags under the desk.", "Do you feel ready?"],
+          "recap": ["Short /ɪ/: sit, ship, live, fill.", "Long /iː/: seat, sheep, leave, feel.", "Hold the long sound a little longer, with spread lips."],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "short i long ee", "prompt": "Listen. Which word do you hear?", "say": "ship", "options": ["ship", "sheep"], "answer": 0, "why": "\"Ship\" has the short /ɪ/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "short i long ee", "prompt": "Listen. Which word do you hear?", "say": "leave", "options": ["live", "leave"], "answer": 1, "why": "\"Leave\" has the long /iː/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "short i long ee", "prompt": "Which word has the SHORT sound?", "options": ["feel", "fill", "seat"], "answer": 1, "why": "\"Fill\" has the short /ɪ/." },
+            { "type": "match", "skill": "pronunciation", "topic": "short i long ee", "prompt": "Match each short word to its long partner.", "pairs": [["sit", "seat"], ["live", "leave"], ["fill", "feel"], ["ship", "sheep"]], "why": "Each pair differs only in the short or long vowel." },
+            { "type": "pick", "skill": "vocabulary", "topic": "short i long ee", "prompt": "A child says \"I will live at four o'clock.\" What does the child mean?", "options": ["I will stay at four.", "I will go away at four."], "answer": 1, "points": 2, "why": "The child means \"leave\" (go away). The long /iː/ makes the difference." },
+            { "type": "dictation", "skill": "listening", "topic": "short i long ee", "prompt": "Listen and type the sentence.", "say": "Please sit in your seats", "answers": ["Please sit in your seats"], "why": "sit (short) and seats (long) in one sentence." }
+          ],
+          "source": "Oxford Learner's Dictionaries pronunciation of sit /sɪt/ and seat /siːt/; Cambridge Dictionary"
+        },
+        {
+          "title": "Full or fool? Short u and long oo", "titleTe": "Full లేదా fool? హ్రస్వ u, దీర్ఘ oo", "skill": "pronunciation", "topics": ["short u long oo"],
+          "goal": "Today you will hear and say short /ʊ/ (full, book) and long /uː/ (fool, school).",
+          "goalTe": "ఈ రోజు చిన్న /ʊ/ (full, book) మరియు పొడవైన /uː/ (fool, school) తేడా.",
+          "explain": "Short /ʊ/: full, pull, book, look, good. Long /uː/: fool, pool, school, food, room. Round your lips and hold the long sound. Note: \"book\", \"look\", \"good\" have the SHORT sound although they are spelt with \"oo\".",
+          "explainTe": "చిన్న /ʊ/ = \"ఉ\": full, book. పొడవైన /uː/ = \"ఊ\": fool, school. book, look, good లో \"oo\" ఉన్నా శబ్దం చిన్నదే.",
+          "examples": ["Look at the book. (short)", "Welcome to our school. (long)", "The glass is full. / Do not be a fool."],
+          "words": [
+            { "en": "full / fool", "te": "నిండు / మూర్ఖుడు", "example": "The class is full." },
+            { "en": "pull / pool", "te": "లాగు / కొలను", "example": "Pull the door." },
+            { "en": "book / school", "te": "పుస్తకం / పాఠశాల", "example": "Bring your book to school." },
+            { "en": "good / food", "te": "మంచి / ఆహారం", "example": "Good food makes us strong." }
+          ],
+          "passage": "Look at page ten of your book. Who can read the first line? Good. Now close your books and go to the room next door for lunch. The food is ready.",
+          "say": ["Look at page ten of your book.", "Good. Now close your books.", "The food is ready."],
+          "recap": ["Short /ʊ/: full, pull, book, look, good.", "Long /uː/: fool, pool, school, food, room.", "\"oo\" can be short (book) or long (food)."],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "short u long oo", "prompt": "Listen. Which word do you hear?", "say": "full", "options": ["full", "fool"], "answer": 0, "why": "\"Full\" has the short /ʊ/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "short u long oo", "prompt": "Which word has the LONG sound?", "options": ["book", "food", "look"], "answer": 1, "why": "\"Food\" has the long /uː/. book and look are short." },
+            { "type": "pick", "skill": "pronunciation", "topic": "short u long oo", "prompt": "Which word has the SHORT sound?", "options": ["school", "room", "good"], "answer": 2, "why": "\"Good\" has the short /ʊ/." },
+            { "type": "match", "skill": "pronunciation", "topic": "short u long oo", "prompt": "Match each short word to its long partner.", "pairs": [["full", "fool"], ["pull", "pool"], ["look", "Luke"]], "why": "Each pair differs only in the vowel length." },
+            { "type": "truefalse", "skill": "reading", "passage": "Look at page ten of your book. Now close your books and go to the room next door for lunch.", "prompt": "Lunch is in the same room.", "answer": false, "points": 2, "why": "They go \"to the room next door\"." },
+            { "type": "dictation", "skill": "listening", "topic": "short u long oo", "prompt": "Listen and type.", "say": "Good food makes us strong", "answers": ["Good food makes us strong"], "why": "good (short) and food (long)." }
+          ],
+          "source": "Cambridge Dictionary pronunciation: book /bʊk/, food /fuːd/"
+        },
+        {
+          "title": "Vest or west? Tree or three?", "titleTe": "Vest లేదా west? Tree లేదా three?", "skill": "pronunciation", "topics": ["v w", "t th"],
+          "goal": "Today you will practise two consonant pairs that Telugu speakers often mix: v/w and t/th.",
+          "goalTe": "ఈ రోజు తెలుగు మాట్లాడేవారు తరచుగా కలిపే రెండు జతలు: v/w, t/th.",
+          "explain": "/v/: top teeth gently touch the bottom lip (very, vest, village). /w/: round the lips, no teeth (we, west, water). /θ/ (th in three): put the tip of the tongue lightly between the teeth and blow (three, thank, think). /t/: tongue behind the teeth (tree, ten, tank).",
+          "explainTe": "/v/: పై పళ్ళు కింది పెదవిని తాకుతాయి (very). /w/: పెదవులు గుండ్రంగా, పళ్ళు తాకవు (we, water). /θ/: నాలుక కొన పళ్ళ మధ్య (three, thank). /t/: నాలుక పళ్ళ వెనుక (tree, ten).",
+          "examples": ["We live in a village. (w, v)", "Thank you very much. (th, v)", "There are three trees. (th, t)"],
+          "words": [
+            { "en": "vest / west", "te": "బనియన్ / పడమర", "example": "The sun sets in the west." },
+            { "en": "vine / wine", "te": "తీగ / ద్రాక్షారసం", "example": "A vine grows on the wall." },
+            { "en": "tree / three", "te": "చెట్టు / మూడు", "example": "Three trees in the garden." },
+            { "en": "tank / thank", "te": "ట్యాంకు / కృతజ్ఞత", "example": "Thank you for filling the tank." }
+          ],
+          "passage": "We have three new students in our village school. Thank you very much, parents, for sending them. We will welcome them warmly.",
+          "say": ["We live in a village.", "Thank you very much.", "There are three trees."],
+          "recap": ["/v/ teeth on lip: very, village.", "/w/ round lips: we, water, west.", "/θ/ tongue between teeth: three, thank, think."],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "v w", "prompt": "Listen. Which word do you hear?", "say": "vest", "options": ["vest", "west"], "answer": 0, "why": "\"Vest\" starts with /v/: teeth on the lip." },
+            { "type": "pick", "skill": "pronunciation", "topic": "t th", "prompt": "Listen. Which word do you hear?", "say": "tank", "options": ["tank", "thank"], "answer": 0, "why": "\"Tank\" starts with /t/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "v w", "prompt": "Which word starts with the /w/ sound (round lips, no teeth)?", "options": ["very", "village", "water"], "answer": 2, "why": "\"Water\" starts with /w/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "t th", "prompt": "For the first sound in \"think\", where is the tongue?", "options": ["behind the top teeth", "lightly between the teeth", "touching the bottom lip"], "answer": 1, "points": 2, "why": "/θ/ is made with the tongue tip lightly between the teeth." },
+            { "type": "match", "skill": "pronunciation", "topic": "v w", "prompt": "Match each /v/ word to its /w/ partner.", "pairs": [["vest", "west"], ["vine", "wine"], ["veil", "whale"]], "why": "Same word shape, different first sound." },
+            { "type": "dictation", "skill": "listening", "topic": "t th", "prompt": "Listen and type.", "say": "There are three trees", "answers": ["There are three trees"], "why": "three /θ/ and trees /t/." }
+          ],
+          "source": "Cambridge Dictionary pronunciation guide; LPU MTI course outline (v/w, t/th for Indian speakers)"
+        },
+        {
+          "title": "Long vowels in classroom English", "titleTe": "తరగతి గది ఇంగ్లీషులో దీర్ఘ అచ్చులు", "skill": "pronunciation", "topics": ["long vowels in class words"],
+          "goal": "Today you will use the long vowels in words you say every day in class.",
+          "goalTe": "ఈ రోజు తరగతిలో రోజూ వాడే పదాల్లో దీర్ఘ అచ్చులు సరిగ్గా పలకడం.",
+          "explain": "Many classroom words have long vowels: teacher, read, please, board, call, school, two, few. Say them fully; a short vowel can make \"please\" sound unclear. Five long vowels: /iː/ see, /ɑː/ car, /ɔː/ board, /uː/ school, /ɜː/ first.",
+          "explainTe": "తరగతి పదాల్లో చాలా దీర్ఘ అచ్చులు: teacher, read, please, board, school. పూర్తిగా సాగదీసి పలకండి.",
+          "examples": ["Please read the first line.", "Look at the board.", "Two students, come here."],
+          "words": [
+            { "en": "board", "te": "బోర్డు", "example": "Look at the board." },
+            { "en": "first", "te": "మొదటి", "example": "Read the first line." },
+            { "en": "start", "te": "మొదలుపెట్టు", "example": "Let us start." },
+            { "en": "call", "te": "పిలువు", "example": "I will call your name." }
+          ],
+          "passage": "Please look at the board. I will call your names. When I call your name, read the first line aloud. Let us start.",
+          "say": ["Please look at the board.", "Read the first line aloud.", "Let us start."],
+          "recap": ["/iː/ please, read, teacher", "/ɔː/ board, call; /ɑː/ start, class", "/uː/ school, two; /ɜː/ first, learn"],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "long vowels in class words", "prompt": "Which word has the same vowel as \"board\"?", "options": ["call", "cut", "cat"], "answer": 0, "why": "board and call both have /ɔː/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "long vowels in class words", "prompt": "Which word has the same vowel as \"first\"?", "options": ["fist", "learn", "fast"], "answer": 1, "why": "first and learn both have /ɜː/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "long vowels in class words", "prompt": "Listen. Which word do you hear?", "say": "start", "options": ["start", "stunt"], "answer": 0, "why": "\"Start\" has the long /ɑː/." },
+            { "type": "match", "skill": "pronunciation", "topic": "long vowels in class words", "prompt": "Match words with the same long vowel.", "pairs": [["please", "read"], ["board", "call"], ["school", "two"], ["first", "learn"]], "why": "/iː/, /ɔː/, /uː/, /ɜː/." },
+            { "type": "order", "skill": "grammar", "topic": "classroom instructions", "prompt": "Put the words in order.", "words": ["the", "Please", "at", "board", "look"], "answers": ["Please look at the board"], "why": "Please + look at + the board." },
+            { "type": "dictation", "skill": "listening", "topic": "long vowels in class words", "prompt": "Listen and type.", "say": "Read the first line aloud", "answers": ["Read the first line aloud"], "why": "read /iː/, first /ɜː/." }
+          ],
+          "source": "Cambridge Dictionary pronunciation symbols; British Council phonemic chart"
+        }
+      ]
+    },
+    { "no": 2, "title": "Word stress", "titleTe": "పదంలో ఒత్తిడి", "lessons": [
+      { "title": "Stress rules", "ready": false, "skill": "stress", "topics": ["stress rules"] },
+      { "title": "Two-syllable nouns and verbs", "ready": false, "skill": "stress", "topics": ["two-syllable stress"] },
+      { "title": "School words with the right stress", "ready": false, "skill": "stress", "topics": ["two-syllable stress"] },
+      { "title": "Stress in your own lesson", "ready": false, "skill": "fluency", "topics": ["stress rules"] } ] },
+    { "no": 3, "title": "Rhythm and intonation", "titleTe": "లయ, స్వర హెచ్చుతగ్గులు", "lessons": [
+      { "title": "Content and function words", "ready": false, "skill": "intonation", "topics": ["content words"] },
+      { "title": "Weak forms: a, the, to, of", "ready": false, "skill": "intonation", "topics": ["weak forms"] },
+      { "title": "Rising and falling questions", "ready": false, "skill": "intonation", "topics": ["question intonation"] },
+      { "title": "Reading a notice with rhythm", "ready": false, "skill": "reading", "topics": ["content words"] } ] },
+    {
+      "no": 4, "title": "Grammar: tenses (past, future, present perfect)", "titleTe": "వ్యాకరణం: కాలాలు",
+      "testOut": [
+        { "type": "type", "skill": "grammar", "topic": "past simple regular", "lesson": "T-L1-U4-L1", "prompt": "Fill the gap: Yesterday I ___ (check) all the notebooks.", "answers": ["checked"], "why": "Past simple of a regular verb: check + ed." },
+        { "type": "type", "skill": "grammar", "topic": "past simple irregular", "lesson": "T-L1-U4-L2", "prompt": "Fill the gap: Last week we ___ (go) on a school trip.", "answers": ["went"], "why": "go - went (irregular)." },
+        { "type": "pick", "skill": "grammar", "topic": "past simple irregular", "lesson": "T-L1-U4-L2", "prompt": "Choose the right sentence.", "options": ["I teached Class 5 last year.", "I taught Class 5 last year."], "answer": 1, "why": "teach - taught." },
+        { "type": "pick", "skill": "grammar", "topic": "will going to", "lesson": "T-L1-U4-L3", "prompt": "Look at those dark clouds! It ___ rain.", "options": ["is going to", "will to"], "answer": 0, "why": "We use \"going to\" when we can see something coming now." },
+        { "type": "pick", "skill": "grammar", "topic": "present perfect", "lesson": "T-L1-U4-L4", "prompt": "Choose the right sentence.", "options": ["I have finished the report yesterday.", "I finished the report yesterday."], "answer": 1, "why": "With a finished time (yesterday) we use the past simple." },
+        { "type": "type", "skill": "grammar", "topic": "present perfect", "lesson": "T-L1-U4-L4", "prompt": "Fill the gap: Have you ___ (see) the new timetable?", "answers": ["seen"], "why": "Present perfect: have + past participle (see - seen)." }
+      ],
+      "lessons": [
+        {
+          "title": "Past simple: regular verbs", "titleTe": "గత కాలం: సాధారణ క్రియలు", "skill": "grammar", "topics": ["past simple regular"],
+          "goal": "Today you will talk about finished actions with regular verbs: checked, played, visited.",
+          "goalTe": "ఈ రోజు పూర్తయిన పనుల గురించి: checked, played, visited.",
+          "explain": "For a finished action at a finished time (yesterday, last week, in 2020), add -ed: check - checked, visit - visited. Spelling: dance - danced (just -d); study - studied (y becomes ied); stop - stopped (double the last letter). Questions and negatives use \"did\" + the base verb: Did you check? I did not check.",
+          "explainTe": "పూర్తయిన పనికి క్రియ చివర -ed: check - checked. ప్రశ్న / నిషేధం: did + మూల క్రియ: Did you check? I did not check (checked కాదు).",
+          "examples": ["I checked the homework yesterday.", "Did you call the parents? Yes, I called them.", "We did not start the test on time."],
+          "words": [
+            { "en": "check - checked", "te": "తనిఖీ చేశాను", "example": "I checked the notebooks." },
+            { "en": "visit - visited", "te": "సందర్శించాను", "example": "The officer visited our school." },
+            { "en": "study - studied", "te": "చదివాను", "example": "She studied hard." },
+            { "en": "plan - planned", "te": "ప్రణాళిక వేశాను", "example": "We planned the sports day." }
+          ],
+          "passage": "Last Monday the education officer visited our school. He watched my Class 6 lesson and checked the notebooks. After the lesson he talked to the students and smiled. We were happy.",
+          "say": ["I checked the homework yesterday.", "The officer visited our school.", "Did you call the parents?"],
+          "recap": ["Finished time: verb + -ed (checked, visited).", "studied, planned, danced: watch the spelling.", "Did + base verb: Did you check? I did not check."],
+          "exercises": [
+            { "type": "type", "skill": "grammar", "topic": "past simple regular", "prompt": "Fill the gap: Yesterday the officer ___ (visit) our school.", "answers": ["visited"], "why": "visit + ed = visited.", "rule": "Finished time: verb + -ed." },
+            { "type": "type", "skill": "spelling", "topic": "past simple regular", "prompt": "Write the past of \"study\".", "answers": ["studied"], "why": "Consonant + y: y becomes ied. studied.", "allowSlip": false },
+            { "type": "pick", "skill": "grammar", "topic": "past simple regular", "prompt": "Choose the right question.", "options": ["Did you checked the notebooks?", "Did you check the notebooks?", "Do you checked the notebooks?"], "answer": 1, "why": "After \"did\" we use the base verb: check.", "rule": "Did + base verb." },
+            { "type": "type", "skill": "grammar", "topic": "past simple regular", "prompt": "Correct the mistake: I did not called the parents.", "answers": ["I did not call the parents", "I didn't call the parents"], "points": 3, "why": "After \"did not\" use the base verb: call.", "rule": "Did not + base verb." },
+            { "type": "truefalse", "skill": "reading", "passage": "Last Monday the education officer visited our school. He watched my Class 6 lesson and checked the notebooks.", "prompt": "The officer watched a Class 7 lesson.", "answer": false, "points": 2, "why": "He watched a Class 6 lesson." },
+            { "type": "dictation", "skill": "listening", "topic": "past simple regular", "prompt": "Listen and type.", "say": "We planned the sports day last week", "answers": ["We planned the sports day last week"], "why": "planned: double n before -ed." }
+          ],
+          "source": "British Council LearnEnglish Grammar: past simple; Cambridge Grammar: past simple spelling"
+        },
+        {
+          "title": "Past simple: irregular verbs", "titleTe": "గత కాలం: అసాధారణ క్రియలు", "skill": "grammar", "topics": ["past simple irregular"],
+          "goal": "Today you will use the common irregular past forms a teacher needs: went, taught, gave, wrote, told.",
+          "goalTe": "ఈ రోజు ముఖ్యమైన అసాధారణ గత రూపాలు: went, taught, gave, wrote, told.",
+          "explain": "Some verbs do not take -ed. Learn them as pairs: go - went, teach - taught, give - gave, write - wrote, tell - told, see - saw, come - came, take - took. With \"did\" we still use the base verb: Did you teach? (not \"Did you taught?\").",
+          "explainTe": "కొన్ని క్రియలకు -ed రాదు: go - went, teach - taught (teached కాదు). did తర్వాత మూల క్రియే: Did you teach?",
+          "examples": ["I taught Class 7 last year.", "She gave the students a test.", "We went to the district meeting."],
+          "words": [
+            { "en": "teach - taught", "te": "బోధించాను", "example": "I taught English last year." },
+            { "en": "give - gave", "te": "ఇచ్చాను", "example": "I gave them homework." },
+            { "en": "write - wrote", "te": "రాశాను", "example": "She wrote a letter to the parents." },
+            { "en": "tell - told", "te": "చెప్పాను", "example": "I told them a story." }
+          ],
+          "passage": "Yesterday I taught a lesson on the water cycle. I drew a picture on the board, told a short story and gave the students three questions. They wrote good answers.",
+          "say": ["I taught a lesson on the water cycle.", "I gave the students three questions.", "They wrote good answers."],
+          "recap": ["go-went, teach-taught, give-gave, write-wrote, tell-told", "see-saw, come-came, take-took", "Did + base verb: Did you teach?"],
+          "exercises": [
+            { "type": "type", "skill": "grammar", "topic": "past simple irregular", "prompt": "Fill the gap: Last year I ___ (teach) Class 8.", "answers": ["taught"], "why": "teach - taught. Not \"teached\".", "rule": "Irregular: teach - taught." },
+            { "type": "match", "skill": "grammar", "topic": "past simple irregular", "prompt": "Match the verb to its past form.", "pairs": [["go", "went"], ["write", "wrote"], ["give", "gave"], ["tell", "told"]], "why": "These pairs must be learnt by heart." },
+            { "type": "pick", "skill": "grammar", "topic": "past simple irregular", "prompt": "Choose the right sentence.", "options": ["We goed to the meeting.", "We went to the meeting.", "We gone to the meeting."], "answer": 1, "why": "go - went." },
+            { "type": "type", "skill": "grammar", "topic": "past simple irregular", "prompt": "Correct the mistake: Did you gave them the test?", "answers": ["Did you give them the test", "Did you give them the test?"], "points": 3, "why": "After \"did\" use the base verb: give.", "rule": "Did + base verb." },
+            { "type": "pick", "skill": "reading", "passage": "Yesterday I taught a lesson on the water cycle. I drew a picture on the board, told a short story and gave the students three questions.", "prompt": "How many questions did the students get?", "options": ["two", "three", "four"], "answer": 1, "points": 2, "why": "\"gave the students three questions\"." },
+            { "type": "dictation", "skill": "listening", "topic": "past simple irregular", "prompt": "Listen and type.", "say": "She wrote a letter to the parents", "answers": ["She wrote a letter to the parents"], "why": "write - wrote." }
+          ],
+          "source": "British Council LearnEnglish: irregular verbs; Cambridge Grammar: past simple"
+        },
+        {
+          "title": "Future: will and going to", "titleTe": "భవిష్యత్తు: will, going to", "skill": "grammar", "topics": ["will going to"],
+          "goal": "Today you will talk about plans (going to) and quick decisions or promises (will).",
+          "goalTe": "ఈ రోజు ప్రణాళికలు (going to), తక్షణ నిర్ణయాలు / హామీలు (will).",
+          "explain": "Use \"going to\" for a plan made before now: \"I am going to start the new chapter on Monday.\" Use \"will\" for a decision made now, an offer or a promise: \"The fan is off. I will switch it on.\" \"I will call you tomorrow.\" Also \"going to\" when we see something coming: \"Look at the clouds. It is going to rain.\"",
+          "explainTe": "ముందే ప్రణాళిక వేసినది: going to. ఇప్పుడే నిర్ణయం / హామీ: will. కనిపిస్తున్నది జరగబోతుంటే: going to.",
+          "examples": ["We are going to hold the parent meeting on Saturday.", "Do not worry, I will help you with the form.", "Look at the sky. It is going to rain."],
+          "words": [
+            { "en": "plan", "te": "ప్రణాళిక", "example": "Our plan is to finish by March." },
+            { "en": "promise", "te": "హామీ", "example": "I promise I will check it." },
+            { "en": "offer", "te": "సహాయం చేస్తానని చెప్పడం", "example": "I will carry the books." }
+          ],
+          "passage": "Next week we are going to hold a science fair. Each class is going to show one project. Mr Rao: \"The hall is small.\" Principal: \"Then I will ask for the bigger hall.\"",
+          "say": ["We are going to hold a science fair.", "I will ask for the bigger hall.", "It is going to rain."],
+          "recap": ["Plan made before: am / is / are going to + verb.", "Decision now, offer, promise: will + verb.", "Something we can see coming: going to."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "will going to", "prompt": "(It is already planned.) We ___ start the exams on 10 March.", "options": ["are going to", "will to"], "answer": 0, "why": "A plan made before: going to.", "rule": "Plan: going to." },
+            { "type": "pick", "skill": "grammar", "topic": "will going to", "prompt": "The phone is ringing. \"I ___ answer it.\"", "options": ["am going to", "will"], "answer": 1, "why": "A decision made at this moment: will.", "rule": "Decision now: will." },
+            { "type": "type", "skill": "grammar", "topic": "will going to", "prompt": "Fill the gap: Next year she ___ ___ teach Class 10. (plan)", "answers": ["is going to"], "why": "A plan: is going to." },
+            { "type": "type", "skill": "grammar", "topic": "will going to", "prompt": "Correct the mistake: I will to send the marks tomorrow.", "answers": ["I will send the marks tomorrow"], "points": 3, "why": "After \"will\" use the base verb, without \"to\".", "rule": "will + base verb." },
+            { "type": "truefalse", "skill": "reading", "passage": "Next week we are going to hold a science fair. Each class is going to show one project.", "prompt": "Each class will show two projects.", "answer": false, "points": 2, "why": "Each class is going to show one project." },
+            { "type": "order", "skill": "grammar", "topic": "will going to", "prompt": "Put the words in order.", "words": ["help", "I", "you", "will"], "answers": ["I will help you"], "why": "I + will + help + you." }
+          ],
+          "source": "British Council LearnEnglish Grammar: future forms (will, going to)"
+        },
+        {
+          "title": "Present perfect: have done", "titleTe": "Present perfect: have done", "skill": "grammar", "topics": ["present perfect"],
+          "goal": "Today you will use \"have + past participle\" for news and for results that matter now, and avoid a common mistake.",
+          "goalTe": "ఈ రోజు \"have + past participle\" సరిగ్గా వాడటం, ఒక సాధారణ తప్పును నివారించడం.",
+          "explain": "Present perfect = have / has + past participle (done, seen, finished, given). Use it when the time is not said, or the result matters now: \"I have finished the report.\" \"Have you seen the circular?\" Do NOT use it with a finished time: say \"I finished it yesterday\", not \"I have finished it yesterday\".",
+          "explainTe": "have / has + past participle: ఫలితం ఇప్పుడు ముఖ్యం, సమయం చెప్పలేదు. yesterday, last week లాంటి పూర్తయిన సమయంతో వాడకూడదు: \"I finished it yesterday\".",
+          "examples": ["I have checked all the papers.", "Has the Principal signed the letter?", "We have not received the books yet."],
+          "words": [
+            { "en": "already", "te": "ఇప్పటికే", "example": "I have already sent it." },
+            { "en": "yet", "te": "ఇంకా (ప్రశ్న / నిషేధంలో)", "example": "Have you finished yet?" },
+            { "en": "just", "te": "ఇప్పుడే", "example": "She has just left." },
+            { "en": "circular", "te": "సర్క్యులర్", "example": "Have you seen the circular?" }
+          ],
+          "passage": "Principal: Have you finished the progress cards?\nTeacher: Yes, I have finished Class 6. I have not done Class 7 yet. I will finish it today.\nPrincipal: Good. Have the parents received the meeting notice?\nTeacher: Yes, we sent it yesterday.",
+          "say": ["I have finished the progress cards.", "I have not done Class 7 yet.", "We sent it yesterday."],
+          "recap": ["have / has + past participle: I have finished.", "Time not said, result now: present perfect.", "Finished time (yesterday): past simple."],
+          "exercises": [
+            { "type": "type", "skill": "grammar", "topic": "present perfect", "prompt": "Fill the gap: I have ___ (check) all the papers.", "answers": ["checked"], "why": "have + past participle: checked." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Choose the right sentence.", "options": ["She has sent the notice yesterday.", "She sent the notice yesterday."], "answer": 1, "why": "\"Yesterday\" is a finished time: past simple.", "rule": "Finished time: past simple." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "___ you seen the new circular?", "options": ["Have", "Did", "Has"], "answer": 0, "why": "Have + you + past participle." },
+            { "type": "type", "skill": "grammar", "topic": "present perfect", "prompt": "Correct the mistake: I have finished the report last week.", "answers": ["I finished the report last week"], "points": 3, "why": "\"Last week\" is a finished time: past simple, finished.", "rule": "Finished time: past simple." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: Yes, I have finished Class 6. I have not done Class 7 yet. I will finish it today.", "prompt": "The teacher has finished the Class 7 cards.", "answer": false, "points": 2, "why": "\"I have not done Class 7 yet.\"" },
+            { "type": "type", "skill": "grammar", "topic": "present perfect", "prompt": "Fill the gap: The books have not arrived ___. (not until now)", "answers": ["yet"], "why": "\"yet\" goes at the end of negative and question sentences." }
+          ],
+          "source": "British Council LearnEnglish Grammar: present perfect; Cambridge Grammar: present perfect or past simple"
+        }
+      ]
+    },
+    { "no": 5, "title": "Grammar: sentences (prepositions, agreement, plurals)", "titleTe": "వ్యాకరణం: వాక్యాలు", "lessons": [
+      { "title": "Prepositions of time: in, on, at", "ready": false, "skill": "grammar", "topics": ["prepositions of time"] },
+      { "title": "Prepositions of place", "ready": false, "skill": "grammar", "topics": ["prepositions of place"] },
+      { "title": "He goes, they go (agreement)", "ready": false, "skill": "grammar", "topics": ["subject verb agreement"] },
+      { "title": "Plurals and uncountables", "ready": false, "skill": "grammar", "topics": ["plurals"] } ] },
+    { "no": 6, "title": "Vocabulary: daily life, subjects, feelings", "titleTe": "పదజాలం", "lessons": [
+      { "title": "School subjects and rooms", "ready": false, "skill": "vocabulary", "topics": ["school words"] },
+      { "title": "Feelings", "ready": false, "skill": "vocabulary", "topics": ["feelings"] },
+      { "title": "Daily routines", "ready": false, "skill": "vocabulary", "topics": ["routines"] },
+      { "title": "Spelling the words we teach", "ready": false, "skill": "spelling", "topics": ["school words"] } ] },
+    { "no": 7, "title": "Listening and fluency", "titleTe": "వినడం, ధారాళత", "lessons": [
+      { "title": "Short news clips", "ready": false, "skill": "listening", "topics": ["news"] },
+      { "title": "Shadowing at normal speed", "ready": false, "skill": "fluency", "topics": ["shadowing"] },
+      { "title": "Answering questions on a clip", "ready": false, "skill": "listening", "topics": ["news"] },
+      { "title": "One minute on a topic", "ready": false, "skill": "fluency", "topics": ["extempore"] } ] },
+    { "no": 8, "title": "Using English at work: class talk, messages to parents", "titleTe": "పనిలో ఇంగ్లీషు", "lessons": [
+      { "title": "Classroom instructions", "ready": false, "skill": "fluency", "topics": ["classroom instructions"] },
+      { "title": "Praise and encouragement", "ready": false, "skill": "vocabulary", "topics": ["praise"] },
+      { "title": "A short message to parents", "ready": false, "skill": "grammar", "topics": ["messages to parents"] },
+      { "title": "Talking to a parent at the gate", "ready": false, "skill": "fluency", "topics": ["parent talk"] } ] }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+ "title": "Teachers, Foundation (A1)",
+ "titleTe": "ఉపాధ్యాయులు, ప్రాథమిక స్థాయి (A1)",
+ "track": "teacher",
+ "level": "F",
+ "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
+ "units": [
+  {
+   "no": 1,
+   "title": "Sounds: vowels, v/w, t/th",
+   "lessons": [
+    {
+     "title": "Sounds: lesson 1",
+     "ready": false,
+     "skill": "pronunciation",
+     "topics": [
+      "sounds"
+     ]
+    },
+    {
+     "title": "Sounds: lesson 2",
+     "ready": false,
+     "skill": "pronunciation",
+     "topics": [
+      "sounds"
+     ]
+    },
+    {
+     "title": "Sounds: lesson 3",
+     "ready": false,
+     "skill": "pronunciation",
+     "topics": [
+      "sounds"
+     ]
+    },
+    {
+     "title": "Sounds: lesson 4",
+     "ready": false,
+     "skill": "pronunciation",
+     "topics": [
+      "sounds"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Word stress: syllables, stress on key words",
+   "lessons": [
+    {
+     "title": "Word stress: lesson 1",
+     "ready": false,
+     "skill": "stress",
+     "topics": [
+      "word stress"
+     ]
+    },
+    {
+     "title": "Word stress: lesson 2",
+     "ready": false,
+     "skill": "stress",
+     "topics": [
+      "word stress"
+     ]
+    },
+    {
+     "title": "Word stress: lesson 3",
+     "ready": false,
+     "skill": "stress",
+     "topics": [
+      "word stress"
+     ]
+    },
+    {
+     "title": "Word stress: lesson 4",
+     "ready": false,
+     "skill": "stress",
+     "topics": [
+      "word stress"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "Rhythm and intonation: rising and falling pitch for questions",
+   "lessons": [
+    {
+     "title": "Rhythm and intonation: lesson 1",
+     "ready": false,
+     "skill": "intonation",
+     "topics": [
+      "rhythm and intonation"
+     ]
+    },
+    {
+     "title": "Rhythm and intonation: lesson 2",
+     "ready": false,
+     "skill": "intonation",
+     "topics": [
+      "rhythm and intonation"
+     ]
+    },
+    {
+     "title": "Rhythm and intonation: lesson 3",
+     "ready": false,
+     "skill": "intonation",
+     "topics": [
+      "rhythm and intonation"
+     ]
+    },
+    {
+     "title": "Rhythm and intonation: lesson 4",
+     "ready": false,
+     "skill": "intonation",
+     "topics": [
+      "rhythm and intonation"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Grammar: present simple and continuous",
+   "lessons": [
+    {
+     "title": "Grammar: lesson 1",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 2",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 3",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 4",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Grammar: simple sentences, questions, articles",
+   "lessons": [
+    {
+     "title": "Grammar: lesson 1",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 2",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 3",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    },
+    {
+     "title": "Grammar: lesson 4",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "grammar"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Vocabulary: classroom words, numbers, days",
+   "lessons": [
+    {
+     "title": "Vocabulary: lesson 1",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "vocabulary"
+     ]
+    },
+    {
+     "title": "Vocabulary: lesson 2",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "vocabulary"
+     ]
+    },
+    {
+     "title": "Vocabulary: lesson 3",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "vocabulary"
+     ]
+    },
+    {
+     "title": "Vocabulary: lesson 4",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "vocabulary"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Listening and fluency: short clips, shadowing",
+   "lessons": [
+    {
+     "title": "Listening and fluency: lesson 1",
+     "ready": false,
+     "skill": "listening",
+     "topics": [
+      "listening and fluency"
+     ]
+    },
+    {
+     "title": "Listening and fluency: lesson 2",
+     "ready": false,
+     "skill": "listening",
+     "topics": [
+      "listening and fluency"
+     ]
+    },
+    {
+     "title": "Listening and fluency: lesson 3",
+     "ready": false,
+     "skill": "listening",
+     "topics": [
+      "listening and fluency"
+     ]
+    },
+    {
+     "title": "Listening and fluency: lesson 4",
+     "ready": false,
+     "skill": "listening",
+     "topics": [
+      "listening and fluency"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Using English at work: greetings, instructions",
+   "lessons": [
+    {
+     "title": "Using English at work: lesson 1",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "using english at work"
+     ]
+    },
+    {
+     "title": "Using English at work: lesson 2",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "using english at work"
+     ]
+    },
+    {
+     "title": "Using English at work: lesson 3",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "using english at work"
+     ]
+    },
+    {
+     "title": "Using English at work: lesson 4",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "using english at work"
+     ]
+    }
+   ]
+  }
+ ]
+}

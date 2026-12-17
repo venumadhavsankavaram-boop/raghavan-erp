@@ -1,0 +1,321 @@
+{
+ "title": "Level 1 (A1), usually Classes 3 to 5",
+ "titleTe": "స్థాయి 1 (A1), సాధారణంగా 3 నుండి 5 తరగతులు",
+ "track": "student",
+ "level": "L1",
+ "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
+ "units": [
+  {
+   "no": 1,
+   "title": "About me",
+   "titleTe": "నా గురించి",
+   "lessons": [
+    {
+     "title": "New words: age, class, school, village",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "about me"
+     ]
+    },
+    {
+     "title": "Grammar: I am ___ years old; word order",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "about me"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "about me"
+     ]
+    },
+    {
+     "title": "Speak: introduce yourself in 4 sentences",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "about me"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "My family and home",
+   "titleTe": "నా కుటుంబం, ఇల్లు",
+   "lessons": [
+    {
+     "title": "New words: grandmother, uncle, kitchen, room",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "my family and home"
+     ]
+    },
+    {
+     "title": "Grammar: three sentences about family",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "my family and home"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "my family and home"
+     ]
+    },
+    {
+     "title": "Speak: my family",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "my family and home"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "My daily routine",
+   "titleTe": "నా దినచర్య",
+   "lessons": [
+    {
+     "title": "New words: wake up, brush, bath, breakfast",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "my daily routine"
+     ]
+    },
+    {
+     "title": "Grammar: I get up at ___; routine order",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "my daily routine"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "my daily routine"
+     ]
+    },
+    {
+     "title": "Speak: read a routine passage aloud",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "my daily routine"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Food and meals",
+   "titleTe": "ఆహారం, భోజనం",
+   "lessons": [
+    {
+     "title": "New words: idli, dosa, curry, hungry, thirsty",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "food and meals"
+     ]
+    },
+    {
+     "title": "Grammar: food and meals; type what you hear",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "food and meals"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "food and meals"
+     ]
+    },
+    {
+     "title": "Speak: what I eat",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "food and meals"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "My school day",
+   "titleTe": "నా పాఠశాల రోజు",
+   "lessons": [
+    {
+     "title": "New words: subject, teacher, lunch, playground",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "my school day"
+     ]
+    },
+    {
+     "title": "Grammar: My favourite subject is ___",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "my school day"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "my school day"
+     ]
+    },
+    {
+     "title": "Speak: my favourite subject and why",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "my school day"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Weather and seasons",
+   "titleTe": "వాతావరణం, ఋతువులు",
+   "lessons": [
+    {
+     "title": "New words: hot, rainy, winter, umbrella",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "weather and seasons"
+     ]
+    },
+    {
+     "title": "Grammar: true or false on a weather chart",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "weather and seasons"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "weather and seasons"
+     ]
+    },
+    {
+     "title": "Speak: describe today's weather",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "weather and seasons"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Festivals",
+   "titleTe": "పండుగలు",
+   "lessons": [
+    {
+     "title": "New words: Sankranti, Ugadi, Diwali, Eid, Christmas",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "festivals"
+     ]
+    },
+    {
+     "title": "Grammar: a 3-line description",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "festivals"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "festivals"
+     ]
+    },
+    {
+     "title": "Speak: my favourite festival",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "festivals"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Asking for help",
+   "titleTe": "సహాయం అడగడం",
+   "lessons": [
+    {
+     "title": "New words: May I, please, thank you, sorry",
+     "ready": false,
+     "skill": "vocabulary",
+     "topics": [
+      "asking for help"
+     ]
+    },
+    {
+     "title": "Grammar: polite sentences; correct the mistake",
+     "ready": false,
+     "skill": "grammar",
+     "topics": [
+      "asking for help"
+     ]
+    },
+    {
+     "title": "Listen and read",
+     "ready": false,
+     "skill": "reading",
+     "topics": [
+      "asking for help"
+     ]
+    },
+    {
+     "title": "Speak: \"May I come in, sir?\"",
+     "ready": false,
+     "skill": "fluency",
+     "topics": [
+      "asking for help"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1365 @@
+/* Spoken English add-on (optional, plan-gated): one standard spoken-English and grammar course for students (Classes 1-10)
+   and teachers. Four levels (Foundation, 1, 2, 3 on the CEFR scale), 8 units x 4 lessons per level, nine skills.
+
+   Why it is built this way
+   - No AI. Content is fixed (JSON files in ./spoken-english/, edited by the Principal on screen), and every exercise the
+     system marks is marked here, on the server, by plain rules that are unit-tested (tests/spoken-english.test.mjs).
+     The browser gets a lesson WITHOUT its answers and sends the learner's answers back; it never decides a mark.
+   - Teachers go first: the student course stays closed until the school switches it on (Settings).
+   - Who may do what is a small permission matrix of its own (student, parent, teacher, class teacher, English teacher,
+     Principal, Admin), saved per school and enforced here. Roles & Permissions can also hide the whole module from a role.
+   - Every number on a dashboard can be opened to the people behind it (/api/spoken/people).
+   - Changes that matter (a level confirmed or changed, a mark overridden, a lesson edited, a level marked Reviewed) are
+     saved with who, when, the old value and the reason.
+   - Every setting is per school, because each school decides its own limits, targets and timings.
+   The screens are public/modules/95-spoken-english-ui.js. Voice notes and recordings come in the next phase. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ADDON = {
+  id: 'spoken',
+  moduleKey: 'spoken_english',
+  kvKeys: [],
+  scripts: ['95-spoken-english-ui.js'],
+};
+
+/* ---------- fixed lists ---------- */
+export const LEVELS = ['F', 'L1', 'L2', 'L3'];
+export const LEVEL_NAMES = { F: 'Foundation', L1: 'Level 1', L2: 'Level 2', L3: 'Level 3' };
+export const LEVEL_NAMES_TE = { F: 'ప్రాథమిక స్థాయి', L1: 'స్థాయి 1', L2: 'స్థాయి 2', L3: 'స్థాయి 3' };
+export const CEFR = { student: { F: 'Pre-A1', L1: 'A1', L2: 'A2', L3: 'A2+ to B1' }, teacher: { F: 'A1', L1: 'A2', L2: 'B1', L3: 'B2' } };
+export const SKILLS = [
+  { key: 'pronunciation', en: 'Pronunciation', te: 'ఉచ్చారణ' },
+  { key: 'stress', en: 'Word stress', te: 'పదంలో ఒత్తిడి' },
+  { key: 'intonation', en: 'Intonation', te: 'స్వర హెచ్చుతగ్గులు' },
+  { key: 'grammar', en: 'Grammar', te: 'వ్యాకరణం' },
+  { key: 'vocabulary', en: 'Vocabulary', te: 'పదజాలం' },
+  { key: 'spelling', en: 'Spelling', te: 'స్పెల్లింగ్' },
+  { key: 'listening', en: 'Listening', te: 'వినడం' },
+  { key: 'reading', en: 'Reading', te: 'చదవడం' },
+  { key: 'fluency', en: 'Fluency', te: 'ధారాళంగా మాట్లాడటం' },
+];
+const SKILL_KEYS = SKILLS.map(s => s.key);
+export const ITEM_TYPES = ['pick', 'truefalse', 'match', 'type', 'order', 'dictation'];
+const DEFAULT_POINTS = { pick: 1, truefalse: 1, match: 1 /* per pair */, type: 2, order: 2, dictation: 3 };
+
+/* The permission matrix. Rows are what someone can do, columns are who. Admin always has everything. */
+export const AUDIENCES = [
+  { key: 'student', en: 'Student' }, { key: 'parent', en: 'Parent' }, { key: 'teacher', en: 'Teacher' },
+  { key: 'classTeacher', en: 'Class teacher' }, { key: 'englishTeacher', en: 'English teacher' },
+  { key: 'principal', en: 'Principal' }, { key: 'admin', en: 'Admin' },
+];
+export const CAPS = [
+  { key: 'learn', en: 'Take lessons and the placement test (a parent login: the child practises on the parent\'s phone)' },
+  { key: 'seeOwn', en: 'See own progress, score cards and mistakes library' },
+  { key: 'seeChild', en: 'See own child\'s progress (parent)' },
+  { key: 'seeClass', en: 'See the students of own classes by name, with their skill profile and gaps' },
+  { key: 'assign', en: 'Give class assignments with a due date and minimum score' },
+  { key: 'confirmLevel', en: 'Confirm or change a student\'s level (reason saved)' },
+  { key: 'editPlan', en: 'Add or remove a lesson in a learner\'s personal plan (reason saved)' },
+  { key: 'markVoice', en: 'Mark voice notes on the rubric (next phase)' },
+  { key: 'seeAll', en: 'See every student and teacher by name, school summary and reports' },
+  { key: 'compulsory', en: 'Set compulsory modules for teachers with due dates' },
+  { key: 'overrideMarks', en: 'Change a mark (old mark and reason saved, learner sees both)' },
+  { key: 'editContent', en: 'Edit lesson content' },
+  { key: 'reviewContent', en: 'Mark a level "Reviewed" before learners see it' },
+  { key: 'settings', en: 'Change the Spoken English settings for the school' },
+];
+const T = true;
+export const DEFAULT_MATRIX = {
+  student: { learn: T, seeOwn: T },
+  parent: { learn: T, seeChild: T },
+  teacher: { learn: T, seeOwn: T },
+  classTeacher: { learn: T, seeOwn: T, seeClass: T, assign: T, confirmLevel: T, editPlan: T },
+  englishTeacher: { learn: T, seeOwn: T, seeClass: T, assign: T, confirmLevel: T, editPlan: T, markVoice: T },
+  principal: { learn: T, seeOwn: T, seeClass: T, assign: T, confirmLevel: T, editPlan: T, markVoice: T, seeAll: T, compulsory: T, overrideMarks: T, editContent: T, reviewContent: T, settings: T },
+  admin: Object.fromEntries(CAPS.map(c => [c.key, true])),
+};
+
+/* Per-school settings. Every value here can be changed by the school (Venu: "provide options to customise them"). */
+export const DEFAULT_SETTINGS = {
+  studentsOpen: false,          // teachers go first: students start only when the school opens the student course
+  teachersOpen: true,
+  onlyReviewed: true,           // learners see only levels the Principal has marked Reviewed
+  dailyMinutes: 20,             // the daily plan: about 20 minutes, then "done for today"
+  dailyLimitOn: false,          // no hard limit by default; the school can switch one on
+  maxLessonsPerDay: 3,          // used only when dailyLimitOn is on
+  retentionDays: 60,            // voice recordings (next phase): kept this many days, then deleted
+  leaderboard: false,           // no class ranking unless the school switches it on
+  slotMinutesPerDay: 15,        // the daily English slot in the timetable
+  slotPeriod: '',               // which period, in the school's own words (for example "Period 1, after assembly")
+  labPeriodsPerWeek: 1,
+  reviewHoursPerWeek: 2,        // Principal's review time, used to pace the content packs
+  lessonsPerWeek: { F: 3, L1: 3, L2: 3, L3: 3, T: 2 },
+  minScore: { F: 60, L1: 70, L2: 70, L3: 75, T: 75 },
+  termPoints: { F: 400, L1: 600, L2: 700, L3: 800, T: 500 },
+  unitsPerTerm: 3,
+  testOutPct: 80,               // a unit check at or above this marks the unit as mastered
+  levelSkipAfter: 3,            // units passed in a row on the unit check before a level-skip test is offered
+  teluguHints: true,
+  reminders: false,             // no automatic messages unless the school switches reminders on
+  termLabel: 'Term 1',
+  termStart: '',
+  englishTeacherIds: [],        // staff the school names as English teachers (as well as anyone teaching an English subject)
+};
+
+const MAX = { text: 600, label: 60, reason: 400 };
+const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n);
+const isIsoDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(Date.parse(s + 'T00:00:00Z'));
+const intIn = (v, lo, hi, d) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
+const pick = (o, k) => (o && typeof o === 'object' ? o[k] : undefined);
+
+/** "7th Class" / "Class 10" -> 7 / 10. LKG, UKG, Nursery -> 0. */
+export function classNumber(name) { const m = /(\d{1,2})/.exec(String(name || '')); return m ? Number(m[1]) : 0; }
+/** The usual starting level for a class, before the placement test (class is only a guide). */
+export function levelForClass(name) { const n = classNumber(name); return n >= 9 ? 'L3' : n >= 6 ? 'L2' : n >= 3 ? 'L1' : 'F'; }
+
+export function normalizeSettings(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const d = DEFAULT_SETTINGS;
+  const perLevel = (obj, dflt, lo, hi) => { const o = {}; for (const k of Object.keys(dflt)) o[k] = intIn(pick(obj, k), lo, hi, dflt[k]); return o; };
+  const bool = (k) => (typeof s[k] === 'boolean' ? s[k] : d[k]);
+  return {
+    studentsOpen: bool('studentsOpen'), teachersOpen: bool('teachersOpen'), onlyReviewed: bool('onlyReviewed'),
+    dailyMinutes: intIn(s.dailyMinutes, 5, 120, d.dailyMinutes), dailyLimitOn: bool('dailyLimitOn'), maxLessonsPerDay: intIn(s.maxLessonsPerDay, 1, 20, d.maxLessonsPerDay),
+    retentionDays: intIn(s.retentionDays, 7, 365, d.retentionDays), leaderboard: bool('leaderboard'),
+    slotMinutesPerDay: intIn(s.slotMinutesPerDay, 0, 90, d.slotMinutesPerDay), slotPeriod: clean(s.slotPeriod, MAX.label), labPeriodsPerWeek: intIn(s.labPeriodsPerWeek, 0, 10, d.labPeriodsPerWeek),
+    reviewHoursPerWeek: intIn(s.reviewHoursPerWeek, 0, 40, d.reviewHoursPerWeek),
+    lessonsPerWeek: perLevel(s.lessonsPerWeek, d.lessonsPerWeek, 0, 14),
+    minScore: perLevel(s.minScore, d.minScore, 30, 100),
+    termPoints: perLevel(s.termPoints, d.termPoints, 0, 5000),
+    unitsPerTerm: intIn(s.unitsPerTerm, 1, 8, d.unitsPerTerm),
+    testOutPct: intIn(s.testOutPct, 50, 100, d.testOutPct), levelSkipAfter: intIn(s.levelSkipAfter, 2, 8, d.levelSkipAfter),
+    teluguHints: bool('teluguHints'), reminders: bool('reminders'),
+    termLabel: clean(s.termLabel, MAX.label) || d.termLabel, termStart: isIsoDate(s.termStart) ? s.termStart : '',
+    englishTeacherIds: Array.isArray(s.englishTeacherIds) ? Array.from(new Set(s.englishTeacherIds.map(x => clean(x, 191)).filter(Boolean))).slice(0, 200) : [],
+  };
+}
+
+/** A saved matrix, cleaned: only known audiences and capabilities, true/false only, Admin always all. */
+export function normalizeMatrix(raw) {
+  const out = {};
+  for (const a of AUDIENCES) {
+    out[a.key] = {};
+    for (const c of CAPS) {
+      const v = pick(pick(raw, a.key), c.key);
+      out[a.key][c.key] = a.key === 'admin' ? true : (typeof v === 'boolean' ? v : !!(DEFAULT_MATRIX[a.key] || {})[c.key]);
+    }
+  }
+  return out;
+}
+
+/** Which columns of the matrix a signed-in person belongs to. A teacher can be a class teacher and an English teacher too. */
+export function audiencesOf(role, scope) {
+  if (role === 'Admin') return ['admin'];
+  if (role === 'Principal') return ['principal'];
+  if (role === 'Student') return ['student'];
+  if (role === 'Parent') return ['parent'];
+  const a = ['teacher'];
+  if (scope && scope.classTeacherOf) a.push('classTeacher');
+  if (scope && scope.english) a.push('englishTeacher');
+  return a;
+}
+export function capsFor(audiences, matrix) {
+  const m = normalizeMatrix(matrix);
+  const caps = {};
+  for (const c of CAPS) caps[c.key] = audiences.includes('admin') || audiences.some(a => m[a] && m[a][c.key]);
+  return caps;
+}
+
+/* ---------- content ---------- */
+const CONTENT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'spoken-english');
+export const COURSE_KEYS = ['S-F', 'S-L1', 'S-L2', 'S-L3', 'T-F', 'T-L1', 'T-L2', 'T-L3'];
+export const courseKey = (track, level) => (track === 'teacher' ? 'T-' : 'S-') + level;
+
+/** Checks one lesson as the Principal saves it. Returns { error } or { ok: cleaned lesson }. */
+export function validateLesson(l) {
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return { error: 'The lesson must be one JSON object.' };
+  if (!clean(l.title, 200)) return { error: 'The lesson needs a title.' };
+  const items = Array.isArray(l.exercises) ? l.exercises : [];
+  if (l.ready !== false && !items.length) return { error: 'A lesson that is ready needs at least one exercise (or set "ready": false).' };
+  for (let i = 0; i < items.length; i++) {
+    const e = validateItem(items[i]);
+    if (e) return { error: `Exercise ${i + 1}: ${e}` };
+  }
+  return { ok: l };
+}
+export function validateItem(it) {
+  if (!it || typeof it !== 'object') return 'must be an object.';
+  if (!ITEM_TYPES.includes(it.type)) return `type must be one of ${ITEM_TYPES.join(', ')}.`;
+  if (it.skill && !SKILL_KEYS.includes(it.skill)) return `skill "${it.skill}" is not one of the nine skills.`;
+  if (it.type === 'pick') {
+    if (!Array.isArray(it.options) || it.options.length < 2) return 'a pick question needs at least two options.';
+    if (!Number.isInteger(it.answer) || it.answer < 0 || it.answer >= it.options.length) return '"answer" must be the number of the right option, counting from 0.';
+  }
+  if (it.type === 'truefalse' && typeof it.answer !== 'boolean') return '"answer" must be true or false.';
+  if (it.type === 'match') {
+    if (!Array.isArray(it.pairs) || it.pairs.length < 2 || it.pairs.some(p => !Array.isArray(p) || p.length !== 2)) return 'a match needs at least two pairs like ["cow", "moo"].';
+    if (new Set(it.pairs.map(p => String(p[1]))).size !== it.pairs.length) return 'the right-hand side of each pair must be different.';
+  }
+  if (['type', 'order', 'dictation'].includes(it.type)) {
+    const acc = acceptedOf(it);
+    if (!acc.length) return 'give the right answer in "answers" (a list of accepted answers).';
+    if (it.type === 'order' && (!Array.isArray(it.words) || it.words.length < 2)) return 'a put-in-order question needs "words".';
+    if (it.type === 'order' && normalizeAnswer(it.words.join(' ')).split(' ').sort().join(' ') !== normalizeAnswer(acc[0]).split(' ').sort().join(' ')) return 'the words do not make the first accepted answer.';
+    if (it.type === 'dictation' && !clean(it.say || acc[0], 400)) return 'a dictation needs the sentence to say.';
+  }
+  return null;
+}
+const acceptedOf = (it) => (Array.isArray(it.answers) ? it.answers : (it.answer != null && typeof it.answer === 'string' ? [it.answer] : [])).map(a => String(a)).filter(Boolean);
+
+/** Gives every exercise a stable id (lesson id + its number) so mistakes and score cards can point at it. */
+export function prepareCourse(c) {
+  const course = JSON.parse(JSON.stringify(c || {}));
+  (course.units || []).forEach((u, ui) => {
+    u.no = u.no || ui + 1;
+    u.id = u.id || `${course.key}-U${u.no}`;
+    (u.testOut || []).forEach((it, i) => { it.id = it.id || `${u.id}-C${i + 1}`; });
+    (u.lessons || []).forEach((l, li) => {
+      l.no = l.no || li + 1;
+      l.id = l.id || `${u.id}-L${l.no}`;
+      l.unitId = u.id; l.course = course.key;
+      (l.exercises || []).forEach((it, i) => { it.id = it.id || `${l.id}-${i + 1}`; it.lesson = l.id; if (!it.skill) it.skill = l.skill || 'grammar'; if (!it.topic) it.topic = (l.topics || [])[0] || ''; });
+    });
+  });
+  return course;
+}
+export function loadCourseFiles(dir) {
+  const out = {};
+  for (const k of COURSE_KEYS) {
+    try { out[k] = prepareCourse(Object.assign({ key: k }, JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, k + '.json'), 'utf8')))); }
+    catch (_) { out[k] = prepareCourse({ key: k, title: k, units: [] }); }
+  }
+  return out;
+}
+export function loadPlacement(dir) {
+  try { const p = JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'placement.json'), 'utf8')); (p.items || []).forEach((it, i) => { it.id = it.id || `P-${i + 1}`; }); return p; }
+  catch (_) { return { items: [] }; }
+}
+
+/** What the browser may see of an exercise: no answers, match pairs split and shuffled, order words shuffled. */
+export function publicItem(it) {
+  const o = { id: it.id, type: it.type, skill: it.skill, prompt: it.prompt || '', promptTe: it.promptTe || '', say: it.say || '', passage: it.passage || '', image: it.image || '', points: maxPoints(it) };
+  if (it.type === 'pick') o.options = it.options.slice();
+  if (it.type === 'truefalse') o.options = ['True', 'False'];
+  if (it.type === 'match') { o.left = it.pairs.map(p => String(p[0])); o.right = seededShuffle(it.pairs.map(p => String(p[1])), it.id); }
+  if (it.type === 'order') o.words = seededShuffle(it.words.slice(), it.id);
+  if (it.type === 'dictation') o.say = it.say || acceptedOf(it)[0];
+  if (it.hint) o.hint = it.hint;
+  return o;
+}
+export function seededShuffle(arr, seed) {
+  let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  // never hand back the answer already in order
+  if (a.length > 1 && a.every((x, i) => x === arr[i])) a.push(a.shift());
+  return a;
+}
+export function publicLesson(l) {
+  return {
+    id: l.id, unitId: l.unitId, course: l.course, no: l.no, title: l.title, titleTe: l.titleTe || '', skill: l.skill || '', topics: l.topics || [],
+    goal: l.goal || '', goalTe: l.goalTe || '', explain: l.explain || '', explainTe: l.explainTe || '', examples: l.examples || [],
+    words: l.words || [], passage: l.passage || '', passageTe: l.passageTe || '', say: l.say || [], recap: l.recap || [], recapTe: l.recapTe || [],
+    ready: l.ready !== false, exercises: (l.exercises || []).map(publicItem),
+  };
+}
+
+/* ---------- marking: plain rules, no AI ---------- */
+const CONTRACTIONS = [
+  [/\bcan'?t\b/g, 'cannot'], [/\bcan not\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'], [/\bain't\b/g, 'is not'],
+  [/\b(\w+)n't\b/g, '$1 not'], [/\bi'm\b/g, 'i am'], [/\b(he|she|it|that|what|there|where|who|here)'s\b/g, '$1 is'], [/\blet's\b/g, 'let us'],
+  [/\b(\w+)'re\b/g, '$1 are'], [/\b(\w+)'ve\b/g, '$1 have'], [/\b(\w+)'ll\b/g, '$1 will'], [/\b(i|you|he|she|we|they)'d\b/g, '$1 would'],
+];
+/** Lower case (unless the task is about capitals), straight apostrophes, contractions written out, no end punctuation, single spaces. */
+export function normalizeAnswer(s, opts) {
+  let t = String(s == null ? '' : s).normalize('NFC').replace(/[‘’ʼ`´]/g, "'").replace(/[“”]/g, '"');
+  if (!(opts && opts.caseSensitive)) t = t.toLowerCase();
+  t = t.replace(/\s+/g, ' ').trim();
+  if (!(opts && opts.caseSensitive)) for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
+  t = t.replace(/[.,!?;:"()\[\]]/g, ' ').replace(/(^|\s)'|'(\s|$)/g, '$1$2').replace(/\s+/g, ' ').trim();
+  return t;
+}
+export function levenshtein(a, b) {
+  a = String(a); b = String(b);
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/** Word-by-word comparison of a typed sentence with the right one: which expected words were missed or wrong. */
+export function wordDiff(expected, given) {
+  const e = expected.split(' ').filter(Boolean), g = given.split(' ').filter(Boolean);
+  const L = Array.from({ length: e.length + 1 }, () => new Array(g.length + 1).fill(0));
+  for (let i = e.length - 1; i >= 0; i--) for (let j = g.length - 1; j >= 0; j--) L[i][j] = e[i] === g[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const words = []; let i = 0, j = 0;
+  while (i < e.length) {
+    if (j < g.length && e[i] === g[j]) { words.push({ w: e[i], ok: true }); i++; j++; }
+    else if (j < g.length && L[i][j + 1] >= L[i + 1][j]) j++;
+    else { words.push({ w: e[i], ok: false }); i++; }
+  }
+  return { words, extra: Math.max(0, g.length - L[0][0]) };
+}
+/** For a spelling task: which letters of the right word were wrong (shown to the learner). */
+export function letterDiff(expected, given) {
+  const e = String(expected), g = String(given);
+  return Array.from(e).map((ch, i) => ({ ch, ok: g[i] === ch }));
+}
+export const maxPoints = (it) => (Number.isInteger(it.points) && it.points > 0 ? it.points : it.type === 'match' ? (it.pairs || []).length : (DEFAULT_POINTS[it.type] || 1));
+
+/**
+ * Marks one answer. Returns { correct, points, max, expected, given, why, whyTe, hint?, words?, letters?, pairs? }.
+ * Typing tasks accept reasonable variants ("I'm" = "I am"), ignore capitals unless the task is about capitals, and accept a one-letter
+ * slip in a longer word with a hint, except where spelling or dictation is the point of the task.
+ */
+export function markItem(it, answer) {
+  const max = maxPoints(it);
+  const base = { max, why: it.why || '', whyTe: it.whyTe || '', rule: it.rule || '', topic: it.topic || '', skill: it.skill || '' };
+  if (it.type === 'pick') {
+    const a = Number(answer), ok = Number.isInteger(a) && a === it.answer;
+    return Object.assign(base, { correct: ok, points: ok ? max : 0, expected: it.options[it.answer], given: Number.isInteger(a) && it.options[a] != null ? it.options[a] : '' });
+  }
+  if (it.type === 'truefalse') {
+    const a = answer === true || answer === 'true' || answer === 0 || answer === '0' ? true : answer === false || answer === 'false' || answer === 1 || answer === '1' ? false : null;
+    const ok = a === it.answer;
+    return Object.assign(base, { correct: ok, points: ok ? max : 0, expected: it.answer ? 'True' : 'False', given: a === null ? '' : a ? 'True' : 'False' });
+  }
+  if (it.type === 'match') {
+    const given = Array.isArray(answer) ? answer.map(x => String(x == null ? '' : x)) : [];
+    const pairs = it.pairs.map((p, i) => ({ left: String(p[0]), right: String(p[1]), given: given[i] || '', ok: given[i] === String(p[1]) }));
+    const n = pairs.filter(p => p.ok).length;
+    return Object.assign(base, { correct: n === pairs.length, points: Math.round(n / pairs.length * max), expected: pairs.map(p => `${p.left} = ${p.right}`).join(', '), given: '', pairs });
+  }
+  const opts = { caseSensitive: !!it.caseSensitive };
+  const raw = it.type === 'order' ? (Array.isArray(answer) ? answer.join(' ') : String(answer == null ? '' : answer)) : String(answer == null ? '' : answer);
+  const g = normalizeAnswer(raw, opts);
+  const acc = acceptedOf(it);
+  const shown = acc[0];
+  if (!g) return Object.assign(base, { correct: false, points: 0, expected: shown, given: '' });
+  if (acc.some(a => normalizeAnswer(a, opts) === g)) return Object.assign(base, { correct: true, points: max, expected: shown, given: raw });
+  // a small slip in a long word is accepted with a hint, but never where spelling or dictation is the point
+  const slipOk = it.type === 'type' && it.allowSlip !== false && it.skill !== 'spelling';
+  if (slipOk) {
+    for (const a of acc) {
+      const n = normalizeAnswer(a, opts);
+      if (n.length >= 4 && levenshtein(n, g) === 1) return Object.assign(base, { correct: true, points: max, expected: shown, given: raw, hint: `Small spelling slip. The right spelling is "${a}".` });
+    }
+  }
+  const out = Object.assign(base, { correct: false, points: 0, expected: shown, given: raw });
+  if (it.type === 'dictation' || (it.type === 'type' && normalizeAnswer(shown, opts).includes(' '))) out.words = wordDiff(normalizeAnswer(shown, opts), g).words;
+  if (it.skill === 'spelling' && !normalizeAnswer(shown, opts).includes(' ')) out.letters = letterDiff(normalizeAnswer(shown, opts), g);
+  return out;
+}
+
+/** Marks a whole set and builds the score card: out of 10, points, skill practised, one strength, one thing to fix. */
+export function markSet(items, answers) {
+  const a = answers && typeof answers === 'object' ? answers : {};
+  const results = items.map(it => Object.assign({ id: it.id }, markItem(it, a[it.id])));
+  const max = results.reduce((s, r) => s + r.max, 0), got = results.reduce((s, r) => s + r.points, 0);
+  const pct = max ? Math.round(got / max * 100) : 0;
+  const bySkill = {};
+  results.forEach(r => { const k = r.skill || 'grammar'; const b = bySkill[k] || (bySkill[k] = { right: 0, total: 0 }); b.total++; if (r.correct) b.right++; });
+  const ranked = Object.entries(bySkill).map(([k, v]) => ({ k, p: v.right / v.total, n: v.total })).sort((x, y) => y.p - x.p || y.n - x.n);
+  const firstWrong = results.find(r => !r.correct);
+  return {
+    results, max, points: got, pct, outOf10: Math.round(pct / 10), bySkill,
+    strength: ranked.length && ranked[0].p >= 0.6 ? ranked[0].k : '',
+    fix: firstWrong ? { topic: firstWrong.topic, rule: firstWrong.rule || firstWrong.why, expected: firstWrong.expected, itemId: firstWrong.id } : null,
+  };
+}
+
+/* ---------- placement test by skill ---------- */
+/**
+ * Every skill is tested level by level (two questions a level). A skill's starting level is the first level the learner did not
+ * pass: passing Foundation and Level 1 grammar starts grammar at Level 2. Fluency needs a voice note (next phase) and is left out.
+ * The suggested overall level is the level most skills landed on (the lower one on a tie). The teacher confirms it.
+ */
+export function placementResult(items, answers, track) {
+  const marks = markSet(items, answers);
+  const by = {};
+  marks.results.forEach((r, i) => {
+    const it = items[i]; const sk = it.skill; const lv = it.level;
+    if (!SKILL_KEYS.includes(sk) || !LEVELS.includes(lv)) return;
+    const s = by[sk] || (by[sk] = {}); const b = s[lv] || (s[lv] = { right: 0, total: 0, answered: 0 });
+    b.total++; if (r.correct) b.right++; if (answers && answers[it.id] !== undefined && answers[it.id] !== '') b.answered++;
+  });
+  const skills = {};
+  for (const sk of Object.keys(by)) {
+    let passed = 0;
+    for (const lv of LEVELS) { const b = by[sk][lv]; if (b && b.total && b.right === b.total) passed++; else break; }
+    const level = LEVELS[Math.min(passed, LEVELS.length - 1)];
+    const tried = LEVELS.reduce((s, lv) => s + ((by[sk][lv] || {}).answered || 0), 0);
+    const right = LEVELS.reduce((s, lv) => s + ((by[sk][lv] || {}).right || 0), 0);
+    skills[sk] = { level, passedLevels: passed, right, tried };
+  }
+  const count = {};
+  Object.values(skills).forEach(s => { count[s.level] = (count[s.level] || 0) + 1; });
+  let suggested = 'F', best = -1;
+  for (const lv of LEVELS) if ((count[lv] || 0) > best) { best = count[lv] || 0; suggested = lv; }
+  const missedTopics = marks.results.filter(r => !r.correct && r.topic && answers && answers[r.id] !== undefined && answers[r.id] !== '').map(r => ({ topic: r.topic, skill: r.skill, itemId: r.id }));
+  return { track, skills, suggested, missedTopics, pct: marks.pct };
+}
+
+/* ---------- unit check (test-out) ---------- */
+export function testOutResult(unit, answers, passPct) {
+  const items = unit.testOut || [];
+  const m = markSet(items, answers);
+  const mastered = items.length > 0 && m.pct >= passPct;
+  const lessonIds = new Set((unit.lessons || []).map(l => l.id));
+  const weak = mastered ? [] : Array.from(new Set(m.results.filter(r => !r.correct).map((r, i) => items.find(it => it.id === r.id).lesson).filter(id => lessonIds.has(id))));
+  return { pct: m.pct, mastered, weakLessons: weak.length || mastered ? weak : Array.from(lessonIds), marks: m };
+}
+
+/* ---------- personal learning path ---------- */
+/**
+ * The next lessons, each with a reason, in this order:
+ *   1. unfinished compulsory modules and assignments, earliest due date first;
+ *   2. gaps (a topic missed twice and not yet answered right three times in a row), weakest skill first;
+ *   3. lessons a teacher added;
+ *   4. the next unit of the current level (a unit check first, so known units can be skipped; mastered units skipped;
+ *      after a partly passed unit check, only its weak lessons).
+ * Never a dead end: when a gap has no lesson, a short revision from the mistakes library is offered instead.
+ */
+export function buildPath(p) {
+  const { course, progress = {}, units = {}, gaps = [], assignments = [], extras = [], removed = [], skillScores = {}, limit = 5 } = p;
+  const out = [], seen = new Set();
+  const lessons = new Map();
+  (course && course.units || []).forEach(u => (u.lessons || []).forEach(l => lessons.set(l.id, { l, u })));
+  const allLessons = p.allLessons || lessons;
+  const done = (id) => progress[id] && progress[id].completed;
+  const unitDone = (u) => units[u.id] && units[u.id].status === 'mastered';
+  const ready = (l) => l && l.ready !== false;
+  const push = (x) => { if (out.length < limit && !seen.has(x.key)) { seen.add(x.key); out.push(x); } };
+  const removedSet = new Set(removed);
+
+  for (const a of assignments.slice().sort((x, y) => String(x.due).localeCompare(String(y.due)))) {
+    for (const id of a.lessonIds || []) {
+      const hit = allLessons.get(id); if (!hit || !ready(hit.l) || done(id) || unitDone(hit.u)) continue;
+      push({ key: id, kind: 'lesson', lessonId: id, title: hit.l.title, titleTe: hit.l.titleTe || '', compulsory: !!a.compulsory, due: a.due,
+        reason: `${a.compulsory ? 'Compulsory' : 'Assignment'}: ${a.title}, due ${a.due}.`, reasonTe: `${a.compulsory ? 'తప్పనిసరి' : 'అసైన్‌మెంట్'}: ${a.title}, గడువు ${a.due}.` });
+    }
+  }
+  const weakOrder = (sk) => { const s = skillScores[sk]; return s && s.total ? s.right / s.total : 1; };
+  for (const g of gaps.slice().sort((x, y) => weakOrder(x.skill) - weakOrder(y.skill) || y.misses - x.misses)) {
+    let found = false;
+    for (const [id, { l, u }] of lessons) {
+      if (!ready(l) || done(id) || removedSet.has(id) || unitDone(u)) continue;
+      if ((l.topics || []).includes(g.topic)) { push({ key: id, kind: 'lesson', lessonId: id, title: l.title, titleTe: l.titleTe || '', reason: `Needed because "${g.topic}" was missed ${g.misses} times.`, reasonTe: `"${g.topic}" ${g.misses} సార్లు తప్పినందున అవసరం.` }); found = true; break; }
+    }
+    if (!found) push({ key: 'rev:' + g.topic, kind: 'revision', topic: g.topic, title: `Revision: ${g.topic}`, titleTe: `పునశ్చరణ: ${g.topic}`, reason: `A short revision from your mistakes library ("${g.topic}" missed ${g.misses} times).`, reasonTe: 'మీ తప్పుల జాబితా నుండి చిన్న పునశ్చరణ.' });
+  }
+  for (const x of extras) {
+    const hit = allLessons.get(x.lessonId); if (!hit || !ready(hit.l) || done(x.lessonId)) continue;
+    push({ key: x.lessonId, kind: 'lesson', lessonId: x.lessonId, title: hit.l.title, titleTe: hit.l.titleTe || '', reason: `Added by ${x.by || 'your teacher'}: ${x.reason}`, reasonTe: `${x.by || 'మీ టీచర్'} జోడించారు: ${x.reason}` });
+  }
+  for (const u of (course && course.units) || []) {
+    if (unitDone(u)) continue;
+    const st = units[u.id];
+    const readyLessons = (u.lessons || []).filter(ready);
+    if (!readyLessons.length) continue;
+    const started = readyLessons.some(l => progress[l.id]);
+    if (!st && !started && (u.testOut || []).length) push({ key: 'check:' + u.id, kind: 'testout', unitId: u.id, title: `Unit ${u.no} check: ${u.title}`, titleTe: `యూనిట్ ${u.no} పరీక్ష: ${u.titleTe || u.title}`, reason: 'A 5-minute check. Pass it and you skip what you already know.', reasonTe: '5 నిమిషాల పరీక్ష. పాస్ అయితే తెలిసినది దాటవేయవచ్చు.' });
+    const only = st && st.status === 'partial' && Array.isArray(st.weakLessons) ? new Set(st.weakLessons) : null;
+    for (const l of readyLessons) {
+      if (done(l.id) || removedSet.has(l.id) || (only && !only.has(l.id))) continue;
+      push({ key: l.id, kind: 'lesson', lessonId: l.id, title: l.title, titleTe: l.titleTe || '', reason: only ? `Unit ${u.no}: the check showed this needs practice.` : `Next in Unit ${u.no}: ${u.title}.`, reasonTe: only ? `యూనిట్ ${u.no}: పరీక్షలో దీనికి అభ్యాసం అవసరమని తేలింది.` : `యూనిట్ ${u.no}లో తర్వాతిది.` });
+    }
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/* ---------- mistakes: a topic missed twice is a gap; three right in a row clears it ---------- */
+export function nextMistakeState(prev, correct) {
+  const p = prev || { misses: 0, streak: 0, resolved: false };
+  if (correct) { const streak = (p.streak || 0) + 1; return { misses: p.misses || 0, streak, resolved: streak >= 3 }; }
+  return { misses: (p.misses || 0) + 1, streak: 0, resolved: false };
+}
+export function gapsFrom(mistakeRows) {
+  const by = {};
+  (mistakeRows || []).forEach(m => { if (m.resolved || !m.topic) return; const g = by[m.topic] || (by[m.topic] = { topic: m.topic, skill: m.skill, misses: 0 }); g.misses += Number(m.misses) || 0; });
+  return Object.values(by).filter(g => g.misses >= 2);
+}
+
+/* ---------- assignments ---------- */
+/** One learner's state on an assignment: done, done late, late, in progress or not started. */
+export function assignmentState(a, progress, units, unitOf, today) {
+  const ids = a.lessonIds || [];
+  let done = 0, touched = false, last = '';
+  for (const id of ids) {
+    const p = progress[id]; const u = units[unitOf(id)];
+    const ok = (p && p.completed && (p.bestPct >= (a.minPct || 0))) || (u && u.status === 'mastered');
+    if (p) touched = true;
+    if (ok) { done++; const at = String((p && p.completedAt) || (u && u.at) || '').slice(0, 10); if (at > last) last = at; }
+  }
+  if (ids.length && done === ids.length) return { state: last && a.due && last > a.due ? 'done late' : 'done', done, total: ids.length };
+  if (a.due && today > a.due) return { state: 'late', done, total: ids.length };
+  return { state: touched ? 'in progress' : 'not started', done, total: ids.length };
+}
+export function validateAssignment(b, today) {
+  if (!b || typeof b !== 'object') return { error: 'Invalid assignment.' };
+  const title = clean(b.title, 120); if (title.length < 3) return { error: 'Give the assignment a short title.' };
+  const due = clean(b.due, 10); if (!isIsoDate(due)) return { error: 'Choose the due date.' };
+  if (today && due < today) return { error: 'The due date cannot be in the past.' };
+  const lessonIds = Array.isArray(b.lessonIds) ? Array.from(new Set(b.lessonIds.map(x => clean(x, 60)).filter(Boolean))).slice(0, 64) : [];
+  if (!lessonIds.length) return { error: 'Pick at least one lesson.' };
+  const minPct = intIn(b.minPct, 0, 100, 70);
+  const target = b.target && typeof b.target === 'object' ? b.target : {};
+  const kind = ['class', 'students', 'teachers'].includes(target.kind) ? target.kind : '';
+  if (!kind) return { error: 'Choose who the assignment is for.' };
+  const classes = kind === 'class' ? (Array.isArray(target.classes) ? target.classes : []).map(c => ({ className: clean(c && c.className, 40), section: clean(c && c.section, 10) })).filter(c => c.className) : [];
+  const ids = kind !== 'class' ? (Array.isArray(target.ids) ? Array.from(new Set(target.ids.map(x => clean(x, 191)).filter(Boolean))) : []) : [];
+  const allTeachers = kind === 'teachers' && target.all === true;
+  if (kind === 'class' && !classes.length) return { error: 'Choose the class.' };
+  if (kind !== 'class' && !ids.length && !allTeachers) return { error: 'Choose the people.' };
+  return { ok: { title, due, lessonIds, minPct, compulsory: kind === 'teachers', target: { kind, classes, ids, all: allTeachers } } };
+}
+
+/* ---------- badges and targets ---------- */
+export function badgesFor({ lessonsDone = 0, unitsDone = 0, levelDone = false, weeksStreak = 0 }) {
+  const b = [];
+  if (lessonsDone >= 1) b.push({ key: 'first', en: 'First lesson', te: 'మొదటి పాఠం' });
+  if (lessonsDone >= 5) b.push({ key: 'five', en: '5 lessons done', te: '5 పాఠాలు పూర్తి' });
+  if (unitsDone >= 1) b.push({ key: 'unit', en: 'Unit complete', te: 'యూనిట్ పూర్తి' });
+  if (levelDone) b.push({ key: 'level', en: 'Level complete', te: 'స్థాయి పూర్తి' });
+  if (weeksStreak >= 4) b.push({ key: 'streak', en: '4-week regular practice', te: '4 వారాల క్రమమైన అభ్యాసం' });
+  return b;
+}
+/** Monday of the week a date falls in (weeks run Monday to Sunday). */
+export function weekStart(iso) { const d = new Date(iso + 'T00:00:00Z'); const wd = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - wd); return d.toISOString().slice(0, 10); }
+/** Weeks in a row (ending this week or last week) in which the weekly lesson target was met. */
+export function weeksStreak(completedDates, perWeek, today) {
+  if (!perWeek) return 0;
+  const count = {}; (completedDates || []).forEach(d => { const w = weekStart(String(d).slice(0, 10)); count[w] = (count[w] || 0) + 1; });
+  let w = weekStart(today), n = 0;
+  if ((count[w] || 0) < perWeek) { const d = new Date(w + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); w = d.toISOString().slice(0, 10); }
+  for (;;) { if ((count[w] || 0) >= perWeek) { n++; const d = new Date(w + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); w = d.toISOString().slice(0, 10); } else break; }
+  return n;
+}
+/** Level-up check (Phase 1 part): 80% of units and an average select/type score of 75%. Voice notes and the term test come later. */
+export function levelUpCheck(course, progress, units) {
+  const us = (course && course.units) || [];
+  const ready = us.filter(u => (u.lessons || []).some(l => l.ready !== false));
+  const doneUnits = ready.filter(u => (units[u.id] && units[u.id].status === 'mastered') || (u.lessons || []).filter(l => l.ready !== false).every(l => progress[l.id] && progress[l.id].completed));
+  const scores = Object.values(progress).filter(p => p && p.course === course.key && p.bestPct != null).map(p => p.bestPct);
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+  const unitsPct = us.length ? Math.round(doneUnits.length / us.length * 100) : 0;
+  return { unitsPct, avg, unitsOk: unitsPct >= 80, avgOk: avg >= 75, ready: unitsPct >= 80 && avg >= 75, pending: ['3 voice notes averaging 3 of 4 (next phase)', 'term test at 70% (later phase)', 'teacher confirms'] };
+}
+
+/* ======================================================================================================
+   Routes
+   ====================================================================================================== */
+export function installRoutes(app, d) {
+  const { sql, addonOn, crypto, log, myStudents, getRoleOverride, getMyStaffRow, auditNote, today } = d;
+  const teacherScope = d.teacherScope || (async () => ({ staffId: null, classTeacherOf: null, subjectSections: [] }));
+  const baseCourses = d.courses || loadCourseFiles();
+  const placement = d.placement || loadPlacement();
+  let ready = false;
+  async function ensure() {
+    if (ready) return;
+    await sql`CREATE TABLE IF NOT EXISTS se_settings (k VARCHAR(40) PRIMARY KEY, v MEDIUMTEXT)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_learners (id VARCHAR(200) PRIMARY KEY, kind CHAR(1) NOT NULL, ref_id VARCHAR(191) NOT NULL, level VARCHAR(4) NOT NULL DEFAULT 'F',
+      confirmed TINYINT(1) NOT NULL DEFAULT 0, confirmed_by VARCHAR(200), confirmed_at DATETIME, placement TEXT, placed_at DATETIME, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_attempts (id VARCHAR(40) PRIMARY KEY, learner_id VARCHAR(200) NOT NULL, kind VARCHAR(12) NOT NULL, ref VARCHAR(80) NOT NULL, course VARCHAR(8),
+      points INT NOT NULL DEFAULT 0, max_points INT NOT NULL DEFAULT 0, pct INT NOT NULL DEFAULT 0, seconds INT NOT NULL DEFAULT 0, detail MEDIUMTEXT, by_user VARCHAR(200),
+      override_pct INT NULL, override_reason TEXT, override_by VARCHAR(200), override_at DATETIME, at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sea_l (learner_id, ref))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_progress (learner_id VARCHAR(200) NOT NULL, lesson_id VARCHAR(80) NOT NULL, course VARCHAR(8), best_pct INT NOT NULL DEFAULT 0, best_points INT NOT NULL DEFAULT 0,
+      completed TINYINT(1) NOT NULL DEFAULT 0, completed_at DATETIME NULL, attempts INT NOT NULL DEFAULT 0, last_at DATETIME, PRIMARY KEY (learner_id, lesson_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_units (learner_id VARCHAR(200) NOT NULL, unit_id VARCHAR(60) NOT NULL, status VARCHAR(12) NOT NULL, pct INT, weak_lessons TEXT, at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (learner_id, unit_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_skills (learner_id VARCHAR(200) NOT NULL, skill VARCHAR(20) NOT NULL, right_n INT NOT NULL DEFAULT 0, total_n INT NOT NULL DEFAULT 0, PRIMARY KEY (learner_id, skill))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_mistakes (learner_id VARCHAR(200) NOT NULL, item_id VARCHAR(80) NOT NULL, topic VARCHAR(80), skill VARCHAR(20), wrong TEXT, expected TEXT, why TEXT,
+      misses INT NOT NULL DEFAULT 0, streak INT NOT NULL DEFAULT 0, resolved TINYINT(1) NOT NULL DEFAULT 0, last_at DATETIME, PRIMARY KEY (learner_id, item_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_assignments (id VARCHAR(40) PRIMARY KEY, title VARCHAR(160), target TEXT NOT NULL, lesson_ids TEXT NOT NULL, due DATE NOT NULL, min_pct INT NOT NULL DEFAULT 70,
+      compulsory TINYINT(1) NOT NULL DEFAULT 0, created_by VARCHAR(200), created_by_id VARCHAR(191), created_role VARCHAR(60), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      cancelled TINYINT(1) NOT NULL DEFAULT 0, cancel_reason TEXT)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_plan (id VARCHAR(40) PRIMARY KEY, learner_id VARCHAR(200) NOT NULL, lesson_id VARCHAR(80) NOT NULL, action VARCHAR(8) NOT NULL, reason TEXT, by_name VARCHAR(200),
+      at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sep_l (learner_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_changes (id VARCHAR(40) PRIMARY KEY, learner_id VARCHAR(200), what VARCHAR(40) NOT NULL, ref VARCHAR(80), before_v TEXT, after_v TEXT, reason TEXT,
+      by_name VARCHAR(200), by_role VARCHAR(60), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sec_l (learner_id))`;
+    await sql`CREATE TABLE IF NOT EXISTS se_content (lesson_id VARCHAR(80) PRIMARY KEY, course VARCHAR(8) NOT NULL, body MEDIUMTEXT NOT NULL, updated_by VARCHAR(200), updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_reviews (id VARCHAR(40) PRIMARY KEY, course VARCHAR(8) NOT NULL, note TEXT, by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
+    ready = true;
+  }
+  const rnd = (n) => crypto.randomBytes(n).toString('hex');
+  const closed = (res) => res.status(403).json({ error: "This add-on isn't included in your school's plan. Please contact SVM EdTech to add it.", planRestricted: true });
+  const fail = (res, e, what) => { (log || console.error)(`spoken ${what} error:`, e); return res.status(500).json({ error: 'Something went wrong on the server.' }); };
+  const todayStr = () => (today ? today() : new Date().toISOString().slice(0, 10));
+  const who = (req) => String((req.authUser && req.authUser.name) || '').slice(0, 200);
+  const noImpersonation = (req, res) => {
+    if (req.authUser && req.authUser.impersonatedBy) { res.status(403).json({ error: 'This cannot be done while using "Log in as" another person.' }); return false; }
+    return true;
+  };
+  const J = (v, dflt) => { if (v == null) return dflt; if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (_) { return dflt; } };
+
+  /* ---- settings and matrix ---- */
+  const readSettings = async () => {
+    const rows = await sql`SELECT k, v FROM se_settings`; const m = {};
+    rows.forEach(r => { m[r.k] = J(r.v, r.v); });
+    return { settings: normalizeSettings(m.settings), matrix: normalizeMatrix(m.matrix) };
+  };
+  const saveKey = (k, v) => sql`INSERT INTO se_settings (k, v) VALUES (${k}, ${JSON.stringify(v)}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
+
+  /* ---- content: the files, with the Principal's saved edits on top ---- */
+  let cache = null;
+  async function content() {
+    if (cache) return cache;
+    const courses = JSON.parse(JSON.stringify(baseCourses));
+    const edits = await sql`SELECT lesson_id, course, body FROM se_content`;
+    for (const e of edits) {
+      const c = courses[e.course]; if (!c) continue;
+      for (const u of c.units || []) {
+        const i = (u.lessons || []).findIndex(l => l.id === e.lesson_id);
+        if (i >= 0) { const body = J(e.body, null); if (body) { body.id = e.lesson_id; body.no = u.lessons[i].no; u.lessons[i] = body; } }
+      }
+      courses[e.course] = prepareCourse(c);
+    }
+    const reviews = await sql`SELECT course, note, by_name, at FROM se_reviews ORDER BY at`;
+    const reviewed = {}; reviews.forEach(r => { reviewed[r.course] = { by: r.by_name, at: r.at, note: r.note || '' }; });
+    const editedAt = {}; edits.forEach(e => { if (!editedAt[e.course] || String(e.updated_at) > editedAt[e.course]) editedAt[e.course] = String(e.updated_at || ''); });
+    const lessonIx = new Map(), itemIx = new Map(), unitIx = new Map();
+    for (const c of Object.values(courses)) for (const u of c.units || []) {
+      unitIx.set(u.id, { u, c });
+      (u.testOut || []).forEach(it => itemIx.set(it.id, it));
+      for (const l of u.lessons || []) { lessonIx.set(l.id, { l, u, c }); (l.exercises || []).forEach(it => itemIx.set(it.id, it)); }
+    }
+    (placement.items || []).forEach(it => itemIx.set(it.id, it));
+    cache = { courses, reviewed, lessonIx, itemIx, unitIx };
+    return cache;
+  }
+  const isReleased = (ct, set, key) => !set.onlyReviewed || !!ct.reviewed[key];
+
+  /* ---- who is asking ---- */
+  const ctx = async (req, res) => {
+    if (!req.authUser) { res.status(401).json({ error: 'Please sign in.' }); return null; }
+    if (!addonOn(ADDON.id)) { closed(res); return null; }
+    await ensure();
+    const role = req.authUser.role;
+    const ov = (role === 'Student' || role === 'Parent') ? undefined : await getRoleOverride(role);
+    if (ov && role !== 'Admin' && ov.spoken_english && ov.spoken_english.view === false) { res.status(403).json({ error: 'Your role does not have access to Spoken English.' }); return null; }
+    const { settings, matrix } = await readSettings();
+    const staff = (role === 'Student' || role === 'Parent') ? null : await getMyStaffRow(req.authUser.id);
+    const staffId = staff ? String(staff.id) : '';
+    const sc = staffId ? await teacherScope(req.authUser.id) : { classTeacherOf: null, subjectSections: [] };
+    const engSecs = (sc.subjectSections || []).filter(s => /english/i.test(String(s.subject || '')));
+    const scope = {
+      classTeacherOf: sc.classTeacherOf || null,
+      english: engSecs.length > 0 || (staffId && settings.englishTeacherIds.includes(staffId)),
+      rooms: Array.from(new Set([].concat(sc.classTeacherOf ? [sc.classTeacherOf.className + '|' + sc.classTeacherOf.section] : [], engSecs.map(s => s.className + '|' + s.section)))),
+    };
+    const audiences = audiencesOf(role, scope);
+    const caps = capsFor(audiences, matrix);
+    const kids = (role === 'Student' || role === 'Parent') ? await myStudents(req) : [];
+    return { role, settings, matrix, staffId, scope, audiences, caps, kids };
+  };
+  const deny = (res, msg) => res.status(403).json({ error: msg || 'You do not have permission for this.' });
+
+  /* ---- learners ---- */
+  const parseKey = (key) => { const m = /^([ST]):(.{1,191})$/.exec(String(key || '')); return m ? { kind: m[1], ref: m[2] } : null; };
+  async function studentRow(id) { return (await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE id = ${id} AND deleted_at IS NULL`)[0] || null; }
+  async function staffRow(id) { return (await sql`SELECT id, first_name, last_name, designation FROM staff WHERE id = ${id}`)[0] || null; }
+  const fullName = (r) => (r ? `${r.first_name || ''} ${r.last_name || ''}`.trim() : '');
+  async function learner(key, create) {
+    const k = parseKey(key); if (!k) return null;
+    let row = (await sql`SELECT * FROM se_learners WHERE id = ${key}`)[0];
+    const person = k.kind === 'S' ? await studentRow(k.ref) : await staffRow(k.ref);
+    if (!person) return null;
+    if (!row && create) {
+      const level = k.kind === 'S' ? levelForClass(person.class_name) : 'F';
+      await sql`INSERT INTO se_learners (id, kind, ref_id, level) VALUES (${key}, ${k.kind}, ${k.ref}, ${level}) ON DUPLICATE KEY UPDATE id = id`;
+      row = { id: key, kind: k.kind, ref_id: k.ref, level, confirmed: 0, placement: null };
+    }
+    const lv = row && LEVELS.includes(row.level) ? row.level : (k.kind === 'S' ? levelForClass(person.class_name) : 'F');
+    return {
+      key, kind: k.kind, ref: k.ref, track: k.kind === 'S' ? 'student' : 'teacher', name: fullName(person),
+      className: person.class_name || '', section: person.section || '', designation: person.designation || '',
+      level: lv, confirmed: !!(row && row.confirmed), confirmedBy: row ? row.confirmed_by || '' : '', placement: row ? J(row.placement, null) : null, placedAt: row ? row.placed_at || null : null, exists: !!row,
+    };
+  }
+  const inRooms = (c, L) => L.kind === 'S' && c.scope.rooms.includes(L.className + '|' + L.section);
+  /** May this person look at this learner? */
+  function canSee(c, L) {
+    if (c.caps.seeAll) return true;
+    if (L.kind === 'T') return !!c.staffId && L.ref === c.staffId && c.caps.seeOwn;   // teachers never see other teachers' work
+    if (c.kids.some(k => String(k.id) === L.ref)) return c.role === 'Student' ? c.caps.seeOwn : (c.caps.seeChild || c.caps.learn);
+    return c.caps.seeClass && inRooms(c, L);
+  }
+  /** May this person do lessons as this learner? */
+  function canLearnAs(c, L) {
+    if (!c.caps.learn) return false;
+    if (L.kind === 'T') return !!c.staffId && L.ref === c.staffId && c.settings.teachersOpen;
+    return (c.role === 'Student' || c.role === 'Parent') && c.kids.some(k => String(k.id) === L.ref) && c.settings.studentsOpen;
+  }
+  const myKeys = (c) => [].concat(c.staffId ? ['T:' + c.staffId] : [], c.kids.map(k => 'S:' + k.id));
+
+  async function learnerState(L, c) {
+    const ct = await content();
+    const progressRows = await sql`SELECT lesson_id, course, best_pct, best_points, completed, completed_at, attempts, last_at FROM se_progress WHERE learner_id = ${L.key}`;
+    const progress = {}; progressRows.forEach(r => { progress[r.lesson_id] = { course: r.course, bestPct: Number(r.best_pct), bestPoints: Number(r.best_points), completed: !!r.completed, completedAt: r.completed_at ? String(r.completed_at) : '', attempts: Number(r.attempts), lastAt: r.last_at }; });
+    const unitRows = await sql`SELECT unit_id, status, pct, weak_lessons, at FROM se_units WHERE learner_id = ${L.key}`;
+    const units = {}; unitRows.forEach(r => { units[r.unit_id] = { status: r.status, pct: Number(r.pct), weakLessons: J(r.weak_lessons, []), at: String(r.at || '') }; });
+    const skillRows = await sql`SELECT skill, right_n, total_n FROM se_skills WHERE learner_id = ${L.key}`;
+    const skillScores = {}; skillRows.forEach(r => { skillScores[r.skill] = { right: Number(r.right_n), total: Number(r.total_n) }; });
+    const mistakes = await sql`SELECT item_id, topic, skill, wrong, expected, why, misses, streak, resolved, last_at FROM se_mistakes WHERE learner_id = ${L.key} ORDER BY resolved, misses DESC, last_at DESC`;
+    const plan = await sql`SELECT lesson_id, action, reason, by_name, at FROM se_plan WHERE learner_id = ${L.key} ORDER BY at`;
+    const lastPlan = new Map(); plan.forEach(p => lastPlan.set(p.lesson_id, p));
+    const extras = [], removed = [];
+    lastPlan.forEach((p, id) => { if (p.action === 'add') extras.push({ lessonId: id, reason: p.reason, by: p.by_name }); else removed.push(id); });
+    const assigns = (await openAssignmentsFor(L)).map(a => ({ id: a.id, title: a.title, due: a.due, minPct: a.minPct, lessonIds: a.lessonIds, compulsory: a.compulsory,
+      state: assignmentState(a, progress, units, (id) => { const h = ct.lessonIx.get(id); return h ? h.u.id : ''; }, todayStr()) }));
+    const key = courseKey(L.track, L.level);
+    const course = ct.courses[key];
+    const released = isReleased(ct, c.settings, key);
+    const gaps = gapsFrom(mistakes);
+    const allLessons = new Map(); ct.lessonIx.forEach((v, id) => allLessons.set(id, { l: v.l, u: v.u }));
+    const path = released ? buildPath({ course, progress, units, gaps, assignments: assigns.filter(a => !['done', 'done late'].includes(a.state.state)), extras, removed, skillScores, allLessons }) : [];
+    const set = c.settings, tk = L.track === 'teacher' ? 'T' : L.level;
+    const completedDates = Object.values(progress).filter(p => p.completed && p.completedAt).map(p => p.completedAt.slice(0, 10));
+    const wk = weekStart(todayStr());
+    const termFrom = set.termStart || '0000-00-00';
+    const termPoints = Object.values(progress).filter(p => (String(p.lastAt || '').slice(0, 10) >= termFrom)).reduce((s, p) => s + p.bestPoints, 0);
+    const unitsDone = Object.keys(units).filter(u => units[u].status === 'mastered').length + (course ? course.units.filter(u => !units[u.id] && (u.lessons || []).some(l => l.ready !== false) && (u.lessons || []).filter(l => l.ready !== false).every(l => progress[l.id] && progress[l.id].completed)).length : 0);
+    const streak = weeksStreak(completedDates, set.lessonsPerWeek[tk], todayStr());
+    const todayDone = completedDates.filter(x => x === todayStr()).length;
+    const lu = course ? levelUpCheck(course, progress, units) : null;
+    const skills = SKILLS.map(s => {
+      const sc = skillScores[s.key] || { right: 0, total: 0 };
+      const placed = L.placement && L.placement.skills && L.placement.skills[s.key] ? L.placement.skills[s.key].level : '';
+      return { key: s.key, en: s.en, te: s.te, right: sc.right, total: sc.total, pct: sc.total ? Math.round(sc.right / sc.total * 100) : null, level: placed };
+    });
+    const attempts = await sql`SELECT id, kind, ref, points, max_points, pct, override_pct, override_reason, override_by, at FROM se_attempts WHERE learner_id = ${L.key} ORDER BY at DESC LIMIT 30`;
+    const changes = await sql`SELECT what, ref, before_v, after_v, reason, by_name, by_role, at FROM se_changes WHERE learner_id = ${L.key} ORDER BY at DESC LIMIT 30`;
+    return {
+      learner: Object.assign({}, L, { cefr: CEFR[L.track][L.level], levelName: LEVEL_NAMES[L.level], levelNameTe: LEVEL_NAMES_TE[L.level], course: key }),
+      released, path, assignments: assigns, skills, gaps,
+      mistakes: mistakes.map(m => ({ itemId: m.item_id, topic: m.topic, skill: m.skill, wrong: m.wrong, expected: m.expected, why: m.why, misses: Number(m.misses), streak: Number(m.streak), resolved: !!m.resolved, lastAt: m.last_at })),
+      progress, units,
+      targets: {
+        lessonsThisWeek: completedDates.filter(x => x >= wk).length, lessonsPerWeek: set.lessonsPerWeek[tk],
+        termPoints, termPointsTarget: set.termPoints[tk], unitsDone, unitsPerTerm: set.unitsPerTerm, minScore: set.minScore[tk],
+        todayDone, dailyMinutes: set.dailyMinutes, dailyLimitOn: set.dailyLimitOn, maxLessonsPerDay: set.maxLessonsPerDay,
+        dailyDone: set.dailyLimitOn ? todayDone >= set.maxLessonsPerDay : todayDone >= 1,
+      },
+      badges: badgesFor({ lessonsDone: completedDates.length, unitsDone, levelDone: !!(lu && lu.ready), weeksStreak: streak }), streak,
+      levelUp: lu, levelSkipOffered: levelSkipOffered(units, course, set.levelSkipAfter),
+      attempts: attempts.map(a => ({ id: a.id, kind: a.kind, ref: a.ref, points: Number(a.points), max: Number(a.max_points), pct: Number(a.pct), overridePct: a.override_pct == null ? null : Number(a.override_pct), overrideReason: a.override_reason || '', overrideBy: a.override_by || '', at: a.at })),
+      changes: changes.map(x => ({ what: x.what, ref: x.ref, before: x.before_v, after: x.after_v, reason: x.reason, by: x.by_name, role: x.by_role, at: x.at })),
+    };
+  }
+  function levelSkipOffered(units, course, n) {
+    if (!course) return false;
+    let run = 0;
+    for (const u of course.units || []) { const s = units[u.id]; if (s && s.status === 'mastered' && s.pct != null) { run++; if (run >= n) return true; } else if (s) run = 0; }
+    return false;
+  }
+  async function openAssignmentsFor(L) {
+    const rows = await sql`SELECT * FROM se_assignments WHERE cancelled = 0 ORDER BY due`;
+    return rows.map(asgRow).filter(a => assignmentCovers(a, L));
+  }
+  const asgRow = (r) => ({ id: r.id, title: r.title, target: J(r.target, {}), lessonIds: J(r.lesson_ids, []), due: String(r.due).slice(0, 10), minPct: Number(r.min_pct), compulsory: !!r.compulsory,
+    createdBy: r.created_by, createdById: r.created_by_id || '', createdRole: r.created_role, createdAt: r.created_at, cancelled: !!r.cancelled });
+  function assignmentCovers(a, L) {
+    const t = a.target || {};
+    if (t.kind === 'class') return L.kind === 'S' && (t.classes || []).some(x => x.className === L.className && (!x.section || x.section === L.section));
+    if (t.kind === 'students') return L.kind === 'S' && (t.ids || []).includes(L.ref);
+    if (t.kind === 'teachers') return L.kind === 'T' && (t.all || (t.ids || []).includes(L.ref));
+    return false;
+  }
+  async function addChange(L, what, ref, before, after, reason, req, role) {
+    await sql`INSERT INTO se_changes (id, learner_id, what, ref, before_v, after_v, reason, by_name, by_role) VALUES (${'sec_' + rnd(8)}, ${L ? L.key : null}, ${what}, ${ref || null},
+      ${before == null ? null : String(before).slice(0, 2000)}, ${after == null ? null : String(after).slice(0, 2000)}, ${reason || null}, ${who(req)}, ${role})`;
+  }
+
+  /* ---- record answers: attempts, progress, skills, mistakes ---- */
+  async function recordMarks(L, results) {
+    const bySkill = {};
+    for (const r of results) {
+      const k = r.skill || 'grammar'; const b = bySkill[k] || (bySkill[k] = { right: 0, total: 0 }); b.total++; if (r.correct) b.right++;
+      const prev = (await sql`SELECT misses, streak, resolved FROM se_mistakes WHERE learner_id = ${L.key} AND item_id = ${r.id}`)[0];
+      if (!prev && r.correct) continue;
+      const nx = nextMistakeState(prev ? { misses: Number(prev.misses), streak: Number(prev.streak), resolved: !!prev.resolved } : null, r.correct);
+      if (prev) await sql`UPDATE se_mistakes SET misses = ${nx.misses}, streak = ${nx.streak}, resolved = ${nx.resolved ? 1 : 0}, wrong = ${r.correct ? null : String(r.given || '').slice(0, 300)}, last_at = NOW() WHERE learner_id = ${L.key} AND item_id = ${r.id}`;
+      else await sql`INSERT INTO se_mistakes (learner_id, item_id, topic, skill, wrong, expected, why, misses, streak, resolved, last_at) VALUES (${L.key}, ${r.id}, ${String(r.topic || '').slice(0, 80)}, ${k}, ${String(r.given || '').slice(0, 300)}, ${String(r.expected || '').slice(0, 300)}, ${String(r.rule || r.why || '').slice(0, 600)}, 1, 0, 0, NOW())`;
+    }
+    for (const [k, b] of Object.entries(bySkill)) {
+      await sql`INSERT INTO se_skills (learner_id, skill, right_n, total_n) VALUES (${L.key}, ${k}, ${b.right}, ${b.total}) ON DUPLICATE KEY UPDATE right_n = right_n + VALUES(right_n), total_n = total_n + VALUES(total_n)`;
+    }
+  }
+  async function learnerFromBody(c, req, res) {
+    const key = String((req.body && req.body.learner) || (req.query && req.query.learner) || '');
+    const L = await learner(key, true);
+    if (!L) { res.status(404).json({ error: 'Learner not found.' }); return null; }
+    if (!canLearnAs(c, L)) {
+      const closedNow = L.kind === 'S' ? !c.settings.studentsOpen : !c.settings.teachersOpen;
+      deny(res, closedNow ? 'The school has not opened this course yet.' : 'You cannot practise for this learner.'); return null;
+    }
+    return L;
+  }
+  const dailyBlocked = async (c, L) => {
+    if (!c.settings.dailyLimitOn) return false;
+    const n = await sql`SELECT COUNT(*) AS n FROM se_attempts WHERE learner_id = ${L.key} AND kind = 'lesson' AND DATE(at) = ${todayStr()}`;
+    return Number((n[0] || {}).n || 0) >= c.settings.maxLessonsPerDay;
+  };
+
+  /* ======================= routes ======================= */
+  app.get('/api/spoken/settings', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: LEVEL_NAMES, levelNamesTe: LEVEL_NAMES_TE, cefr: CEFR,
+        capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin' });
+    } catch (e) { return fail(res, e, 'settings'); }
+  });
+  app.put('/api/spoken/settings', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.caps.settings) return deny(res, 'Only the Admin or Principal can change these settings.');
+      const b = req.body || {};
+      const merged = Object.assign({}, c.settings, b);
+      ['lessonsPerWeek', 'minScore', 'termPoints'].forEach(k => { merged[k] = Object.assign({}, c.settings[k], b[k] || {}); });
+      const next = normalizeSettings(merged);
+      await saveKey('settings', next);
+      const changed = Object.keys(next).filter(k => JSON.stringify(next[k]) !== JSON.stringify(c.settings[k]));
+      if (changed.length) await auditNote(req.authUser.name, c.role, 'PUT', 'spoken-english-settings', null, 'Spoken English settings changed: ' + changed.join(', '), req.ip);
+      return res.json({ settings: next });
+    } catch (e) { return fail(res, e, 'settings save'); }
+  });
+  app.put('/api/spoken/matrix', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (c.role !== 'Admin') return deny(res, 'Only the Admin can change who can do what.');
+      const next = normalizeMatrix((req.body || {}).matrix);
+      await saveKey('matrix', next);
+      await auditNote(req.authUser.name, c.role, 'PUT', 'spoken-english-matrix', null, 'Spoken English permission matrix changed', req.ip);
+      return res.json({ matrix: next });
+    } catch (e) { return fail(res, e, 'matrix save'); }
+  });
+
+  /* the learners this login practises as, with a short summary each */
+  app.get('/api/spoken/me', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const out = [];
+      for (const key of myKeys(c)) {
+        const L = await learner(key, false); if (!L) continue;
+        const s = await learnerState(L, c);
+        out.push(Object.assign(s, { canLearn: canLearnAs(c, L), courseOpen: L.kind === 'S' ? c.settings.studentsOpen : c.settings.teachersOpen }));
+      }
+      return res.json({ learners: out });
+    } catch (e) { return fail(res, e, 'me'); }
+  });
+  app.get('/api/spoken/learner/:key', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const L = await learner(req.params.key, false);
+      if (!L) return res.status(404).json({ error: 'Learner not found.' });
+      if (!canSee(c, L)) return deny(res, 'You cannot see this learner.');
+      const s = await learnerState(L, c);
+      return res.json(Object.assign(s, { canLearn: canLearnAs(c, L), canConfirm: canConfirm(c, L), canEditPlan: canEditPlan(c, L), canOverride: c.caps.overrideMarks }));
+    } catch (e) { return fail(res, e, 'learner'); }
+  });
+  const canConfirm = (c, L) => (c.caps.seeAll && c.caps.confirmLevel) || (c.caps.confirmLevel && L.kind === 'S' && inRooms(c, L));
+  const canEditPlan = (c, L) => (c.caps.seeAll && c.caps.editPlan) || (c.caps.editPlan && L.kind === 'S' && inRooms(c, L));
+
+  /* course map (titles only) for the course browser and the assignment picker */
+  app.get('/api/spoken/courses', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const ct = await content();
+      const list = COURSE_KEYS.map(k => {
+        const co = ct.courses[k];
+        return { key: k, title: co.title || k, titleTe: co.titleTe || '', track: k[0] === 'T' ? 'teacher' : 'student', level: k.slice(2), cefr: CEFR[k[0] === 'T' ? 'teacher' : 'student'][k.slice(2)],
+          reviewed: ct.reviewed[k] || null, released: isReleased(ct, c.settings, k),
+          units: (co.units || []).map(u => ({ id: u.id, no: u.no, title: u.title, titleTe: u.titleTe || '', hasCheck: (u.testOut || []).length > 0,
+            lessons: (u.lessons || []).map(l => ({ id: l.id, no: l.no, title: l.title, titleTe: l.titleTe || '', skill: l.skill || '', topics: l.topics || [], ready: l.ready !== false, source: l.source || '' })) })) };
+      });
+      return res.json({ courses: list });
+    } catch (e) { return fail(res, e, 'courses'); }
+  });
+
+  /* one lesson, without its answers. A learner gets it only when the level is released; editors and the Admin may preview any. */
+  app.get('/api/spoken/lesson/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const ct = await content(); const hit = ct.lessonIx.get(req.params.id);
+      if (!hit) return res.status(404).json({ error: 'Lesson not found.' });
+      const preview = c.caps.editContent || c.caps.reviewContent || c.caps.seeAll || c.caps.assign;
+      if (!preview && !isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
+      if (!preview && !c.caps.learn) return deny(res);
+      return res.json({ lesson: publicLesson(hit.l), unit: { id: hit.u.id, no: hit.u.no, title: hit.u.title, titleTe: hit.u.titleTe || '' }, course: hit.c.key });
+    } catch (e) { return fail(res, e, 'lesson'); }
+  });
+  app.get('/api/spoken/unit-check/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const ct = await content(); const hit = ct.unitIx.get(req.params.id);
+      if (!hit) return res.status(404).json({ error: 'Unit not found.' });
+      if (!c.caps.learn && !c.caps.editContent && !c.caps.seeAll) return deny(res);
+      return res.json({ unit: { id: hit.u.id, no: hit.u.no, title: hit.u.title, titleTe: hit.u.titleTe || '' }, items: (hit.u.testOut || []).map(publicItem) });
+    } catch (e) { return fail(res, e, 'unit check'); }
+  });
+
+  /* check one answer straight away (nothing is saved): Right / Try again with the reason */
+  app.post('/api/spoken/check', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const ct = await content(); const it = ct.itemIx.get(String((req.body || {}).itemId || ''));
+      if (!it) return res.status(404).json({ error: 'Question not found.' });
+      const r = markItem(it, (req.body || {}).answer);
+      return res.json({ result: r });
+    } catch (e) { return fail(res, e, 'check'); }
+  });
+
+  /* a finished lesson: the server marks every answer again, keeps the best score and returns the score card */
+  app.post('/api/spoken/attempt', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learnerFromBody(c, req, res); if (!L) return;
+      const ct = await content(); const b = req.body || {};
+      const hit = ct.lessonIx.get(String(b.lessonId || ''));
+      if (!hit || hit.l.ready === false) return res.status(404).json({ error: 'Lesson not found.' });
+      if (!isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
+      if (await dailyBlocked(c, L)) return res.status(429).json({ error: 'That is enough for today. Well done! Come back tomorrow.', code: 'DAILY_LIMIT' });
+      const m = markSet(hit.l.exercises || [], b.answers);
+      const tk = L.track === 'teacher' ? 'T' : (hit.c.key.slice(2) || 'F');
+      const passed = m.pct >= c.settings.minScore[tk];
+      const id = 'sat_' + rnd(8);
+      const seconds = intIn(Math.round(Number(b.seconds) || 0), 0, 7200, 0);
+      await sql`INSERT INTO se_attempts (id, learner_id, kind, ref, course, points, max_points, pct, seconds, detail, by_user) VALUES (${id}, ${L.key}, 'lesson', ${hit.l.id}, ${hit.c.key}, ${m.points}, ${m.max}, ${m.pct}, ${seconds},
+        ${JSON.stringify(m.results.map(r => ({ id: r.id, ok: r.correct, given: String(r.given || '').slice(0, 200) })))}, ${who(req)})`;
+      const prev = (await sql`SELECT best_pct, best_points, completed FROM se_progress WHERE learner_id = ${L.key} AND lesson_id = ${hit.l.id}`)[0];
+      const best = prev ? Math.max(Number(prev.best_pct), m.pct) : m.pct, bestPts = prev ? Math.max(Number(prev.best_points), m.points) : m.points;
+      const nowDone = passed || (prev && prev.completed);
+      if (prev) await sql`UPDATE se_progress SET best_pct = ${best}, best_points = ${bestPts}, completed = ${nowDone ? 1 : 0}, completed_at = COALESCE(completed_at, ${passed ? todayStr() : null}), attempts = attempts + 1, last_at = NOW() WHERE learner_id = ${L.key} AND lesson_id = ${hit.l.id}`;
+      else await sql`INSERT INTO se_progress (learner_id, lesson_id, course, best_pct, best_points, completed, completed_at, attempts, last_at) VALUES (${L.key}, ${hit.l.id}, ${hit.c.key}, ${best}, ${bestPts}, ${passed ? 1 : 0}, ${passed ? todayStr() : null}, 1, NOW())`;
+      await recordMarks(L, m.results);
+      const st = await learnerState(L, c);
+      return res.json({ ok: true, card: { outOf10: m.outOf10, pct: m.pct, points: m.points, max: m.max, passed, minScore: c.settings.minScore[tk], skill: hit.l.skill || '', strength: m.strength, fix: m.fix,
+        results: m.results, next: st.path[0] || null, best }, state: st });
+    } catch (e) { return fail(res, e, 'attempt'); }
+  });
+
+  /* the 5-minute unit check that lets a learner skip what they already know */
+  app.post('/api/spoken/unit-check', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learnerFromBody(c, req, res); if (!L) return;
+      const ct = await content(); const hit = ct.unitIx.get(String((req.body || {}).unitId || ''));
+      if (!hit || !(hit.u.testOut || []).length) return res.status(404).json({ error: 'Unit check not found.' });
+      if (!isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
+      const r = testOutResult(hit.u, (req.body || {}).answers, c.settings.testOutPct);
+      await sql`INSERT INTO se_attempts (id, learner_id, kind, ref, course, points, max_points, pct, detail, by_user) VALUES (${'sat_' + rnd(8)}, ${L.key}, 'unitcheck', ${hit.u.id}, ${hit.c.key}, ${r.marks.points}, ${r.marks.max}, ${r.pct},
+        ${JSON.stringify(r.marks.results.map(x => ({ id: x.id, ok: x.correct })))}, ${who(req)})`;
+      const status = r.mastered ? 'mastered' : 'partial';
+      await sql`INSERT INTO se_units (learner_id, unit_id, status, pct, weak_lessons) VALUES (${L.key}, ${hit.u.id}, ${status}, ${r.pct}, ${JSON.stringify(r.weakLessons)})
+        ON DUPLICATE KEY UPDATE status = IF(status = 'mastered', status, VALUES(status)), pct = GREATEST(COALESCE(pct, 0), VALUES(pct)), weak_lessons = IF(status = 'mastered', weak_lessons, VALUES(weak_lessons)), at = NOW()`;
+      await recordMarks(L, r.marks.results);
+      const st = await learnerState(L, c);
+      return res.json({ ok: true, pct: r.pct, mastered: r.mastered, weakLessons: r.weakLessons, passPct: c.settings.testOutPct, results: r.marks.results, levelSkipOffered: st.levelSkipOffered, state: st });
+    } catch (e) { return fail(res, e, 'unit check save'); }
+  });
+
+  /* placement test: questions for the learner's track, then the result by skill */
+  app.get('/api/spoken/placement', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const key = String(req.query.learner || '');
+      const L = await learner(key, false);
+      const track = L ? L.track : (String(req.query.track || '') === 'teacher' ? 'teacher' : 'student');
+      if (L && !canLearnAs(c, L) && !canSee(c, L)) return deny(res);
+      const items = (placement.items || []).filter(it => !it.track || it.track === 'both' || it.track === track);
+      return res.json({ track, skills: SKILLS.filter(s => items.some(it => it.skill === s.key)).map(s => s.key), levels: LEVELS, items: items.map(it => Object.assign(publicItem(it), { level: it.level })) });
+    } catch (e) { return fail(res, e, 'placement'); }
+  });
+  app.post('/api/spoken/placement', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learnerFromBody(c, req, res); if (!L) return;
+      const items = (placement.items || []).filter(it => !it.track || it.track === 'both' || it.track === L.track);
+      const answers = (req.body || {}).answers || {};
+      const asked = items.filter(it => Object.prototype.hasOwnProperty.call(answers, it.id));
+      if (asked.length < 4) return res.status(400).json({ error: 'Please answer the questions first.' });
+      const r = placementResult(asked, answers, L.track);
+      await sql`UPDATE se_learners SET placement = ${JSON.stringify(r)}, placed_at = NOW(), level = IF(confirmed = 1, level, ${r.suggested}) WHERE id = ${L.key}`;
+      await sql`INSERT INTO se_attempts (id, learner_id, kind, ref, points, max_points, pct, detail, by_user) VALUES (${'sat_' + rnd(8)}, ${L.key}, 'placement', 'placement', 0, 0, ${r.pct}, ${JSON.stringify(r.skills)}, ${who(req)})`;
+      const marks = markSet(asked, answers);
+      await recordMarks(L, marks.results);
+      return res.json({ ok: true, result: r, state: await learnerState(await learner(L.key, false), c) });
+    } catch (e) { return fail(res, e, 'placement save'); }
+  });
+
+  /* a teacher (or the Principal) confirms or changes a level; the reason and the old level are kept */
+  app.post('/api/spoken/learner/:key/level', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learner(req.params.key, true);
+      if (!L) return res.status(404).json({ error: 'Learner not found.' });
+      if (!canConfirm(c, L)) return deny(res, 'You cannot confirm this learner\'s level.');
+      const level = String((req.body || {}).level || '');
+      if (!LEVELS.includes(level)) return res.status(400).json({ error: 'Choose a level.' });
+      const reason = clean((req.body || {}).reason, MAX.reason);
+      const suggested = L.placement ? L.placement.suggested : '';
+      if (level !== L.level && reason.length < 5) return res.status(400).json({ error: 'Write a short reason for changing the level.' });
+      if (suggested && level !== suggested && reason.length < 5) return res.status(400).json({ error: 'Write a short reason for choosing a different level from the test.' });
+      await sql`UPDATE se_learners SET level = ${level}, confirmed = 1, confirmed_by = ${who(req)}, confirmed_at = NOW() WHERE id = ${L.key}`;
+      await addChange(L, 'level', null, L.level + (L.confirmed ? '' : ' (not confirmed)'), level, reason || 'Confirmed', req, c.role);
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-level', L.key, `Level ${L.level} -> ${level}`, req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'level'); }
+  });
+  /* add or remove a lesson in a learner's plan (reason saved) */
+  app.post('/api/spoken/learner/:key/plan', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learner(req.params.key, true);
+      if (!L) return res.status(404).json({ error: 'Learner not found.' });
+      if (!canEditPlan(c, L)) return deny(res, 'You cannot change this learner\'s plan.');
+      const b = req.body || {}; const ct = await content();
+      if (!ct.lessonIx.get(String(b.lessonId || ''))) return res.status(400).json({ error: 'Choose a lesson.' });
+      const action = b.action === 'remove' ? 'remove' : 'add';
+      const reason = clean(b.reason, MAX.reason); if (reason.length < 5) return res.status(400).json({ error: 'Write a short reason.' });
+      await sql`INSERT INTO se_plan (id, learner_id, lesson_id, action, reason, by_name) VALUES (${'sep_' + rnd(8)}, ${L.key}, ${String(b.lessonId)}, ${action}, ${reason}, ${who(req)})`;
+      await addChange(L, 'plan-' + action, String(b.lessonId), null, null, reason, req, c.role);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'plan'); }
+  });
+  /* the Principal (or whoever the matrix allows) changes a mark: the old mark and reason stay, the learner sees both */
+  app.post('/api/spoken/attempts/:id/override', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.caps.overrideMarks) return deny(res, 'Only the Principal or Admin can change a mark.');
+      const a = (await sql`SELECT * FROM se_attempts WHERE id = ${req.params.id}`)[0];
+      if (!a) return res.status(404).json({ error: 'Not found.' });
+      if (a.kind !== 'lesson') return res.status(400).json({ error: 'Only a lesson score can be changed.' });
+      const pct = Number((req.body || {}).pct); const reason = clean((req.body || {}).reason, MAX.reason);
+      if (!Number.isInteger(pct) || pct < 0 || pct > 100) return res.status(400).json({ error: 'Enter the new mark as a whole number from 0 to 100.' });
+      if (reason.length < 8) return res.status(400).json({ error: 'Write why the mark is being changed.' });
+      const L = await learner(a.learner_id, false);
+      const before = a.override_pct == null ? Number(a.pct) : Number(a.override_pct);
+      await sql`UPDATE se_attempts SET override_pct = ${pct}, override_reason = ${reason}, override_by = ${who(req)}, override_at = NOW() WHERE id = ${a.id}`;
+      // the lesson's best score is worked out again from every attempt, with overrides in place of the machine mark
+      const all = await sql`SELECT pct, override_pct, points, max_points FROM se_attempts WHERE learner_id = ${a.learner_id} AND ref = ${a.ref} AND kind = 'lesson'`;
+      const eff = all.map(x => (x.override_pct == null ? Number(x.pct) : Number(x.override_pct)));
+      const best = eff.length ? Math.max(...eff) : pct;
+      const maxPts = Number(a.max_points) || 0, bestPts = Math.round(best / 100 * maxPts);
+      const tk = L && L.track === 'teacher' ? 'T' : String(a.course || 'S-F').slice(2);
+      const done = best >= (c.settings.minScore[tk] || 70);
+      await sql`UPDATE se_progress SET best_pct = ${best}, best_points = ${bestPts}, completed = ${done ? 1 : 0}, completed_at = ${done ? todayStr() : null} WHERE learner_id = ${a.learner_id} AND lesson_id = ${a.ref}`;
+      await addChange(L, 'mark', a.ref, before + '%', pct + '%', reason, req, c.role);
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-mark', a.id, `Mark ${before}% -> ${pct}%: ${reason}`, req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'override'); }
+  });
+  /* practise one item from the mistakes library; three right in a row clears it */
+  app.post('/api/spoken/mistakes/practice', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const L = await learnerFromBody(c, req, res); if (!L) return;
+      const ct = await content(); const it = ct.itemIx.get(String((req.body || {}).itemId || ''));
+      if (!it) return res.status(404).json({ error: 'Question not found.' });
+      const r = Object.assign({ id: it.id }, markItem(it, (req.body || {}).answer));
+      await recordMarks(L, [r]);
+      return res.json({ result: r });
+    } catch (e) { return fail(res, e, 'practice'); }
+  });
+  app.get('/api/spoken/item/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const ct = await content(); const it = ct.itemIx.get(req.params.id);
+      if (!it) return res.status(404).json({ error: 'Question not found.' });
+      return res.json({ item: publicItem(it) });
+    } catch (e) { return fail(res, e, 'item'); }
+  });
+
+  /* ---- classes, people and the school summary: every figure opens to the names behind it ---- */
+  async function studentsIn(className, section) {
+    return section
+      ? sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE class_name = ${className} AND section = ${section} AND deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`
+      : sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE class_name = ${className} AND deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
+  }
+  const myRooms = async (c) => {
+    if (c.caps.seeAll) { const r = await sql`SELECT DISTINCT class_name, section FROM students WHERE deleted_at IS NULL ORDER BY class_name, section`; return r.map(x => x.class_name + '|' + (x.section || '')); }
+    return c.caps.seeClass ? c.scope.rooms : [];
+  };
+  app.get('/api/spoken/classes', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const rooms = await myRooms(c);
+      return res.json({ classes: rooms.map(r => { const [className, section] = r.split('|'); return { className, section }; }) });
+    } catch (e) { return fail(res, e, 'classes'); }
+  });
+  /** A short row per learner: level, lessons done, average, this week, gaps. Used by the class view and the people lists. */
+  async function summaryRow(key, c, ct) {
+    const L = await learner(key, false); if (!L) return null;
+    const pr = await sql`SELECT lesson_id, best_pct, completed, completed_at, last_at FROM se_progress WHERE learner_id = ${key}`;
+    const done = pr.filter(p => p.completed);
+    const avg = pr.length ? Math.round(pr.reduce((s, p) => s + Number(p.best_pct), 0) / pr.length) : null;
+    const wk = weekStart(todayStr());
+    const week = done.filter(p => String(p.completed_at || '').slice(0, 10) >= wk).length;
+    const tk = L.track === 'teacher' ? 'T' : L.level;
+    const mist = await sql`SELECT topic, skill, misses, resolved FROM se_mistakes WHERE learner_id = ${key}`;
+    const units = await sql`SELECT unit_id, status FROM se_units WHERE learner_id = ${key}`;
+    const last = pr.reduce((m, p) => (String(p.last_at || '') > m ? String(p.last_at || '') : m), '');
+    return { key, name: L.name, className: L.className, section: L.section, track: L.track, level: L.level, confirmed: L.confirmed, placed: !!L.placement,
+      lessonsDone: done.length, avg, week, weekTarget: c.settings.lessonsPerWeek[tk], belowTarget: week < c.settings.lessonsPerWeek[tk],
+      gaps: gapsFrom(mist).map(g => g.topic), skipped: units.filter(u => u.status === 'mastered').map(u => u.unit_id), lastAt: last };
+  }
+  app.get('/api/spoken/class', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const className = clean(req.query.className, 40), section = clean(req.query.section, 10);
+      const rooms = await myRooms(c);
+      if (!rooms.includes(className + '|' + section)) return deny(res, 'This class is not one of yours.');
+      const ct = await content();
+      const studs = await studentsIn(className, section);
+      const rows = [];
+      for (const s of studs) { const r = await summaryRow('S:' + s.id, c, ct); if (r) rows.push(r); else rows.push({ key: 'S:' + s.id, name: fullName(s), className, section, level: levelForClass(className), confirmed: false, placed: false, lessonsDone: 0, avg: null, week: 0, gaps: [], skipped: [] }); }
+      const gapCount = {}; rows.forEach(r => (r.gaps || []).forEach(g => { gapCount[g] = (gapCount[g] || 0) + 1; }));
+      const commonGaps = Object.entries(gapCount).map(([topic, n]) => ({ topic, n, pct: rows.length ? Math.round(n / rows.length * 100) : 0 })).sort((a, b) => b.n - a.n).slice(0, 8);
+      return res.json({ className, section, rows, commonGaps, leaderboard: c.settings.leaderboard });
+    } catch (e) { return fail(res, e, 'class'); }
+  });
+
+  /* assignments: a teacher gives work to own classes; the Principal can give compulsory modules to teachers */
+  app.get('/api/spoken/assignments', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.assign && !c.caps.seeAll && !c.caps.compulsory) return deny(res);
+      const rows = (await sql`SELECT * FROM se_assignments ORDER BY cancelled, due DESC`).map(asgRow);
+      const mine = c.caps.seeAll ? rows : rows.filter(a => a.createdById === String(req.authUser.id));
+      const ct = await content();
+      const out = [];
+      for (const a of mine) out.push(Object.assign(a, { counts: (await assignmentPeople(a, c, ct)).counts }));
+      return res.json({ assignments: out });
+    } catch (e) { return fail(res, e, 'assignments'); }
+  });
+  async function assignmentPeople(a, c, ct) {
+    const keys = [];
+    const t = a.target || {};
+    if (t.kind === 'class') for (const x of t.classes || []) (await studentsIn(x.className, x.section)).forEach(s => keys.push({ key: 'S:' + s.id, name: fullName(s), className: s.class_name, section: s.section }));
+    if (t.kind === 'students') for (const id of t.ids || []) { const s = await studentRow(id); if (s) keys.push({ key: 'S:' + s.id, name: fullName(s), className: s.class_name, section: s.section }); }
+    if (t.kind === 'teachers') {
+      const st = t.all ? await sql`SELECT id, first_name, last_name FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')` : [];
+      if (t.all) st.forEach(s => keys.push({ key: 'T:' + s.id, name: fullName(s) }));
+      else for (const id of t.ids || []) { const s = await staffRow(id); if (s) keys.push({ key: 'T:' + s.id, name: fullName(s) }); }
+    }
+    const unitOf = (id) => { const h = ct.lessonIx.get(id); return h ? h.u.id : ''; };
+    const people = [], counts = { 'not started': 0, 'in progress': 0, done: 0, 'done late': 0, late: 0 };
+    for (const p of keys) {
+      const pr = await sql`SELECT lesson_id, best_pct, completed, completed_at FROM se_progress WHERE learner_id = ${p.key}`;
+      const progress = {}; pr.forEach(r => { progress[r.lesson_id] = { bestPct: Number(r.best_pct), completed: !!r.completed, completedAt: r.completed_at ? String(r.completed_at) : '' }; });
+      const ur = await sql`SELECT unit_id, status, at FROM se_units WHERE learner_id = ${p.key}`;
+      const units = {}; ur.forEach(r => { units[r.unit_id] = { status: r.status, at: String(r.at || '') }; });
+      const s = assignmentState(a, progress, units, unitOf, todayStr());
+      counts[s.state] = (counts[s.state] || 0) + 1;
+      people.push(Object.assign({}, p, s));
+    }
+    return { people, counts };
+  }
+  app.get('/api/spoken/assignments/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const r = (await sql`SELECT * FROM se_assignments WHERE id = ${req.params.id}`)[0];
+      if (!r) return res.status(404).json({ error: 'Not found.' });
+      const a = asgRow(r);
+      if (!c.caps.seeAll && a.createdById !== String(req.authUser.id)) return deny(res, 'You can open only the assignments you gave.');
+      const ct = await content();
+      const p = await assignmentPeople(a, c, ct);
+      const lessons = a.lessonIds.map(id => { const h = ct.lessonIx.get(id); return { id, title: h ? h.l.title : id }; });
+      return res.json(Object.assign({ assignment: a, lessons }, p));
+    } catch (e) { return fail(res, e, 'assignment'); }
+  });
+  app.post('/api/spoken/assignments', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const v = validateAssignment(req.body, todayStr());
+      if (v.error) return res.status(400).json({ error: v.error });
+      const o = v.ok; const ct = await content();
+      for (const id of o.lessonIds) { const h = ct.lessonIx.get(id); if (!h || h.l.ready === false) return res.status(400).json({ error: `Lesson ${id} is not ready yet.` }); if (o.compulsory && !ct.reviewed[h.c.key]) return res.status(400).json({ error: 'A compulsory module can use only content the Principal has marked Reviewed.' }); }
+      if (o.target.kind === 'teachers') { if (!c.caps.compulsory) return deny(res, 'Only the Principal or Admin can set compulsory modules for teachers.'); }
+      else {
+        if (!c.caps.assign) return deny(res, 'You cannot give assignments.');
+        if (!c.caps.seeAll) {
+          if (o.target.kind === 'students') { for (const id of o.target.ids) { const s = await studentRow(id); if (!s || !c.scope.rooms.includes(s.class_name + '|' + s.section)) return deny(res, 'You can give work only to students in your classes.'); } }
+          else if (o.target.classes.some(x => !c.scope.rooms.includes(x.className + '|' + x.section))) return deny(res, 'You can give work only to your own classes.');
+        }
+      }
+      const id = 'sea_' + rnd(8);
+      await sql`INSERT INTO se_assignments (id, title, target, lesson_ids, due, min_pct, compulsory, created_by, created_by_id, created_role) VALUES (${id}, ${o.title}, ${JSON.stringify(o.target)}, ${JSON.stringify(o.lessonIds)}, ${o.due}, ${o.minPct}, ${o.compulsory ? 1 : 0}, ${who(req)}, ${String(req.authUser.id)}, ${c.role})`;
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-assignment', id, `${o.compulsory ? 'Compulsory module' : 'Assignment'}: ${o.title}, due ${o.due}`, req.ip);
+      return res.json({ ok: true, id });
+    } catch (e) { return fail(res, e, 'assignment save'); }
+  });
+  app.post('/api/spoken/assignments/:id/due', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      const r = (await sql`SELECT * FROM se_assignments WHERE id = ${req.params.id}`)[0];
+      if (!r) return res.status(404).json({ error: 'Not found.' });
+      const a = asgRow(r);
+      const mine = a.createdById === String(req.authUser.id);
+      if (!(c.caps.seeAll && (c.caps.compulsory || c.caps.assign)) && !mine) return deny(res);
+      const b = req.body || {}; const reason = clean(b.reason, MAX.reason);
+      if (b.cancel === true) {
+        if (reason.length < 5) return res.status(400).json({ error: 'Write why it is being cancelled.' });
+        await sql`UPDATE se_assignments SET cancelled = 1, cancel_reason = ${reason} WHERE id = ${a.id}`;
+        await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-assignment', a.id, 'Cancelled: ' + reason, req.ip);
+        return res.json({ ok: true });
+      }
+      const due = clean(b.due, 10);
+      if (!isIsoDate(due) || due < todayStr()) return res.status(400).json({ error: 'Choose a new due date from today on.' });
+      if (reason.length < 5) return res.status(400).json({ error: 'Write why the date is changing.' });
+      await sql`UPDATE se_assignments SET due = ${due} WHERE id = ${a.id}`;
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-assignment', a.id, `Due ${a.due} -> ${due}: ${reason}`, req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'assignment due'); }
+  });
+
+  /* the Principal/Admin summary. Names appear only when a figure is opened (see /people). */
+  app.get('/api/spoken/school', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.seeAll) return deny(res, 'Only the Principal and Admin see the school summary.');
+      const learners = await sql`SELECT id, kind, level, confirmed, placement FROM se_learners`;
+      const by = { S: { F: 0, L1: 0, L2: 0, L3: 0 }, T: { F: 0, L1: 0, L2: 0, L3: 0 } };
+      let unconfirmed = 0;
+      learners.forEach(l => { if (by[l.kind] && by[l.kind][l.level] != null) by[l.kind][l.level]++; if (!l.confirmed && l.placement) unconfirmed++; });
+      const staffN = Number(((await sql`SELECT COUNT(*) AS n FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`)[0] || {}).n || 0);
+      const studN = Number(((await sql`SELECT COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`)[0] || {}).n || 0);
+      const mist = await sql`SELECT learner_id, topic, misses, resolved FROM se_mistakes WHERE resolved = 0`;
+      const per = {}; mist.forEach(m => { const k = m.learner_id + '|' + m.topic; per[k] = (per[k] || 0) + Number(m.misses); });
+      const gapCount = {}; Object.entries(per).forEach(([k, n]) => { if (n >= 2) { const t = k.split('|').slice(1).join('|'); gapCount[t] = (gapCount[t] || 0) + 1; } });
+      const commonGaps = Object.entries(gapCount).map(([topic, n]) => ({ topic, n })).sort((a, b) => b.n - a.n).slice(0, 10);
+      const ct = await content();
+      const asg = (await sql`SELECT * FROM se_assignments WHERE cancelled = 0`).map(asgRow);
+      let late = 0, comp = { done: 0, total: 0 };
+      for (const a of asg) { const p = await assignmentPeople(a, c, ct); late += p.counts.late || 0; if (a.compulsory) { comp.total += p.people.length; comp.done += (p.counts.done || 0) + (p.counts['done late'] || 0); } }
+      const skipped = Number(((await sql`SELECT COUNT(*) AS n FROM se_units WHERE status = 'mastered'`)[0] || {}).n || 0);
+      const weekFrom = weekStart(todayStr());
+      const activeWeek = Number(((await sql`SELECT COUNT(DISTINCT learner_id) AS n FROM se_attempts WHERE at >= ${weekFrom}`)[0] || {}).n || 0);
+      return res.json({
+        students: { total: studN, started: learners.filter(l => l.kind === 'S').length, byLevel: by.S },
+        teachers: { total: staffN, started: learners.filter(l => l.kind === 'T').length, byLevel: by.T },
+        unconfirmed, late, compulsory: comp, commonGaps, skippedUnits: skipped, activeWeek,
+        reviewed: ct.reviewed, settings: c.settings,
+      });
+    } catch (e) { return fail(res, e, 'school'); }
+  });
+  /** The names behind a figure. f = level:S:F | level:T:L1 | unconfirmed | late | gap:<topic> | teachers:notstarted | students:notstarted | skipped | active */
+  app.get('/api/spoken/people', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.seeAll) return deny(res, 'Only the Principal and Admin can open the school lists.');
+      const f = clean(req.query.f, 120); const ct = await content();
+      let keys = [];
+      if (f.startsWith('level:')) { const [, k, lv] = f.split(':'); keys = (await sql`SELECT id FROM se_learners WHERE kind = ${k} AND level = ${lv}`).map(r => r.id); }
+      else if (f === 'unconfirmed') keys = (await sql`SELECT id FROM se_learners WHERE confirmed = 0 AND placement IS NOT NULL`).map(r => r.id);
+      else if (f.startsWith('gap:')) {
+        const t = f.slice(4); const rows = await sql`SELECT learner_id, misses FROM se_mistakes WHERE topic = ${t} AND resolved = 0`;
+        const n = {}; rows.forEach(r => { n[r.learner_id] = (n[r.learner_id] || 0) + Number(r.misses); }); keys = Object.keys(n).filter(k => n[k] >= 2);
+      }
+      else if (f === 'skipped') keys = Array.from(new Set((await sql`SELECT learner_id FROM se_units WHERE status = 'mastered'`).map(r => r.learner_id)));
+      else if (f === 'active') keys = (await sql`SELECT DISTINCT learner_id FROM se_attempts WHERE at >= ${weekStart(todayStr())}`).map(r => r.learner_id);
+      else if (f === 'teachers:notstarted' || f === 'students:notstarted') {
+        const started = new Set((await sql`SELECT id FROM se_learners`).map(r => r.id));
+        const rows = f[0] === 't' ? await sql`SELECT id FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')` : await sql`SELECT id FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+        keys = rows.map(r => (f[0] === 't' ? 'T:' : 'S:') + r.id).filter(k => !started.has(k)).slice(0, 500);
+        const out = [];
+        for (const k of keys) { const L = await learner(k, false); if (L) out.push({ key: k, name: L.name, className: L.className, section: L.section, track: L.track, level: L.level, lessonsDone: 0, notStarted: true }); }
+        return res.json({ f, rows: out });
+      }
+      else if (f === 'late' || f === 'compulsory') {
+        const asg = (await sql`SELECT * FROM se_assignments WHERE cancelled = 0`).map(asgRow).filter(a => f === 'late' || a.compulsory);
+        const out = [];
+        for (const a of asg) { const p = await assignmentPeople(a, c, ct); p.people.filter(x => (f === 'late' ? x.state === 'late' : true)).forEach(x => out.push(Object.assign({}, x, { assignment: a.title, due: a.due }))); }
+        return res.json({ f, rows: out });
+      }
+      else return res.status(400).json({ error: 'Unknown list.' });
+      const out = [];
+      for (const k of keys.slice(0, 500)) { const r = await summaryRow(k, c, ct); if (r) out.push(r); }
+      return res.json({ f, rows: out });
+    } catch (e) { return fail(res, e, 'people'); }
+  });
+  /* teachers' course: every teacher by name, for the Principal */
+  app.get('/api/spoken/teachers', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.seeAll) return deny(res, 'Only the Principal and Admin see every teacher.');
+      const ct = await content();
+      const st = await sql`SELECT id, first_name, last_name, designation FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
+      const rows = [];
+      for (const s of st) { const r = await summaryRow('T:' + s.id, c, ct); rows.push(r || { key: 'T:' + s.id, name: fullName(s), track: 'teacher', level: 'F', confirmed: false, placed: false, lessonsDone: 0, avg: null, week: 0, gaps: [], skipped: [], notStarted: true }); }
+      return res.json({ rows });
+    } catch (e) { return fail(res, e, 'teachers'); }
+  });
+
+  /* ---- content editing and the Principal's Reviewed mark ---- */
+  app.get('/api/spoken/content/lesson/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.editContent && !c.caps.reviewContent) return deny(res, 'Only the Principal can open lesson content for editing.');
+      const ct = await content(); const hit = ct.lessonIx.get(req.params.id);
+      if (!hit) return res.status(404).json({ error: 'Lesson not found.' });
+      const body = JSON.parse(JSON.stringify(hit.l)); delete body.unitId; delete body.course; delete body.no;
+      (body.exercises || []).forEach(it => { delete it.lesson; });
+      const log = await sql`SELECT what, before_v, reason, by_name, at FROM se_changes WHERE what = 'content' AND ref = ${req.params.id} ORDER BY at DESC LIMIT 20`;
+      return res.json({ lesson: body, course: hit.c.key, log: log.map(x => ({ reason: x.reason, by: x.by_name, at: x.at })) });
+    } catch (e) { return fail(res, e, 'content read'); }
+  });
+  app.put('/api/spoken/content/lesson/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.caps.editContent) return deny(res, 'Only the Principal can edit lesson content.');
+      const ct = await content(); const hit = ct.lessonIx.get(req.params.id);
+      if (!hit) return res.status(404).json({ error: 'Lesson not found.' });
+      const v = validateLesson((req.body || {}).lesson);
+      if (v.error) return res.status(400).json({ error: v.error });
+      const note = clean((req.body || {}).note, MAX.reason);
+      if (note.length < 3) return res.status(400).json({ error: 'Write a short note of what you changed.' });
+      const body = JSON.parse(JSON.stringify(v.ok)); body.id = hit.l.id;
+      const before = JSON.stringify(hit.l);
+      await sql`INSERT INTO se_content (lesson_id, course, body, updated_by) VALUES (${hit.l.id}, ${hit.c.key}, ${JSON.stringify(body)}, ${who(req)}) ON DUPLICATE KEY UPDATE body = VALUES(body), updated_by = VALUES(updated_by), updated_at = NOW()`;
+      await addChange(null, 'content', hit.l.id, before, null, note, req, c.role);
+      cache = null;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'content save'); }
+  });
+  app.post('/api/spoken/content/review/:course', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.caps.reviewContent) return deny(res, 'Only the Principal can mark a level Reviewed.');
+      const k = String(req.params.course); if (!COURSE_KEYS.includes(k)) return res.status(404).json({ error: 'Not found.' });
+      const note = clean((req.body || {}).note, MAX.reason);
+      await sql`INSERT INTO se_reviews (id, course, note, by_name) VALUES (${'ser_' + rnd(8)}, ${k}, ${note || 'Reviewed against the checklist'}, ${who(req)})`;
+      await addChange(null, 'review', k, null, 'Reviewed', note || 'Reviewed against the checklist', req, c.role);
+      await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-review', k, 'Level marked Reviewed', req.ip);
+      cache = null;
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'review'); }
+  });
+  app.get('/api/spoken/content/log', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.editContent && !c.caps.reviewContent && !c.caps.seeAll) return deny(res);
+      const rows = await sql`SELECT what, ref, reason, by_name, at FROM se_changes WHERE what IN ('content', 'review') ORDER BY at DESC LIMIT 100`;
+      return res.json({ log: rows.map(x => ({ what: x.what, ref: x.ref, reason: x.reason, by: x.by_name, at: x.at })) });
+    } catch (e) { return fail(res, e, 'content log'); }
+  });
+}

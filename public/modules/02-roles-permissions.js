@@ -113,6 +113,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'staff_activity', label:'Staff Activity (monitoring dashboard; Admin and Principal by default)', icon:'📊', category:'Staff', isNew:true },
     { key:'staff_reports',    label:'Staff Reports',    icon:'📈', category:'Staff' },
     { key:'adm_retention', label:'Admissions & Retention (enquiry tracker, reasons for leaving, referrals, strength, parent survey)', icon:'🎯', category:'Academics', isNew:true },
+    { key:'spoken_english', label:'Spoken English (add-on; who can do what inside it: Spoken English → Settings)', icon:'🗣️', category:'Academics', isNew:true },
     { key:'staff_appraisal',  label:'Teacher Profiles & Growth (class visits, feedback, training, plans)', icon:'🌱', category:'Staff', isNew:true },
     { key:'staff_appraisal_all', label:'Teacher Profiles: see every teacher (others see only their own)', icon:'👥', category:'Staff', parent:'staff_appraisal', isNew:true },
 
@@ -1014,6 +1015,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     document.getElementById('navLibrary').style.display = (allowed.includes('library') && isModuleEnabledByPlan('library')) ? 'flex' : 'none';
     document.getElementById('navHostel').style.display = allowed.includes('hostel') ? 'flex' : 'none';
     { const b = document.getElementById('navAdmRetention'); if(b) b.style.display = (allowed.includes('adm_retention') && typeof window.initAdmRetentionView === 'function' && isAddonOn('retention')) ? 'flex' : 'none'; }   /* Admissions & Retention add-on */
+    { const b = document.getElementById('navSpoken'); if(b) b.style.display = (allowed.includes('spoken_english') && typeof window.initSpokenView === 'function' && isAddonOn('spoken')) ? 'flex' : 'none'; }   /* Spoken English add-on */
     { const b = document.getElementById('navStaffAppraisal'); if(b) b.style.display = (allowed.includes('staff_appraisal') && typeof window.initAppraisalView === 'function' && isAddonOn('appraisal')) ? 'flex' : 'none'; }   /* Teacher Profiles & Growth add-on */
     { const b = document.getElementById('navScouts'); if(b) b.style.display = 'none'; if(allowed.includes('scouts') && isAddonOn('scouts') && window.sgRefreshNav) window.sgRefreshNav(); }  /* shown only to Admin and to teachers who lead a unit, and only when the school has the add-on switched on */
     document.getElementById('navAccounting').style.display = allowed.includes('accounting') ? 'flex' : 'none';
