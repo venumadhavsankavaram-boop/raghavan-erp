@@ -32,8 +32,9 @@ import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
 import * as appraisalAddon from './addons/teacher-appraisal.js';
 import * as retentionAddon from './addons/admissions-retention.js';
+import * as helperAddon from './addons/helper-app.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
-const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON];
+const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON, helperAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
 const addonForModule = (k) => ADDONS.find(a => a.moduleKey === k);
 const addonForScript = (f) => ADDONS.find(a => a.scripts.includes(f));
@@ -7298,6 +7299,7 @@ appraisalAddon.installRoutes(app, {
   kvGet: async (key, dflt) => { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`; let v = r.length ? r[0].value : dflt; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = dflt; } } return Array.isArray(dflt) ? (Array.isArray(v) ? v : dflt) : (v || dflt); },
 });
 // Admissions & Retention add-on: enquiry tracker, reasons for leaving, referrals, strength, parent survey. Rules live in addons/admissions-retention.js.
+helperAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, crypto, log: console.error, getMyStaffRow });
 retentionAddon.installRoutes(app, { sql, addonOn, portalFlag, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, auditNote, today: () => todayInSchoolTz() });
 
 // ---------- Login ----------

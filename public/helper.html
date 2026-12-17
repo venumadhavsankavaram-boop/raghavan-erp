@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>My Duties</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--soft:#5b6478;--line:#e1e5ef;--go:#1b8a4b;--stop:#c0392b;--amber:#b26a00;--blue:#1f5a8a;--chip:#eef2fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10141f;--card:#1a2030;--ink:#eef1f8;--soft:#a3adc4;--line:#2b3347;--chip:#232b40;--go:#3ecf82;--stop:#ff7b6b;--amber:#f0b04a;--blue:#7db8ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:4px 0 14px}
+h1{font-size:1.3rem;margin:0}
+.sub{color:var(--soft);font-size:.88rem}
+button{font:inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--blue);text-decoration:underline;padding:6px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:20px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.bar{height:12px;border-radius:999px;background:var(--chip);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--go);transition:width .3s}
+.task{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;margin-bottom:10px;min-height:60px}
+.task .box{flex:0 0 32px;height:32px;border-radius:9px;border:2px solid var(--soft);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.task.on{border-color:var(--go)}.task.on .box{background:var(--go);border-color:var(--go)}
+.task .t{flex:1;font-weight:600}.task .at{font-size:.8rem;color:var(--go);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kind{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 8px;min-height:56px;font-weight:600;font-size:.9rem}
+.kind.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);margin-top:10px;min-height:70px}
+.big{width:100%;border:0;border-radius:14px;padding:16px;font-size:1.1rem;font-weight:700;color:#fff;margin-top:10px;min-height:56px;background:var(--go)}
+.big[disabled]{opacity:.45}
+.go{display:block;text-align:center;padding:14px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.err{color:var(--stop);font-weight:600;margin:8px 0}.ok{color:var(--go);font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--chip)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="who">My duties</h1><div class="sub" id="when"></div></div>
+  <button class="link" id="refresh" type="button">Refresh</button>
+</header>
+<div id="err" class="err" hidden></div>
+<main id="out"><div class="msg">Loading…</div></main>
+<script>
+(function(){
+  var out = document.getElementById('out'), errEl = document.getElementById('err'), data = null, kind = '', sending = false;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function hm(iso){ if(!iso) return ''; return new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}); }
+  function showErr(m){ errEl.textContent = m || ''; errEl.hidden = !m; }
+  function render(d){
+    data = d;
+    document.getElementById('who').textContent = d.name ? 'Hello, ' + d.name : 'My duties';
+    document.getElementById('when').textContent = 'Today, ' + d.date;
+    var p = d.progress, pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
+    var head = '<div class="card"><b>' + (p.complete ? '<span class="ok">All duties done. Thank you!</span>' : p.done + ' of ' + p.total + ' duties done') + '</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    var tasks = p.items.length ? p.items.map(function(t){
+      return '<button type="button" class="task' + (t.done ? ' on' : '') + '" data-t="' + esc(t.id) + '" data-d="' + (t.done ? '1' : '0') + '"><span class="box">' + (t.done ? '✓' : '') + '</span><span class="t">' + esc(t.title) + '</span>' + (t.done ? '<span class="at">' + hm(t.at) + '</span>' : '') + '</button>';
+    }).join('') : '<div class="msg">No duties are set yet. Please tell the school office.</div>';
+    var pn = d.punches || [], att = '<div class="card">' + (pn.length ? '<div class="kv"><span>First punch</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>Last punch</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') : '<div class="sub">No fingerprint punch yet today.</div>') + '</div>';
+    var kinds = (d.kinds || []).map(function(k){ return '<button type="button" class="kind' + (kind === k ? ' sel' : '') + '" data-k="' + esc(k) + '">' + esc(k) + '</button>'; }).join('');
+    var rep = '<div class="card"><div class="sub" style="margin-bottom:8px">Tell the office about a problem. Choose one:</div><div class="kinds">' + kinds + '</div><textarea id="note" maxlength="400" placeholder="Where? (for example Class 5 room) — optional"></textarea><button type="button" class="big" id="send"' + (kind ? '' : ' disabled') + '>Send to office</button></div>';
+    var mine = (d.reports || []).length ? '<h2>My reports today</h2><div class="card">' + d.reports.map(function(r){ return '<div class="kv"><span>' + esc(r.kind) + (r.note ? ' <span class="sub">· ' + esc(r.note) + '</span>' : '') + '</span><span class="pill">' + (r.status === 'Done' ? 'Fixed' : 'Sent ' + hm(r.at)) + '</span></div>'; }).join('') + '</div>' : '';
+    out.innerHTML = head + '<h2>Today\'s duties</h2>' + tasks + '<h2>My attendance today</h2>' + att + '<h2>Report a problem</h2>' + rep + mine +
+      '<h2>School notices and messages</h2><div class="card"><a class="go" href="/?view=noticeboard">Open notices</a></div>';
+  }
+  async function call(url, opt){
+    showErr('');
+    try{
+      var r = await fetch(url, Object.assign({ credentials:'same-origin' }, opt || {}));
+      var j = null; try{ j = await r.json(); }catch(e){}
+      if(r.status === 401){ out.innerHTML = '<div class="msg"><p>Please sign in first.</p><p><a href="/">Open sign in</a></p></div>'; return null; }
+      if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || 'This page is not set up for you yet.') + '</div>'; } else showErr((j && j.error) || 'Something went wrong. Please try again.'); return null; }
+      return j;
+    }catch(e){ showErr('No signal. Please check your internet and press Refresh.'); return null; }
+  }
+  async function load(){ var j = await call('/api/helper/me'); if(j) render(j); }
+  function post(url, body){ return call(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }); }
+  out.addEventListener('click', async function(e){
+    var t = e.target.closest('button[data-t]');
+    if(t){ t.disabled = true; var r = await post('/api/helper/tick', { taskId:t.getAttribute('data-t'), done:t.getAttribute('data-d') !== '1' }); await load(); return; }
+    var k = e.target.closest('button[data-k]');
+    if(k){ kind = k.getAttribute('data-k') === kind ? '' : k.getAttribute('data-k'); var keep = (document.getElementById('note') || {}).value || ''; render(data); var n = document.getElementById('note'); if(n) n.value = keep; return; }
+    if(e.target.id === 'send' && kind && !sending){
+      sending = true; e.target.disabled = true;
+      var j = await post('/api/helper/report', { kind:kind, note:(document.getElementById('note') || {}).value || '' });
+      sending = false;
+      if(j){ kind = ''; await load(); sentOk(); } else e.target.disabled = false;
+    }
+  });
+  function sentOk(){ var d = document.createElement('div'); d.className = 'card ok'; d.textContent = 'Sent to the office. Thank you.'; out.insertBefore(d, out.firstChild); setTimeout(function(){ d.remove(); }, 6000); }
+  document.getElementById('refresh').addEventListener('click', load);
+  setInterval(function(){ if(!document.hidden && !sending && !kind) load(); }, 120000);
+  load();
+})();
+</script>
+</body>
+</html>

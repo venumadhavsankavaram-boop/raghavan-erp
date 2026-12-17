@@ -676,7 +676,7 @@ function trvPrintManifest(tripId){
 /* ---------- Drivers go straight to their phone page after sign-in ---------- */
 (function trvDriverRedirect(){
   if(typeof location === 'undefined' || typeof fetch === 'undefined') return;
-  if(location.hash === '#office' || /driver\.html$/.test(location.pathname)) return;
+  if(location.hash === '#office' || /(driver|helper)\.html$/.test(location.pathname)) return;
   let tries = 0;
   const timer = setInterval(async () => {
     if(++tries > 40){ clearInterval(timer); return; }
@@ -685,5 +685,6 @@ function trvPrintManifest(tripId){
     clearInterval(timer);
     if(['Admin','Principal','Accountant','Teacher','Parent','Student'].includes(u.role)) return;
     try{ const r = await fetch('/api/my-driver-trips', { credentials:'same-origin' }); if(r.ok) location.replace('/driver.html'); }catch(e){}
+    try{ const r = await fetch('/api/helper/me', { credentials:'same-origin' }); if(r.ok) location.replace('/helper.html'); }catch(e){}
   }, 1500);
 })();

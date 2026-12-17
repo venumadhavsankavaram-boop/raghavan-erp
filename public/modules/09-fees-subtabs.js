@@ -235,7 +235,7 @@ const ATTENDANCE_KEY = "attendance-records";
   function switchStaffAttTab(tab){
     if(tab === 'biometric' && typeof canBiometric === 'function' && !canBiometric('view')) tab = 'mark';
     staffAttTab = tab;
-    ['mark','reports','biometric'].forEach(t => document.getElementById('stattab-'+t).classList.toggle('active', t===tab));
+    ['mark','reports','biometric','helper'].forEach(t => { const el = document.getElementById('stattab-'+t); if(el) el.classList.toggle('active', t===tab); });
     document.getElementById('stAtSearchRow').style.display = tab==='reports' ? 'flex' : 'none';
     renderStaffAttendanceContent();
   }
@@ -250,6 +250,7 @@ const ATTENDANCE_KEY = "attendance-records";
     }
     if(staffAttTab === 'mark') return renderStaffAttMark(body);
     if(staffAttTab === 'reports') return renderStaffAttReports(body);
+    if(staffAttTab === 'helper' && window.helperRender) return window.helperRender(body);
     if(staffAttTab === 'biometric'){
       body.innerHTML = '<div class="empty-state">Loading…</div>';
       loadBiometricPunchLog().then(() => { if(staffAttTab === 'biometric') renderStaffAttBiometric(body); });
