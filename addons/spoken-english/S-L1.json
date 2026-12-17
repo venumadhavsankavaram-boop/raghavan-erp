@@ -1,321 +1,941 @@
 {
- "title": "Level 1 (A1), usually Classes 3 to 5",
- "titleTe": "స్థాయి 1 (A1), సాధారణంగా 3 నుండి 5 తరగతులు",
- "track": "student",
- "level": "L1",
- "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
- "units": [
-  {
-   "no": 1,
-   "title": "About me",
-   "titleTe": "నా గురించి",
-   "lessons": [
+  "title": "Level 1 (A1), usually Classes 3 to 5",
+  "titleTe": "స్థాయి 1 (A1), సాధారణంగా 3 నుండి 5 తరగతులు",
+  "track": "student",
+  "level": "L1",
+  "status": "Draft by Claude for the Principal's review. All 8 units are written.",
+  "sources": [
+    "Cambridge English A1 Movers word list (cambridgeenglish.org): topic vocabulary",
+    "British Council LearnEnglish Kids (learnenglishkids.britishcouncil.org): grammar, reading, speaking"
+  ],
+  "units": [
     {
-     "title": "New words: age, class, school, village",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "about me"
-     ]
+      "no": 1, "title": "About me", "titleTe": "నా గురించి",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "about me", "prompt": "\"village\" in Telugu is:", "options": ["గ్రామం", "పట్టణం", "పాఠశాల"], "answer": 0, "why": "village = గ్రామం.", "lesson": "S-L1-U1-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "Which is correct?", "options": ["I am ten years old.", "I am ten years.", "I ten years old."], "answer": 0, "why": "ten years old.", "lesson": "S-L1-U1-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "He ___ in Class 3.", "options": ["is", "are", "am"], "answer": 0, "why": "He is.", "lesson": "S-L1-U1-L2" },
+        { "type": "truefalse", "skill": "reading", "passage": "Lakshmi is eight years old. She walks to school.", "prompt": "Lakshmi goes to school by bus.", "answer": false, "why": "She walks.", "lesson": "S-L1-U1-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "Which is correct?", "options": ["I like cricket.", "I likes cricket.", "Me like cricket."], "answer": 0, "why": "I like.", "lesson": "S-L1-U1-L4" },
+        { "type": "order", "skill": "fluency", "topic": "introduce yourself", "prompt": "Put the words in order.", "words": ["am", "I", "in", "Class 5"], "answers": ["I am in Class 5"], "why": "I am in Class 5.", "lesson": "S-L1-U1-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: age, class, school, village", "titleTe": "కొత్త పదాలు: వయస్సు, తరగతి, పాఠశాల, గ్రామం", "skill": "vocabulary", "topics": ["about me"],
+          "goal": "Today you will learn words to talk about yourself.", "goalTe": "ఈ రోజు మీ గురించి చెప్పడానికి పదాలు నేర్చుకుంటారు.",
+          "explain": "name, age, class, school, village, town, friend, favourite. \"I am in Class 4.\" \"I live in a village.\" A town is bigger than a village. A city is very big.",
+          "explainTe": "name (పేరు), age (వయస్సు), class (తరగతి), school (పాఠశాల), village (గ్రామం), town (పట్టణం), friend (స్నేహితుడు), favourite (ఇష్టమైన).",
+          "examples": ["My name is Anil.", "I am in Class 4.", "I live in a village."],
+          "words": [
+            { "en": "name", "te": "పేరు", "example": "My name is Anil." },
+            { "en": "age", "te": "వయస్సు", "example": "My age is nine." },
+            { "en": "class", "te": "తరగతి", "example": "I am in Class 4." },
+            { "en": "school", "te": "పాఠశాల", "example": "My school is big." },
+            { "en": "village", "te": "గ్రామం", "example": "I live in a village." },
+            { "en": "town", "te": "పట్టణం", "example": "My uncle lives in a town." },
+            { "en": "friend", "te": "స్నేహితుడు / స్నేహితురాలు", "example": "Ravi is my friend." }
+          ],
+          "passage": "My name is Anil.\nI am nine years old. I am in Class 4.\nI live in a small village near Guntur.\nMy best friend is Ravi.",
+          "say": ["My name is Anil.", "I am in Class 4.", "I live in a village."],
+          "recap": ["name, age, class, school", "village, town, city", "friend, favourite"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "about me", "prompt": "Match the English with the Telugu.", "pairs": [["village", "గ్రామం"], ["school", "పాఠశాల"], ["friend", "స్నేహితుడు"]], "why": "village గ్రామం, school పాఠశాల, friend స్నేహితుడు." },
+            { "type": "pick", "skill": "vocabulary", "topic": "about me", "prompt": "Which is the biggest?", "options": ["city", "town", "village"], "answer": 0, "why": "A city is very big." },
+            { "type": "pick", "skill": "listening", "topic": "about me", "prompt": "Listen. Which word do you hear?", "options": ["class", "glass", "grass"], "answer": 0, "why": "You heard \"class\".", "say": "class" },
+            { "type": "type", "skill": "spelling", "topic": "about me", "prompt": "Type the word: v i l l _ g e", "answers": ["village"], "why": "v-i-l-l-a-g-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "My name is Anil. I am nine years old. I live in a small village near Guntur.", "prompt": "Anil lives in a city.", "answer": false, "why": "He lives in a small village." },
+            { "type": "pick", "skill": "vocabulary", "topic": "about me", "prompt": "\"I am in Class 4.\" Class means:", "options": ["తరగతి", "పాఠశాల", "గ్రామం"], "answer": 0, "why": "class = తరగతి." }
+          ],
+          "source": "Cambridge English A1 Movers word list: personal information"
+        },
+        {
+          "title": "I am nine years old", "titleTe": "నాకు తొమ్మిది సంవత్సరాలు", "skill": "grammar", "topics": ["i am", "word order"],
+          "goal": "Today you will say your age and class in the right word order.", "goalTe": "ఈ రోజు మీ వయస్సు, తరగతి సరైన పద క్రమంలో చెప్పడం.",
+          "explain": "Say: \"I am nine years old.\" or \"I am nine.\" Not: \"I am nine years.\" or \"My age is nine years old.\" English order is: who + am/is/are + the rest: \"I am in Class 4.\" \"She is my sister.\" In Telugu the verb comes at the end; in English it comes after the person.",
+          "explainTe": "\"I am nine years old\" అనాలి; \"I am nine years\" తప్పు. ఇంగ్లీష్‌లో క్రమం: ఎవరు + am/is/are + మిగతావి. తెలుగులో క్రియ చివర వస్తుంది; ఇంగ్లీష్‌లో వ్యక్తి తర్వాత వస్తుంది.",
+          "examples": ["I am nine years old.", "I am in Class 4.", "She is ten years old.", "We are friends."],
+          "words": [
+            { "en": "am", "te": "ఉన్నాను", "example": "I am nine." },
+            { "en": "is", "te": "ఉన్నాడు / ఉంది", "example": "She is ten." },
+            { "en": "are", "te": "ఉన్నారు", "example": "We are friends." },
+            { "en": "years old", "te": "సంవత్సరాలు", "example": "I am nine years old." }
+          ],
+          "passage": "Hello! I am Priya.\nI am ten years old.\nI am in Class 5.\nMy brother is seven. He is in Class 2.",
+          "say": ["I am ten years old.", "I am in Class 5.", "He is in Class 2."],
+          "recap": ["I am nine years old (not nine years)", "Who + am/is/are + the rest", "I am, he/she is, we/they are"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "Which is correct?", "options": ["I am nine years old.", "I am nine years.", "I nine years old."], "answer": 0, "why": "nine years old." },
+            { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "She ___ ten years old.", "options": ["is", "am", "are"], "answer": 0, "why": "She is." },
+            { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "We ___ friends.", "options": ["are", "is", "am"], "answer": 0, "why": "We are." },
+            { "type": "order", "skill": "grammar", "topic": "word order", "prompt": "Put the words in order.", "words": ["in", "I", "am", "Class 4"], "answers": ["I am in Class 4"], "why": "I am in Class 4." },
+            { "type": "type", "skill": "grammar", "topic": "i am", "prompt": "Fill the gap: I ___ in Class 5.", "answers": ["am"], "why": "I am." },
+            { "type": "truefalse", "skill": "reading", "passage": "I am Priya. I am ten years old. My brother is seven.", "prompt": "Priya is seven years old.", "answer": false, "why": "Priya is ten; her brother is seven." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, to be"
+        },
+        {
+          "title": "Listen and read: Meet Lakshmi", "titleTe": "విని చదవండి: లక్ష్మిని కలవండి", "skill": "reading", "topics": ["about me"],
+          "goal": "Today you will listen to and read a short text about a girl.", "goalTe": "ఈ రోజు ఒక అమ్మాయి గురించి చిన్న పాఠం విని చదువుతారు.",
+          "explain": "Read the text once for the main idea. Then read again and find the details: her age, class, school and favourite things. Look for the words \"is\" and \"likes\".",
+          "explainTe": "ముందు ముఖ్య విషయం కోసం ఒకసారి చదవండి. తర్వాత వయస్సు, తరగతి, పాఠశాల, ఇష్టమైనవి వెతకండి.",
+          "examples": ["Lakshmi is eight years old.", "She is in Class 3.", "She likes drawing."],
+          "words": [
+            { "en": "likes", "te": "ఇష్టపడుతుంది", "example": "She likes drawing." },
+            { "en": "drawing", "te": "బొమ్మలు వేయడం", "example": "I like drawing." },
+            { "en": "near", "te": "దగ్గర", "example": "near my house" },
+            { "en": "walk", "te": "నడుచు", "example": "I walk to school." }
+          ],
+          "passage": "This is Lakshmi. She is eight years old.\nShe is in Class 3 at Sri Rama School.\nHer school is near her house, so she walks to school.\nShe likes drawing and singing. Her favourite colour is green.",
+          "say": ["She is eight years old.", "She walks to school.", "Her favourite colour is green."],
+          "recap": ["Read once for the main idea", "Read again for details", "She is ... She likes ..."],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "about me", "prompt": "How old is Lakshmi?", "options": ["eight", "nine", "three"], "answer": 0, "why": "She is eight years old." },
+            { "type": "pick", "skill": "reading", "topic": "about me", "prompt": "How does she go to school?", "options": ["She walks.", "By bus.", "By bicycle."], "answer": 0, "why": "She walks to school." },
+            { "type": "pick", "skill": "reading", "topic": "about me", "prompt": "What is her favourite colour?", "options": ["green", "red", "blue"], "answer": 0, "why": "green." },
+            { "type": "truefalse", "skill": "reading", "passage": "She likes drawing and singing.", "prompt": "Lakshmi likes singing.", "answer": true, "why": "She likes drawing and singing." },
+            { "type": "dictation", "skill": "listening", "topic": "about me", "prompt": "Listen and type.", "say": "She walks to school", "answers": ["She walks to school"], "why": "She walks to school." },
+            { "type": "type", "skill": "spelling", "topic": "about me", "prompt": "Type the word: d r a w _ n g", "answers": ["drawing"], "why": "d-r-a-w-i-n-g.", "allowSlip": false }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: introduce yourself", "titleTe": "మాట్లాడండి: మిమ్మల్ని పరిచయం చేసుకోండి", "skill": "fluency", "topics": ["introduce yourself"],
+          "goal": "Today you will introduce yourself in four sentences.", "goalTe": "ఈ రోజు నాలుగు వాక్యాల్లో మిమ్మల్ని పరిచయం చేసుకుంటారు.",
+          "explain": "Use four sentences: 1. My name is ... 2. I am ... years old. 3. I am in Class ... 4. I like ... Speak slowly and look at the listener. Start with \"Hello\" or \"Good morning\".",
+          "explainTe": "నాలుగు వాక్యాలు: 1. My name is ... 2. I am ... years old. 3. I am in Class ... 4. I like ... నెమ్మదిగా, వినేవారిని చూస్తూ మాట్లాడండి.",
+          "examples": ["Good morning. My name is Kiran.", "I am nine years old.", "I am in Class 4.", "I like cricket."],
+          "words": [
+            { "en": "hello", "te": "నమస్కారం", "example": "Hello, everyone." },
+            { "en": "good morning", "te": "శుభోదయం", "example": "Good morning, teacher." },
+            { "en": "like", "te": "ఇష్టం", "example": "I like cricket." },
+            { "en": "introduce", "te": "పరిచయం చేయు", "example": "Introduce yourself." }
+          ],
+          "passage": "Good morning, everyone.\nMy name is Kiran. I am nine years old.\nI am in Class 4.\nI like cricket and mangoes. Thank you.",
+          "say": ["My name is Kiran.", "I am nine years old.", "I am in Class 4.", "I like cricket."],
+          "recap": ["Name, age, class, likes", "Start with Hello / Good morning", "Speak slowly; look at the listener"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "A good first sentence:", "options": ["Good morning. My name is Kiran.", "Kiran name my.", "I Kiran."], "answer": 0, "why": "Greet, then your name." },
+            { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "Which is correct?", "options": ["I like cricket.", "I likes cricket.", "I liking cricket."], "answer": 0, "why": "I like." },
+            { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "Which is NOT about you?", "options": ["The sky is blue.", "I am in Class 4.", "I am nine years old."], "answer": 0, "why": "That is not about you." },
+            { "type": "order", "skill": "fluency", "topic": "introduce yourself", "prompt": "Put the words in order.", "words": ["name", "is", "my", "Kiran"], "answers": ["my name is Kiran"], "why": "My name is Kiran." },
+            { "type": "order", "skill": "fluency", "topic": "introduce yourself", "prompt": "Put the words in order.", "words": ["like", "mangoes", "I"], "answers": ["I like mangoes"], "why": "I like mangoes." },
+            { "type": "truefalse", "skill": "reading", "passage": "My name is Kiran. I am nine years old. I like cricket and mangoes.", "prompt": "Kiran likes cricket.", "answer": true, "why": "He likes cricket and mangoes." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
     },
     {
-     "title": "Grammar: I am ___ years old; word order",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "about me"
-     ]
+      "no": 2, "title": "My family and home", "titleTe": "నా కుటుంబం, ఇల్లు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "home", "prompt": "We cook in the:", "options": ["kitchen", "bathroom", "bedroom"], "answer": 0, "why": "kitchen.", "lesson": "S-L1-U2-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "family", "prompt": "Your mother's brother is your:", "options": ["uncle", "cousin", "grandfather"], "answer": 0, "why": "uncle.", "lesson": "S-L1-U2-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "his her", "prompt": "My sister is Meena. ___ name is Meena.", "options": ["Her", "She", "His"], "answer": 0, "why": "Her name.", "lesson": "S-L1-U2-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "home", "prompt": "The book is ___ the table.", "options": ["on", "of", "at"], "answer": 0, "why": "on.", "lesson": "S-L1-U2-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "family", "prompt": "Which is correct?", "options": ["There are four people in my family.", "There is four people in my family.", "Four peoples my family."], "answer": 0, "why": "There are.", "lesson": "S-L1-U2-L4" },
+        { "type": "pick", "skill": "fluency", "topic": "family", "prompt": "My mother is ___ teacher.", "options": ["a", "an", "the"], "answer": 0, "why": "a teacher.", "lesson": "S-L1-U2-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: grandmother, uncle, kitchen, room", "titleTe": "కొత్త పదాలు: అమ్మమ్మ, మామయ్య, వంటగది, గది", "skill": "vocabulary", "topics": ["family", "home"],
+          "goal": "Today you will learn words for family members and rooms in a house.", "goalTe": "ఈ రోజు కుటుంబ సభ్యులు, ఇంట్లోని గదుల పదాలు నేర్చుకుంటారు.",
+          "explain": "Family: grandfather, grandmother, father, mother, uncle, aunt, cousin. Home: kitchen, bedroom, bathroom, hall (living room), verandah. In English, \"grandmother\" is used for both అమ్మమ్మ and నాయనమ్మ, and \"uncle\" for both మామయ్య and బాబాయ్.",
+          "explainTe": "grandmother = అమ్మమ్మ / నాయనమ్మ, grandfather = తాతయ్య, uncle = మామయ్య / బాబాయ్, aunt = అత్తయ్య / పిన్ని, kitchen = వంటగది, bedroom = పడకగది, bathroom = స్నానాల గది.",
+          "examples": ["My grandmother lives with us.", "My uncle lives in Hyderabad.", "My mother is in the kitchen."],
+          "words": [
+            { "en": "grandmother", "te": "అమ్మమ్మ / నాయనమ్మ", "example": "My grandmother tells stories." },
+            { "en": "grandfather", "te": "తాతయ్య", "example": "My grandfather reads the paper." },
+            { "en": "uncle", "te": "మామయ్య / బాబాయ్", "example": "My uncle is a driver." },
+            { "en": "aunt", "te": "అత్తయ్య / పిన్ని", "example": "My aunt is a nurse." },
+            { "en": "kitchen", "te": "వంటగది", "example": "We cook in the kitchen." },
+            { "en": "bedroom", "te": "పడకగది", "example": "I sleep in the bedroom." },
+            { "en": "bathroom", "te": "స్నానాల గది", "example": "I bathe in the bathroom." }
+          ],
+          "passage": "My house has three rooms and a kitchen.\nMy grandmother and grandfather live with us.\nMy aunt and uncle live in the next street.",
+          "say": ["My grandmother lives with us.", "My house has a kitchen.", "We cook in the kitchen."],
+          "recap": ["grandfather, grandmother, uncle, aunt, cousin", "kitchen, bedroom, bathroom, hall", "One English word for two Telugu words"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "family", "prompt": "Match the English with the Telugu.", "pairs": [["kitchen", "వంటగది"], ["uncle", "మామయ్య"], ["bedroom", "పడకగది"]], "why": "kitchen వంటగది, uncle మామయ్య, bedroom పడకగది." },
+            { "type": "pick", "skill": "vocabulary", "topic": "home", "prompt": "We cook food in the ___.", "options": ["kitchen", "bedroom", "bathroom"], "answer": 0, "why": "kitchen." },
+            { "type": "pick", "skill": "vocabulary", "topic": "family", "prompt": "Your father's mother is your:", "options": ["grandmother", "aunt", "sister"], "answer": 0, "why": "grandmother." },
+            { "type": "pick", "skill": "listening", "topic": "family", "prompt": "Listen. Which word do you hear?", "options": ["aunt", "ant", "and"], "answer": 0, "why": "You heard \"aunt\".", "say": "aunt" },
+            { "type": "type", "skill": "spelling", "topic": "home", "prompt": "Type the word: k i t c h _ n", "answers": ["kitchen"], "why": "k-i-t-c-h-e-n.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "My grandmother and grandfather live with us. My aunt and uncle live in the next street.", "prompt": "The uncle lives in the same house.", "answer": false, "why": "He lives in the next street." }
+          ],
+          "source": "Cambridge English A1 Movers word list: family, home"
+        },
+        {
+          "title": "Three sentences about my family", "titleTe": "నా కుటుంబం గురించి మూడు వాక్యాలు", "skill": "grammar", "topics": ["have got", "his her"],
+          "goal": "Today you will say who is in your family with \"I have\" and \"his / her\".", "goalTe": "ఈ రోజు \"I have\", \"his / her\" తో కుటుంబం గురించి చెప్పడం.",
+          "explain": "\"I have one brother and two sisters.\" Plural: one sister, two sisters. Use \"his\" for a boy or man and \"her\" for a girl or woman: \"My brother is Ravi. His school is big.\" \"My sister is Sita. Her bag is red.\" Not \"She name is Sita\": say \"Her name is Sita\".",
+          "explainTe": "\"I have one brother\" = నాకు ఒక తమ్ముడు/అన్న ఉన్నాడు. రెండు కంటే ఎక్కువకు s: two sisters. అబ్బాయికి his, అమ్మాయికి her: Her name is Sita (She name కాదు).",
+          "examples": ["I have one brother and two sisters.", "His name is Ravi.", "Her name is Sita."],
+          "words": [
+            { "en": "brother", "te": "అన్న / తమ్ముడు", "example": "I have one brother." },
+            { "en": "sister", "te": "అక్క / చెల్లి", "example": "I have two sisters." },
+            { "en": "his", "te": "అతని", "example": "His name is Ravi." },
+            { "en": "her", "te": "ఆమె", "example": "Her name is Sita." }
+          ],
+          "passage": "I have a small family.\nI have one sister. Her name is Meena.\nMy father is a farmer. His name is Raju.\nMy mother is a teacher.",
+          "say": ["I have one sister.", "Her name is Meena.", "His name is Raju."],
+          "recap": ["I have one brother / two sisters", "his: boy or man; her: girl or woman", "Her name is ... (not She name)"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "his her", "prompt": "My sister is Sita. ___ bag is red.", "options": ["Her", "His", "She"], "answer": 0, "why": "Girl: her." },
+            { "type": "pick", "skill": "grammar", "topic": "his her", "prompt": "My father is Raju. ___ bicycle is old.", "options": ["His", "Her", "He"], "answer": 0, "why": "Man: his." },
+            { "type": "pick", "skill": "grammar", "topic": "have got", "prompt": "I have two ___.", "options": ["sisters", "sister", "sisteres"], "answer": 0, "why": "Plural: sisters." },
+            { "type": "pick", "skill": "grammar", "topic": "his her", "prompt": "Which is correct?", "options": ["Her name is Meena.", "She name is Meena.", "Hers name is Meena."], "answer": 0, "why": "Her name." },
+            { "type": "order", "skill": "grammar", "topic": "have got", "prompt": "Put the words in order.", "words": ["have", "I", "one", "brother"], "answers": ["I have one brother"], "why": "I have one brother." },
+            { "type": "truefalse", "skill": "reading", "passage": "I have one sister. Her name is Meena. My father is a farmer.", "prompt": "The father is a teacher.", "answer": false, "why": "He is a farmer." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, possessive adjectives"
+        },
+        {
+          "title": "Listen and read: Our house", "titleTe": "విని చదవండి: మా ఇల్లు", "skill": "reading", "topics": ["home"],
+          "goal": "Today you will read about a family and their house.", "goalTe": "ఈ రోజు ఒక కుటుంబం, వారి ఇల్లు గురించి చదువుతారు.",
+          "explain": "Read the text. Find the people and the rooms. Words like \"in\", \"on\" and \"next to\" tell us where things are: \"The TV is in the hall.\" \"The cat is on the bed.\"",
+          "explainTe": "పాఠం చదివి మనుషులను, గదులను కనుక్కోండి. in (లోపల), on (మీద), next to (పక్కన) ఎక్కడ ఉందో చెబుతాయి.",
+          "examples": ["The TV is in the hall.", "The cat is on the bed.", "The kitchen is next to the hall."],
+          "words": [
+            { "en": "in", "te": "లోపల", "example": "in the kitchen" },
+            { "en": "on", "te": "మీద", "example": "on the table" },
+            { "en": "next to", "te": "పక్కన", "example": "next to the door" },
+            { "en": "garden", "te": "తోట", "example": "a small garden" }
+          ],
+          "passage": "This is Suresh's house. It has a hall, two bedrooms and a kitchen.\nThe kitchen is next to the hall.\nHis grandmother sits in the verandah every evening.\nThere is a small garden with a mango tree.",
+          "say": ["The kitchen is next to the hall.", "There is a mango tree in the garden."],
+          "recap": ["Find the people and the rooms", "in, on, next to", "There is a ..."],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "home", "prompt": "How many bedrooms are there?", "options": ["two", "one", "three"], "answer": 0, "why": "two bedrooms." },
+            { "type": "pick", "skill": "reading", "topic": "home", "prompt": "Where is the kitchen?", "options": ["next to the hall", "in the garden", "on the roof"], "answer": 0, "why": "next to the hall." },
+            { "type": "pick", "skill": "reading", "topic": "home", "prompt": "What tree is in the garden?", "options": ["a mango tree", "a coconut tree", "a neem tree"], "answer": 0, "why": "a mango tree." },
+            { "type": "pick", "skill": "grammar", "topic": "home", "prompt": "The cat is ___ the bed.", "options": ["on", "at", "of"], "answer": 0, "why": "on the bed." },
+            { "type": "dictation", "skill": "listening", "topic": "home", "prompt": "Listen and type.", "say": "The kitchen is next to the hall", "answers": ["The kitchen is next to the hall"], "why": "next to." },
+            { "type": "truefalse", "skill": "reading", "passage": "His grandmother sits in the verandah every evening.", "prompt": "The grandmother sits in the kitchen.", "answer": false, "why": "In the verandah." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: my family", "titleTe": "మాట్లాడండి: నా కుటుంబం", "skill": "fluency", "topics": ["family"],
+          "goal": "Today you will talk about your family in four sentences.", "goalTe": "ఈ రోజు నాలుగు వాక్యాల్లో మీ కుటుంబం గురించి మాట్లాడతారు.",
+          "explain": "Plan four sentences: 1. There are ... people in my family. 2. My father / mother is a ... (job). 3. I have ... (brothers, sisters). 4. I love my ... because ... Jobs: farmer, teacher, driver, shopkeeper, doctor, homemaker.",
+          "explainTe": "నాలుగు వాక్యాలు: 1. There are ... people in my family. 2. My father is a ... (ఉద్యోగం). 3. I have ... 4. I love my ... because ... ఉద్యోగాలు: farmer (రైతు), driver, shopkeeper (దుకాణదారు), homemaker (గృహిణి).",
+          "examples": ["There are five people in my family.", "My father is a driver.", "I have one sister.", "I love my grandmother because she tells stories."],
+          "words": [
+            { "en": "people", "te": "మనుషులు", "example": "five people" },
+            { "en": "farmer", "te": "రైతు", "example": "My father is a farmer." },
+            { "en": "shopkeeper", "te": "దుకాణదారు", "example": "My uncle is a shopkeeper." },
+            { "en": "homemaker", "te": "గృహిణి", "example": "My mother is a homemaker." }
+          ],
+          "passage": "There are five people in my family.\nMy father is a shopkeeper and my mother is a homemaker.\nI have one sister and one grandmother.\nI love my grandmother because she tells me stories.",
+          "say": ["There are five people in my family.", "My father is a shopkeeper.", "I love my grandmother."],
+          "recap": ["There are ... people in my family", "My father is a ... (job)", "I love ... because ..."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "family", "prompt": "Which is correct?", "options": ["There are five people in my family.", "There is five people in my family.", "Five people is my family."], "answer": 0, "why": "There are + more than one." },
+            { "type": "pick", "skill": "fluency", "topic": "family", "prompt": "My father is ___ farmer.", "options": ["a", "an", "the"], "answer": 0, "why": "a farmer." },
+            { "type": "pick", "skill": "vocabulary", "topic": "family", "prompt": "A person who sells things in a shop is a:", "options": ["shopkeeper", "farmer", "driver"], "answer": 0, "why": "shopkeeper." },
+            { "type": "order", "skill": "fluency", "topic": "family", "prompt": "Put the words in order.", "words": ["is", "my", "mother", "a teacher"], "answers": ["my mother is a teacher"], "why": "My mother is a teacher." },
+            { "type": "order", "skill": "fluency", "topic": "family", "prompt": "Put the words in order.", "words": ["love", "I", "family", "my"], "answers": ["I love my family"], "why": "I love my family." },
+            { "type": "truefalse", "skill": "reading", "passage": "I love my grandmother because she tells me stories.", "prompt": "The grandmother tells stories.", "answer": true, "why": "She tells stories." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
     },
     {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "about me"
-     ]
+      "no": 3, "title": "My daily routine", "titleTe": "నా దినచర్య",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "routine", "prompt": "The first meal of the day is:", "options": ["breakfast", "dinner", "lunch"], "answer": 0, "why": "breakfast.", "lesson": "S-L1-U3-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "time", "prompt": "I go to school ___ eight.", "options": ["at", "in", "on"], "answer": 0, "why": "at + time.", "lesson": "S-L1-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "present simple", "prompt": "She ___ up at six.", "options": ["gets", "get", "getting"], "answer": 0, "why": "she gets.", "lesson": "S-L1-U3-L2" },
+        { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "\"In the evening, she plays kho-kho.\" When does she play?", "options": ["in the evening", "in the morning", "at noon"], "answer": 0, "why": "evening.", "lesson": "S-L1-U3-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "routine", "prompt": "Which is correct?", "options": ["He brushes his teeth.", "He brush his teeth.", "He brushing his teeth."], "answer": 0, "why": "he brushes.", "lesson": "S-L1-U3-L4" },
+        { "type": "order", "skill": "fluency", "topic": "routine", "prompt": "Put the words in order.", "words": ["wake up", "I", "at six"], "answers": ["I wake up at six"], "why": "I wake up at six.", "lesson": "S-L1-U3-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: wake up, brush, bath, breakfast", "titleTe": "కొత్త పదాలు: నిద్ర లేవడం, పళ్ళు తోముకోవడం, స్నానం, అల్పాహారం", "skill": "vocabulary", "topics": ["routine"],
+          "goal": "Today you will learn words for the things you do every day.", "goalTe": "ఈ రోజు ప్రతిరోజూ చేసే పనుల పదాలు నేర్చుకుంటారు.",
+          "explain": "wake up, get up, brush my teeth, take a bath, get dressed, have breakfast, go to school, come home, do homework, play, have dinner, go to bed. We \"have\" meals: have breakfast, have lunch, have dinner.",
+          "explainTe": "wake up (నిద్ర లేవు), brush my teeth (పళ్ళు తోముకో), take a bath (స్నానం చేయి), have breakfast (అల్పాహారం తిను), do homework (హోంవర్క్ చేయి), go to bed (పడుకో).",
+          "examples": ["I wake up at six.", "I brush my teeth.", "I have breakfast at seven."],
+          "words": [
+            { "en": "wake up", "te": "నిద్ర లేవు", "example": "I wake up at six." },
+            { "en": "brush", "te": "తోముకో", "example": "I brush my teeth." },
+            { "en": "bath", "te": "స్నానం", "example": "I take a bath." },
+            { "en": "breakfast", "te": "అల్పాహారం", "example": "I have breakfast." },
+            { "en": "homework", "te": "ఇంటి పని", "example": "I do my homework." },
+            { "en": "dinner", "te": "రాత్రి భోజనం", "example": "We have dinner at eight." },
+            { "en": "go to bed", "te": "పడుకో", "example": "I go to bed at nine." }
+          ],
+          "passage": "I wake up at six o'clock.\nI brush my teeth and take a bath.\nI have breakfast and go to school.\nAt night, I do my homework and go to bed at nine.",
+          "say": ["I wake up at six o'clock.", "I take a bath.", "I go to bed at nine."],
+          "recap": ["wake up, brush, bath, get dressed", "have breakfast, lunch, dinner", "do homework, go to bed"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "routine", "prompt": "Match the English with the Telugu.", "pairs": [["breakfast", "అల్పాహారం"], ["bath", "స్నానం"], ["homework", "ఇంటి పని"]], "why": "breakfast అల్పాహారం, bath స్నానం, homework ఇంటి పని." },
+            { "type": "pick", "skill": "vocabulary", "topic": "routine", "prompt": "I ___ my teeth every morning.", "options": ["brush", "wash", "eat"], "answer": 0, "why": "brush my teeth." },
+            { "type": "pick", "skill": "vocabulary", "topic": "routine", "prompt": "The meal at night is:", "options": ["dinner", "breakfast", "lunch"], "answer": 0, "why": "dinner." },
+            { "type": "pick", "skill": "listening", "topic": "routine", "prompt": "Listen. Which word do you hear?", "options": ["bath", "bat", "bag"], "answer": 0, "why": "You heard \"bath\".", "say": "bath" },
+            { "type": "type", "skill": "spelling", "topic": "routine", "prompt": "Type the word: b r e a k f _ s t", "answers": ["breakfast"], "why": "b-r-e-a-k-f-a-s-t.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "I wake up at six o'clock. At night, I do my homework and go to bed at nine.", "prompt": "The child goes to bed at ten.", "answer": false, "why": "At nine." }
+          ],
+          "source": "Cambridge English A1 Movers word list: daily routines"
+        },
+        {
+          "title": "I get up at six", "titleTe": "నేను ఆరు గంటలకు లేస్తాను", "skill": "grammar", "topics": ["present simple", "time"],
+          "goal": "Today you will say what time you do things.", "goalTe": "ఈ రోజు ఏ సమయానికి ఏం చేస్తారో చెప్పడం.",
+          "explain": "Use \"at\" with times: at six o'clock, at half past seven. For every day, use the simple present: \"I get up at six.\" With he / she, add -s: \"She gets up at six.\" \"He goes to school at eight.\" Order words: first, then, after that.",
+          "explainTe": "సమయంతో at: at six o'clock. ప్రతిరోజు చేసే పనికి: I get up at six. he / she తో -s: She gets up. క్రమం: first, then, after that.",
+          "examples": ["I get up at six o'clock.", "She goes to school at eight.", "First I bathe, then I eat."],
+          "words": [
+            { "en": "o'clock", "te": "గంటలు", "example": "six o'clock" },
+            { "en": "half past", "te": "అర్ధగంట తర్వాత", "example": "half past seven" },
+            { "en": "first", "te": "ముందు", "example": "First I bathe." },
+            { "en": "then", "te": "తర్వాత", "example": "Then I eat." }
+          ],
+          "passage": "Ravi gets up at six o'clock.\nFirst, he brushes his teeth. Then he takes a bath.\nHe has breakfast at half past seven.\nHe goes to school at eight.",
+          "say": ["He gets up at six o'clock.", "He has breakfast at half past seven.", "He goes to school at eight."],
+          "recap": ["at + time", "I get up / she gets up", "first, then, after that"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "time", "prompt": "I get up ___ six o'clock.", "options": ["at", "in", "on"], "answer": 0, "why": "at + time." },
+            { "type": "pick", "skill": "grammar", "topic": "present simple", "prompt": "She ___ to school at eight.", "options": ["goes", "go", "going"], "answer": 0, "why": "she goes." },
+            { "type": "pick", "skill": "grammar", "topic": "present simple", "prompt": "He ___ his teeth.", "options": ["brushes", "brush", "brushing"], "answer": 0, "why": "he brushes." },
+            { "type": "pick", "skill": "grammar", "topic": "time", "prompt": "7:30 is:", "options": ["half past seven", "seven o'clock", "half past six"], "answer": 0, "why": "half past seven." },
+            { "type": "order", "skill": "grammar", "topic": "present simple", "prompt": "Put the words in order.", "words": ["up", "I", "get", "at six"], "answers": ["I get up at six"], "why": "I get up at six." },
+            { "type": "truefalse", "skill": "reading", "passage": "He has breakfast at half past seven. He goes to school at eight.", "prompt": "Ravi has breakfast after school.", "answer": false, "why": "Before school, at 7:30." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, present simple"
+        },
+        {
+          "title": "Listen and read: A day in Sita's life", "titleTe": "విని చదవండి: సీత రోజు", "skill": "reading", "topics": ["routine"],
+          "goal": "Today you will read about one girl's day and put it in order.", "goalTe": "ఈ రోజు ఒక అమ్మాయి రోజు గురించి చదివి క్రమంలో పెడతారు.",
+          "explain": "A routine text goes in time order. Look for times (at six, at four) and order words (first, then, after that, in the evening, at night). They help you follow the day.",
+          "explainTe": "దినచర్య పాఠం సమయ క్రమంలో ఉంటుంది. సమయాలు (at six) మరియు first, then, in the evening వంటి పదాలు వెతకండి.",
+          "examples": ["In the morning, Sita helps her mother.", "After school, she plays kho-kho.", "At night, she reads a story."],
+          "words": [
+            { "en": "morning", "te": "ఉదయం", "example": "in the morning" },
+            { "en": "evening", "te": "సాయంత్రం", "example": "in the evening" },
+            { "en": "night", "te": "రాత్రి", "example": "at night" },
+            { "en": "help", "te": "సహాయం చేయు", "example": "She helps her mother." }
+          ],
+          "passage": "Sita wakes up at half past five.\nIn the morning, she helps her mother and feeds the hens.\nShe goes to school at eight and comes home at four.\nIn the evening, she plays kho-kho with her friends.\nAt night, she reads a story and goes to bed at nine.",
+          "say": ["In the morning, she helps her mother.", "In the evening, she plays kho-kho."],
+          "recap": ["Texts follow time order", "in the morning, in the evening, at night", "Look for times"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "When does Sita wake up?", "options": ["at half past five", "at six", "at eight"], "answer": 0, "why": "half past five." },
+            { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "What does she feed?", "options": ["the hens", "the cows", "the dog"], "answer": 0, "why": "the hens." },
+            { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "When does she play kho-kho?", "options": ["in the evening", "in the morning", "at night"], "answer": 0, "why": "In the evening." },
+            { "type": "pick", "skill": "grammar", "topic": "routine", "prompt": "We say: ___ night.", "options": ["at", "in", "on"], "answer": 0, "why": "at night." },
+            { "type": "dictation", "skill": "listening", "topic": "routine", "prompt": "Listen and type.", "say": "She comes home at four", "answers": ["She comes home at four", "She comes home at 4"], "why": "comes home at four." },
+            { "type": "truefalse", "skill": "reading", "passage": "At night, she reads a story and goes to bed at nine.", "prompt": "Sita reads a story at night.", "answer": true, "why": "She reads a story." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: read my routine aloud", "titleTe": "మాట్లాడండి: నా దినచర్య గట్టిగా చదవండి", "skill": "fluency", "topics": ["routine"],
+          "goal": "Today you will read a routine aloud clearly, with pauses.", "goalTe": "ఈ రోజు దినచర్యను స్పష్టంగా, విరామాలతో గట్టిగా చదువుతారు.",
+          "explain": "Read in short groups and pause at each full stop. Say the -s ending clearly: gets, brushes, goes. Say times clearly: \"six o'clock\", \"half past seven\". Then say your own routine with five sentences.",
+          "explainTe": "చిన్న గుంపులుగా చదివి, ప్రతి ఫుల్ స్టాప్ వద్ద ఆగండి. -s చివర స్పష్టంగా: gets, goes. సమయాలు స్పష్టంగా. తర్వాత మీ దినచర్య ఐదు వాక్యాల్లో చెప్పండి.",
+          "examples": ["I wake up at six. / I take a bath. /", "She gets up / at half past five."],
+          "words": [
+            { "en": "aloud", "te": "గట్టిగా", "example": "Read aloud." },
+            { "en": "clearly", "te": "స్పష్టంగా", "example": "Speak clearly." },
+            { "en": "pause", "te": "ఆగు", "example": "Pause at the full stop." },
+            { "en": "every day", "te": "ప్రతిరోజు", "example": "I play every day." }
+          ],
+          "passage": "Every day, I wake up at six.\nI brush my teeth and take a bath.\nI have breakfast at seven and go to school.\nAfter school, I play with my friends.\nI go to bed at nine.",
+          "say": ["Every day, I wake up at six.", "After school, I play with my friends."],
+          "recap": ["Pause at full stops", "Say -s clearly: gets, goes", "Five sentences about your day"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "routine", "prompt": "Where do you pause when you read aloud?", "options": ["at a full stop", "in the middle of a word", "nowhere"], "answer": 0, "why": "At a full stop." },
+            { "type": "pick", "skill": "fluency", "topic": "routine", "prompt": "Which is correct?", "options": ["He goes to school.", "He go to school.", "He going to school."], "answer": 0, "why": "he goes." },
+            { "type": "pick", "skill": "fluency", "topic": "routine", "prompt": "Which sentence comes first in a day?", "options": ["I wake up.", "I go to bed.", "I have dinner."], "answer": 0, "why": "Wake up first." },
+            { "type": "order", "skill": "fluency", "topic": "routine", "prompt": "Put the words in order.", "words": ["play", "after school", "I"], "answers": ["after school I play", "I play after school"], "why": "After school, I play." },
+            { "type": "dictation", "skill": "listening", "topic": "routine", "prompt": "Listen and type.", "say": "Every day I wake up at six", "answers": ["Every day I wake up at six", "Every day, I wake up at six", "Every day I wake up at 6"], "why": "Every day, I wake up at six." },
+            { "type": "truefalse", "skill": "reading", "passage": "After school, I play with my friends. I go to bed at nine.", "prompt": "The child plays before school.", "answer": false, "why": "After school." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
     },
     {
-     "title": "Speak: introduce yourself in 4 sentences",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "about me"
-     ]
+      "no": 4, "title": "Food and meals", "titleTe": "ఆహారం, భోజనాలు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "I want water. I am:", "options": ["thirsty", "hungry", "sleepy"], "answer": 0, "why": "thirsty.", "lesson": "S-L1-U4-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "\"curd\" in Telugu is:", "options": ["పెరుగు", "పాలు", "అన్నం"], "answer": 0, "why": "curd = పెరుగు.", "lesson": "S-L1-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Do you like rice? No, I ___.", "options": ["don't", "not", "doesn't"], "answer": 0, "why": "No, I don't.", "lesson": "S-L1-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite request:", "options": ["May I have some rice, please?", "Rice give.", "I want rice now."], "answer": 0, "why": "May I ... please?", "lesson": "S-L1-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "food", "prompt": "Wash your hands ___ you eat.", "options": ["before", "under", "on"], "answer": 0, "why": "before.", "lesson": "S-L1-U4-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "food", "prompt": "Which is correct?", "options": ["My favourite food is dosa.", "My favourite food dosa.", "I favourite dosa."], "answer": 0, "why": "My favourite food is ...", "lesson": "S-L1-U4-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: idli, dosa, curry, hungry, thirsty", "titleTe": "కొత్త పదాలు: ఇడ్లీ, దోసె, కూర, ఆకలి, దాహం", "skill": "vocabulary", "topics": ["food"],
+          "goal": "Today you will name the food you eat and say how you feel.", "goalTe": "ఈ రోజు మీరు తినే ఆహారం పేర్లు, మీకు ఎలా ఉందో చెప్పడం.",
+          "explain": "Some Indian food words are the same in English: idli, dosa, upma, chapati, biryani. Others: rice, curry, dal, curd, vegetables, fruit, sweets. Feelings: hungry (I want food), thirsty (I want water), full (I can't eat more).",
+          "explainTe": "idli, dosa, upma, chapati ఇంగ్లీషులోనూ అలాగే. rice (అన్నం), curry (కూర), curd (పెరుగు), vegetables (కూరగాయలు). hungry = ఆకలి, thirsty = దాహం, full = కడుపు నిండింది.",
+          "examples": ["I eat idli for breakfast.", "I am hungry.", "I am thirsty. May I have some water?"],
+          "words": [
+            { "en": "rice", "te": "అన్నం", "example": "I eat rice." },
+            { "en": "curry", "te": "కూర", "example": "potato curry" },
+            { "en": "curd", "te": "పెరుగు", "example": "curd rice" },
+            { "en": "vegetables", "te": "కూరగాయలు", "example": "Eat your vegetables." },
+            { "en": "hungry", "te": "ఆకలిగా", "example": "I am hungry." },
+            { "en": "thirsty", "te": "దాహంగా", "example": "I am thirsty." },
+            { "en": "full", "te": "కడుపు నిండిన", "example": "I am full." }
+          ],
+          "passage": "For breakfast, I eat idli with chutney.\nFor lunch, I eat rice, dal and potato curry.\nAfter playing, I am thirsty, so I drink water.\nAt night, I eat chapati and curd.",
+          "say": ["I eat idli with chutney.", "I am thirsty, so I drink water."],
+          "recap": ["idli, dosa, rice, curry, dal, curd", "hungry, thirsty, full", "For breakfast / lunch / dinner, I eat ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "food", "prompt": "Match the English with the Telugu.", "pairs": [["curd", "పెరుగు"], ["rice", "అన్నం"], ["vegetables", "కూరగాయలు"]], "why": "curd పెరుగు, rice అన్నం, vegetables కూరగాయలు." },
+            { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "I want water. I am ___.", "options": ["thirsty", "hungry", "full"], "answer": 0, "why": "thirsty." },
+            { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "I want food. I am ___.", "options": ["hungry", "thirsty", "tired"], "answer": 0, "why": "hungry." },
+            { "type": "pick", "skill": "listening", "topic": "food", "prompt": "Listen. Which word do you hear?", "options": ["curry", "carry", "cherry"], "answer": 0, "why": "You heard \"curry\".", "say": "curry" },
+            { "type": "type", "skill": "spelling", "topic": "food", "prompt": "Type the word: h u n g _ y", "answers": ["hungry"], "why": "h-u-n-g-r-y.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "For lunch, I eat rice, dal and potato curry.", "prompt": "The child eats idli for lunch.", "answer": false, "why": "Rice, dal and potato curry." }
+          ],
+          "source": "Cambridge English A1 Movers word list: food and drink"
+        },
+        {
+          "title": "I like, I don't like", "titleTe": "నాకు ఇష్టం, నాకు ఇష్టం లేదు", "skill": "grammar", "topics": ["like", "some any"],
+          "goal": "Today you will say what you like and ask for food politely.", "goalTe": "ఈ రోజు ఇష్టమైనవి చెప్పడం, మర్యాదగా ఆహారం అడగడం.",
+          "explain": "\"I like mangoes.\" \"I don't like bitter gourd.\" Ask: \"Do you like dosa?\" \"Yes, I do.\" / \"No, I don't.\" Ask politely: \"May I have some rice, please?\" Use \"some\" when asking or offering: \"Would you like some water?\"",
+          "explainTe": "I like = నాకు ఇష్టం. I don't like = ఇష్టం లేదు. Do you like ...? Yes, I do / No, I don't. మర్యాదగా: May I have some rice, please?",
+          "examples": ["I like mangoes.", "I don't like bitter gourd.", "Do you like dosa? Yes, I do.", "May I have some water, please?"],
+          "words": [
+            { "en": "like", "te": "ఇష్టపడు", "example": "I like dosa." },
+            { "en": "don't like", "te": "ఇష్టం లేదు", "example": "I don't like okra." },
+            { "en": "some", "te": "కొంత", "example": "some rice" },
+            { "en": "please", "te": "దయచేసి", "example": "Water, please." }
+          ],
+          "passage": "Amma: Do you like upma, Raju?\nRaju: No, I don't. I like dosa.\nAmma: OK. Would you like some chutney?\nRaju: Yes, please. May I have some milk too?",
+          "say": ["Do you like upma?", "No, I don't. I like dosa.", "May I have some milk too?"],
+          "recap": ["I like / I don't like", "Do you like ...? Yes, I do. No, I don't.", "May I have some ..., please?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Do you like mangoes? Yes, I ___.", "options": ["do", "like", "am"], "answer": 0, "why": "Yes, I do." },
+            { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Which is correct?", "options": ["I don't like okra.", "I not like okra.", "I doesn't like okra."], "answer": 0, "why": "I don't like." },
+            { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite way to ask:", "options": ["May I have some water, please?", "Give water.", "Water now."], "answer": 0, "why": "May I ... please?" },
+            { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Does Raju like upma?", "options": ["No, he doesn't.", "Yes, he does.", "Yes, he is."], "answer": 0, "why": "He says \"No, I don't.\"" },
+            { "type": "order", "skill": "grammar", "topic": "like", "prompt": "Put the words in order.", "words": ["like", "I", "dosa"], "answers": ["I like dosa"], "why": "I like dosa." },
+            { "type": "truefalse", "skill": "reading", "passage": "Raju: No, I don't. I like dosa.", "prompt": "Raju likes dosa.", "answer": true, "why": "He likes dosa." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, like"
+        },
+        {
+          "title": "Listen and read: Lunch at school", "titleTe": "విని చదవండి: పాఠశాలలో మధ్యాహ్న భోజనం", "skill": "reading", "topics": ["food"],
+          "goal": "Today you will read about a school lunch and answer questions.", "goalTe": "ఈ రోజు పాఠశాల భోజనం గురించి చదివి ప్రశ్నలకు సమాధానాలు.",
+          "explain": "Read the text and find: who, what, when. Words like \"every day\" and \"on Fridays\" tell us how often. Remember: wash your hands before you eat.",
+          "explainTe": "పాఠం చదివి ఎవరు, ఏమి, ఎప్పుడు కనుక్కోండి. every day, on Fridays ఎంత తరచుగానో చెబుతాయి.",
+          "examples": ["We eat lunch at one o'clock.", "On Fridays we get an egg.", "We wash our hands before we eat."],
+          "words": [
+            { "en": "lunch", "te": "మధ్యాహ్న భోజనం", "example": "school lunch" },
+            { "en": "wash", "te": "కడుగు", "example": "wash your hands" },
+            { "en": "before", "te": "ముందు", "example": "before lunch" },
+            { "en": "plate", "te": "ప్లేటు", "example": "a steel plate" }
+          ],
+          "passage": "At our school, we eat lunch at one o'clock.\nFirst, we wash our hands.\nEvery day we get rice, dal and a vegetable curry.\nOn Fridays we also get an egg or a banana.\nAfter lunch, we wash our plates.",
+          "say": ["First, we wash our hands.", "On Fridays we also get an egg or a banana."],
+          "recap": ["Find who, what, when", "every day, on Fridays", "Wash hands before eating"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "food", "prompt": "When do they eat lunch?", "options": ["at one o'clock", "at ten", "at four"], "answer": 0, "why": "one o'clock." },
+            { "type": "pick", "skill": "reading", "topic": "food", "prompt": "What do they do first?", "options": ["wash their hands", "wash plates", "play"], "answer": 0, "why": "Wash hands." },
+            { "type": "pick", "skill": "reading", "topic": "food", "prompt": "What extra do they get on Fridays?", "options": ["an egg or a banana", "sweets", "ice cream"], "answer": 0, "why": "egg or banana." },
+            { "type": "pick", "skill": "grammar", "topic": "food", "prompt": "We wash our hands ___ we eat.", "options": ["before", "after", "under"], "answer": 0, "why": "before." },
+            { "type": "dictation", "skill": "listening", "topic": "food", "prompt": "Listen and type.", "say": "We wash our hands", "answers": ["We wash our hands"], "why": "We wash our hands." },
+            { "type": "truefalse", "skill": "reading", "passage": "After lunch, we wash our plates.", "prompt": "The children wash their plates after lunch.", "answer": true, "why": "They wash plates." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: what I eat", "titleTe": "మాట్లాడండి: నేను ఏం తింటాను", "skill": "fluency", "topics": ["food"],
+          "goal": "Today you will talk about your meals and favourite food.", "goalTe": "ఈ రోజు మీ భోజనాలు, ఇష్టమైన ఆహారం గురించి మాట్లాడతారు.",
+          "explain": "Plan four sentences: 1. For breakfast, I eat ... 2. For lunch, I eat ... 3. My favourite food is ... 4. I don't like ... Say the food names clearly. You can add \"because it is tasty / sweet / spicy\".",
+          "explainTe": "నాలుగు వాక్యాలు: For breakfast, I eat ... For lunch, I eat ... My favourite food is ... I don't like ... because it is tasty (రుచిగా) / sweet (తీపి) / spicy (కారం).",
+          "examples": ["For breakfast, I eat dosa.", "My favourite food is biryani.", "I don't like bitter gourd because it is bitter."],
+          "words": [
+            { "en": "favourite", "te": "ఇష్టమైన", "example": "my favourite food" },
+            { "en": "tasty", "te": "రుచికరమైన", "example": "Biryani is tasty." },
+            { "en": "sweet", "te": "తీపి", "example": "Laddu is sweet." },
+            { "en": "spicy", "te": "కారంగా", "example": "The curry is spicy." }
+          ],
+          "passage": "For breakfast, I eat dosa with chutney.\nFor lunch, I eat rice and sambar.\nMy favourite food is biryani because it is tasty.\nI don't like bitter gourd.",
+          "say": ["For breakfast, I eat dosa.", "My favourite food is biryani because it is tasty."],
+          "recap": ["For breakfast / lunch, I eat ...", "My favourite food is ... because ...", "tasty, sweet, spicy"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "food", "prompt": "Which is correct?", "options": ["My favourite food is biryani.", "My favourite food biryani.", "Me favourite food is biryani."], "answer": 0, "why": "My favourite food is ..." },
+            { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "Laddu is ___.", "options": ["sweet", "spicy", "sour"], "answer": 0, "why": "sweet." },
+            { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "Chilli is ___.", "options": ["spicy", "sweet", "cold"], "answer": 0, "why": "spicy." },
+            { "type": "order", "skill": "fluency", "topic": "food", "prompt": "Put the words in order.", "words": ["eat", "for breakfast,", "I", "idli"], "answers": ["for breakfast, I eat idli", "for breakfast I eat idli"], "why": "For breakfast, I eat idli." },
+            { "type": "order", "skill": "fluency", "topic": "food", "prompt": "Put the words in order.", "words": ["don't", "I", "like", "okra"], "answers": ["I don't like okra"], "why": "I don't like okra." },
+            { "type": "truefalse", "skill": "reading", "passage": "My favourite food is biryani because it is tasty.", "prompt": "The child's favourite food is dosa.", "answer": false, "why": "It is biryani." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
+    },
+    {
+      "no": 5, "title": "My school day", "titleTe": "నా పాఠశాల రోజు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "school", "prompt": "We play games in the:", "options": ["playground", "library", "office"], "answer": 0, "why": "playground.", "lesson": "S-L1-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "because", "prompt": "I like Maths ___ it is easy.", "options": ["because", "but", "or"], "answer": 0, "why": "because.", "lesson": "S-L1-U5-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "favourite", "prompt": "We have Science ___ Tuesday.", "options": ["on", "at", "in"], "answer": 0, "why": "on + day.", "lesson": "S-L1-U5-L2" },
+        { "type": "truefalse", "skill": "reading", "passage": "10:30 Break. 10:45 Telugu.", "prompt": "Telugu is after break.", "answer": true, "why": "10:45 is after 10:30.", "lesson": "S-L1-U5-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which is correct?", "options": ["He helps us.", "He help us.", "He helping us."], "answer": 0, "why": "he helps.", "lesson": "S-L1-U5-L4" },
+        { "type": "order", "skill": "fluency", "topic": "favourite", "prompt": "Put the words in order.", "words": ["subject", "my", "is", "favourite", "English"], "answers": ["my favourite subject is English"], "why": "My favourite subject is English.", "lesson": "S-L1-U5-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: subject, teacher, lunch, playground", "titleTe": "కొత్త పదాలు: సబ్జెక్టు, ఉపాధ్యాయుడు, భోజనం, ఆటస్థలం", "skill": "vocabulary", "topics": ["school"],
+          "goal": "Today you will learn words for school subjects and places.", "goalTe": "ఈ రోజు పాఠశాల సబ్జెక్టులు, ప్రదేశాల పదాలు నేర్చుకుంటారు.",
+          "explain": "Subjects: English, Telugu, Hindi, Maths, Science, Social Studies (EVS in small classes), Computers, Drawing. Places: classroom, library, playground, staff room, office, toilet. People: teacher, headmaster / principal, classmate.",
+          "explainTe": "Subjects (సబ్జెక్టులు): English, Telugu, Maths (గణితం), Science (విజ్ఞానం). Places: classroom (తరగతి గది), library (గ్రంథాలయం), playground (ఆటస్థలం), staff room. classmate = సహ విద్యార్థి.",
+          "examples": ["My teacher is kind.", "We play in the playground.", "We read books in the library."],
+          "words": [
+            { "en": "subject", "te": "సబ్జెక్టు", "example": "Maths is a subject." },
+            { "en": "teacher", "te": "ఉపాధ్యాయుడు", "example": "My teacher is kind." },
+            { "en": "library", "te": "గ్రంథాలయం", "example": "We read in the library." },
+            { "en": "playground", "te": "ఆటస్థలం", "example": "We play in the playground." },
+            { "en": "classroom", "te": "తరగతి గది", "example": "Our classroom is clean." },
+            { "en": "classmate", "te": "సహ విద్యార్థి", "example": "Ravi is my classmate." },
+            { "en": "timetable", "te": "టైమ్‌టేబుల్", "example": "Look at the timetable." }
+          ],
+          "passage": "Our school has ten classrooms, a library and a big playground.\nWe study English, Telugu, Maths and Science.\nOur class teacher is Mrs Kumari. She teaches us English.",
+          "say": ["We study English, Telugu, Maths and Science.", "Our class teacher is Mrs Kumari."],
+          "recap": ["English, Telugu, Maths, Science", "classroom, library, playground", "teacher, classmate"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "school", "prompt": "Match the English with the Telugu.", "pairs": [["library", "గ్రంథాలయం"], ["playground", "ఆటస్థలం"], ["classroom", "తరగతి గది"]], "why": "library, playground, classroom." },
+            { "type": "pick", "skill": "vocabulary", "topic": "school", "prompt": "We read books in the ___.", "options": ["library", "playground", "kitchen"], "answer": 0, "why": "library." },
+            { "type": "pick", "skill": "vocabulary", "topic": "school", "prompt": "In ___ we learn numbers.", "options": ["Maths", "Drawing", "Telugu"], "answer": 0, "why": "Maths." },
+            { "type": "pick", "skill": "listening", "topic": "school", "prompt": "Listen. Which word do you hear?", "options": ["Science", "silence", "sense"], "answer": 0, "why": "You heard \"Science\".", "say": "Science" },
+            { "type": "type", "skill": "spelling", "topic": "school", "prompt": "Type the word: t e a c h _ r", "answers": ["teacher"], "why": "t-e-a-c-h-e-r.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Our class teacher is Mrs Kumari. She teaches us English.", "prompt": "Mrs Kumari teaches Maths.", "answer": false, "why": "She teaches English." }
+          ],
+          "source": "Cambridge English A1 Movers word list: school"
+        },
+        {
+          "title": "My favourite subject is ...", "titleTe": "నా ఇష్టమైన సబ్జెక్టు ...", "skill": "grammar", "topics": ["favourite", "because"],
+          "goal": "Today you will say your favourite subject and give a reason with \"because\".", "goalTe": "ఈ రోజు ఇష్టమైన సబ్జెక్టు చెప్పి \"because\" తో కారణం చెప్పడం.",
+          "explain": "\"My favourite subject is Maths.\" Give a reason: \"because I like numbers.\" \"because it is easy / fun / interesting.\" Ask: \"What is your favourite subject?\" Days: \"We have Drawing on Monday.\" Use \"on\" with days.",
+          "explainTe": "My favourite subject is ... because ... (ఎందుకంటే). easy (సులభం), fun (సరదా), interesting (ఆసక్తికరం). రోజులతో on: on Monday.",
+          "examples": ["My favourite subject is Maths because I like numbers.", "What is your favourite subject?", "We have Drawing on Monday."],
+          "words": [
+            { "en": "favourite", "te": "ఇష్టమైన", "example": "my favourite subject" },
+            { "en": "because", "te": "ఎందుకంటే", "example": "because it is fun" },
+            { "en": "easy", "te": "సులభం", "example": "Maths is easy." },
+            { "en": "interesting", "te": "ఆసక్తికరమైన", "example": "Science is interesting." }
+          ],
+          "passage": "Teacher: What is your favourite subject, Anu?\nAnu: My favourite subject is Science because it is interesting.\nTeacher: And you, Vijay?\nVijay: Drawing! We have Drawing on Monday and Thursday.",
+          "say": ["My favourite subject is Science because it is interesting.", "We have Drawing on Monday and Thursday."],
+          "recap": ["My favourite subject is ...", "because it is easy / fun / interesting", "on + day"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "favourite", "prompt": "Which is correct?", "options": ["My favourite subject is Maths.", "My favourite subject Maths.", "Favourite my subject is Maths."], "answer": 0, "why": "My favourite subject is ..." },
+            { "type": "pick", "skill": "grammar", "topic": "because", "prompt": "I like Science ___ it is interesting.", "options": ["because", "and", "but"], "answer": 0, "why": "because = reason." },
+            { "type": "pick", "skill": "grammar", "topic": "favourite", "prompt": "We have Drawing ___ Monday.", "options": ["on", "in", "at"], "answer": 0, "why": "on + day." },
+            { "type": "pick", "skill": "grammar", "topic": "favourite", "prompt": "Anu's favourite subject is:", "options": ["Science", "Drawing", "Maths"], "answer": 0, "why": "Science." },
+            { "type": "order", "skill": "grammar", "topic": "because", "prompt": "Put the words in order.", "words": ["is", "fun", "because", "it"], "answers": ["because it is fun"], "why": "because it is fun." },
+            { "type": "truefalse", "skill": "reading", "passage": "Vijay: Drawing! We have Drawing on Monday and Thursday.", "prompt": "Vijay has Drawing on Friday.", "answer": false, "why": "Monday and Thursday." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar"
+        },
+        {
+          "title": "Listen and read: The timetable", "titleTe": "విని చదవండి: టైమ్‌టేబుల్", "skill": "reading", "topics": ["timetable"],
+          "goal": "Today you will read a school timetable and answer questions.", "goalTe": "ఈ రోజు పాఠశాల టైమ్‌టేబుల్ చదివి ప్రశ్నలకు సమాధానాలు.",
+          "explain": "A timetable shows the time and the subject. Read across: \"At 9:00 we have English.\" Look for the break and lunch. Answer with \"at\": \"When is Maths? At ten o'clock.\"",
+          "explainTe": "టైమ్‌టేబుల్ సమయం, సబ్జెక్టు చూపుతుంది. \"At 9:00 we have English.\" break, lunch వెతకండి. సమాధానం at తో.",
+          "examples": ["At nine o'clock we have English.", "Break is at half past ten.", "Lunch is at one o'clock."],
+          "words": [
+            { "en": "break", "te": "విరామం", "example": "short break" },
+            { "en": "period", "te": "పీరియడ్", "example": "the first period" },
+            { "en": "assembly", "te": "ప్రార్థన", "example": "morning assembly" },
+            { "en": "bell", "te": "గంట", "example": "The bell rings." }
+          ],
+          "passage": "Monday timetable, Class 4\n8:45 Assembly\n9:00 English\n10:00 Maths\n10:30 Break\n10:45 Telugu\n12:00 Science\n1:00 Lunch\n2:00 Drawing",
+          "say": ["At nine o'clock we have English.", "Lunch is at one o'clock."],
+          "recap": ["Read time and subject together", "Find break and lunch", "Answer with at + time"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "timetable", "prompt": "What is at 9:00?", "options": ["English", "Maths", "Science"], "answer": 0, "why": "English." },
+            { "type": "pick", "skill": "reading", "topic": "timetable", "prompt": "When is break?", "options": ["10:30", "1:00", "8:45"], "answer": 0, "why": "10:30." },
+            { "type": "pick", "skill": "reading", "topic": "timetable", "prompt": "What is the last period?", "options": ["Drawing", "Science", "Telugu"], "answer": 0, "why": "Drawing at 2:00." },
+            { "type": "pick", "skill": "reading", "topic": "timetable", "prompt": "What comes before English?", "options": ["Assembly", "Lunch", "Maths"], "answer": 0, "why": "Assembly at 8:45." },
+            { "type": "dictation", "skill": "listening", "topic": "timetable", "prompt": "Listen and type.", "say": "Lunch is at one o'clock", "answers": ["Lunch is at one o'clock", "Lunch is at 1 o'clock", "Lunch is at 1:00"], "why": "Lunch is at one o'clock." },
+            { "type": "truefalse", "skill": "reading", "passage": "12:00 Science. 1:00 Lunch.", "prompt": "Science is after lunch.", "answer": false, "why": "Science is before lunch." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: my favourite subject and why", "titleTe": "మాట్లాడండి: నా ఇష్టమైన సబ్జెక్టు, ఎందుకు", "skill": "fluency", "topics": ["favourite"],
+          "goal": "Today you will talk about your school and your favourite subject.", "goalTe": "ఈ రోజు మీ పాఠశాల, ఇష్టమైన సబ్జెక్టు గురించి మాట్లాడతారు.",
+          "explain": "Plan four sentences: 1. My school is ... (name). 2. I am in Class ... 3. My favourite subject is ... because ... 4. My favourite teacher is ... because she / he ... Speak with a smile and look at your friends.",
+          "explainTe": "నాలుగు వాక్యాలు: My school is ... I am in Class ... My favourite subject is ... because ... My favourite teacher is ... because ...",
+          "examples": ["My school is Sri Sai School.", "My favourite subject is English because I like stories.", "My favourite teacher is Mr Rao because he is kind."],
+          "words": [
+            { "en": "kind", "te": "దయగల", "example": "He is kind." },
+            { "en": "stories", "te": "కథలు", "example": "I like stories." },
+            { "en": "helps", "te": "సహాయం చేస్తుంది", "example": "She helps us." },
+            { "en": "learn", "te": "నేర్చుకో", "example": "I learn a lot." }
+          ],
+          "passage": "My school is Sri Sai School. I am in Class 5.\nMy favourite subject is English because I like stories.\nMy favourite teacher is Mrs Kumari because she helps us.\nI love my school.",
+          "say": ["My favourite subject is English because I like stories.", "My favourite teacher is Mrs Kumari because she helps us."],
+          "recap": ["School, class, subject, teacher", "Give a reason with because", "Smile and look at listeners"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which is correct?", "options": ["She helps us.", "She help us.", "She helping us."], "answer": 0, "why": "she helps." },
+            { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which gives a reason?", "options": ["because he is kind", "and he is", "he kind"], "answer": 0, "why": "because ..." },
+            { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "My favourite teacher is Mr Rao because ___ is kind.", "options": ["he", "she", "it"], "answer": 0, "why": "Mr Rao: he." },
+            { "type": "order", "skill": "fluency", "topic": "favourite", "prompt": "Put the words in order.", "words": ["love", "I", "school", "my"], "answers": ["I love my school"], "why": "I love my school." },
+            { "type": "order", "skill": "fluency", "topic": "favourite", "prompt": "Put the words in order.", "words": ["in", "am", "I", "Class 5"], "answers": ["I am in Class 5"], "why": "I am in Class 5." },
+            { "type": "truefalse", "skill": "reading", "passage": "My favourite subject is English because I like stories.", "prompt": "The child likes stories.", "answer": true, "why": "I like stories." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
+    },
+    {
+      "no": 6, "title": "Weather and seasons", "titleTe": "వాతావరణం, ఋతువులు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "It is raining. Take your:", "options": ["umbrella", "sweater", "cap"], "answer": 0, "why": "umbrella.", "lesson": "S-L1-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "The cold season is:", "options": ["winter", "summer", "spring rain"], "answer": 0, "why": "winter.", "lesson": "S-L1-U6-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "it is", "prompt": "Best sentence:", "options": ["It is hot today.", "Today hot is.", "Hot today is it."], "answer": 0, "why": "It is hot today.", "lesson": "S-L1-U6-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "weather chart", "prompt": "Yesterday it ___ cloudy.", "options": ["was", "is", "were"], "answer": 0, "why": "was.", "lesson": "S-L1-U6-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "it is", "prompt": "Look! It ___ now.", "options": ["is raining", "rains", "rain"], "answer": 0, "why": "is raining.", "lesson": "S-L1-U6-L2" },
+        { "type": "order", "skill": "fluency", "topic": "weather", "prompt": "Put the words in order.", "words": ["sunny", "is", "it"], "answers": ["it is sunny"], "why": "It is sunny.", "lesson": "S-L1-U6-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: hot, rainy, winter, umbrella", "titleTe": "కొత్త పదాలు: వేడి, వర్షం, చలికాలం, గొడుగు", "skill": "vocabulary", "topics": ["weather"],
+          "goal": "Today you will learn words for weather and seasons.", "goalTe": "ఈ రోజు వాతావరణం, ఋతువుల పదాలు నేర్చుకుంటారు.",
+          "explain": "Weather: hot, cold, sunny, cloudy, rainy, windy. Seasons in India: summer (March to June), rainy season or monsoon (June to September), winter (November to February). Things: umbrella, raincoat, sweater, fan, cap.",
+          "explainTe": "hot (వేడి), cold (చల్ల), sunny (ఎండ), cloudy (మబ్బు), rainy (వర్షం), windy (గాలి). summer (వేసవి), rainy season (వర్షాకాలం), winter (చలికాలం). umbrella (గొడుగు), sweater (స్వెట్టర్).",
+          "examples": ["It is hot today.", "It is rainy. Take your umbrella.", "In winter, I wear a sweater."],
+          "words": [
+            { "en": "hot", "te": "వేడి", "example": "It is hot." },
+            { "en": "cold", "te": "చల్లగా", "example": "It is cold." },
+            { "en": "sunny", "te": "ఎండగా", "example": "a sunny day" },
+            { "en": "rainy", "te": "వర్షంగా", "example": "a rainy day" },
+            { "en": "cloudy", "te": "మబ్బుగా", "example": "The sky is cloudy." },
+            { "en": "umbrella", "te": "గొడుగు", "example": "Take an umbrella." },
+            { "en": "sweater", "te": "స్వెట్టర్", "example": "Wear a sweater." }
+          ],
+          "passage": "In summer it is very hot and sunny.\nIn the rainy season, it rains a lot. I take my umbrella to school.\nIn winter, the mornings are cold, so I wear a sweater.",
+          "say": ["In summer it is very hot.", "In winter, I wear a sweater."],
+          "recap": ["hot, cold, sunny, cloudy, rainy, windy", "summer, rainy season, winter", "umbrella, raincoat, sweater"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "weather", "prompt": "Match the English with the Telugu.", "pairs": [["umbrella", "గొడుగు"], ["winter", "చలికాలం"], ["summer", "వేసవి"]], "why": "umbrella గొడుగు, winter చలికాలం, summer వేసవి." },
+            { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "It is raining. Take your ___.", "options": ["umbrella", "sweater", "cap"], "answer": 0, "why": "umbrella." },
+            { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "In winter, I wear a ___.", "options": ["sweater", "raincoat", "swimsuit"], "answer": 0, "why": "sweater." },
+            { "type": "pick", "skill": "listening", "topic": "weather", "prompt": "Listen. Which word do you hear?", "options": ["cloudy", "cloud", "clever"], "answer": 0, "why": "You heard \"cloudy\".", "say": "cloudy" },
+            { "type": "type", "skill": "spelling", "topic": "weather", "prompt": "Type the word: u m b r e l _ a", "answers": ["umbrella"], "why": "u-m-b-r-e-l-l-a.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "In winter, the mornings are cold, so I wear a sweater.", "prompt": "Winter mornings are hot.", "answer": false, "why": "They are cold." }
+          ],
+          "source": "Cambridge English A1 Movers word list: weather"
+        },
+        {
+          "title": "It is hot today", "titleTe": "ఈ రోజు వేడిగా ఉంది", "skill": "grammar", "topics": ["it is", "weather"],
+          "goal": "Today you will describe the weather with \"It is ...\".", "goalTe": "ఈ రోజు \"It is ...\" తో వాతావరణం చెప్పడం.",
+          "explain": "We use \"it\" for weather: \"It is hot.\" \"It is raining.\" Not \"Today is hot\" in careful English; say \"It is hot today.\" Ask: \"What's the weather like today?\" \"It's sunny.\" Now: \"It is raining now.\" Every year: \"It rains a lot in July.\"",
+          "explainTe": "వాతావరణానికి It: It is hot. It is raining. \"Today is hot\" కంటే \"It is hot today\" మంచిది. What's the weather like? It's sunny.",
+          "examples": ["It is hot today.", "It is raining now.", "What's the weather like? It's cloudy.", "It rains a lot in July."],
+          "words": [
+            { "en": "weather", "te": "వాతావరణం", "example": "What's the weather like?" },
+            { "en": "raining", "te": "వర్షం పడుతోంది", "example": "It is raining." },
+            { "en": "today", "te": "ఈ రోజు", "example": "It is hot today." },
+            { "en": "now", "te": "ఇప్పుడు", "example": "It is raining now." }
+          ],
+          "passage": "Teacher: What's the weather like today, children?\nChildren: It's cloudy, ma'am.\nTeacher: Yes. And look! Now it is raining.\nIt rains a lot in July.",
+          "say": ["What's the weather like today?", "It's cloudy.", "Now it is raining."],
+          "recap": ["It is hot / cold / sunny", "It is raining now", "What's the weather like?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "it is", "prompt": "Which is best?", "options": ["It is hot today.", "Today is hot weather is.", "Hot is today."], "answer": 0, "why": "It is hot today." },
+            { "type": "pick", "skill": "grammar", "topic": "it is", "prompt": "Look outside! It ___ now.", "options": ["is raining", "rain", "rains is"], "answer": 0, "why": "is raining (now)." },
+            { "type": "pick", "skill": "grammar", "topic": "weather", "prompt": "What's the weather like? ___", "options": ["It's sunny.", "It's Monday.", "It's ten o'clock."], "answer": 0, "why": "Weather: sunny." },
+            { "type": "pick", "skill": "grammar", "topic": "weather", "prompt": "It ___ a lot in July. (every year)", "options": ["rains", "raining", "is rain"], "answer": 0, "why": "Every year: rains." },
+            { "type": "order", "skill": "grammar", "topic": "it is", "prompt": "Put the words in order.", "words": ["is", "it", "cold", "today"], "answers": ["it is cold today"], "why": "It is cold today." },
+            { "type": "truefalse", "skill": "reading", "passage": "Children: It's cloudy, ma'am. Teacher: Now it is raining.", "prompt": "It is sunny now.", "answer": false, "why": "It is raining." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, weather"
+        },
+        {
+          "title": "Listen and read: The weather chart", "titleTe": "విని చదవండి: వాతావరణ పట్టిక", "skill": "reading", "topics": ["weather chart"],
+          "goal": "Today you will read a weather chart for a week.", "goalTe": "ఈ రోజు వారపు వాతావరణ పట్టిక చదువుతారు.",
+          "explain": "A weather chart shows each day and its weather. Read the day, then the weather: \"On Monday it was sunny.\" For days that are over, use \"was\": \"Yesterday it was rainy.\"",
+          "explainTe": "వాతావరణ పట్టిక ప్రతి రోజు వాతావరణం చూపుతుంది. గడిచిన రోజులకు was: Yesterday it was rainy.",
+          "examples": ["On Monday it was sunny.", "On Tuesday it was rainy.", "Yesterday it was windy."],
+          "words": [
+            { "en": "chart", "te": "పట్టిక", "example": "a weather chart" },
+            { "en": "yesterday", "te": "నిన్న", "example": "Yesterday it was hot." },
+            { "en": "was", "te": "ఉండింది", "example": "It was cold." },
+            { "en": "week", "te": "వారం", "example": "this week" }
+          ],
+          "passage": "Our class weather chart\nMonday: sunny\nTuesday: rainy\nWednesday: rainy\nThursday: cloudy\nFriday: windy\nSaturday: sunny",
+          "say": ["On Tuesday it was rainy.", "On Friday it was windy."],
+          "recap": ["Read the day, then the weather", "Past days: it was ...", "Count the days with each weather"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "weather chart", "prompt": "What was the weather on Thursday?", "options": ["cloudy", "sunny", "rainy"], "answer": 0, "why": "cloudy." },
+            { "type": "pick", "skill": "reading", "topic": "weather chart", "prompt": "How many rainy days?", "options": ["two", "one", "three"], "answer": 0, "why": "Tuesday and Wednesday." },
+            { "type": "pick", "skill": "reading", "topic": "weather chart", "prompt": "Which day was windy?", "options": ["Friday", "Monday", "Saturday"], "answer": 0, "why": "Friday." },
+            { "type": "pick", "skill": "grammar", "topic": "weather chart", "prompt": "Yesterday it ___ hot.", "options": ["was", "is", "are"], "answer": 0, "why": "Past: was." },
+            { "type": "dictation", "skill": "listening", "topic": "weather chart", "prompt": "Listen and type.", "say": "On Monday it was sunny", "answers": ["On Monday it was sunny", "On Monday, it was sunny"], "why": "it was sunny." },
+            { "type": "truefalse", "skill": "reading", "passage": "Monday: sunny. Saturday: sunny.", "prompt": "It was sunny on Monday and Saturday.", "answer": true, "why": "Both sunny." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: describe today's weather", "titleTe": "మాట్లాడండి: ఈ రోజు వాతావరణం", "skill": "fluency", "topics": ["weather"],
+          "goal": "Today you will give a short weather report for your class.", "goalTe": "ఈ రోజు తరగతికి చిన్న వాతావరణ నివేదిక ఇస్తారు.",
+          "explain": "Be the class weather reporter. Say: 1. Good morning. Today is (day). 2. It is (weather). 3. Yesterday it was (weather). 4. Take your (umbrella / cap / sweater). Speak loudly and clearly.",
+          "explainTe": "తరగతి వాతావరణ రిపోర్టర్ అవ్వండి: Good morning. Today is ... It is ... Yesterday it was ... Take your umbrella. గట్టిగా, స్పష్టంగా.",
+          "examples": ["Good morning. Today is Wednesday.", "It is cloudy and windy.", "Yesterday it was sunny.", "Take your umbrella."],
+          "words": [
+            { "en": "reporter", "te": "విలేకరి", "example": "the weather reporter" },
+            { "en": "loudly", "te": "గట్టిగా", "example": "Speak loudly." },
+            { "en": "cap", "te": "టోపీ", "example": "Wear a cap." },
+            { "en": "raincoat", "te": "రెయిన్‌కోట్", "example": "Wear a raincoat." }
+          ],
+          "passage": "Good morning, everyone. Today is Wednesday.\nIt is cloudy and a little windy.\nYesterday it was hot and sunny.\nIt may rain later, so take your umbrella.",
+          "say": ["Today is Wednesday.", "It is cloudy and a little windy.", "Take your umbrella."],
+          "recap": ["Today is ... It is ...", "Yesterday it was ...", "Take your ..."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "weather", "prompt": "Which is correct for yesterday?", "options": ["Yesterday it was sunny.", "Yesterday it is sunny.", "Yesterday sunny is."], "answer": 0, "why": "was." },
+            { "type": "pick", "skill": "fluency", "topic": "weather", "prompt": "It is very sunny. Take your ___.", "options": ["cap", "sweater", "raincoat"], "answer": 0, "why": "cap." },
+            { "type": "pick", "skill": "fluency", "topic": "weather", "prompt": "A good start for a weather report:", "options": ["Good morning. Today is Monday.", "Monday good morning is.", "Today Monday."], "answer": 0, "why": "Greet, then the day." },
+            { "type": "order", "skill": "fluency", "topic": "weather", "prompt": "Put the words in order.", "words": ["your", "take", "umbrella"], "answers": ["take your umbrella"], "why": "Take your umbrella." },
+            { "type": "order", "skill": "fluency", "topic": "weather", "prompt": "Put the words in order.", "words": ["is", "it", "windy"], "answers": ["it is windy"], "why": "It is windy." },
+            { "type": "truefalse", "skill": "reading", "passage": "Yesterday it was hot and sunny. It may rain later.", "prompt": "Yesterday it rained.", "answer": false, "why": "It was hot and sunny." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
+    },
+    {
+      "no": 7, "title": "Festivals", "titleTe": "పండుగలు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "On Diwali we light:", "options": ["lamps", "kites", "trees"], "answer": 0, "why": "lamps.", "lesson": "S-L1-U7-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "\"kite\" in Telugu is:", "options": ["గాలిపటం", "దీపం", "ముగ్గు"], "answer": 0, "why": "kite = గాలిపటం.", "lesson": "S-L1-U7-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "capital letters", "prompt": "Which is correct?", "options": ["We celebrate Ugadi.", "We celebrate ugadi.", "we celebrate ugadi."], "answer": 0, "why": "Capital U.", "lesson": "S-L1-U7-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "we celebrate", "prompt": "We celebrate Christmas ___ December.", "options": ["in", "on", "at"], "answer": 0, "why": "in + month.", "lesson": "S-L1-U7-L2" },
+        { "type": "truefalse", "skill": "reading", "passage": "Her mother makes sheer kurma, a sweet dish.", "prompt": "Sheer kurma is a sweet dish.", "answer": true, "why": "a sweet dish.", "lesson": "S-L1-U7-L3" },
+        { "type": "order", "skill": "fluency", "topic": "festivals", "prompt": "Put the words in order.", "words": ["festival", "my", "is", "favourite", "Diwali"], "answers": ["my favourite festival is Diwali"], "why": "My favourite festival is Diwali.", "lesson": "S-L1-U7-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: Sankranti, Ugadi, Diwali, Eid, Christmas", "titleTe": "కొత్త పదాలు: సంక్రాంతి, ఉగాది, దీపావళి, ఈద్, క్రిస్మస్", "skill": "vocabulary", "topics": ["festivals"],
+          "goal": "Today you will learn festival names and words for celebrating.", "goalTe": "ఈ రోజు పండుగల పేర్లు, జరుపుకునే పదాలు నేర్చుకుంటారు.",
+          "explain": "Festival names start with a capital letter: Sankranti, Ugadi, Diwali, Eid, Christmas, Dasara. Words: celebrate, new clothes, sweets, lamps, kites, rangoli, crackers, visit relatives, pray. \"We celebrate Diwali with lamps.\"",
+          "explainTe": "పండుగ పేర్లు పెద్ద అక్షరంతో మొదలవుతాయి: Sankranti, Diwali. celebrate (జరుపుకో), new clothes (కొత్త బట్టలు), sweets (మిఠాయిలు), lamps (దీపాలు), kites (గాలిపటాలు), rangoli (ముగ్గు), relatives (బంధువులు).",
+          "examples": ["We celebrate Sankranti in January.", "We fly kites.", "We light lamps on Diwali."],
+          "words": [
+            { "en": "celebrate", "te": "జరుపుకో", "example": "We celebrate Ugadi." },
+            { "en": "kite", "te": "గాలిపటం", "example": "I fly a kite." },
+            { "en": "lamp", "te": "దీపం", "example": "We light lamps." },
+            { "en": "sweets", "te": "మిఠాయిలు", "example": "We eat sweets." },
+            { "en": "rangoli", "te": "ముగ్గు", "example": "My sister draws rangoli." },
+            { "en": "new clothes", "te": "కొత్త బట్టలు", "example": "I wear new clothes." },
+            { "en": "relatives", "te": "బంధువులు", "example": "We visit our relatives." }
+          ],
+          "passage": "In January we celebrate Sankranti.\nMy sister draws a big rangoli in front of our house.\nWe fly kites and eat sweets.\nOur relatives come to our village.",
+          "say": ["We celebrate Sankranti.", "We fly kites and eat sweets."],
+          "recap": ["Festival names: capital letter", "celebrate, lamps, kites, sweets, rangoli", "new clothes, relatives"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "festivals", "prompt": "Match the English with the Telugu.", "pairs": [["kite", "గాలిపటం"], ["lamp", "దీపం"], ["rangoli", "ముగ్గు"]], "why": "kite గాలిపటం, lamp దీపం, rangoli ముగ్గు." },
+            { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "On Diwali we light ___.", "options": ["lamps", "kites", "umbrellas"], "answer": 0, "why": "lamps." },
+            { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "On Sankranti many children fly ___.", "options": ["kites", "lamps", "boats"], "answer": 0, "why": "kites." },
+            { "type": "pick", "skill": "listening", "topic": "festivals", "prompt": "Listen. Which word do you hear?", "options": ["celebrate", "celery", "cerebral"], "answer": 0, "why": "You heard \"celebrate\".", "say": "celebrate" },
+            { "type": "type", "skill": "spelling", "topic": "festivals", "prompt": "Type the word: s w e e _ s", "answers": ["sweets"], "why": "s-w-e-e-t-s.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "My sister draws a big rangoli in front of our house.", "prompt": "The brother draws the rangoli.", "answer": false, "why": "The sister draws it." }
+          ],
+          "source": "Cambridge English A1 Movers word list: celebrations"
+        },
+        {
+          "title": "Three lines about a festival", "titleTe": "పండుగ గురించి మూడు వాక్యాలు", "skill": "grammar", "topics": ["we celebrate", "capital letters"],
+          "goal": "Today you will write and say three lines about a festival.", "goalTe": "ఈ రోజు పండుగ గురించి మూడు వాక్యాలు రాసి చెప్పడం.",
+          "explain": "Line 1: when: \"We celebrate Ugadi in March or April.\" Line 2: what we do: \"We wear new clothes and go to the temple.\" Line 3: food or feeling: \"We eat Ugadi pachadi. I feel happy.\" Use \"in\" with months: in January. Use capital letters for festival names and months.",
+          "explainTe": "వాక్యం 1: ఎప్పుడు (in + నెల). వాక్యం 2: ఏం చేస్తాం. వాక్యం 3: ఆహారం / భావన. పండుగ పేర్లు, నెలలు పెద్ద అక్షరంతో.",
+          "examples": ["We celebrate Ugadi in March or April.", "We wear new clothes and go to the temple.", "We eat Ugadi pachadi."],
+          "words": [
+            { "en": "temple", "te": "గుడి", "example": "go to the temple" },
+            { "en": "wear", "te": "ధరించు", "example": "wear new clothes" },
+            { "en": "happy", "te": "సంతోషం", "example": "I feel happy." },
+            { "en": "month", "te": "నెల", "example": "in which month?" }
+          ],
+          "passage": "We celebrate Christmas in December.\nWe decorate a tree and go to church.\nWe eat cake and sing songs. Everyone is happy.",
+          "say": ["We celebrate Christmas in December.", "We decorate a tree and go to church."],
+          "recap": ["When (in + month)", "What we do", "Food or feeling", "Capital letters: Diwali, March"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "we celebrate", "prompt": "We celebrate Sankranti ___ January.", "options": ["in", "on", "at"], "answer": 0, "why": "in + month." },
+            { "type": "pick", "skill": "grammar", "topic": "capital letters", "prompt": "Which is written correctly?", "options": ["We celebrate Diwali.", "We celebrate diwali.", "we Celebrate diwali."], "answer": 0, "why": "Capital D." },
+            { "type": "pick", "skill": "grammar", "topic": "we celebrate", "prompt": "Which is correct?", "options": ["We wear new clothes.", "We wears new clothes.", "We wearing new clothes."], "answer": 0, "why": "We wear." },
+            { "type": "pick", "skill": "grammar", "topic": "capital letters", "prompt": "Which month is written correctly?", "options": ["December", "december", "DECember"], "answer": 0, "why": "December." },
+            { "type": "order", "skill": "grammar", "topic": "we celebrate", "prompt": "Put the words in order.", "words": ["celebrate", "we", "Eid"], "answers": ["we celebrate Eid"], "why": "We celebrate Eid." },
+            { "type": "truefalse", "skill": "reading", "passage": "We celebrate Christmas in December. We eat cake and sing songs.", "prompt": "They eat cake at Christmas.", "answer": true, "why": "They eat cake." }
+          ],
+          "source": "British Council LearnEnglish Kids: writing"
+        },
+        {
+          "title": "Listen and read: Eid at Salma's house", "titleTe": "విని చదవండి: సల్మా ఇంట్లో ఈద్", "skill": "reading", "topics": ["festivals"],
+          "goal": "Today you will read about how a friend celebrates a festival.", "goalTe": "ఈ రోజు స్నేహితురాలు పండుగ ఎలా జరుపుకుంటుందో చదువుతారు.",
+          "explain": "Read the text. Find: the festival, the food, the people and what they do. Notice \"In the morning\", \"Then\", \"In the evening\". In India, friends of all religions share festival food.",
+          "explainTe": "పాఠం చదివి పండుగ, ఆహారం, మనుషులు, వారు ఏం చేస్తారో కనుక్కోండి. భారతదేశంలో అన్ని మతాల స్నేహితులు పండుగ ఆహారం పంచుకుంటారు.",
+          "examples": ["In the morning, Salma's family prays.", "They eat sheer kurma.", "Salma's friends come to her house."],
+          "words": [
+            { "en": "pray", "te": "ప్రార్థించు", "example": "They pray in the morning." },
+            { "en": "share", "te": "పంచుకో", "example": "We share sweets." },
+            { "en": "friends", "te": "స్నేహితులు", "example": "My friends come." },
+            { "en": "wish", "te": "శుభాకాంక్షలు చెప్పు", "example": "We wish them \"Eid Mubarak\"." }
+          ],
+          "passage": "Salma celebrates Eid with her family.\nIn the morning, they wear new clothes and pray.\nThen her mother makes sheer kurma, a sweet dish.\nIn the evening, Salma's friends Ravi and Mary come to her house.\nThey wish her \"Eid Mubarak\" and share the sweets.",
+          "say": ["In the morning, they wear new clothes and pray.", "They wish her Eid Mubarak and share the sweets."],
+          "recap": ["Find festival, food, people, actions", "In the morning, then, in the evening", "Friends share festivals"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Which festival is it?", "options": ["Eid", "Diwali", "Christmas"], "answer": 0, "why": "Eid." },
+            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Who makes sheer kurma?", "options": ["Salma's mother", "Ravi", "Mary"], "answer": 0, "why": "Her mother." },
+            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Sheer kurma is:", "options": ["a sweet dish", "a new dress", "a game"], "answer": 0, "why": "a sweet dish." },
+            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "When do her friends come?", "options": ["in the evening", "in the morning", "at night"], "answer": 0, "why": "In the evening." },
+            { "type": "dictation", "skill": "listening", "topic": "festivals", "prompt": "Listen and type.", "say": "They share the sweets", "answers": ["They share the sweets"], "why": "share the sweets." },
+            { "type": "truefalse", "skill": "reading", "passage": "In the evening, Salma's friends Ravi and Mary come to her house.", "prompt": "Salma's friends visit her.", "answer": true, "why": "Ravi and Mary come." }
+          ],
+          "source": "British Council LearnEnglish Kids: reading"
+        },
+        {
+          "title": "Speak: my favourite festival", "titleTe": "మాట్లాడండి: నా ఇష్టమైన పండుగ", "skill": "fluency", "topics": ["festivals"],
+          "goal": "Today you will talk about your favourite festival for half a minute.", "goalTe": "ఈ రోజు మీ ఇష్టమైన పండుగ గురించి అర నిమిషం మాట్లాడతారు.",
+          "explain": "Plan: 1. My favourite festival is ... 2. We celebrate it in ... (month). 3. On this day we ... (two things). 4. I like it because ... Practise twice, then speak without reading.",
+          "explainTe": "1. My favourite festival is ... 2. We celebrate it in ... 3. On this day we ... 4. I like it because ... రెండుసార్లు ప్రాక్టీస్ చేసి, చూడకుండా చెప్పండి.",
+          "examples": ["My favourite festival is Diwali.", "We celebrate it in October or November.", "We light lamps and eat sweets.", "I like it because the house looks beautiful."],
+          "words": [
+            { "en": "beautiful", "te": "అందమైన", "example": "The lamps are beautiful." },
+            { "en": "fun", "te": "సరదా", "example": "It is fun." },
+            { "en": "this day", "te": "ఈ రోజున", "example": "On this day we pray." },
+            { "en": "together", "te": "కలిసి", "example": "We eat together." }
+          ],
+          "passage": "My favourite festival is Sankranti.\nWe celebrate it in January.\nOn this day we fly kites and draw rangoli.\nI like it because all my cousins come and we play together.",
+          "say": ["My favourite festival is Sankranti.", "I like it because we play together."],
+          "recap": ["My favourite festival is ...", "We celebrate it in ...", "I like it because ..."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "Which is correct?", "options": ["My favourite festival is Diwali.", "My favourite festival Diwali is.", "Diwali favourite my festival."], "answer": 0, "why": "My favourite festival is ..." },
+            { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "We celebrate it ___ January.", "options": ["in", "on", "at"], "answer": 0, "why": "in + month." },
+            { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "Which gives a reason?", "options": ["I like it because it is fun.", "I like it.", "It is January."], "answer": 0, "why": "because ..." },
+            { "type": "order", "skill": "fluency", "topic": "festivals", "prompt": "Put the words in order.", "words": ["fly", "we", "kites"], "answers": ["we fly kites"], "why": "We fly kites." },
+            { "type": "order", "skill": "fluency", "topic": "festivals", "prompt": "Put the words in order.", "words": ["like", "I", "it", "because it is fun"], "answers": ["I like it because it is fun"], "why": "I like it because it is fun." },
+            { "type": "truefalse", "skill": "reading", "passage": "I like it because all my cousins come and we play together.", "prompt": "The child plays alone.", "answer": false, "why": "They play together with cousins." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
+    },
+    {
+      "no": 8, "title": "Asking for help", "titleTe": "సహాయం అడగడం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Someone helps you. You say:", "options": ["Thank you.", "Sorry.", "Excuse me."], "answer": 0, "why": "Thank you.", "lesson": "S-L1-U8-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry.", "Please."], "answer": 0, "why": "You're welcome.", "lesson": "S-L1-U8-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Which is correct?", "options": ["May I go out?", "May I going out?", "May I to go out?"], "answer": 0, "why": "May I + verb.", "lesson": "S-L1-U8-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite request:", "options": ["Can you help me, please?", "Help me now.", "You help."], "answer": 0, "why": "Can you ..., please?", "lesson": "S-L1-U8-L2" },
+        { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, ask:", "options": ["a safe adult like a shopkeeper", "nobody", "a stranger in a car"], "answer": 0, "why": "A safe adult.", "lesson": "S-L1-U8-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "At the classroom door, say:", "options": ["May I come in, ma'am?", "I come.", "Open door."], "answer": 0, "why": "May I come in?", "lesson": "S-L1-U8-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: May I, please, thank you, sorry", "titleTe": "కొత్త పదాలు: May I, please, thank you, sorry", "skill": "vocabulary", "topics": ["polite words"],
+          "goal": "Today you will learn magic words for being polite.", "goalTe": "ఈ రోజు మర్యాద కోసం \"మ్యాజిక్\" పదాలు నేర్చుకుంటారు.",
+          "explain": "please (when you ask), thank you (when you get something), sorry (when you make a mistake), excuse me (to get attention or pass), May I ...? (to ask permission), You're welcome (after someone says thank you).",
+          "explainTe": "please (అడిగేటప్పుడు), thank you (ఏదైనా పొందినప్పుడు), sorry (తప్పు చేసినప్పుడు), excuse me (దృష్టి కోసం / దారి కోసం), May I ...? (అనుమతి), You're welcome (thank you కి జవాబు).",
+          "examples": ["Please help me.", "Thank you, ma'am.", "Sorry, I am late.", "Excuse me, sir."],
+          "words": [
+            { "en": "please", "te": "దయచేసి", "example": "Please help me." },
+            { "en": "thank you", "te": "ధన్యవాదాలు", "example": "Thank you, sir." },
+            { "en": "sorry", "te": "క్షమించండి", "example": "Sorry, I am late." },
+            { "en": "excuse me", "te": "మన్నించండి", "example": "Excuse me, ma'am." },
+            { "en": "May I", "te": "నేను ... చేయవచ్చా", "example": "May I come in?" },
+            { "en": "You're welcome", "te": "పర్వాలేదు", "example": "You're welcome." },
+            { "en": "help", "te": "సహాయం", "example": "Can you help me?" }
+          ],
+          "passage": "Ravi: Excuse me, ma'am. May I drink water?\nTeacher: Yes, you may.\nRavi: Thank you, ma'am.\nTeacher: You're welcome.",
+          "say": ["Excuse me, ma'am. May I drink water?", "Thank you, ma'am."],
+          "recap": ["please, thank you, sorry", "excuse me, May I ...?", "You're welcome"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "polite words", "prompt": "Match the word to when we say it.", "pairs": [["thank you", "when we get something"], ["sorry", "when we make a mistake"], ["please", "when we ask"]], "why": "thank you, sorry, please." },
+            { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Someone gives you a pen. You say:", "options": ["Thank you.", "Sorry.", "Excuse me."], "answer": 0, "why": "Thank you." },
+            { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "You step on a friend's foot. You say:", "options": ["Sorry.", "Thank you.", "You're welcome."], "answer": 0, "why": "Sorry." },
+            { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Your friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry.", "Please."], "answer": 0, "why": "You're welcome." },
+            { "type": "type", "skill": "spelling", "topic": "polite words", "prompt": "Type the word: p l e a _ e", "answers": ["please"], "why": "p-l-e-a-s-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Ravi: Excuse me, ma'am. May I drink water? Teacher: Yes, you may.", "prompt": "The teacher says no.", "answer": false, "why": "She says \"Yes, you may.\"" }
+          ],
+          "source": "British Council LearnEnglish Kids: polite language"
+        },
+        {
+          "title": "Polite sentences: May I ...? Can you ...?", "titleTe": "మర్యాద వాక్యాలు: May I ...? Can you ...?", "skill": "grammar", "topics": ["may i", "can you"],
+          "goal": "Today you will ask for permission and help politely, and fix rude sentences.", "goalTe": "ఈ రోజు మర్యాదగా అనుమతి, సహాయం అడగడం, దురుసు వాక్యాలు సరిదిద్దడం.",
+          "explain": "Permission: May I + verb: \"May I come in?\" \"May I go to the toilet?\" Help: Can you / Could you + verb: \"Can you help me, please?\" After May / Can, use the base verb: \"May I go\" (not May I going / May I to go). Rude: \"Give me pencil.\" Polite: \"Can you give me a pencil, please?\"",
+          "explainTe": "అనుమతి: May I come in? సహాయం: Can you help me, please? May / Can తర్వాత మూల క్రియ: May I go (May I going కాదు). \"Give me pencil\" దురుసు; \"Can you give me a pencil, please?\" మర్యాద.",
+          "examples": ["May I come in, ma'am?", "May I go to the toilet?", "Can you help me, please?", "Could you open the window, please?"],
+          "words": [
+            { "en": "permission", "te": "అనుమతి", "example": "ask permission" },
+            { "en": "borrow", "te": "అరువు తీసుకో", "example": "May I borrow your eraser?" },
+            { "en": "could", "te": "చేయగలరా (మర్యాద)", "example": "Could you help me?" },
+            { "en": "polite", "te": "మర్యాదగా", "example": "Be polite." }
+          ],
+          "passage": "Anu: Excuse me, Ravi. May I borrow your eraser?\nRavi: Yes, here you are.\nAnu: Thank you. Can you show me page 20, please?\nRavi: Sure.",
+          "say": ["May I borrow your eraser?", "Can you show me page 20, please?"],
+          "recap": ["May I + verb? (permission)", "Can you / Could you + verb, please? (help)", "No -ing, no to after May"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Which is correct?", "options": ["May I go to the toilet?", "May I going to the toilet?", "May I to go to the toilet?"], "answer": 0, "why": "May I + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite way to ask:", "options": ["Can you help me, please?", "Help me.", "You help me now."], "answer": 0, "why": "Can you ..., please?" },
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Fix it: \"Give me pencil.\"", "options": ["Can you give me a pencil, please?", "Give pencil me.", "Pencil give."], "answer": 0, "why": "Polite question." },
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "To borrow something, ask:", "options": ["May I borrow your eraser?", "I take eraser.", "Eraser mine."], "answer": 0, "why": "May I borrow ...?" },
+            { "type": "order", "skill": "grammar", "topic": "may i", "prompt": "Put the words in order.", "words": ["come", "may", "I", "in"], "answers": ["may I come in"], "why": "May I come in?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Anu: Excuse me, Ravi. May I borrow your eraser? Ravi: Yes, here you are.", "prompt": "Ravi gives Anu his eraser.", "answer": true, "why": "Here you are." }
+          ],
+          "source": "British Council LearnEnglish Kids: grammar, modal verbs"
+        },
+        {
+          "title": "Listen and read: Lost in the market", "titleTe": "విని చదవండి: సంతలో తప్పిపోయాడు", "skill": "reading", "topics": ["asking for help"],
+          "goal": "Today you will read a story about a boy who asks for help.", "goalTe": "ఈ రోజు సహాయం అడిగిన ఒక అబ్బాయి కథ చదువుతారు.",
+          "explain": "Read the story. What is the problem? Who helps? What does the boy say? If you are lost, stay in one place and ask a safe adult: a shopkeeper, a police officer or a teacher. Say your name and your parent's phone number.",
+          "explainTe": "కథ చదవండి. సమస్య ఏమిటి? ఎవరు సహాయం చేశారు? తప్పిపోతే ఒకే చోట ఉండి, సురక్షితమైన పెద్దవారిని (దుకాణదారు, పోలీసు, ఉపాధ్యాయుడు) అడగండి. మీ పేరు, అమ్మానాన్నల ఫోన్ నంబర్ చెప్పండి.",
+          "examples": ["Excuse me, uncle. I am lost.", "Can you help me, please?", "My father's number is ..."],
+          "words": [
+            { "en": "lost", "te": "తప్పిపోయిన", "example": "I am lost." },
+            { "en": "market", "te": "సంత / మార్కెట్", "example": "a busy market" },
+            { "en": "police officer", "te": "పోలీసు అధికారి", "example": "Ask a police officer." },
+            { "en": "safe", "te": "సురక్షితమైన", "example": "Stay safe." }
+          ],
+          "passage": "Babu went to the Sunday market with his father.\nHe stopped to look at the toys, and his father walked on.\nBabu was lost! He did not run. He went to a fruit shop.\n\"Excuse me, aunty. I am lost. Can you help me, please?\" he said.\nThe shopkeeper called his father. Soon Babu was safe. \"Thank you, aunty!\"",
+          "say": ["Excuse me, aunty. I am lost.", "Can you help me, please?", "Thank you, aunty!"],
+          "recap": ["Find the problem and the helper", "If lost: stay, ask a safe adult", "Say your name and a phone number"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Where did Babu go?", "options": ["to the Sunday market", "to school", "to the temple"], "answer": 0, "why": "Sunday market." },
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Why did Babu stop?", "options": ["to look at the toys", "to eat", "to sleep"], "answer": 0, "why": "He looked at toys." },
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Who helped Babu?", "options": ["a shopkeeper", "a teacher", "a doctor"], "answer": 0, "why": "The shopkeeper at the fruit shop." },
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, you should:", "options": ["stay and ask a safe adult", "run away", "cry and hide"], "answer": 0, "why": "Stay and ask." },
+            { "type": "dictation", "skill": "listening", "topic": "asking for help", "prompt": "Listen and type.", "say": "Can you help me please", "answers": ["Can you help me please", "Can you help me, please", "Can you help me, please?"], "why": "Can you help me, please?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Babu was lost! He did not run. He went to a fruit shop.", "prompt": "Babu ran away.", "answer": false, "why": "He did not run." }
+          ],
+          "source": "British Council LearnEnglish Kids: stories"
+        },
+        {
+          "title": "Speak: May I come in, sir?", "titleTe": "మాట్లాడండి: May I come in, sir?", "skill": "fluency", "topics": ["polite words"],
+          "goal": "Today you will act out short polite conversations at school.", "goalTe": "ఈ రోజు పాఠశాలలో చిన్న మర్యాద సంభాషణలు నటిస్తారు.",
+          "explain": "Practise three short scenes. 1. At the door: \"May I come in, sir?\" \"Yes, come in.\" \"Thank you, sir.\" 2. Late: \"Sorry, I am late, ma'am. The bus was late.\" 3. Help: \"Excuse me, ma'am. I don't understand. Can you explain again, please?\" Smile and speak clearly.",
+          "explainTe": "మూడు దృశ్యాలు: 1. తలుపు వద్ద: May I come in, sir? 2. ఆలస్యం: Sorry, I am late, ma'am. 3. సహాయం: I don't understand. Can you explain again, please? చిరునవ్వుతో, స్పష్టంగా.",
+          "examples": ["May I come in, sir?", "Sorry, I am late, ma'am.", "I don't understand. Can you explain again, please?"],
+          "words": [
+            { "en": "late", "te": "ఆలస్యం", "example": "I am late." },
+            { "en": "understand", "te": "అర్థం చేసుకో", "example": "I don't understand." },
+            { "en": "explain", "te": "వివరించు", "example": "Please explain again." },
+            { "en": "again", "te": "మళ్ళీ", "example": "Say it again." }
+          ],
+          "passage": "Kavya: May I come in, sir?\nTeacher: Yes, come in. Why are you late?\nKavya: Sorry, sir. The bus was late.\nTeacher: OK. Sit down, please.\nKavya: Thank you, sir.",
+          "say": ["May I come in, sir?", "Sorry, sir. The bus was late.", "Thank you, sir."],
+          "recap": ["May I come in?", "Sorry, I am late, because ...", "I don't understand. Can you explain again, please?"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You are at the classroom door. You say:", "options": ["May I come in, sir?", "I am coming.", "Open, sir."], "answer": 0, "why": "May I come in?" },
+            { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You did not understand. You say:", "options": ["Can you explain again, please?", "What?", "No."], "answer": 0, "why": "Polite request." },
+            { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You are late. You say:", "options": ["Sorry, I am late.", "Thank you, I am late.", "Welcome, I am late."], "answer": 0, "why": "Sorry." },
+            { "type": "order", "skill": "fluency", "topic": "polite words", "prompt": "Put the words in order.", "words": ["I", "late", "am", "sorry,"], "answers": ["sorry, I am late", "sorry I am late"], "why": "Sorry, I am late." },
+            { "type": "order", "skill": "fluency", "topic": "polite words", "prompt": "Put the words in order.", "words": ["understand", "I", "don't"], "answers": ["I don't understand"], "why": "I don't understand." },
+            { "type": "truefalse", "skill": "reading", "passage": "Kavya: Sorry, sir. The bus was late.", "prompt": "Kavya was late because of the bus.", "answer": true, "why": "The bus was late." }
+          ],
+          "source": "British Council LearnEnglish Kids: speaking"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "no": 2,
-   "title": "My family and home",
-   "titleTe": "నా కుటుంబం, ఇల్లు",
-   "lessons": [
-    {
-     "title": "New words: grandmother, uncle, kitchen, room",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "my family and home"
-     ]
-    },
-    {
-     "title": "Grammar: three sentences about family",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "my family and home"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "my family and home"
-     ]
-    },
-    {
-     "title": "Speak: my family",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "my family and home"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 3,
-   "title": "My daily routine",
-   "titleTe": "నా దినచర్య",
-   "lessons": [
-    {
-     "title": "New words: wake up, brush, bath, breakfast",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "my daily routine"
-     ]
-    },
-    {
-     "title": "Grammar: I get up at ___; routine order",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "my daily routine"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "my daily routine"
-     ]
-    },
-    {
-     "title": "Speak: read a routine passage aloud",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "my daily routine"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 4,
-   "title": "Food and meals",
-   "titleTe": "ఆహారం, భోజనం",
-   "lessons": [
-    {
-     "title": "New words: idli, dosa, curry, hungry, thirsty",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "food and meals"
-     ]
-    },
-    {
-     "title": "Grammar: food and meals; type what you hear",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "food and meals"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "food and meals"
-     ]
-    },
-    {
-     "title": "Speak: what I eat",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "food and meals"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 5,
-   "title": "My school day",
-   "titleTe": "నా పాఠశాల రోజు",
-   "lessons": [
-    {
-     "title": "New words: subject, teacher, lunch, playground",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "my school day"
-     ]
-    },
-    {
-     "title": "Grammar: My favourite subject is ___",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "my school day"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "my school day"
-     ]
-    },
-    {
-     "title": "Speak: my favourite subject and why",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "my school day"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 6,
-   "title": "Weather and seasons",
-   "titleTe": "వాతావరణం, ఋతువులు",
-   "lessons": [
-    {
-     "title": "New words: hot, rainy, winter, umbrella",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "weather and seasons"
-     ]
-    },
-    {
-     "title": "Grammar: true or false on a weather chart",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "weather and seasons"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "weather and seasons"
-     ]
-    },
-    {
-     "title": "Speak: describe today's weather",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "weather and seasons"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 7,
-   "title": "Festivals",
-   "titleTe": "పండుగలు",
-   "lessons": [
-    {
-     "title": "New words: Sankranti, Ugadi, Diwali, Eid, Christmas",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "festivals"
-     ]
-    },
-    {
-     "title": "Grammar: a 3-line description",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "festivals"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "festivals"
-     ]
-    },
-    {
-     "title": "Speak: my favourite festival",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "festivals"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 8,
-   "title": "Asking for help",
-   "titleTe": "సహాయం అడగడం",
-   "lessons": [
-    {
-     "title": "New words: May I, please, thank you, sorry",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "asking for help"
-     ]
-    },
-    {
-     "title": "Grammar: polite sentences; correct the mistake",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "asking for help"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "asking for help"
-     ]
-    },
-    {
-     "title": "Speak: \"May I come in, sir?\"",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "asking for help"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
