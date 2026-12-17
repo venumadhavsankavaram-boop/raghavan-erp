@@ -1,313 +1,929 @@
 {
- "title": "Teachers, Level 2 (B1)",
- "titleTe": "ఉపాధ్యాయులు, స్థాయి 2 (B1)",
- "track": "teacher",
- "level": "L2",
- "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
- "units": [
-  {
-   "no": 1,
-   "title": "Sounds: difficult consonants d/dh, s/sh, z/j",
-   "lessons": [
+  "title": "Teachers, Level 2 (B1)",
+  "titleTe": "ఉపాధ్యాయులు, స్థాయి 2 (B1)",
+  "track": "teacher",
+  "level": "L2",
+  "status": "Draft by Claude for the Principal's review. All 8 units are written.",
+  "sources": [
+    "British Council LearnEnglish (learnenglish.britishcouncil.org): pronunciation, grammar, listening skills",
+    "British Council TeachingEnglish (teachingenglish.org.uk): classroom language, feedback, parent meetings, assemblies",
+    "Cambridge Dictionary (dictionary.cambridge.org) and Oxford Learner's Dictionaries (oxfordlearnersdictionaries.com): pronunciation, stress, collocations"
+  ],
+  "units": [
     {
-     "title": "Sounds: lesson 1",
-     "ready": false,
-     "skill": "pronunciation",
-     "topics": [
-      "sounds"
-     ]
+      "no": 1, "title": "Sounds: difficult consonants d/dh, s/sh, z/j", "titleTe": "శబ్దాలు: కష్టమైన హల్లులు d/dh, s/sh, z/j",
+      "testOut": [
+        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word?", "options": ["day", "they"], "answer": 1, "why": "they", "say": "they", "lesson": "T-L2-U1-L1" },
+        { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word?", "options": ["seat", "sheet"], "answer": 0, "why": "seat", "say": "seat", "lesson": "T-L2-U1-L2" },
+        { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zone\" start?", "options": ["with z (buzzing s)", "with j"], "answer": 0, "why": "z", "lesson": "T-L2-U1-L3" },
+        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"needed\" ends with...", "options": ["/t/", "/ɪd/"], "answer": 1, "why": "After d: /ɪd/.", "lesson": "T-L2-U1-L4" },
+        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"watched\" ends with...", "options": ["/t/", "/ɪd/"], "answer": 0, "why": "After ch: /t/.", "lesson": "T-L2-U1-L4" },
+        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\" your tongue is...", "options": ["between the teeth", "curled back"], "answer": 0, "why": "Between the teeth.", "lesson": "T-L2-U1-L1" }
+      ],
+      "lessons": [
+        {
+          "title": "D or TH: day, they", "titleTe": "D లేదా TH: day, they", "skill": "pronunciation", "topics": ["d th"],
+          "goal": "Today you will separate d and the buzzing th: day / they, dare / there.", "goalTe": "ఈ రోజు d, కంపించే th మధ్య తేడా: day / they, dare / there.",
+          "explain": "Many Indian speakers say \"the\" as \"da\" or \"dha\" with the tongue curled back. English d: tongue tip touches the ridge behind the top teeth. English th in the, they, this, there, mother: tongue tip lightly between the teeth, voice buzzing. Pairs: day / they, dare / there, den / then, udder / other. Get \"the\" right and you sound clearer in every sentence.",
+          "explainTe": "d: నాలుక పై పళ్ళ వెనుక భాగాన్ని తాకుతుంది. the, they, this, mother లోని th: నాలుక పళ్ళ మధ్య, స్వరం కంపిస్తుంది. day / they, dare / there.",
+          "examples": ["They teach the other class.", "There are thirty desks.", "This day is important."],
+          "words": [
+            { "en": "they", "te": "వాళ్ళు (th)", "example": "They are late." },
+            { "en": "day", "te": "రోజు (d)", "example": "a long day" },
+            { "en": "there", "te": "అక్కడ (th)", "example": "Put it there." },
+            { "en": "dare", "te": "ధైర్యం చేయు (d)", "example": "Don't you dare!" },
+            { "en": "then", "te": "తర్వాత (th)", "example": "And then?" },
+            { "en": "other", "te": "ఇతర (th)", "example": "the other section" }
+          ],
+          "passage": "They say the other section is doing well.\nThen the principal said, \"This is the best day of the year.\"",
+          "say": ["They say the other section is doing well.", "This is the best day of the year."],
+          "recap": ["d: tongue behind the top teeth", "th (the, they): tongue between the teeth, buzz", "day / they, dare / there, den / then"],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["day", "they"], "answer": 1, "why": "they: tongue between the teeth.", "say": "they" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["dare", "there"], "answer": 0, "why": "dare: tongue behind the teeth.", "say": "dare" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["den", "then"], "answer": 1, "why": "then.", "say": "then" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\", where is your tongue?", "options": ["between the teeth", "curled back"], "answer": 0, "why": "Between the teeth, not curled back." },
+            { "type": "dictation", "skill": "listening", "topic": "d th", "prompt": "Listen and type.", "say": "They teach the other class", "answers": ["They teach the other class"], "why": "They, the, other: th." },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Which word has the buzzing th?", "options": ["mother", "doctor", "under"], "answer": 0, "why": "mother." }
+          ],
+          "source": "Oxford Learner's Dictionaries: consonant sounds"
+        },
+        {
+          "title": "S or SH: see, she", "titleTe": "S లేదా SH: see, she", "skill": "pronunciation", "topics": ["s sh"],
+          "goal": "Today you will keep s and sh apart: see / she, save / shave, seat / sheet.", "goalTe": "ఈ రోజు s, sh వేరుగా పలకడం: see / she, save / shave.",
+          "explain": "s: teeth close, tongue behind the top teeth, a thin hiss \"sss\". sh: lips pushed forward and round, a wide sound \"shhh\" (like asking for quiet). Some speakers swap them: \"sheet\" for seat, \"sip\" for ship. Pairs: see / she, sip / ship, save / shave, seat / sheet, sort / short.",
+          "explainTe": "s: పళ్ళు దగ్గరగా, సన్నని \"స్స్\". sh: పెదవులు ముందుకు, గుండ్రంగా, వెడల్పాటి \"ష్\". see / she, seat / sheet.",
+          "examples": ["She sells sea shells.", "Take a seat. Here is your answer sheet.", "Please sit in the shade."],
+          "words": [
+            { "en": "seat", "te": "సీటు (s)", "example": "Take a seat." },
+            { "en": "sheet", "te": "పత్రం (sh)", "example": "an answer sheet" },
+            { "en": "sip", "te": "కొంచెం తాగు (s)", "example": "a sip of water" },
+            { "en": "ship", "te": "ఓడ (sh)", "example": "a big ship" },
+            { "en": "sort", "te": "క్రమబద్ధీకరించు (s)", "example": "Sort the papers." },
+            { "en": "short", "te": "పొట్టి / చిన్న (sh)", "example": "a short test" }
+          ],
+          "passage": "Please take your seat.\nShe will give each of you an answer sheet.\nIt is a short test, so start straight away.",
+          "say": ["Please take your seat.", "She will give you an answer sheet.", "It is a short test."],
+          "recap": ["s: thin hiss, teeth close", "sh: round lips, wide sound", "seat / sheet, sip / ship, sort / short"],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["seat", "sheet"], "answer": 1, "why": "sheet.", "say": "sheet" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sip", "ship"], "answer": 0, "why": "sip.", "say": "sip" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sort", "short"], "answer": 1, "why": "short.", "say": "short" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "For sh, your lips are...", "options": ["pushed forward and round", "flat and wide"], "answer": 0, "why": "Round lips for sh." },
+            { "type": "dictation", "skill": "listening", "topic": "s sh", "prompt": "Listen and type.", "say": "She will give you an answer sheet", "answers": ["She will give you an answer sheet"], "why": "She, sheet: sh." },
+            { "type": "match", "skill": "vocabulary", "topic": "s sh", "prompt": "Match the English with the Telugu.", "pairs": [["seat", "సీటు"], ["sheet", "పత్రం"], ["ship", "ఓడ"]], "why": "seat సీటు, sheet పత్రం, ship ఓడ." }
+          ],
+          "source": "Oxford Learner's Dictionaries"
+        },
+        {
+          "title": "Z, not J: zero, not jero", "titleTe": "Z, J కాదు: zero (jero కాదు)", "skill": "pronunciation", "topics": ["z j"],
+          "goal": "Today you will say z clearly: zero, zoo, size, quiz.", "goalTe": "ఈ రోజు z స్పష్టంగా: zero, zoo, size, quiz.",
+          "explain": "z is like s with buzzing: put your hand on your throat and feel it. Many speakers say j instead: \"jero\", \"joo\", \"sije\". Keep the tongue where it is for s and add voice: zzz-ero. Also, -s endings often sound like z: is, was, has, dogs, bags, teachers. Pairs: zest / jest, zip / gyp. Practise: zero, zone, zoo, size, prize, quiz, lazy, puzzle.",
+          "explainTe": "z = s + కంపనం (గొంతు మీద చేయి పెట్టి చూడండి). zero ని jero అనకండి. is, was, has, dogs చివర కూడా z శబ్దం.",
+          "examples": ["Zero errors!", "The prize for the quiz", "What size is it?", "He has two dogs."],
+          "words": [
+            { "en": "zero", "te": "సున్నా", "example": "zero marks" },
+            { "en": "quiz", "te": "క్విజ్", "example": "the science quiz" },
+            { "en": "prize", "te": "బహుమతి", "example": "first prize" },
+            { "en": "size", "te": "పరిమాణం", "example": "shoe size" },
+            { "en": "puzzle", "te": "పజిల్", "example": "a word puzzle" },
+            { "en": "zone", "te": "మండలం / ప్రాంతం", "example": "the zonal sports meet" }
+          ],
+          "passage": "Our school won the zonal science quiz.\nThe prize was a set of puzzles.\nThe team made zero mistakes in the final round.",
+          "say": ["Our school won the zonal quiz.", "The prize was a set of puzzles.", "zero mistakes"],
+          "recap": ["z = s + voice (feel the buzz)", "zero, not jero; zoo, not joo", "is, was, has, dogs: z sound at the end"],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "Listen. Which word do you hear?", "options": ["zest", "jest"], "answer": 0, "why": "zest: z sound.", "say": "zest" },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zero\" start?", "options": ["with a buzzing s (z)", "with j"], "answer": 0, "why": "zzz-ero, not jero." },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "The end of \"dogs\" sounds like...", "options": ["s", "z"], "answer": 1, "why": "dogs ends with a z sound." },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "Which word has a z sound?", "options": ["quiz", "quick", "juice"], "answer": 0, "why": "quiz." },
+            { "type": "dictation", "skill": "listening", "topic": "z j", "prompt": "Listen and type.", "say": "The team made zero mistakes", "answers": ["The team made zero mistakes"], "why": "zero: z." },
+            { "type": "type", "skill": "spelling", "topic": "z j", "prompt": "Listen and type the word.", "answers": ["puzzle"], "why": "p - u - z - z - l - e.", "say": "puzzle", "allowSlip": false }
+          ],
+          "source": "Oxford Learner's Dictionaries; Cambridge Dictionary"
+        },
+        {
+          "title": "Word endings: asked, months, texts", "titleTe": "పద చివరలు: asked, months, texts", "skill": "pronunciation", "topics": ["endings"],
+          "goal": "Today you will finish words clearly, including -ed endings.", "goalTe": "ఈ రోజు పదాల చివరలు, -ed చివరలు స్పష్టంగా పలకడం.",
+          "explain": "Don't drop the last sound: \"asked\" is ask-t (not \"aks\" or \"ask-ed\"), months, texts, clothes. The -ed ending has three sounds: /t/ after p, k, s, sh, ch, f (helped, asked, watched); /d/ after voiced sounds (played, called, cleaned); /ɪd/ only after t or d (wanted, needed, started). So \"worked\" is one syllable: workt.",
+          "explainTe": "చివరి శబ్దం వదలకండి: asked = ask-t. -ed మూడు రకాలు: /t/ (helped, asked), /d/ (played, called), /ɪd/ t, d తర్వాత మాత్రమే (wanted, needed).",
+          "examples": ["I asked him (ask-t).", "She worked late (workt).", "They wanted more time (want-id)."],
+          "words": [
+            { "en": "asked", "te": "అడిగాను (ask-t)", "example": "I asked a question." },
+            { "en": "worked", "te": "పని చేశాను (workt)", "example": "She worked hard." },
+            { "en": "played", "te": "ఆడాను (playd)", "example": "They played well." },
+            { "en": "wanted", "te": "కావాలనుకున్నాను (want-id)", "example": "He wanted help." },
+            { "en": "months", "te": "నెలలు", "example": "six months" }
+          ],
+          "passage": "Last month I asked my students to read for ten minutes a day.\nThey worked hard and played less on the phone.\nAfter three months, their reading improved.",
+          "say": ["I asked my students to read.", "They worked hard.", "Their reading improved."],
+          "recap": ["Finish the word: asked, months, texts.", "-ed = /t/ after p, k, s, sh, ch, f.", "-ed = /ɪd/ only after t or d."],
+          "exercises": [
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "How many syllables in \"worked\"?", "options": ["one (workt)", "two (work-ed)"], "answer": 0, "why": "worked = workt, one syllable." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"wanted\" ends with...", "options": ["/t/", "/d/", "/ɪd/ (an extra syllable)"], "answer": 2, "why": "After t: /ɪd/, want-id." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"played\" ends with...", "options": ["/t/", "/d/", "/ɪd/"], "answer": 1, "why": "After a voiced sound: /d/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"helped\" ends with...", "options": ["/t/", "/d/", "/ɪd/"], "answer": 0, "why": "After p: /t/." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "How do we say \"asked\"?", "options": ["aks", "ask-t", "ask-ed"], "answer": 1, "why": "ask-t." },
+            { "type": "dictation", "skill": "listening", "topic": "endings", "prompt": "Listen and type.", "say": "I asked my students to read", "answers": ["I asked my students to read"], "why": "asked = ask-t." }
+          ],
+          "source": "Oxford Learner's Dictionaries: -ed endings; British Council LearnEnglish"
+        }
+      ]
     },
     {
-     "title": "Sounds: lesson 2",
-     "ready": false,
-     "skill": "pronunciation",
-     "topics": [
-      "sounds"
-     ]
+      "no": 2, "title": "Word stress: long words and shifting stress", "titleTe": "పదంలో ఒత్తిడి: పొడవైన పదాలు, మారే ఒత్తిడి",
+      "testOut": [
+        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic"], "answer": 1, "why": "e-co-NOM-ic.", "lesson": "T-L2-U2-L1" },
+        { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employment\"?", "options": ["em-PLOY-ment", "em-ploy-MENT"], "answer": 0, "why": "-ment: no change.", "lesson": "T-L2-U2-L2" },
+        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"trainee\"?", "options": ["TRAIN-ee", "train-EE"], "answer": 1, "why": "-ee: stressed.", "lesson": "T-L2-U2-L3" },
+        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["en-GI-neer", "en-gi-NEER"], "answer": 1, "why": "en-gi-NEER.", "lesson": "T-L2-U2-L3" },
+        { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"homework\"?", "options": ["HOME-work", "home-WORK"], "answer": 0, "why": "Compound: first part.", "lesson": "T-L2-U2-L4" },
+        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy"], "answer": 1, "why": "pho-TOG-ra-phy.", "lesson": "T-L2-U2-L1" }
+      ],
+      "lessons": [
+        {
+          "title": "Word families: stress moves", "titleTe": "పద కుటుంబాలు: ఒత్తిడి మారుతుంది", "skill": "stress", "topics": ["word families"],
+          "goal": "Today you will follow the stress as a word grows: e-CON-o-my, e-co-NOM-ic.", "goalTe": "ఈ రోజు పదం పెరిగినప్పుడు ఒత్తిడి ఎలా మారుతుందో: e-CON-o-my, e-co-NOM-ic.",
+          "explain": "In many word families the stress moves: PHO-to-graph, pho-TOG-ra-phy, pho-to-GRAPH-ic; e-CON-o-my, e-co-NOM-ic, e-CON-o-mist; PO-li-tics, po-LIT-i-cal, pol-i-TI-cian; a-CAD-e-my, ac-a-DEM-ic. Learn the family together, with the stress marked.",
+          "explainTe": "పద కుటుంబాల్లో ఒత్తిడి మారుతుంది: PHO-to-graph, pho-TOG-ra-phy, pho-to-GRAPH-ic. కుటుంబం మొత్తాన్ని ఒత్తిడితో కలిపి నేర్చుకోండి.",
+          "examples": ["PHO-to-graph, pho-TOG-ra-phy, pho-to-GRAPH-ic", "e-CON-o-my, e-co-NOM-ic", "PO-li-tics, po-LIT-i-cal, pol-i-TI-cian"],
+          "words": [
+            { "en": "economy", "te": "ఆర్థిక వ్యవస్థ (e-CON-o-my)", "example": "the Indian economy" },
+            { "en": "economic", "te": "ఆర్థిక (e-co-NOM-ic)", "example": "economic growth" },
+            { "en": "politics", "te": "రాజకీయాలు (PO-li-tics)", "example": "Politics is a career." },
+            { "en": "political", "te": "రాజకీయ (po-LIT-i-cal)", "example": "a political party" },
+            { "en": "academy", "te": "అకాడమీ (a-CAD-e-my)", "example": "a sports academy" },
+            { "en": "academic", "te": "విద్యా సంబంధ (ac-a-DEM-ic)", "example": "the academic year" }
+          ],
+          "passage": "In Social Studies we learn about the e-CON-o-my and po-LIT-i-cal parties.\nThe ac-a-DEM-ic year starts in June.\nA pho-TOG-ra-pher took photos for the school magazine.",
+          "say": ["the economy and political parties", "The academic year starts in June.", "A photographer took photos."],
+          "recap": ["Learn word families together.", "Mark the stress: e-CON-o-my, e-co-NOM-ic.", "-ic, -ical, -ian, -ity: stress just before."],
+          "exercises": [
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economy\"?", "options": ["E-con-o-my", "e-CON-o-my", "e-con-O-my"], "answer": 1, "why": "e-CON-o-my." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic"], "answer": 1, "why": "-ic: stress just before: e-co-NOM-ic." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy"], "answer": 1, "why": "pho-TOG-ra-phy." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"political\"?", "options": ["PO-li-ti-cal", "po-LIT-i-cal"], "answer": 1, "why": "po-LIT-i-cal." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"academic\"?", "options": ["a-CAD-e-mic", "ac-a-DEM-ic"], "answer": 1, "why": "ac-a-DEM-ic." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"politician\"?", "options": ["po-LI-ti-cian", "pol-i-TI-cian"], "answer": 1, "why": "-ian: stress just before: pol-i-TI-cian." }
+          ],
+          "source": "Cambridge Dictionary; Oxford Learner's Dictionaries"
+        },
+        {
+          "title": "Endings that do not move the stress", "titleTe": "ఒత్తిడిని మార్చని చివరలు", "skill": "stress", "topics": ["neutral suffixes"],
+          "goal": "Today you will see that -ment, -ness, -ful, -less and -er keep the stress where it was.", "goalTe": "ఈ రోజు -ment, -ness, -ful, -less, -er ఒత్తిడిని మార్చవని తెలుసుకుంటారు.",
+          "explain": "Some endings never take the stress, so the stress stays on the same syllable: em-PLOY, em-PLOY-ment, em-PLOY-er; HAP-py, HAP-pi-ness; CARE, CARE-ful, CARE-less; de-VEL-op, de-VEL-op-ment; TEACH, TEACH-er. Endings like this: -ment, -ness, -ful, -less, -er, -ly, -ing.",
+          "explainTe": "-ment, -ness, -ful, -less, -er, -ly, -ing: ఒత్తిడి మారదు. em-PLOY - em-PLOY-ment; HAP-py - HAP-pi-ness.",
+          "examples": ["de-VEL-op, de-VEL-op-ment", "HAP-py, HAP-pi-ness", "CARE-ful, CARE-less"],
+          "words": [
+            { "en": "employment", "te": "ఉద్యోగం (em-PLOY-ment)", "example": "employment news" },
+            { "en": "happiness", "te": "సంతోషం (HAP-pi-ness)", "example": "Happiness matters." },
+            { "en": "careless", "te": "అజాగ్రత్త (CARE-less)", "example": "a careless mistake" },
+            { "en": "development", "te": "అభివృద్ధి (de-VEL-op-ment)", "example": "child development" }
+          ],
+          "passage": "Careless mistakes cost marks.\nChild de-VEL-op-ment needs patience and HAP-pi-ness at school.",
+          "say": ["Careless mistakes cost marks.", "Child development needs happiness."],
+          "recap": ["-ment, -ness, -ful, -less, -er, -ly: no change", "de-VEL-op - de-VEL-op-ment", "HAP-py - HAP-pi-ness"],
+          "exercises": [
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"development\"?", "options": ["de-VEL-op-ment", "de-vel-op-MENT"], "answer": 0, "why": "-ment does not move the stress." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"happiness\"?", "options": ["HAP-pi-ness", "hap-pi-NESS"], "answer": 0, "why": "-ness does not move the stress." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employer\"?", "options": ["EM-ploy-er", "em-PLOY-er"], "answer": 1, "why": "Same as em-PLOY." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Which ending does NOT move the stress?", "options": ["-ment", "-ic", "-tion"], "answer": 0, "why": "-ment keeps the stress where it was." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"carefully\"?", "options": ["CARE-ful-ly", "care-FUL-ly"], "answer": 0, "why": "CARE-ful-ly." },
+            { "type": "dictation", "skill": "listening", "topic": "neutral suffixes", "prompt": "Listen and type.", "say": "Careless mistakes cost marks", "answers": ["Careless mistakes cost marks"], "why": "CARE-less." }
+          ],
+          "source": "Cambridge Dictionary"
+        },
+        {
+          "title": "Endings that take the stress", "titleTe": "ఒత్తిడిని తీసుకునే చివరలు", "skill": "stress", "topics": ["stressed suffixes"],
+          "goal": "Today you will stress endings like -ee, -eer, -ese and -ique.", "goalTe": "ఈ రోజు -ee, -eer, -ese, -ique చివరలపై ఒత్తిడి పెట్టడం.",
+          "explain": "A few endings always take the stress themselves: -ee (em-ploy-EE, train-EE, ref-er-EE), -eer (en-gi-NEER, vol-un-TEER, ca-REER), -ese (Chi-NESE, Jap-a-NESE), -ique (tech-NIQUE, u-NIQUE), -oon (car-TOON). Compare em-PLOY-er and em-ploy-EE.",
+          "explainTe": "కొన్ని చివరలు ఒత్తిడిని తామే తీసుకుంటాయి: -ee (em-ploy-EE), -eer (en-gi-NEER), -ese (Chi-NESE), -ique (tech-NIQUE).",
+          "examples": ["en-gi-NEER, vol-un-TEER, ca-REER", "em-ploy-EE, train-EE", "a new tech-NIQUE"],
+          "words": [
+            { "en": "engineer", "te": "ఇంజనీర్ (en-gi-NEER)", "example": "She wants to be an engineer." },
+            { "en": "volunteer", "te": "స్వచ్ఛంద సేవకుడు (vol-un-TEER)", "example": "We need volunteers." },
+            { "en": "trainee", "te": "శిక్షణార్థి (train-EE)", "example": "a trainee teacher" },
+            { "en": "technique", "te": "పద్ధతి (tech-NIQUE)", "example": "a new teaching technique" },
+            { "en": "career", "te": "వృత్తి (ca-REER)", "example": "a career in teaching" }
+          ],
+          "passage": "Our trainee teachers learned a new tech-NIQUE for reading.\nWe need vol-un-TEERS for Sports Day.\nRavi wants a ca-REER as an en-gi-NEER.",
+          "say": ["We need volunteers.", "Ravi wants a career as an engineer.", "a new technique"],
+          "recap": ["-ee, -eer, -ese, -ique: stress the ending", "em-PLOY-er but em-ploy-EE", "ca-REER, tech-NIQUE"],
+          "exercises": [
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["EN-gi-neer", "en-gi-NEER"], "answer": 1, "why": "-eer takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"employee\"?", "options": ["em-PLOY-ee", "em-ploy-EE"], "answer": 1, "why": "-ee takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"technique\"?", "options": ["TECH-nique", "tech-NIQUE"], "answer": 1, "why": "-ique takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"career\"?", "options": ["CA-reer", "ca-REER"], "answer": 1, "why": "ca-REER." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"volunteer\"?", "options": ["VOL-un-teer", "vol-un-TEER"], "answer": 1, "why": "vol-un-TEER." },
+            { "type": "dictation", "skill": "listening", "topic": "stressed suffixes", "prompt": "Listen and type.", "say": "We need volunteers for Sports Day", "answers": ["We need volunteers for Sports Day"], "why": "vol-un-TEERS." }
+          ],
+          "source": "Cambridge Dictionary; Oxford Learner's Dictionaries"
+        },
+        {
+          "title": "Compound words: CLASS-room", "titleTe": "సంయుక్త పదాలు: CLASS-room", "skill": "stress", "topics": ["compounds"],
+          "goal": "Today you will stress the first part of compound nouns: CLASS-room, HOME-work.", "goalTe": "ఈ రోజు సంయుక్త నామవాచకాల మొదటి భాగంపై ఒత్తిడి: CLASS-room, HOME-work.",
+          "explain": "A compound noun is two words used as one: classroom, homework, timetable, staffroom, blackboard, notebook, playground, report card, bus stop. The first part is strong: CLASS-room, TIME-table, RE-port card, BUS stop. Compare: a BLACK-board (the thing on the wall) and a black BOARD (any board that is black). The stress tells the listener it is one idea.",
+          "explainTe": "రెండు పదాలు కలిసి ఒకే అర్థం: classroom, homework, timetable. మొదటి భాగం గట్టిగా: CLASS-room, TIME-table, RE-port card.",
+          "examples": ["Check the TIME-table.", "Bring your RE-port card.", "Meet me in the STAFF-room."],
+          "words": [
+            { "en": "timetable", "te": "టైమ్‌టేబుల్ (TIME-table)", "example": "the new timetable" },
+            { "en": "staffroom", "te": "ఉపాధ్యాయుల గది (STAFF-room)", "example": "in the staffroom" },
+            { "en": "report card", "te": "ప్రగతి పత్రం (RE-port card)", "example": "Sign the report card." },
+            { "en": "playground", "te": "ఆటస్థలం (PLAY-ground)", "example": "on the playground" },
+            { "en": "bus stop", "te": "బస్ స్టాప్ (BUS stop)", "example": "at the bus stop" }
+          ],
+          "passage": "Please check the new TIME-table on the NOTICE-board.\nParents can collect the RE-port cards from the STAFF-room on Saturday.",
+          "say": ["Check the new timetable on the noticeboard.", "Collect the report cards from the staffroom."],
+          "recap": ["Compound noun: first part strong.", "CLASS-room, HOME-work, TIME-table, RE-port card", "BLACK-board (thing) / black BOARD (colour)"],
+          "exercises": [
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"classroom\"?", "options": ["CLASS-room", "class-ROOM"], "answer": 0, "why": "Compound: first part." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"report card\"?", "options": ["RE-port card", "re-port CARD"], "answer": 0, "why": "The first word is strong: RE-port card." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"timetable\"?", "options": ["TIME-table", "time-TA-ble"], "answer": 0, "why": "TIME-table." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "\"the BLACK-board\" means...", "options": ["the board on the classroom wall", "any board that is black"], "answer": 0, "why": "Compound stress: the thing on the wall." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"bus stop\"?", "options": ["BUS stop", "bus STOP"], "answer": 0, "why": "BUS stop." },
+            { "type": "dictation", "skill": "listening", "topic": "compounds", "prompt": "Listen and type.", "say": "Check the new timetable", "answers": ["Check the new timetable", "Check the new time table"], "why": "TIME-table." }
+          ],
+          "source": "Cambridge Dictionary"
+        }
+      ]
     },
     {
-     "title": "Sounds: lesson 3",
-     "ready": false,
-     "skill": "pronunciation",
-     "topics": [
-      "sounds"
-     ]
+      "no": 3, "title": "Rhythm and intonation: linking, reductions, flow", "titleTe": "లయ, స్వరం: పదాలు కలపడం, సంక్షిప్త రూపాలు, ప్రవాహం",
+      "testOut": [
+        { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "\"pick it up\" in fast speech sounds like...", "options": ["pi-ki-tup", "pick / it / up"], "answer": 0, "why": "Linked.", "lesson": "T-L2-U3-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ raining.", "options": ["It's", "Its"], "answer": 0, "why": "It's = it is.", "lesson": "T-L2-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The dog wagged ___ tail.", "options": ["it's", "its"], "answer": 1, "why": "its = belonging to it.", "lesson": "T-L2-U3-L2" },
+        { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"wanna\" means...", "options": ["want to", "wait now"], "answer": 0, "why": "want to.", "lesson": "T-L2-U3-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In writing use...", "options": ["going to", "gonna"], "answer": 0, "why": "Full form in writing.", "lesson": "T-L2-U3-L3" },
+        { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Pause...", "options": ["between groups", "in the middle of a group"], "answer": 0, "why": "Between groups.", "lesson": "T-L2-U3-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Linking words together", "titleTe": "పదాలను కలిపి పలకడం", "skill": "intonation", "topics": ["linking"],
+          "goal": "Today you will join words smoothly: turn it off, pick it up, an apple.", "goalTe": "ఈ రోజు పదాలను సాఫీగా కలపడం: turn it off, pick it up.",
+          "explain": "Fluent speakers link a final consonant to the next vowel: turn_it_off sounds like \"tur-ni-toff\"; pick_it_up \"pi-ki-tup\"; an_apple \"a-napple\"; look_at_it. When one word ends with the same consonant the next begins with, say it once, a little longer: \"bus_stop\", \"big_garden\". Linking makes you sound smooth, not choppy.",
+          "explainTe": "చివరి హల్లును తర్వాతి అచ్చుతో కలపండి: turn it off = tur-ni-toff. ఒకే హల్లు రెండుసార్లు వస్తే ఒక్కసారే కొంచెం పొడవుగా: bus stop.",
+          "examples": ["Turn it off.", "Pick it up.", "Look at it.", "Hand it in."],
+          "words": [
+            { "en": "link", "te": "కలుపు", "example": "Link the words." },
+            { "en": "hand in", "te": "సమర్పించు", "example": "Hand it in." },
+            { "en": "turn off", "te": "ఆపివేయి", "example": "Turn off the fan." }
+          ],
+          "passage": "Please pick_it_up and put_it_away.\nWhen you finish, hand_it_in.\nLast one out, turn_off the fans.",
+          "say": ["Pick it up and put it away.", "Hand it in.", "Turn off the fans."],
+          "recap": ["Consonant + vowel: link (pick_it_up).", "Same consonant: say it once, longer (bus_stop).", "Smooth, not choppy."],
+          "exercises": [
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "How does \"turn it off\" sound in fast speech?", "options": ["turn / it / off (three stops)", "tur-ni-toff (linked)"], "answer": 1, "why": "Link consonant to vowel." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Which pair links consonant to vowel?", "options": ["pick_up", "big_dog"], "answer": 0, "why": "pick (k) + up (u): linked." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "In \"bus stop\" the two s sounds are...", "options": ["said twice with a gap", "said once, a little longer"], "answer": 1, "why": "Same consonant: once, longer." },
+            { "type": "dictation", "skill": "listening", "topic": "linking", "prompt": "Listen and type.", "say": "Pick it up and put it away", "answers": ["Pick it up and put it away"], "why": "pi-ki-tup, pu-ti-taway." },
+            { "type": "dictation", "skill": "listening", "topic": "linking", "prompt": "Listen and type.", "say": "Hand it in on Monday", "answers": ["Hand it in on Monday"], "why": "han-di-tin-on Monday." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Linking makes your English sound...", "options": ["smooth", "slow"], "answer": 0, "why": "Smooth." }
+          ],
+          "source": "British Council LearnEnglish: connected speech"
+        },
+        {
+          "title": "Contractions in speech", "titleTe": "మాటల్లో సంక్షిప్త రూపాలు", "skill": "intonation", "topics": ["contractions"],
+          "goal": "Today you will use contractions when speaking: I'm, it's, don't, we'll.", "goalTe": "ఈ రోజు మాట్లాడేటప్పుడు I'm, it's, don't, we'll వాడటం.",
+          "explain": "In speech, people usually say I'm, you're, it's, he's, we're, they're, don't, doesn't, isn't, can't, won't, I'll, we'll, I've, I'd. Full forms (I am, do not) sound formal or strong, and are used for emphasis: \"I do NOT accept late work.\" In formal writing (circulars, letters) use full forms. Note: it's = it is; its = belonging to it.",
+          "explainTe": "మాటల్లో: I'm, it's, don't, we'll. పూర్తి రూపాలు (I am, do not) ఒత్తిడి కోసం లేదా అధికారిక రాతలో. it's = it is; its = దాని.",
+          "examples": ["I'm ready.", "It's time to start.", "We'll finish tomorrow.", "Don't worry."],
+          "words": [
+            { "en": "I'm", "te": "నేను (I am)", "example": "I'm here." },
+            { "en": "won't", "te": "చేయను (will not)", "example": "It won't take long." },
+            { "en": "it's", "te": "ఇది (it is)", "example": "It's late." },
+            { "en": "its", "te": "దాని", "example": "The school and its teachers" }
+          ],
+          "passage": "Teacher: OK, everyone, it's ten o'clock. We'll start the test now.\nDon't open the paper till I say so.\nI'm sure you'll do well.",
+          "say": ["It's ten o'clock.", "We'll start now.", "Don't open the paper.", "I'm sure you'll do well."],
+          "recap": ["Speech: I'm, it's, don't, we'll", "Emphasis or formal writing: full forms", "it's = it is; its = belonging to it"],
+          "exercises": [
+            { "type": "pick", "skill": "intonation", "topic": "contractions", "prompt": "Which sounds natural in speech?", "options": ["I am ready, let us start.", "I'm ready, let's start."], "answer": 1, "why": "Contractions sound natural in speech." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "won't = ...", "options": ["want not", "will not"], "answer": 1, "why": "won't = will not." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The school and ___ teachers won a prize.", "options": ["it's", "its"], "answer": 1, "why": "its = belonging to it." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ time to go home.", "options": ["It's", "Its"], "answer": 0, "why": "It's = it is." },
+            { "type": "type", "skill": "grammar", "topic": "contractions", "prompt": "Write the contraction of \"we will\".", "answers": ["we'll"], "why": "we will = we'll." },
+            { "type": "dictation", "skill": "listening", "topic": "contractions", "prompt": "Listen and type.", "say": "I'm sure you'll do well", "answers": ["I'm sure you'll do well", "I am sure you will do well"], "why": "I'm, you'll." }
+          ],
+          "source": "British Council LearnEnglish Grammar: contractions"
+        },
+        {
+          "title": "Fast forms: gonna, wanna, didja", "titleTe": "వేగమైన రూపాలు: gonna, wanna, didja", "skill": "intonation", "topics": ["reductions"],
+          "goal": "Today you will understand fast spoken forms in films, songs and calls.", "goalTe": "ఈ రోజు సినిమాలు, పాటలు, కాల్స్‌లో వచ్చే వేగమైన రూపాలు అర్థం చేసుకుంటారు.",
+          "explain": "In fast, casual speech: going to → \"gonna\", want to → \"wanna\", got to → \"gotta\", did you → \"didja\", would you → \"wouldja\", let me → \"lemme\", don't know → \"dunno\". Learn to UNDERSTAND them. In class and in writing, use the full forms: \"We are going to read.\" Never write gonna or wanna in a notice or message.",
+          "explainTe": "వేగమైన మాటల్లో: going to → gonna, want to → wanna, did you → didja. ఇవి అర్థం చేసుకోండి. తరగతిలో, రాతలో పూర్తి రూపాలు వాడండి.",
+          "examples": ["\"I'm gonna call you\" = I am going to call you.", "\"Do you wanna come?\" = Do you want to come?", "\"Didja finish?\" = Did you finish?"],
+          "words": [
+            { "en": "gonna", "te": "going to (మాటల్లో మాత్రమే)", "example": "I'm gonna be late." },
+            { "en": "wanna", "te": "want to (మాటల్లో మాత్రమే)", "example": "I wanna go." },
+            { "en": "dunno", "te": "don't know (మాటల్లో మాత్రమే)", "example": "I dunno." }
+          ],
+          "passage": "In a film: \"Hey, didja finish the project? We're gonna be late. Lemme check the time.\"\nIn class we say: \"Did you finish the project? We are going to be late. Let me check the time.\"",
+          "say": ["Did you finish the project?", "We are going to be late.", "Let me check the time."],
+          "recap": ["Understand: gonna, wanna, gotta, didja, lemme, dunno", "Use full forms in class and in writing."],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"gonna\" means...", "options": ["going to", "gone now"], "answer": 0, "why": "gonna = going to." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"didja\" means...", "options": ["did you", "do ya"], "answer": 0, "why": "didja = did you." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"lemme\" means...", "options": ["let me", "leave me"], "answer": 0, "why": "lemme = let me." },
+            { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In a school notice you write:", "options": ["We're gonna have a PTM.", "We are going to have a PTM."], "answer": 1, "why": "Full forms in writing." },
+            { "type": "type", "skill": "listening", "topic": "reductions", "prompt": "Write the full form of \"wanna\".", "answers": ["want to"], "why": "wanna = want to." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "Listen. What does he mean?", "options": ["I do not know.", "I do know."], "answer": 0, "why": "\"Dunno\" = I don't know.", "say": "Sorry, I dunno." }
+          ],
+          "source": "Cambridge Dictionary: spoken English"
+        },
+        {
+          "title": "Thought groups and pauses", "titleTe": "ఆలోచనా సమూహాలు, విరామాలు", "skill": "intonation", "topics": ["thought groups"],
+          "goal": "Today you will explain things in short thought groups with clear pauses.", "goalTe": "ఈ రోజు చిన్న ఆలోచనా సమూహాలుగా, స్పష్టమైన విరామాలతో వివరించడం.",
+          "explain": "Split long sentences into thought groups of a few words, with one stressed word in each, and a short pause between: \"When water is heated / it turns into steam / and the steam / rises into the air.\" Pause before an important word to make students listen. Don't pause in the middle of a group: \"the / steam\".",
+          "explainTe": "పొడవైన వాక్యాన్ని కొన్ని పదాల సమూహాలుగా విభజించి, ప్రతి సమూహంలో ఒక ముఖ్య పదం, మధ్యలో చిన్న విరామం. సమూహం మధ్యలో ఆపకండి.",
+          "examples": ["When water is heated / it turns into steam.", "The answer is... / forty-two."],
+          "words": [
+            { "en": "thought group", "te": "ఆలోచనా సమూహం", "example": "Speak in thought groups." },
+            { "en": "pause", "te": "విరామం", "example": "a short pause" },
+            { "en": "steam", "te": "ఆవిరి", "example": "Water turns into steam." }
+          ],
+          "passage": "When water is heated, it turns into steam.\nThe steam rises into the air.\nWhen it cools, it becomes water again.\nThis is called the water cycle.",
+          "say": ["When water is heated, / it turns into steam.", "This is called / the water cycle."],
+          "recap": ["Short groups, one key word each.", "Pause between groups, not inside them.", "Pause before an important word."],
+          "exercises": [
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Best split?", "options": ["When water is heated / it turns into steam", "When water / is / heated it turns / into steam"], "answer": 0, "why": "Groups that match ideas." },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Where should you NOT pause?", "options": ["between \"the\" and \"steam\"", "after \"heated\""], "answer": 0, "why": "Don't split \"the steam\"." },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Why pause before \"forty-two\" in \"The answer is... forty-two\"?", "options": ["to make it stand out", "because you forgot"], "answer": 0, "why": "A pause makes the key word stand out." },
+            { "type": "dictation", "skill": "listening", "topic": "thought groups", "prompt": "Listen and type.", "say": "This is called the water cycle", "answers": ["This is called the water cycle"], "why": "This is called / the water cycle." },
+            { "type": "truefalse", "skill": "reading", "passage": "When water is heated, it turns into steam. The steam rises into the air. When it cools, it becomes water again.", "prompt": "Steam rises into the air.", "answer": true, "why": "\"The steam rises into the air.\"", "topic": "thought groups" },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Each thought group usually has...", "options": ["one stressed word", "no stressed words"], "answer": 0, "why": "One key word each." }
+          ],
+          "source": "British Council LearnEnglish: speaking clearly"
+        }
+      ]
     },
     {
-     "title": "Sounds: lesson 4",
-     "ready": false,
-     "skill": "pronunciation",
-     "topics": [
-      "sounds"
-     ]
+      "no": 4, "title": "Grammar: all tenses in use, tense errors", "titleTe": "వ్యాకరణం: అన్ని కాలాలు, కాలాల తప్పులు",
+      "testOut": [
+        { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the bell rang.", "options": ["was teaching", "teached"], "answer": 0, "why": "was teaching.", "lesson": "T-L2-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have seen him yesterday.", "I saw him yesterday."], "answer": 1, "why": "yesterday: saw.", "lesson": "T-L2-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "I have taught here ___ five years.", "options": ["for", "since"], "answer": 0, "why": "for + period.", "lesson": "T-L2-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["If it will rain, we stay in.", "If it rains, we'll stay in."], "answer": 1, "why": "If + present.", "lesson": "T-L2-U4-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I have a question.", "I am having a doubt."], "answer": 0, "why": "I have a question.", "lesson": "T-L2-U4-L4" },
+        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did she came?", "Did she come?"], "answer": 1, "why": "did + base verb.", "lesson": "T-L2-U4-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Was doing, did: past continuous and past simple", "titleTe": "Past continuous, past simple", "skill": "grammar", "topics": ["past continuous"],
+          "goal": "Today you will tell a story with was doing (background) and did (action).", "goalTe": "ఈ రోజు was doing (నేపథ్యం), did (చర్య) తో కథ చెప్పడం.",
+          "explain": "Past continuous (was / were + -ing) = an action in progress at a past moment: \"At 10 a.m. I was teaching.\" Past simple = a complete action: \"The bell rang.\" Together: \"I was teaching when the inspector came.\" \"While the children were writing, the lights went off.\"",
+          "explainTe": "Past continuous (was / were + -ing) = గతంలో జరుగుతున్నది. Past simple = పూర్తయిన చర్య. \"I was teaching when the inspector came.\"",
+          "examples": ["I was teaching when the inspector came.", "While the children were writing, the lights went off.", "What were you doing at 10?"],
+          "words": [
+            { "en": "while", "te": "అదే సమయంలో", "example": "While I was writing, ..." },
+            { "en": "when", "te": "అప్పుడు", "example": "when the bell rang" },
+            { "en": "inspector", "te": "తనిఖీ అధికారి", "example": "The inspector came." }
+          ],
+          "passage": "Yesterday I was teaching Class 7 when the inspector came in.\nThe children were reading a poem.\nHe listened for ten minutes and then he asked some questions.",
+          "say": ["I was teaching when the inspector came in.", "The children were reading a poem."],
+          "recap": ["was / were + -ing: in progress", "past simple: the action that happened", "I was teaching when he came."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the inspector came.", "options": ["taught", "was teaching"], "answer": 1, "why": "In progress: was teaching." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "While the children were writing, the lights ___ off.", "options": ["went", "were going"], "answer": 0, "why": "The sudden action: went." },
+            { "type": "type", "skill": "grammar", "topic": "past continuous", "prompt": "Fill the gap: What ___ you doing at 10 o'clock? (be)", "answers": ["were"], "why": "What were you doing?" },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "They ___ a poem when the bell rang.", "options": ["were reading", "was reading"], "answer": 0, "why": "They: were." },
+            { "type": "order", "skill": "grammar", "topic": "past continuous", "prompt": "Put the words in order.", "words": ["was", "I", "teaching", "when", "he came"], "answers": ["I was teaching when he came"], "why": "I was teaching when he came." },
+            { "type": "truefalse", "skill": "reading", "passage": "Yesterday I was teaching Class 7 when the inspector came in. The children were reading a poem.", "prompt": "The children were writing a test.", "answer": false, "why": "They were reading a poem.", "topic": "past continuous" }
+          ],
+          "source": "British Council LearnEnglish Grammar: past continuous"
+        },
+        {
+          "title": "Have done or did?", "titleTe": "Have done లేదా did?", "skill": "grammar", "topics": ["present perfect"],
+          "goal": "Today you will choose between I have finished and I finished.", "goalTe": "ఈ రోజు I have finished, I finished మధ్య ఎంచుకోవడం.",
+          "explain": "Past simple with a finished time: yesterday, last week, in 2019, two days ago: \"I finished the report yesterday.\" Present perfect (have / has + past participle) with no finished time, or up to now: \"I have finished the report.\" \"She has taught here for ten years / since 2016.\" Common error: \"I have finished it yesterday.\" (say I finished it yesterday).",
+          "explainTe": "ముగిసిన సమయం (yesterday, last week, ago) తో past simple. సమయం చెప్పకపోతే లేదా ఇప్పటి వరకు: have / has + past participle. for (కాలం), since (మొదలైన సమయం).",
+          "examples": ["I finished the report yesterday.", "I have finished the report.", "She has taught here since 2016.", "He has been here for ten years."],
+          "words": [
+            { "en": "since", "te": "నుండి (మొదలైన సమయం)", "example": "since 2016" },
+            { "en": "for", "te": "పాటు (కాల వ్యవధి)", "example": "for ten years" },
+            { "en": "ago", "te": "క్రితం", "example": "two days ago" },
+            { "en": "already", "te": "ఇప్పటికే", "example": "I have already checked it." },
+            { "en": "yet", "te": "ఇంకా", "example": "Have you finished yet?" }
+          ],
+          "passage": "Mrs Rao has taught at our school since 2016.\nShe joined in June 2016.\nShe has already trained ten new teachers.\nLast year she won the best teacher award.",
+          "say": ["She has taught here since 2016.", "She joined in June 2016.", "Last year she won the award."],
+          "recap": ["Finished time (yesterday, ago, in 2019): did", "No time / up to now: have done", "since + start; for + period"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have finished it yesterday.", "I finished it yesterday."], "answer": 1, "why": "yesterday: past simple.", "rule": "Finished time: past simple." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She has taught here ___ 2016.", "options": ["for", "since"], "answer": 1, "why": "since + start point." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "He has been here ___ ten years.", "options": ["for", "since"], "answer": 0, "why": "for + period." },
+            { "type": "type", "skill": "grammar", "topic": "present perfect", "prompt": "Fill the gap: Have you checked the papers ___? (question at the end)", "answers": ["yet"], "why": "Have you ... yet?" },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She ___ in June 2016.", "options": ["has joined", "joined"], "answer": 1, "why": "A finished time: joined." },
+            { "type": "truefalse", "skill": "reading", "passage": "Mrs Rao has taught at our school since 2016. Last year she won the best teacher award.", "prompt": "Mrs Rao joined last year.", "answer": false, "why": "She has taught there since 2016.", "topic": "present perfect" }
+          ],
+          "source": "British Council LearnEnglish Grammar: present perfect"
+        },
+        {
+          "title": "Future: will, going to, I'm meeting", "titleTe": "భవిష్యత్తు: will, going to, I'm meeting", "skill": "grammar", "topics": ["future forms"],
+          "goal": "Today you will choose the right future form.", "goalTe": "ఈ రోజు సరైన భవిష్యత్ రూపం ఎంచుకోవడం.",
+          "explain": "will: a decision now, a promise, a prediction: \"I'll help you.\" \"It will rain.\" going to: a plan you already have, or what you can see coming: \"We're going to start a reading club.\" Present continuous: a fixed arrangement with a time: \"We're having a PTM on Saturday.\" \"I'm meeting the principal at 3.\" Don't use \"will\" after when / if: \"When he comes, I'll tell him\" (not when he will come).",
+          "explainTe": "will: ఇప్పటి నిర్ణయం, వాగ్దానం. going to: ముందే ఉన్న ప్రణాళిక. present continuous: సమయంతో నిర్ణయించిన ఏర్పాటు: We're having a PTM on Saturday. when / if తర్వాత will వద్దు.",
+          "examples": ["I'll check it now.", "We're going to start a reading club.", "We're having a PTM on Saturday.", "When he comes, I'll tell him."],
+          "words": [
+            { "en": "plan", "te": "ప్రణాళిక", "example": "We have a plan." },
+            { "en": "arrangement", "te": "ఏర్పాటు", "example": "a fixed arrangement" },
+            { "en": "promise", "te": "వాగ్దానం", "example": "I promise I'll help." }
+          ],
+          "passage": "Next month we're going to start a reading club.\nWe're meeting the parents on Saturday at 10 to explain it.\nIf they agree, the club will meet every Friday.",
+          "say": ["We're going to start a reading club.", "We're meeting the parents on Saturday.", "If they agree, the club will meet every Friday."],
+          "recap": ["will: decide now, promise", "going to: plan", "I'm meeting ... at 3: arrangement", "When / if + present: When he comes"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "The phone is ringing. \"___ get it!\"", "options": ["I'll", "I'm going to"], "answer": 0, "why": "A decision now: I'll." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "We have decided. We ___ start a reading club.", "options": ["will", "are going to"], "answer": 1, "why": "An existing plan: going to." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["When he will come, I'll tell him.", "When he comes, I'll tell him."], "answer": 1, "why": "When + present." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Our PTM is fixed: we ___ the parents on Saturday at 10.", "options": ["meet", "are meeting"], "answer": 1, "why": "Arrangement: are meeting." },
+            { "type": "type", "skill": "grammar", "topic": "future forms", "prompt": "Fill the gap: If it rains, we ___ cancel Sports Day. (will)", "answers": ["will", "'ll"], "why": "If + present, will + verb." },
+            { "type": "truefalse", "skill": "reading", "passage": "Next month we're going to start a reading club. We're meeting the parents on Saturday at 10.", "prompt": "The parents' meeting is on Sunday.", "answer": false, "why": "It is on Saturday.", "topic": "future forms" }
+          ],
+          "source": "British Council LearnEnglish Grammar: future forms"
+        },
+        {
+          "title": "Common tense mistakes", "titleTe": "తరచూ చేసే కాలాల తప్పులు", "skill": "grammar", "topics": ["tense errors"],
+          "goal": "Today you will fix the tense mistakes most often heard in Indian schools.", "goalTe": "ఈ రోజు పాఠశాలల్లో తరచూ వినిపించే కాలాల తప్పులు సరిచేస్తారు.",
+          "explain": "1. \"I am having a doubt.\" → \"I have a question.\" 2. \"He is working here since 2015.\" → \"He has been working here since 2015.\" 3. \"Yesterday I have gone.\" → \"Yesterday I went.\" 4. \"I am knowing him.\" → \"I know him.\" 5. \"Did you went?\" → \"Did you go?\" 6. \"I will be come.\" → \"I will come.\" 7. \"I am staying in Guntur\" (for your permanent home) → \"I live in Guntur.\"",
+          "explainTe": "1. I have a question (am having a doubt కాదు). 2. has been working since. 3. Yesterday I went. 4. I know him. 5. Did you go? 6. I will come. 7. I live in Guntur (శాశ్వత నివాసం).",
+          "examples": ["I have a question.", "He has been working here since 2015.", "Did you go?", "I live in Guntur."],
+          "words": [
+            { "en": "question", "te": "ప్రశ్న", "example": "I have a question." },
+            { "en": "doubt", "te": "అనుమానం (సందేహం)", "example": "I have no doubt that ..." },
+            { "en": "live", "te": "నివసించు", "example": "I live in Guntur." },
+            { "en": "stay", "te": "తాత్కాలికంగా ఉండు", "example": "I'm staying at a hotel." }
+          ],
+          "passage": "Student: Ma'am, I have a question.\nTeacher: Yes?\nStudent: Did you go to Hyderabad yesterday?\nTeacher: Yes, I went for a training. I have been going there every month since June.",
+          "say": ["I have a question.", "Did you go yesterday?", "I have been going there since June."],
+          "recap": ["I have a question (not I am having a doubt).", "has been working since", "Did you go? (not went)", "I live in (home); I'm staying at (short time)"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I am having a doubt.", "I have a question."], "answer": 1, "why": "I have a question." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["He is working here since 2015.", "He has been working here since 2015."], "answer": 1, "why": "since: has been working." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did you went?", "Did you go?"], "answer": 1, "why": "did + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Yesterday I have gone to the bank.", "Yesterday I went to the bank."], "answer": 1, "why": "yesterday: went." },
+            { "type": "type", "skill": "grammar", "topic": "tense errors", "prompt": "Correct the mistake: I am knowing the answer.", "answers": ["I know the answer"], "why": "know: no -ing." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Your permanent home is in Guntur. You say:", "options": ["I am staying in Guntur.", "I live in Guntur."], "answer": 1, "why": "Home: I live in." }
+          ],
+          "source": "British Council LearnEnglish Grammar; Cambridge Dictionary"
+        }
+      ]
+    },
+    {
+      "no": 5, "title": "Grammar: modals, clauses, linkers", "titleTe": "వ్యాకరణం: modals, clauses, linkers",
+      "testOut": [
+        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Not allowed: You ___ use phones.", "options": ["mustn't", "don't have to"], "answer": 0, "why": "mustn't", "lesson": "T-L2-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You should to rest.", "You should rest."], "answer": 1, "why": "modal + base verb.", "lesson": "T-L2-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain.\" (not sure)", "options": ["might", "must"], "answer": 0, "why": "might", "lesson": "T-L2-U5-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The student ___ father is a doctor.", "options": ["who", "whose"], "answer": 1, "why": "whose", "lesson": "T-L2-U5-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Because he was late, so he ran.", "Because he was late, he ran."], "answer": 1, "why": "Not because ... so.", "lesson": "T-L2-U5-L4" },
+        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "It was cold. ___, we played outside.", "options": ["However", "Because"], "answer": 0, "why": "However.", "lesson": "T-L2-U5-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Must, have to, should", "titleTe": "Must, have to, should", "skill": "grammar", "topics": ["obligation"],
+          "goal": "Today you will give rules and advice: must, have to, should, don't have to, mustn't.", "goalTe": "ఈ రోజు నియమాలు, సలహాలు: must, have to, should, don't have to, mustn't.",
+          "explain": "must / have to = it is necessary: \"Students must wear the ID card.\" \"I have to submit the marks by Friday.\" should = good advice: \"You should revise every day.\" mustn't = it is not allowed: \"You mustn't use phones in the exam hall.\" don't have to = it is not necessary: \"You don't have to bring a pen; I'll give you one.\" After a modal, use the base verb: \"must wear\" (not must to wear / must wears).",
+          "explainTe": "must / have to = తప్పనిసరి. should = సలహా. mustn't = అనుమతి లేదు. don't have to = అవసరం లేదు. modal తర్వాత మూల క్రియ: must wear (must to wear కాదు).",
+          "examples": ["Students must wear the ID card.", "You should revise every day.", "You mustn't use phones in the exam hall.", "You don't have to bring a pen."],
+          "words": [
+            { "en": "must", "te": "తప్పనిసరిగా", "example": "You must sign here." },
+            { "en": "should", "te": "చేయాలి (సలహా)", "example": "You should rest." },
+            { "en": "mustn't", "te": "చేయకూడదు", "example": "You mustn't run." },
+            { "en": "don't have to", "te": "అవసరం లేదు", "example": "You don't have to come." }
+          ],
+          "passage": "Exam rules: Students must reach the hall by 9.45.\nThey mustn't bring phones.\nThey don't have to bring geometry boxes; the school will give them.\nThey should check their hall ticket number carefully.",
+          "say": ["Students must reach by 9.45.", "They mustn't bring phones.", "They don't have to bring geometry boxes."],
+          "recap": ["must / have to: necessary", "mustn't: not allowed; don't have to: not necessary", "should: advice", "modal + base verb"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Phones are not allowed. You ___ bring them.", "options": ["mustn't", "don't have to"], "answer": 0, "why": "Not allowed: mustn't." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Pens will be given. You ___ bring one.", "options": ["mustn't", "don't have to"], "answer": 1, "why": "Not necessary: don't have to." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You must to wear the ID card.", "You must wear the ID card."], "answer": 1, "why": "must + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Advice: You ___ revise every day.", "options": ["should", "mustn't"], "answer": 0, "why": "Advice: should." },
+            { "type": "type", "skill": "grammar", "topic": "obligation", "prompt": "Fill the gap: I ___ to submit the marks by Friday. (have)", "answers": ["have"], "why": "I have to submit." },
+            { "type": "truefalse", "skill": "reading", "passage": "Students must reach the hall by 9.45. They don't have to bring geometry boxes.", "prompt": "Students must bring geometry boxes.", "answer": false, "why": "They don't have to; the school gives them.", "topic": "obligation" }
+          ],
+          "source": "British Council LearnEnglish Grammar: modals of obligation"
+        },
+        {
+          "title": "Can, could, may, might", "titleTe": "Can, could, may, might", "skill": "grammar", "topics": ["possibility"],
+          "goal": "Today you will talk about ability, permission and possibility.", "goalTe": "ఈ రోజు సామర్థ్యం, అనుమతి, సంభావ్యత గురించి.",
+          "explain": "Ability: can / could (past): \"She can speak three languages.\" \"He could read at four.\" Permission: can (informal), may (formal): \"May I come in?\" \"You may leave now.\" Possibility: may / might / could: \"It might rain.\" \"The results may come out on Monday.\" Polite request: \"Could you help me?\" Indian English \"I may be late\" is fine for possibility; but \"May I know your name?\" sounds stiff; \"Could I have your name?\" is warmer.",
+          "explainTe": "సామర్థ్యం: can / could. అనుమతి: can, may (అధికారిక). సంభావ్యత: may / might / could: It might rain. మర్యాదపూర్వక అభ్యర్థన: Could you ...?",
+          "examples": ["She can speak three languages.", "May I come in?", "The results might come out on Monday.", "Could you help me?"],
+          "words": [
+            { "en": "ability", "te": "సామర్థ్యం", "example": "the ability to read" },
+            { "en": "permission", "te": "అనుమతి", "example": "ask for permission" },
+            { "en": "might", "te": "కావచ్చు", "example": "It might rain." },
+            { "en": "possible", "te": "సాధ్యం", "example": "It is possible." }
+          ],
+          "passage": "The results may come out on Monday, but it might be Tuesday.\nCould you check the website on Monday morning?\nIf they are out, you can tell the parents.",
+          "say": ["The results may come out on Monday.", "Could you check the website?", "You can tell the parents."],
+          "recap": ["can / could: ability", "may / can: permission", "may / might / could: possibility", "Could you ...? polite request"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain later.\" (possible, not sure)", "options": ["might", "must"], "answer": 0, "why": "Possibility: might." },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Formal permission: \"___ I come in, sir?\"", "options": ["May", "Might"], "answer": 0, "why": "May I ...?" },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Past ability: \"He ___ read at four.\"", "options": ["can", "could"], "answer": 1, "why": "Past: could." },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Warmer way to ask a parent's name:", "options": ["May I know your name?", "Could I have your name, please?"], "answer": 1, "why": "Warmer and natural." },
+            { "type": "type", "skill": "grammar", "topic": "possibility", "prompt": "Fill the gap: ___ you help me with this, please? (polite)", "answers": ["could", "can"], "why": "Could you help me?" },
+            { "type": "truefalse", "skill": "reading", "passage": "The results may come out on Monday, but it might be Tuesday.", "prompt": "The results will surely come on Monday.", "answer": false, "why": "\"may\" and \"might\": not sure.", "topic": "possibility" }
+          ],
+          "source": "British Council LearnEnglish Grammar: modals"
+        },
+        {
+          "title": "Who, which, that, whose", "titleTe": "Who, which, that, whose", "skill": "grammar", "topics": ["relative clauses"],
+          "goal": "Today you will join ideas with who, which, that and whose.", "goalTe": "ఈ రోజు who, which, that, whose తో ఆలోచనలు కలపడం.",
+          "explain": "who for people: \"The boy who won the prize is in Class 7.\" which for things: \"The book which I gave you is new.\" that for people or things (informal): \"the book that I gave you\". whose for possession: \"the girl whose father is a doctor\". Don't repeat the pronoun: \"The boy who he won\" is wrong. You can drop who / which / that when it is the object: \"the book (that) I gave you\".",
+          "explainTe": "మనుషులకు who, వస్తువులకు which, రెండింటికీ that, \"ఎవరిది\" అనడానికి whose. \"The boy who he won\" తప్పు; who తర్వాత he వద్దు.",
+          "examples": ["The boy who won the prize is in Class 7.", "The book that I gave you is new.", "The girl whose father is a doctor"],
+          "words": [
+            { "en": "who", "te": "ఎవరైతే (మనుషులు)", "example": "the teacher who helped me" },
+            { "en": "which", "te": "ఏదైతే (వస్తువులు)", "example": "the bus which leaves at 4" },
+            { "en": "whose", "te": "ఎవరిదో", "example": "the student whose bag is lost" }
+          ],
+          "passage": "The student who won the science quiz is Anu.\nThe project which she made was about clean water.\nThe judge, whose own school is in Hyderabad, praised it.",
+          "say": ["The student who won the quiz is Anu.", "The project which she made was about clean water."],
+          "recap": ["who: people; which: things; that: both", "whose: possession", "Don't repeat: the boy who won (not who he won)"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The teacher ___ helped me is Mrs Rao.", "options": ["who", "which"], "answer": 0, "why": "People: who." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The bus ___ leaves at 4 is late.", "options": ["who", "which"], "answer": 1, "why": "Things: which." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The girl ___ bag is lost is crying.", "options": ["who", "whose"], "answer": 1, "why": "Possession: whose." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "Which is correct?", "options": ["The boy who he won the prize is here.", "The boy who won the prize is here."], "answer": 1, "why": "Don't repeat \"he\"." },
+            { "type": "type", "skill": "grammar", "topic": "relative clauses", "prompt": "Join: \"I met a parent. She is a nurse.\" I met a parent ___ is a nurse.", "answers": ["who", "that"], "why": "who for people." },
+            { "type": "truefalse", "skill": "reading", "passage": "The student who won the science quiz is Anu. The project which she made was about clean water.", "prompt": "Anu's project was about clean air.", "answer": false, "why": "It was about clean water.", "topic": "relative clauses" }
+          ],
+          "source": "British Council LearnEnglish Grammar: relative clauses"
+        },
+        {
+          "title": "Linking ideas: because, although, however", "titleTe": "ఆలోచనలను కలపడం: because, although, however", "skill": "grammar", "topics": ["linkers"],
+          "goal": "Today you will join ideas with because, so, but, although and however.", "goalTe": "ఈ రోజు because, so, but, although, however తో ఆలోచనలు కలపడం.",
+          "explain": "Reason: because (\"He was absent because he was ill.\"). Result: so / therefore (\"He was ill, so he was absent.\"). Contrast: but / although / however (\"Although it rained, the match continued.\" \"It rained. However, the match continued.\"). Adding: also / in addition. Common error: \"Although it rained, but the match continued.\" Use although OR but, not both. Same for \"because ... so\".",
+          "explainTe": "కారణం: because. ఫలితం: so. వ్యతిరేకం: but / although / however. \"Although ... but\" రెండూ కలిపి వాడకూడదు.",
+          "examples": ["He was absent because he was ill.", "Although it rained, the match continued.", "It rained. However, the match continued."],
+          "words": [
+            { "en": "because", "te": "ఎందుకంటే", "example": "because he was ill" },
+            { "en": "although", "te": "అయినప్పటికీ", "example": "Although it rained, ..." },
+            { "en": "however", "te": "అయితే", "example": "However, ..." },
+            { "en": "therefore", "te": "అందువల్ల", "example": "Therefore, we stopped." }
+          ],
+          "passage": "Although the exam was hard, most students passed.\nThis is because the teachers gave extra classes.\nHowever, five students need more help, so we will start a reading club.",
+          "say": ["Although the exam was hard, most students passed.", "However, five students need more help."],
+          "recap": ["because (reason), so (result)", "although / but / however (contrast)", "Not: although ... but; because ... so"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Although it rained, but we played.", "Although it rained, we played."], "answer": 1, "why": "Although OR but, not both." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He was ill, ___ he stayed at home.", "options": ["because", "so"], "answer": 1, "why": "Result: so." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He stayed at home ___ he was ill.", "options": ["because", "so"], "answer": 0, "why": "Reason: because." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "The test was easy. ___, some students failed.", "options": ["However", "Because"], "answer": 0, "why": "Contrast: However." },
+            { "type": "type", "skill": "grammar", "topic": "linkers", "prompt": "Fill the gap: ___ she was tired, she finished the work. (contrast)", "answers": ["although", "though", "even though"], "why": "Although she was tired, ..." },
+            { "type": "truefalse", "skill": "reading", "passage": "Although the exam was hard, most students passed. However, five students need more help.", "prompt": "All students passed easily.", "answer": false, "why": "Five need more help.", "topic": "linkers" }
+          ],
+          "source": "British Council LearnEnglish Grammar: linking words"
+        }
+      ]
+    },
+    {
+      "no": 6, "title": "Vocabulary: phrasal verbs, collocations, praise and feedback", "titleTe": "పదజాలం: phrasal verbs, పద జంటలు, ప్రశంస, ఫీడ్‌బ్యాక్",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "___ your homework, please. (submit)", "options": ["Hand in", "Hand out"], "answer": 0, "why": "hand in", "lesson": "T-L2-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Moved to a later date:", "options": ["put off", "brought forward"], "answer": 0, "why": "put off", "lesson": "T-L2-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Don't worry if you ___ a mistake.", "options": ["do", "make"], "answer": 1, "why": "make a mistake", "lesson": "T-L2-U6-L2" },
+        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["pay", "do"], "answer": 0, "why": "pay attention", "lesson": "T-L2-U6-L2" },
+        { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which helps most?", "options": ["Bad.", "Good start. Next time, add an example."], "answer": 1, "why": "Specific + next step.", "lesson": "T-L2-U6-L3" },
+        { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is most useful?", "options": ["Good.", "Ravi reads well; he needs to work on spelling."], "answer": 1, "why": "Specific.", "lesson": "T-L2-U6-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Classroom phrasal verbs", "titleTe": "తరగతి phrasal verbs", "skill": "vocabulary", "topics": ["phrasal verbs"],
+          "goal": "Today you will use phrasal verbs teachers need: hand in, go over, look up.", "goalTe": "ఈ రోజు ఉపాధ్యాయులకు అవసరమైన phrasal verbs: hand in, go over, look up.",
+          "explain": "A phrasal verb is a verb + a small word with a new meaning. hand in = submit (\"Hand in your homework.\"); hand out = give to everyone; go over = check again (\"Let's go over the answers.\"); look up = find in a dictionary; fill in = complete a form; carry on = continue; catch up = reach the same level; come up with = think of (an idea); put off = postpone (\"The test is put off till Monday.\" Indian English \"prepone\" is understood in India only; say \"bring forward\").",
+          "explainTe": "క్రియ + చిన్న పదం = కొత్త అర్థం. hand in (సమర్పించు), hand out (పంచు), go over (మళ్ళీ చూడు), look up (డిక్షనరీలో వెతుకు), fill in (నింపు), put off (వాయిదా వేయి), bring forward (ముందుకు జరుపు).",
+          "examples": ["Hand in your homework.", "Let's go over the answers.", "Look up the word in the dictionary.", "The test is put off till Monday."],
+          "words": [
+            { "en": "hand in", "te": "సమర్పించు", "example": "Hand in your notebooks." },
+            { "en": "hand out", "te": "పంచు", "example": "Hand out the papers." },
+            { "en": "go over", "te": "మళ్ళీ చూడు", "example": "Go over your answers." },
+            { "en": "look up", "te": "వెతుకు", "example": "Look up the meaning." },
+            { "en": "put off", "te": "వాయిదా వేయి", "example": "The trip is put off." },
+            { "en": "bring forward", "te": "ముందుకు జరుపు", "example": "The exam is brought forward to Monday." },
+            { "en": "catch up", "te": "అందుకో", "example": "He must catch up after his illness." }
+          ],
+          "passage": "Please hand in your project by Friday.\nOn Monday we will go over the answers together.\nRavi was absent, so he needs to catch up.\nThe science test is put off till next week.",
+          "say": ["Please hand in your project by Friday.", "We will go over the answers.", "The test is put off till next week."],
+          "recap": ["hand in / hand out", "go over, look up, fill in", "put off (later) / bring forward (earlier)"],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Please ___ your homework on my desk. (submit)", "options": ["hand in", "hand out"], "answer": 0, "why": "hand in = submit." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Let's ___ the answers together. (check again)", "options": ["go over", "put off"], "answer": 0, "why": "go over." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to a LATER date. It is...", "options": ["put off", "brought forward"], "answer": 0, "why": "put off = postponed." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to an EARLIER date. It is...", "options": ["put off", "brought forward"], "answer": 1, "why": "brought forward (\"preponed\" is understood only in India)." },
+            { "type": "type", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Fill the gap: Look ___ the word in the dictionary.", "answers": ["up"], "why": "look up." },
+            { "type": "match", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Match the phrasal verb to its meaning.", "pairs": [["hand out", "give to everyone"], ["carry on", "continue"], ["fill in", "complete a form"]], "why": "hand out = give to everyone; carry on = continue; fill in = complete a form." }
+          ],
+          "source": "Cambridge Dictionary: phrasal verbs"
+        },
+        {
+          "title": "Word partners: make a mistake, do homework", "titleTe": "పద జంటలు: make a mistake, do homework", "skill": "vocabulary", "topics": ["collocations"],
+          "goal": "Today you will use natural word partners (collocations).", "goalTe": "ఈ రోజు సహజమైన పద జంటలు (collocations) వాడటం.",
+          "explain": "Some words go together. make: a mistake, a decision, progress, a plan, a noise. do: homework, a test, your best, research. take: attendance, a class, a break, an exam (students). give: feedback, a test (teacher), an example. pay attention. set homework / a test (teacher). Errors: \"do a mistake\" → make a mistake; \"make homework\" → do homework; \"take a decision\" is fine in India and Britain.",
+          "explainTe": "కొన్ని పదాలు కలిసి వస్తాయి: make a mistake, do homework, take attendance, give feedback, pay attention. \"do a mistake\" తప్పు → make a mistake.",
+          "examples": ["Everyone makes mistakes.", "Did you do your homework?", "I'll take attendance now.", "Please pay attention."],
+          "words": [
+            { "en": "make a mistake", "te": "తప్పు చేయు", "example": "Don't worry if you make a mistake." },
+            { "en": "do homework", "te": "హోంవర్క్ చేయు", "example": "Do your homework." },
+            { "en": "take attendance", "te": "హాజరు తీసుకో", "example": "Take attendance first." },
+            { "en": "give feedback", "te": "అభిప్రాయం ఇవ్వు", "example": "Give clear feedback." },
+            { "en": "pay attention", "te": "శ్రద్ధ పెట్టు", "example": "Pay attention, please." },
+            { "en": "make progress", "te": "పురోగతి సాధించు", "example": "She is making good progress." }
+          ],
+          "passage": "Teacher: Good morning. I'll take attendance first.\nNow pay attention, please. Yesterday many of you made the same mistake.\nDid everyone do the homework? Good. I'll give you feedback on it now.",
+          "say": ["I'll take attendance first.", "Many of you made the same mistake.", "I'll give you feedback."],
+          "recap": ["make: a mistake, a decision, progress", "do: homework, your best", "take attendance; give feedback; pay attention"],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Everyone ___ mistakes.", "options": ["does", "makes"], "answer": 1, "why": "make a mistake." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Did you ___ your homework?", "options": ["do", "make"], "answer": 0, "why": "do homework." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["give", "pay"], "answer": 1, "why": "pay attention." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "She is ___ good progress.", "options": ["making", "doing"], "answer": 0, "why": "make progress." },
+            { "type": "type", "skill": "vocabulary", "topic": "collocations", "prompt": "Fill the gap: I'll ___ attendance now.", "answers": ["take"], "why": "take attendance." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "The teacher ___ homework every day.", "options": ["sets", "makes"], "answer": 0, "why": "Teachers set homework." }
+          ],
+          "source": "Cambridge Dictionary; Oxford Collocations Dictionary"
+        },
+        {
+          "title": "Feedback that helps", "titleTe": "సహాయపడే ఫీడ్‌బ్యాక్", "skill": "vocabulary", "topics": ["feedback"],
+          "goal": "Today you will give feedback that is specific, kind and shows the next step.", "goalTe": "ఈ రోజు స్పష్టంగా, దయగా, తదుపరి అడుగు చూపే ఫీడ్‌బ్యాక్ ఇవ్వడం.",
+          "explain": "Good feedback has three parts: (1) what went well, specifically; (2) one thing to improve; (3) a clear next step. \"Your introduction is clear. Your paragraphs are a bit long. Next time, start a new paragraph for each new idea.\" Useful phrases: \"I really liked ...\", \"One thing to work on is ...\", \"Next time, try ...\", \"Have a look at ...\". Avoid labels like \"Poor\", \"Useless\", \"Very bad\": they don't tell the child what to do.",
+          "explainTe": "మంచి ఫీడ్‌బ్యాక్: (1) బాగున్నది, స్పష్టంగా; (2) మెరుగుపరచాల్సిన ఒక విషయం; (3) తదుపరి అడుగు. \"Poor\", \"Useless\" వంటి మాటలు వద్దు.",
+          "examples": ["I really liked your opening sentence.", "One thing to work on is spelling.", "Next time, try reading it aloud first."],
+          "words": [
+            { "en": "feedback", "te": "అభిప్రాయం / సూచన", "example": "Thank you for the feedback." },
+            { "en": "work on", "te": "మెరుగుపరచు", "example": "Work on your handwriting." },
+            { "en": "next step", "te": "తదుపరి అడుగు", "example": "What is your next step?" },
+            { "en": "specific", "te": "స్పష్టమైన", "example": "Be specific." }
+          ],
+          "passage": "Teacher: Anu, I really liked your story. The ending was a surprise!\nOne thing to work on is full stops; some sentences are very long.\nNext time, read it aloud and put a full stop where you take a breath.",
+          "say": ["I really liked your story.", "One thing to work on is full stops.", "Next time, read it aloud."],
+          "recap": ["Well done: say what, exactly.", "One thing to work on.", "Next step: Next time, try ..."],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which feedback helps most?", "options": ["Poor work.", "Your ideas are good. Next time, add an example for each idea."], "answer": 1, "why": "Specific, with a next step." },
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Good feedback has...", "options": ["what went well, one thing to improve, a next step", "only the marks"], "answer": 0, "why": "Three parts." },
+            { "type": "order", "skill": "vocabulary", "topic": "feedback", "prompt": "Put the words in order.", "words": ["work on", "One thing", "is", "to", "spelling"], "answers": ["One thing to work on is spelling"], "why": "One thing to work on is spelling." },
+            { "type": "type", "skill": "vocabulary", "topic": "feedback", "prompt": "Fill the gap: ___ time, try reading it aloud.", "answers": ["next"], "why": "Next time, try ..." },
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which is specific praise?", "options": ["Good.", "Your opening sentence grabs the reader."], "answer": 1, "why": "Specific." },
+            { "type": "truefalse", "skill": "reading", "passage": "I really liked your story. One thing to work on is full stops.", "prompt": "The teacher says the story is bad.", "answer": false, "why": "The teacher liked it and gives one point to work on.", "topic": "feedback" }
+          ],
+          "source": "British Council TeachingEnglish: feedback"
+        },
+        {
+          "title": "Report card comments", "titleTe": "ప్రగతి పత్రం వ్యాఖ్యలు", "skill": "vocabulary", "topics": ["report comments"],
+          "goal": "Today you will write short, useful report card comments.", "goalTe": "ఈ రోజు చిన్న, ఉపయోగకరమైన ప్రగతి పత్రం వ్యాఖ్యలు రాయడం.",
+          "explain": "A good comment: strength + area to develop + how parents can help. \"Ravi participates actively in class and asks thoughtful questions. He needs to work on his spelling. Reading together for 10 minutes a day will help.\" Use the child's name and he / she correctly. Avoid vague comments: \"Good\", \"Can do better\", \"Satisfactory\". Useful verbs: participates, shows, is able to, needs to, is improving in.",
+          "explainTe": "మంచి వ్యాఖ్య: బలం + అభివృద్ధి చేయాల్సినది + తల్లిదండ్రులు ఎలా సహాయపడవచ్చు. \"Good\", \"Can do better\" వంటి అస్పష్ట వ్యాఖ్యలు వద్దు.",
+          "examples": ["Anu shows great interest in science.", "She needs to work on her handwriting.", "Ravi is improving in maths."],
+          "words": [
+            { "en": "participates actively", "te": "చురుకుగా పాల్గొంటాడు / పాల్గొంటుంది", "example": "He participates actively." },
+            { "en": "needs to work on", "te": "మెరుగుపరచుకోవాలి", "example": "She needs to work on spelling." },
+            { "en": "is improving in", "te": "మెరుగుపడుతున్నాడు", "example": "He is improving in reading." },
+            { "en": "shows interest", "te": "ఆసక్తి చూపుతుంది", "example": "She shows interest in art." }
+          ],
+          "passage": "Anu shows great interest in science and completes her work on time.\nShe needs to work on her handwriting.\nPractising one page of neat writing every day will help.",
+          "say": ["Anu shows great interest in science.", "She needs to work on her handwriting.", "One page of neat writing a day will help."],
+          "recap": ["Strength + area to develop + how to help", "Avoid: Good. Can do better.", "participates, shows, is improving in, needs to work on"],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which comment is most useful?", "options": ["Can do better.", "Ravi reads well. He needs to work on spelling; reading together daily will help."], "answer": 1, "why": "Strength, area, help." },
+            { "type": "pick", "skill": "grammar", "topic": "report comments", "prompt": "Which is correct?", "options": ["She need to work on spelling.", "She needs to work on spelling."], "answer": 1, "why": "she needs." },
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Ravi ___ actively in class.", "options": ["participates", "participations"], "answer": 0, "why": "verb: participates." },
+            { "type": "type", "skill": "vocabulary", "topic": "report comments", "prompt": "Fill the gap: He is improving ___ maths.", "answers": ["in"], "why": "improving in." },
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is vague?", "options": ["Satisfactory.", "Anu explains her answers clearly."], "answer": 0, "why": "\"Satisfactory\" says nothing specific." },
+            { "type": "truefalse", "skill": "reading", "passage": "Anu shows great interest in science. She needs to work on her handwriting.", "prompt": "Anu needs to work on science.", "answer": false, "why": "She needs to work on handwriting.", "topic": "report comments" }
+          ],
+          "source": "British Council TeachingEnglish: writing reports"
+        }
+      ]
+    },
+    {
+      "no": 7, "title": "Listening and fluency: talks, interviews, note-taking", "titleTe": "వినడం, సరళత: ప్రసంగాలు, ఇంటర్వ్యూలు, నోట్స్",
+      "testOut": [
+        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Examples in a talk are usually:", "options": ["details", "the main idea"], "answer": 0, "why": "Details support the main idea.", "lesson": "T-L2-U7-L1" },
+        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"The main point is ...\" tells you:", "options": ["the main idea is coming", "a joke is coming"], "answer": 0, "why": "Main idea.", "lesson": "T-L2-U7-L1" },
+        { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which signpost shows contrast?", "options": ["On the other hand", "To begin with"], "answer": 0, "why": "Contrast.", "lesson": "T-L2-U7-L2" },
+        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best note for \"because\":", "options": ["b/c", "bcz-ing"], "answer": 0, "why": "b/c.", "lesson": "T-L2-U7-L3" },
+        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "In notes you write:", "options": ["key words and numbers", "every word"], "answer": 0, "why": "Key words and numbers.", "lesson": "T-L2-U7-L3" },
+        { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is a fact?", "options": ["The school has 600 students.", "I think we need more sports."], "answer": 0, "why": "A fact can be checked.", "lesson": "T-L2-U7-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "The main idea of a talk", "titleTe": "ప్రసంగంలో ముఖ్య ఆలోచన", "skill": "listening", "topics": ["main idea"],
+          "goal": "Today you will find the main idea of a short talk.", "goalTe": "ఈ రోజు చిన్న ప్రసంగంలో ముఖ్య ఆలోచన కనుక్కోవడం.",
+          "explain": "Most talks say the main idea near the start and again at the end. Listen for phrases like \"Today I want to talk about ...\" and \"The main point is ...\". Details (numbers, examples, names) support the main idea. Don't try to catch every word. First ask: what is this talk mostly about? Then listen again for details.",
+          "explainTe": "చాలా ప్రసంగాల్లో ముఖ్య ఆలోచన మొదట్లో, చివర్లో వస్తుంది. \"Today I want to talk about ...\", \"The main point is ...\" వినండి. ప్రతి పదం పట్టుకోవాలని ప్రయత్నించకండి; ముందు \"ఇది దేని గురించి?\" అని అడగండి.",
+          "examples": ["Today I want to talk about reading at home.", "The main point is: ten minutes a day is enough.", "For example, read one page with your child at night."],
+          "words": [
+            { "en": "main idea", "te": "ముఖ్య ఆలోచన", "example": "What is the main idea?" },
+            { "en": "detail", "te": "వివరం", "example": "a small detail" },
+            { "en": "support", "te": "బలపరచు", "example": "Examples support the idea." },
+            { "en": "point", "te": "అంశం", "example": "The main point is ..." }
+          ],
+          "passage": "Today I want to talk about reading at home.\nChildren who read for ten minutes a day learn faster.\nFor example, read one page with your child at night.\nSo, the main point is simple: ten minutes a day is enough.",
+          "say": ["Today I want to talk about reading at home.", "The main point is simple: ten minutes a day is enough."],
+          "recap": ["The main idea comes at the start and the end", "Details support the main idea", "First the big picture, then details"],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"Today I want to talk about reading at home ... ten minutes a day is enough.\" The main idea is:", "options": ["Reading ten minutes a day at home helps", "Children should buy more books"], "answer": 0, "why": "That is what the talk is mostly about." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Where do speakers usually say the main idea?", "options": ["At the start and the end", "Only in the middle"], "answer": 0, "why": "Start and end." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"For example, read one page at night\" is:", "options": ["the main idea", "a detail"], "answer": 1, "why": "An example is a detail." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Which phrase tells you the main idea is coming?", "options": ["The main point is ...", "By the way ..."], "answer": 0, "why": "\"The main point is\" signals it." },
+            { "type": "dictation", "skill": "listening", "topic": "main idea", "prompt": "Listen and type.", "say": "The main point is simple", "answers": ["The main point is simple"], "why": "The main point is simple." },
+            { "type": "truefalse", "skill": "listening", "passage": "Today I want to talk about reading at home. Children who read for ten minutes a day learn faster.", "prompt": "The talk is about sports.", "answer": false, "why": "It is about reading at home.", "topic": "main idea" }
+          ],
+          "source": "British Council LearnEnglish: listening skills"
+        },
+        {
+          "title": "Signposting words", "titleTe": "దారి చూపే పదాలు", "skill": "listening", "topics": ["signposting"],
+          "goal": "Today you will hear and use words that show the order of a talk.", "goalTe": "ఈ రోజు ప్రసంగం క్రమాన్ని చూపే పదాలు వినడం, వాడటం.",
+          "explain": "Signposts tell the listener where the talk is going. Starting: \"Firstly\", \"To begin with\". Adding: \"Next\", \"Secondly\", \"Also\". Contrast: \"On the other hand\", \"However\". Example: \"For example\", \"For instance\". Ending: \"Finally\", \"To sum up\", \"In short\". When you speak in a staff meeting or assembly, use them too: listeners follow you more easily.",
+          "explainTe": "Signposts ప్రసంగం ఎటు వెళ్తుందో చెబుతాయి. మొదలు: Firstly. తర్వాత: Next, Secondly. వ్యతిరేకం: On the other hand. ఉదాహరణ: For example. ముగింపు: Finally, To sum up. మీరు మాట్లాడేటప్పుడూ వాడండి.",
+          "examples": ["Firstly, let's look at attendance.", "On the other hand, results are better.", "To sum up, we need two changes."],
+          "words": [
+            { "en": "firstly", "te": "మొదటగా", "example": "Firstly, ..." },
+            { "en": "on the other hand", "te": "మరోవైపు", "example": "On the other hand, ..." },
+            { "en": "for instance", "te": "ఉదాహరణకు", "example": "For instance, ..." },
+            { "en": "to sum up", "te": "సంక్షిప్తంగా", "example": "To sum up, ..." }
+          ],
+          "passage": "Firstly, attendance this term is 92 per cent.\nNext, the unit test results are better than last year.\nOn the other hand, Class 8 handwriting needs work.\nTo sum up, we are doing well, but we need a handwriting plan.",
+          "say": ["Firstly, attendance is 92 per cent.", "On the other hand, handwriting needs work.", "To sum up, we need a handwriting plan."],
+          "recap": ["Start: firstly, to begin with", "Add: next, secondly, also", "Contrast: on the other hand", "End: finally, to sum up"],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which word shows the talk is ending?", "options": ["To sum up", "Firstly"], "answer": 0, "why": "To sum up = ending." },
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which shows a contrast?", "options": ["On the other hand", "For example"], "answer": 0, "why": "Contrast." },
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "\"___, read one page at night.\" (giving an example)", "options": ["For instance", "Finally"], "answer": 0, "why": "Example: For instance." },
+            { "type": "match", "skill": "vocabulary", "topic": "signposting", "prompt": "Match the signpost to its job.", "pairs": [["Firstly", "start"], ["However", "contrast"], ["To sum up", "end"]], "why": "Firstly start; However contrast; To sum up end." },
+            { "type": "dictation", "skill": "listening", "topic": "signposting", "prompt": "Listen and type.", "say": "On the other hand, handwriting needs work", "answers": ["On the other hand, handwriting needs work", "On the other hand handwriting needs work"], "why": "On the other hand, ..." },
+            { "type": "truefalse", "skill": "listening", "passage": "Firstly, attendance this term is 92 per cent. On the other hand, Class 8 handwriting needs work.", "prompt": "Everything is perfect, the speaker says.", "answer": false, "why": "Handwriting needs work.", "topic": "signposting" }
+          ],
+          "source": "British Council LearnEnglish: signposting language"
+        },
+        {
+          "title": "Taking notes while you listen", "titleTe": "వింటూ నోట్స్ రాయడం", "skill": "listening", "topics": ["note-taking"],
+          "goal": "Today you will take short notes: key words, numbers and simple short forms.", "goalTe": "ఈ రోజు చిన్న నోట్స్: ముఖ్య పదాలు, సంఖ్యలు, చిన్న రూపాలు.",
+          "explain": "Don't write full sentences. Write key words (nouns and verbs), numbers, dates and names. Use short forms: \"&\" or \"+\" for and, \"b/c\" for because, \"e.g.\" for example, \"→\" for leads to, \"mtg\" for meeting. Leave space; after the talk, add what you missed. Example: \"The PTM is on Saturday the 20th at 10 a.m. in the hall\" becomes \"PTM Sat 20th, 10am, hall\".",
+          "explainTe": "పూర్తి వాక్యాలు రాయకండి. ముఖ్య పదాలు, సంఖ్యలు, తేదీలు, పేర్లు రాయండి. చిన్న రూపాలు: & (and), b/c (because), e.g. (ఉదాహరణ), mtg (meeting). తర్వాత మిగిలినవి జోడించండి.",
+          "examples": ["PTM Sat 20th, 10am, hall", "Results → Mon b/c holiday", "Bring: report cards + attendance"],
+          "words": [
+            { "en": "key word", "te": "ముఖ్య పదం", "example": "Write only key words." },
+            { "en": "short form", "te": "సంక్షిప్త రూపం", "example": "b/c = because" },
+            { "en": "notes", "te": "నోట్స్", "example": "take notes" },
+            { "en": "date", "te": "తేదీ", "example": "the date of the meeting" }
+          ],
+          "passage": "Please note: the parent-teacher meeting is on Saturday the 20th at 10 a.m. in the main hall.\nClass teachers must bring report cards and the attendance register.\nResults will go online on Monday because Friday is a holiday.",
+          "say": ["The meeting is on Saturday the 20th at 10 a.m.", "Bring report cards and the attendance register."],
+          "recap": ["Key words, numbers, names only", "Short forms: &, b/c, e.g., →", "Fill gaps after the talk"],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best notes for \"The meeting is on Saturday the 20th at 10 a.m. in the hall\":", "options": ["mtg Sat 20th 10am hall", "The meeting is on Saturday"], "answer": 0, "why": "Key words and numbers." },
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "\"b/c\" means:", "options": ["because", "before class"], "answer": 0, "why": "b/c = because." },
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "What should you NOT write in notes?", "options": ["Full sentences", "Numbers and dates"], "answer": 0, "why": "Skip full sentences." },
+            { "type": "match", "skill": "vocabulary", "topic": "note-taking", "prompt": "Match the short form.", "pairs": [["&", "and"], ["e.g.", "for example"], ["mtg", "meeting"]], "why": "& and; e.g. for example; mtg meeting." },
+            { "type": "dictation", "skill": "listening", "topic": "note-taking", "prompt": "Listen and type the day and date only.", "say": "Saturday the 20th", "answers": ["Saturday the 20th", "Sat 20th", "Saturday 20th"], "why": "Sat 20th." },
+            { "type": "truefalse", "skill": "listening", "passage": "Results will go online on Monday because Friday is a holiday.", "prompt": "Results go online on Friday.", "answer": false, "why": "On Monday; Friday is a holiday.", "topic": "note-taking" }
+          ],
+          "source": "British Council TeachingEnglish: note-taking"
+        },
+        {
+          "title": "Listening to an interview", "titleTe": "ఇంటర్వ్యూ వినడం", "skill": "listening", "topics": ["interview"],
+          "goal": "Today you will follow a short interview: questions, answers and opinions.", "goalTe": "ఈ రోజు చిన్న ఇంటర్వ్యూ: ప్రశ్నలు, సమాధానాలు, అభిప్రాయాలు.",
+          "explain": "In an interview, one person asks and the other answers. Listen for the question word (what, why, how) because it tells you what the answer will be about: \"why\" → a reason, \"how\" → a way or method. Opinion phrases: \"I think\", \"In my view\", \"I feel\". Fact: \"We have 40 students in each class.\" Opinion: \"I think smaller classes are better.\"",
+          "explainTe": "ఇంటర్వ్యూలో ఒకరు అడుగుతారు, ఒకరు సమాధానం ఇస్తారు. ప్రశ్న పదం వినండి: why → కారణం, how → పద్ధతి. అభిప్రాయం: I think, In my view. వాస్తవం vs అభిప్రాయం గుర్తించండి.",
+          "examples": ["Why did you become a teacher?", "In my view, every child can learn.", "How do you help slow readers?"],
+          "words": [
+            { "en": "interview", "te": "ఇంటర్వ్యూ", "example": "a job interview" },
+            { "en": "opinion", "te": "అభిప్రాయం", "example": "In my opinion ..." },
+            { "en": "fact", "te": "వాస్తవం", "example": "That is a fact." },
+            { "en": "reason", "te": "కారణం", "example": "the reason why" }
+          ],
+          "passage": "Q: Why did you become a teacher?\nA: My own teacher believed in me. In my view, every child needs one adult like that.\nQ: How do you help slow readers?\nA: I read with them for ten minutes every morning before the bell.",
+          "say": ["Why did you become a teacher?", "In my view, every child needs one adult like that."],
+          "recap": ["Question word tells you the answer type", "why = reason; how = method", "I think / In my view = opinion"],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"Why did you become a teacher?\" The answer will give:", "options": ["a reason", "a place"], "answer": 0, "why": "why → reason." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"How do you help slow readers?\" The answer will give:", "options": ["a method", "a date"], "answer": 0, "why": "how → method." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is an opinion?", "options": ["In my view, every child can learn.", "We have 40 students in a class."], "answer": 0, "why": "\"In my view\" = opinion." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "The teacher helps slow readers by:", "options": ["reading with them every morning", "giving extra homework"], "answer": 0, "why": "Ten minutes every morning." },
+            { "type": "dictation", "skill": "listening", "topic": "interview", "prompt": "Listen and type.", "say": "In my view, every child can learn", "answers": ["In my view, every child can learn", "In my view every child can learn"], "why": "In my view, ..." },
+            { "type": "truefalse", "skill": "listening", "passage": "Q: Why did you become a teacher? A: My own teacher believed in me.", "prompt": "The speaker's own teacher believed in them.", "answer": true, "why": "That is the reason given.", "topic": "interview" }
+          ],
+          "source": "British Council LearnEnglish: listening"
+        }
+      ]
+    },
+    {
+      "no": 8, "title": "Using English at work: parents, assembly, feedback", "titleTe": "పనిలో ఇంగ్లీష్: తల్లిదండ్రులు, ప్రార్థన సభ, ఫీడ్‌బ్యాక్",
+      "testOut": [
+        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "In a parent meeting, start with:", "options": ["a strength", "a complaint"], "answer": 0, "why": "Strength first.", "lesson": "T-L2-U8-L1" },
+        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["She scored 12 out of 25 in reading.", "She is weak."], "answer": 0, "why": "Evidence.", "lesson": "T-L2-U8-L1" },
+        { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best reply to an angry parent:", "options": ["I understand your concern.", "Calm down!"], "answer": 0, "why": "Show understanding.", "lesson": "T-L2-U8-L2" },
+        { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday."], "answer": 0, "why": "will be held.", "lesson": "T-L2-U8-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Better feedback:", "options": ["Next time, use paragraphs.", "Bad work."], "answer": 0, "why": "Tells what to do.", "lesson": "T-L2-U8-L4" },
+        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Praise the:", "options": ["effort", "mark only"], "answer": 0, "why": "Effort.", "lesson": "T-L2-U8-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "A parent meeting: start, middle, end", "titleTe": "తల్లిదండ్రుల సమావేశం: మొదలు, మధ్య, ముగింపు", "skill": "fluency", "topics": ["parent meeting"],
+          "goal": "Today you will run a short parent meeting in three steps.", "goalTe": "ఈ రోజు మూడు దశల్లో చిన్న తల్లిదండ్రుల సమావేశం.",
+          "explain": "1. Welcome: \"Good morning, Mr Reddy. Thank you for coming. Please sit down.\" 2. Share: start with a strength, then one area to work on, with evidence: \"Ravi is very good at maths. His reading is slower; he scored 12 out of 25 in the reading test.\" 3. Plan and close: \"Could you listen to him read for ten minutes at home? Let's meet again in a month. Thank you.\" Keep it short and specific. Ask the parent: \"Is there anything you would like to ask?\"",
+          "explainTe": "1. స్వాగతం: Thank you for coming. 2. బలం చెప్పి, తర్వాత ఒక మెరుగుపరచాల్సిన అంశం, ఆధారంతో. 3. ప్రణాళిక, ముగింపు: Let's meet again in a month. తల్లిదండ్రులను ప్రశ్నలు అడగనివ్వండి.",
+          "examples": ["Thank you for coming. Please sit down.", "Ravi is very good at maths.", "Could you listen to him read for ten minutes at home?", "Is there anything you would like to ask?"],
+          "words": [
+            { "en": "strength", "te": "బలం", "example": "His strength is maths." },
+            { "en": "area to work on", "te": "మెరుగుపడాల్సిన అంశం", "example": "One area to work on is reading." },
+            { "en": "evidence", "te": "ఆధారం", "example": "Here is the evidence." },
+            { "en": "progress", "te": "ప్రగతి", "example": "good progress" }
+          ],
+          "passage": "Good morning, Mrs Fatima. Thank you for coming.\nSana is kind and helps her friends. She also writes neatly.\nOne area to work on is speaking in class; she rarely answers.\nCould you ask her to tell you about her day in English? Let's meet again next month.",
+          "say": ["Thank you for coming.", "One area to work on is speaking in class.", "Let's meet again next month."],
+          "recap": ["Welcome and thank", "Strength first, then one area with evidence", "Plan, ask for questions, close"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Best way to start:", "options": ["Thank you for coming. Please sit down.", "Your son is weak."], "answer": 0, "why": "Welcome first." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "What should come first?", "options": ["A strength", "A complaint"], "answer": 0, "why": "Strength first." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["He scored 12 out of 25 in reading.", "He is not good."], "answer": 0, "why": "Evidence is specific." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Polite request to a parent:", "options": ["Could you listen to him read at home?", "You must teach him at home."], "answer": 0, "why": "Could you ...?" },
+            { "type": "order", "skill": "fluency", "topic": "parent meeting", "prompt": "Put the words in order.", "words": ["is", "one", "area", "to work on", "reading"], "answers": ["one area to work on is reading"], "why": "One area to work on is reading." },
+            { "type": "truefalse", "skill": "reading", "passage": "Sana is kind and helps her friends. One area to work on is speaking in class.", "prompt": "The teacher says Sana needs to speak more in class.", "answer": true, "why": "She rarely answers.", "topic": "parent meeting" }
+          ],
+          "source": "British Council TeachingEnglish: parent-teacher meetings"
+        },
+        {
+          "title": "A worried or angry parent", "titleTe": "ఆందోళనలో / కోపంలో ఉన్న తల్లిదండ్రులు", "skill": "fluency", "topics": ["difficult conversation"],
+          "goal": "Today you will calm a worried parent with polite, clear English.", "goalTe": "ఈ రోజు ఆందోళనలో ఉన్న తల్లిదండ్రులను మర్యాదగా, స్పష్టంగా శాంతపరచడం.",
+          "explain": "Listen first; don't interrupt. Then show you understand: \"I understand your concern.\" \"I can see why you are upset.\" Say what you know, calmly: \"Let me explain what happened.\" Offer a next step: \"I will speak to the class teacher today and call you by 4 p.m.\" Avoid blame words like \"Your child always ...\" or \"It's not my problem.\" Use \"we\": \"Let's work on this together.\"",
+          "explainTe": "ముందు వినండి, మధ్యలో ఆపకండి. \"I understand your concern.\" అని చెప్పండి. ప్రశాంతంగా వివరించండి. తర్వాతి చర్య చెప్పండి. \"It's not my problem\" వంటి మాటలు వద్దు. \"Let's work on this together.\"",
+          "examples": ["I understand your concern.", "Let me explain what happened.", "I will call you by 4 p.m.", "Let's work on this together."],
+          "words": [
+            { "en": "concern", "te": "ఆందోళన", "example": "I understand your concern." },
+            { "en": "upset", "te": "బాధపడిన", "example": "She is upset." },
+            { "en": "explain", "te": "వివరించు", "example": "Let me explain." },
+            { "en": "together", "te": "కలిసి", "example": "work together" }
+          ],
+          "passage": "Parent: My son says another boy hit him. Nobody did anything!\nTeacher: I understand your concern, and I'm sorry he was hurt.\nLet me explain what we know so far. I will speak to both boys today and call you by 4 p.m.\nLet's work on this together.",
+          "say": ["I understand your concern, and I'm sorry he was hurt.", "I will speak to both boys today and call you by 4 p.m."],
+          "recap": ["Listen first", "I understand your concern", "Explain calmly, offer a next step", "Use \"we\", not blame"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "A parent is angry. What do you do first?", "options": ["Listen without interrupting", "Explain the rules"], "answer": 0, "why": "Listen first." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best phrase:", "options": ["I understand your concern.", "That's not my problem."], "answer": 0, "why": "Show understanding." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which offers a clear next step?", "options": ["I will call you by 4 p.m.", "We'll see."], "answer": 0, "why": "Clear and timed." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which sounds like blame?", "options": ["Your child always makes trouble.", "Let's work on this together."], "answer": 0, "why": "Avoid blame." },
+            { "type": "order", "skill": "fluency", "topic": "difficult conversation", "prompt": "Put the words in order.", "words": ["your", "I", "concern", "understand"], "answers": ["I understand your concern"], "why": "I understand your concern." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: I will speak to both boys today and call you by 4 p.m.", "prompt": "The teacher will call the parent the next week.", "answer": false, "why": "By 4 p.m. today.", "topic": "difficult conversation" }
+          ],
+          "source": "British Council TeachingEnglish: difficult conversations"
+        },
+        {
+          "title": "Assembly: announcements and thought for the day", "titleTe": "ప్రార్థన సభ: ప్రకటనలు, ఈ రోజు సూక్తి", "skill": "fluency", "topics": ["assembly"],
+          "goal": "Today you will make a clear assembly announcement and give a short thought for the day.", "goalTe": "ఈ రోజు ప్రార్థన సభలో స్పష్టమైన ప్రకటన, చిన్న సూక్తి.",
+          "explain": "An announcement answers: what, when, where, who. \"Attention, please. The inter-house quiz will be held on Friday at 11 a.m. in the hall. All Class 6 to 8 students must take part.\" Speak slowly, pause between pieces of information, and repeat the key fact at the end: \"Again, that's Friday at 11.\" Thought for the day: say the line, explain it in one or two sentences, then link it to students' lives.",
+          "explainTe": "ప్రకటనలో: ఏమి, ఎప్పుడు, ఎక్కడ, ఎవరు. నెమ్మదిగా, విరామాలతో చెప్పండి; చివర్లో ముఖ్య విషయం మళ్ళీ చెప్పండి. సూక్తి: వాక్యం చెప్పి, ఒకటి రెండు వాక్యాల్లో వివరించి, విద్యార్థుల జీవితానికి కలపండి.",
+          "examples": ["Attention, please.", "The quiz will be held on Friday at 11 a.m. in the hall.", "Again, that's Friday at 11.", "Today's thought is: Practice makes progress."],
+          "words": [
+            { "en": "announcement", "te": "ప్రకటన", "example": "an important announcement" },
+            { "en": "attention", "te": "శ్రద్ధ", "example": "Attention, please." },
+            { "en": "take part", "te": "పాల్గొను", "example": "All students must take part." },
+            { "en": "will be held", "te": "నిర్వహించబడుతుంది", "example": "The quiz will be held on Friday." }
+          ],
+          "passage": "Good morning, everyone. Attention, please.\nThe sports day practice will be held tomorrow at 3 p.m. on the main ground.\nAll house captains must attend.\nAgain, that's tomorrow at 3 on the main ground.\nToday's thought is: \"Practice makes progress.\" You don't need to be perfect; you need to keep trying.",
+          "say": ["The sports day practice will be held tomorrow at 3 p.m.", "Again, that's tomorrow at 3 on the main ground.", "Today's thought is: Practice makes progress."],
+          "recap": ["What, when, where, who", "Slow, with pauses", "Repeat the key fact", "Thought: say, explain, link"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "An announcement must say:", "options": ["what, when, where, who", "only the date"], "answer": 0, "why": "All four." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday."], "answer": 0, "why": "will be held." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Why repeat the key fact at the end?", "options": ["So everyone remembers it", "To make it longer"], "answer": 0, "why": "To help listeners remember." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good way to get attention:", "options": ["Attention, please.", "Hey, everybody, listen!"], "answer": 0, "why": "Polite and clear." },
+            { "type": "type", "skill": "grammar", "topic": "assembly", "prompt": "Fill the gap: The meeting will ___ held in the hall.", "answers": ["be"], "why": "will be held." },
+            { "type": "truefalse", "skill": "reading", "passage": "The sports day practice will be held tomorrow at 3 p.m. on the main ground. All house captains must attend.", "prompt": "Only Class 10 must attend.", "answer": false, "why": "House captains must attend.", "topic": "assembly" }
+          ],
+          "source": "British Council TeachingEnglish: school assemblies"
+        },
+        {
+          "title": "One-to-one feedback to a student", "titleTe": "విద్యార్థికి వ్యక్తిగత ఫీడ్‌బ్యాక్", "skill": "fluency", "topics": ["oral feedback"],
+          "goal": "Today you will give short, kind and useful spoken feedback to a student.", "goalTe": "ఈ రోజు విద్యార్థికి చిన్న, దయగల, ఉపయోగపడే మాటల ఫీడ్‌బ్యాక్.",
+          "explain": "Use three steps. 1. Something good, and be specific: \"Your opening sentence is very clear.\" 2. One thing to improve: \"Next time, check your full stops.\" 3. Ask and encourage: \"Can you fix two full stops now? I know you can do it.\" Praise the effort, not just the mark: \"You worked hard on this.\" Avoid \"Good\" alone or \"This is wrong\" alone: they don't tell the student what to do.",
+          "explainTe": "మూడు దశలు: 1. నిర్దిష్టంగా ఒక మంచి విషయం. 2. ఒక మెరుగుదల. 3. ఇప్పుడే ప్రయత్నించమని అడిగి ప్రోత్సహించండి. మార్కు కాదు, కృషిని ప్రశంసించండి. \"Good\" లేదా \"Wrong\" మాత్రమే చెప్పకండి.",
+          "examples": ["Your opening sentence is very clear.", "Next time, check your full stops.", "Can you fix two now?", "You worked hard on this."],
+          "words": [
+            { "en": "feedback", "te": "ఫీడ్‌బ్యాక్", "example": "give feedback" },
+            { "en": "improve", "te": "మెరుగుపరచు", "example": "one thing to improve" },
+            { "en": "effort", "te": "కృషి", "example": "I can see your effort." },
+            { "en": "next time", "te": "వచ్చేసారి", "example": "Next time, ..." }
+          ],
+          "passage": "Teacher: Meena, your story has a very exciting start. I wanted to read more!\nNext time, use paragraphs: one new idea, one new paragraph.\nCan you mark where the second paragraph should start?\nGood. You worked hard on this, and it shows.",
+          "say": ["Your story has a very exciting start.", "Next time, use paragraphs.", "You worked hard on this, and it shows."],
+          "recap": ["Specific praise", "One thing to improve", "Ask them to try now; praise effort"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praise is specific?", "options": ["Your opening sentence is very clear.", "Good."], "answer": 0, "why": "Specific." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "How many things to improve at one time?", "options": ["One", "Ten"], "answer": 0, "why": "One at a time." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praises effort?", "options": ["You worked hard on this.", "You got 18 out of 20."], "answer": 0, "why": "Effort, not just the mark." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which is better feedback?", "options": ["Next time, check your full stops.", "This is wrong."], "answer": 0, "why": "Tells the student what to do." },
+            { "type": "order", "skill": "fluency", "topic": "oral feedback", "prompt": "Put the words in order.", "words": ["time,", "next", "paragraphs", "use"], "answers": ["next time, use paragraphs", "next time use paragraphs"], "why": "Next time, use paragraphs." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: Meena, your story has a very exciting start. Next time, use paragraphs.", "prompt": "The teacher asks Meena to use paragraphs.", "answer": true, "why": "Next time, use paragraphs.", "topic": "oral feedback" }
+          ],
+          "source": "British Council TeachingEnglish: giving feedback"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "no": 2,
-   "title": "Word stress: long words and shifting stress",
-   "lessons": [
-    {
-     "title": "Word stress: lesson 1",
-     "ready": false,
-     "skill": "stress",
-     "topics": [
-      "word stress"
-     ]
-    },
-    {
-     "title": "Word stress: lesson 2",
-     "ready": false,
-     "skill": "stress",
-     "topics": [
-      "word stress"
-     ]
-    },
-    {
-     "title": "Word stress: lesson 3",
-     "ready": false,
-     "skill": "stress",
-     "topics": [
-      "word stress"
-     ]
-    },
-    {
-     "title": "Word stress: lesson 4",
-     "ready": false,
-     "skill": "stress",
-     "topics": [
-      "word stress"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 3,
-   "title": "Rhythm and intonation: linking, reductions, flow",
-   "lessons": [
-    {
-     "title": "Rhythm and intonation: lesson 1",
-     "ready": false,
-     "skill": "intonation",
-     "topics": [
-      "rhythm and intonation"
-     ]
-    },
-    {
-     "title": "Rhythm and intonation: lesson 2",
-     "ready": false,
-     "skill": "intonation",
-     "topics": [
-      "rhythm and intonation"
-     ]
-    },
-    {
-     "title": "Rhythm and intonation: lesson 3",
-     "ready": false,
-     "skill": "intonation",
-     "topics": [
-      "rhythm and intonation"
-     ]
-    },
-    {
-     "title": "Rhythm and intonation: lesson 4",
-     "ready": false,
-     "skill": "intonation",
-     "topics": [
-      "rhythm and intonation"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 4,
-   "title": "Grammar: all tenses in use, tense errors",
-   "lessons": [
-    {
-     "title": "Grammar: lesson 1",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 2",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 3",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 4",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 5,
-   "title": "Grammar: modals, clauses, linkers",
-   "lessons": [
-    {
-     "title": "Grammar: lesson 1",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 2",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 3",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    },
-    {
-     "title": "Grammar: lesson 4",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "grammar"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 6,
-   "title": "Vocabulary: phrasal verbs, collocations, praise and feedback",
-   "lessons": [
-    {
-     "title": "Vocabulary: lesson 1",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "vocabulary"
-     ]
-    },
-    {
-     "title": "Vocabulary: lesson 2",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "vocabulary"
-     ]
-    },
-    {
-     "title": "Vocabulary: lesson 3",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "vocabulary"
-     ]
-    },
-    {
-     "title": "Vocabulary: lesson 4",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "vocabulary"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 7,
-   "title": "Listening and fluency: talks and interviews, note-taking",
-   "lessons": [
-    {
-     "title": "Listening and fluency: lesson 1",
-     "ready": false,
-     "skill": "listening",
-     "topics": [
-      "listening and fluency"
-     ]
-    },
-    {
-     "title": "Listening and fluency: lesson 2",
-     "ready": false,
-     "skill": "listening",
-     "topics": [
-      "listening and fluency"
-     ]
-    },
-    {
-     "title": "Listening and fluency: lesson 3",
-     "ready": false,
-     "skill": "listening",
-     "topics": [
-      "listening and fluency"
-     ]
-    },
-    {
-     "title": "Listening and fluency: lesson 4",
-     "ready": false,
-     "skill": "listening",
-     "topics": [
-      "listening and fluency"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 8,
-   "title": "Using English at work: parent meetings, assembly, feedback to students",
-   "lessons": [
-    {
-     "title": "Using English at work: lesson 1",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "using english at work"
-     ]
-    },
-    {
-     "title": "Using English at work: lesson 2",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "using english at work"
-     ]
-    },
-    {
-     "title": "Using English at work: lesson 3",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "using english at work"
-     ]
-    },
-    {
-     "title": "Using English at work: lesson 4",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "using english at work"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
