@@ -33,6 +33,9 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 .go{display:block;text-align:center;padding:14px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700}
 .msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
 .err{color:var(--stop);font-weight:600;margin:8px 0}.ok{color:var(--go);font-weight:700}
+.fld{display:block;margin-top:10px;font-size:.88rem;color:var(--soft)}
+.fld input,.fld select{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);margin-top:4px;min-height:48px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}.chk input{width:22px;height:22px}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--chip)}
 </style>
 </head>
@@ -43,6 +46,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 </header>
 <div id="err" class="err" hidden></div>
 <main id="out"><div class="msg">Loading…</div></main>
+<section id="leave"></section>
 <script>
 (function(){
   var out = document.getElementById('out'), errEl = document.getElementById('err'), data = null, kind = '', sending = false;
@@ -90,9 +94,50 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
     }
   });
   function sentOk(){ var d = document.createElement('div'); d.className = 'card ok'; d.textContent = 'Sent to the office. Thank you.'; out.insertBefore(d, out.firstChild); setTimeout(function(){ d.remove(); }, 6000); }
-  document.getElementById('refresh').addEventListener('click', load);
-  setInterval(function(){ if(!document.hidden && !sending && !kind) load(); }, 120000);
-  load();
+
+  /* ---- Apply for leave (uses the school's normal leave request; Admin/Principal approve it) ---- */
+  var leaveEl = document.getElementById('leave'), lv = { list:[], half:false, busy:false, ok:'' };
+  function today(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}); }
+  function dshow(d){ if(!d) return ''; var p = String(d).slice(0,10).split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
+  function lvRender(){
+    var keep = {}; ['lvFrom','lvTo','lvSess','lvWhy'].forEach(function(i){ var e = document.getElementById(i); if(e) keep[i] = e.value; });
+    var rows = lv.list.slice(0,5).map(function(r){
+      var span = r.session ? dshow(r.fromDate) + ' (' + esc(r.session) + ')' : (r.fromDate === r.toDate ? dshow(r.fromDate) : dshow(r.fromDate) + ' to ' + dshow(r.toDate));
+      var st = r.status === 'Approved' ? 'Approved' : (r.status === 'Rejected' ? 'Not approved' : 'Waiting');
+      return '<div class="kv"><span>' + span + '<div class="sub">' + esc(r.reason) + (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') + '</div></span><span class="pill">' + st + '</span></div>';
+    }).join('');
+    leaveEl.innerHTML = '<h2>Apply for leave</h2><div class="card">' + (lv.ok ? '<div class="ok" style="margin-bottom:8px">' + esc(lv.ok) + '</div>' : '') +
+      '<label class="fld">From date<input type="date" id="lvFrom" min="' + today() + '"></label>' +
+      '<label class="chk"><input type="checkbox" id="lvHalf"' + (lv.half ? ' checked' : '') + '> Half day only</label>' +
+      (lv.half ? '<label class="fld">Which half?<select id="lvSess"><option>Morning</option><option>Afternoon</option></select></label>' : '<label class="fld">To date (same as From if one day)<input type="date" id="lvTo" min="' + today() + '"></label>') +
+      '<label class="fld">Reason<textarea id="lvWhy" maxlength="300" placeholder="Why do you need leave?"></textarea></label>' +
+      '<button type="button" class="big" id="lvSend"' + (lv.busy ? ' disabled' : '') + '>Send leave request</button>' +
+      '<div class="sub" style="margin-top:8px">The Principal or Admin will approve it.</div></div>' +
+      (rows ? '<h2>My leave requests</h2><div class="card">' + rows + '</div>' : '');
+    Object.keys(keep).forEach(function(i){ var e = document.getElementById(i); if(e && keep[i] != null) e.value = keep[i]; });
+  }
+  async function lvLoad(){ try{ var r = await fetch('/api/staff-leave-requests', { credentials:'same-origin' }); if(r.ok){ var j = await r.json(); lv.list = Array.isArray(j) ? j : []; } }catch(e){} lvRender(); }
+  leaveEl.addEventListener('change', function(e){ if(e.target.id === 'lvHalf'){ lv.half = e.target.checked; lvRender(); } });
+  leaveEl.addEventListener('click', async function(e){
+    if(e.target.id !== 'lvSend' || lv.busy) return;
+    var from = document.getElementById('lvFrom').value, why = (document.getElementById('lvWhy').value || '').trim();
+    var toEl = document.getElementById('lvTo'), sessEl = document.getElementById('lvSess');
+    if(!from){ showErr('Please choose the From date.'); return; }
+    if(!why){ showErr('Please write a short reason.'); return; }
+    if(toEl && toEl.value && toEl.value < from){ showErr('The To date cannot be before the From date.'); return; }
+    lv.busy = true; e.target.disabled = true; showErr('');
+    var body = lv.half ? { fromDate:from, isHalfDay:true, session:sessEl.value, reason:why } : { fromDate:from, toDate:(toEl && toEl.value) || from, reason:why };
+    try{
+      var r = await fetch('/api/staff-leave-requests', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      var j = null; try{ j = await r.json(); }catch(x){}
+      if(!r.ok) showErr((j && j.error) || 'Could not send. Please try again.');
+      else { lv.ok = 'Leave request sent. You will see the answer here.'; lv.half = false; setTimeout(function(){ lv.ok = ''; lvRender(); }, 8000); }
+    }catch(x){ showErr('No signal. Please check your internet and try again.'); }
+    lv.busy = false; await lvLoad();
+  });
+  document.getElementById('refresh').addEventListener('click', function(){ load(); lvLoad(); });
+  setInterval(function(){ if(!document.hidden && !sending && !kind) { load(); if(!lv.busy && !(document.getElementById('lvWhy')||{}).value) lvLoad(); } }, 120000);
+  load(); lvLoad();
 })();
 </script>
 </body>
