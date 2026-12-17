@@ -30,3 +30,13 @@ Every exercise has a `why` that the learner sees after answering. `allowSlip: fa
 slip is not accepted (always the case for spelling and dictation).
 
 A lesson with `"ready": false` is an outline only and stays hidden until it is written.
+
+## Teachers who skip Spoken English
+
+Telugu, Hindi, PET and similar teachers do not need the course (Venu, 17 Dec 2026). The school decides who skips, in Settings and under School → Every teacher:
+
+- A teacher whose subjects are all on the "subjects that do not need it" list skips it. The list starts as Telugu, Hindi, Sanskrit, Urdu, Physical Education, PET, PT, Games, Sports, Yoga, Drawing, Art, Music and Dance, and each school can change it.
+- A teacher who also teaches English stays in. The Principal can include or skip any teacher by name.
+- Non-teaching staff are never counted. These are staff with no subject, no class, no Teacher sign-in, and a job title without "teacher" in it (the "Count teaching staff only" setting).
+- A skipped teacher does not see the teachers' course, is not counted in any figure or list, and gets no compulsory work. A skipped class teacher still sees their own class.
+- **Teacher Growth (later phase):** Spoken English may only *add* to the Teacher Growth score of teachers who take the course. It must never lower any score, and skipped teachers get no Spoken English line at all.

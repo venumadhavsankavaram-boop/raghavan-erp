@@ -102,6 +102,12 @@ export const DEFAULT_SETTINGS = {
   termLabel: 'Term 1',
   termStart: '',
   englishTeacherIds: [],        // staff the school names as English teachers (as well as anyone teaching an English subject)
+  // Teachers who skip Spoken English (Venu: Telugu, Hindi and PET teachers must not be affected). A skipped teacher does not see
+  // the teachers' course, is not counted in any figure or list, gets no compulsory work, and never gets a Spoken English line in Teacher Growth.
+  skipSubjects: ['Telugu', 'Hindi', 'Sanskrit', 'Urdu', 'Physical Education', 'PET', 'PT', 'Games', 'Sports', 'Yoga', 'Drawing', 'Art', 'Music', 'Dance'],
+  skipStaffIds: [],             // the Principal skips these teachers by name
+  includeStaffIds: [],          // ...and always includes these (for example a Telugu teacher who also teaches English)
+  teachingStaffOnly: true,      // drivers, helpers, office staff (no subject, no class, not called Teacher) are never counted
 };
 
 const MAX = { text: 600, label: 60, reason: 400 };
@@ -114,6 +120,27 @@ const pick = (o, k) => (o && typeof o === 'object' ? o[k] : undefined);
 export function classNumber(name) { const m = /(\d{1,2})/.exec(String(name || '')); return m ? Number(m[1]) : 0; }
 /** The usual starting level for a class, before the placement test (class is only a guide). */
 export function levelForClass(name) { const n = classNumber(name); return n >= 9 ? 'L3' : n >= 6 ? 'L2' : n >= 3 ? 'L1' : 'F'; }
+
+const idList = (v) => (Array.isArray(v) ? Array.from(new Set(v.map(x => clean(x, 191)).filter(Boolean))).slice(0, 500) : []);
+const wordIn = (text, word) => { const w = String(word || '').trim().toLowerCase(); if (!w) return false; const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return new RegExp('(^|[^a-z])' + esc + '($|[^a-z])', 'i').test(String(text || '')); };
+
+/** Does this staff member take the teachers' Spoken English course (and count in its figures)?
+ *  person = { id, designation, department, subjects: [subject names they teach], classTeacher: bool, loginRole: their ERP sign-in role }. Returns { takes, reason }. */
+export function teacherTakesCourse(person, settings) {
+  const s = settings || {}; const p = person || {}; const id = String(p.id || '');
+  const subjects = (p.subjects || []).map(String).filter(Boolean);
+  const skipWords = Array.isArray(s.skipSubjects) ? s.skipSubjects : DEFAULT_SETTINGS.skipSubjects;
+  const isSkipSubject = (name) => skipWords.some(w => wordIn(name, w));
+  if ((s.includeStaffIds || []).includes(id)) return { takes: true, reason: 'Included by the school' };
+  if ((s.skipStaffIds || []).includes(id)) return { takes: false, reason: 'Skipped by the school' };
+  if ((s.englishTeacherIds || []).includes(id) || subjects.some(n => /english/i.test(n))) return { takes: true, reason: 'Teaches English' };
+  const role = (p.designation || '') + ' ' + (p.department || '');
+  const roleSkip = skipWords.find(w => wordIn(role, w));
+  if (roleSkip) return { takes: false, reason: roleSkip + ' teacher' };
+  if (subjects.length && subjects.every(isSkipSubject)) return { takes: false, reason: 'Teaches only ' + Array.from(new Set(subjects)).join(', ') };
+  if (!subjects.length && !p.classTeacher && p.loginRole !== 'Teacher' && s.teachingStaffOnly !== false && !/teach|faculty|lecturer|tutor/i.test(role)) return { takes: false, reason: 'Not teaching staff' };
+  return { takes: true, reason: '' };
+}
 
 export function normalizeSettings(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
@@ -133,7 +160,10 @@ export function normalizeSettings(raw) {
     testOutPct: intIn(s.testOutPct, 50, 100, d.testOutPct), levelSkipAfter: intIn(s.levelSkipAfter, 2, 8, d.levelSkipAfter),
     teluguHints: bool('teluguHints'), reminders: bool('reminders'),
     termLabel: clean(s.termLabel, MAX.label) || d.termLabel, termStart: isIsoDate(s.termStart) ? s.termStart : '',
-    englishTeacherIds: Array.isArray(s.englishTeacherIds) ? Array.from(new Set(s.englishTeacherIds.map(x => clean(x, 191)).filter(Boolean))).slice(0, 200) : [],
+    englishTeacherIds: idList(s.englishTeacherIds),
+    skipSubjects: Array.isArray(s.skipSubjects) ? Array.from(new Set(s.skipSubjects.map(x => clean(x, 40)).filter(Boolean))).slice(0, 60) : d.skipSubjects.slice(),
+    skipStaffIds: idList(s.skipStaffIds), includeStaffIds: idList(s.includeStaffIds),
+    teachingStaffOnly: bool('teachingStaffOnly'),
   };
 }
 
@@ -665,12 +695,30 @@ export function installRoutes(app, d) {
     const audiences = audiencesOf(role, scope);
     const caps = capsFor(audiences, matrix);
     // Until the school opens a course, it is invisible to that side: only Admin, Principal and content editors see the add-on.
-    const hidden = isHiddenFor(role, caps, settings);
+    // a teacher who skips Spoken English (Telugu, Hindi, PET... or named by the school) never takes the course; a class teacher still sees their class
+    let skipsCourse = false;
+    if (staffId && role !== 'Admin' && role !== 'Principal' && !caps.seeAll) {
+      const me = (await sql`SELECT designation, department FROM staff WHERE id = ${staffId}`)[0] || {};
+      skipsCourse = !teacherTakesCourse({ id: staffId, designation: me.designation, department: me.department, subjects: (sc.subjectSections || []).map(x => x.subject), classTeacher: !!sc.classTeacherOf, loginRole: role }, settings).takes;
+    }
+    const hidden = isHiddenFor(role, caps, settings) || (skipsCourse && !scope.classTeacherOf && !scope.english);
     if (hidden && !(opts && opts.peek)) { res.status(403).json({ error: 'Spoken English is not open yet.', notOpen: true }); return null; }
     const kids = (role === 'Student' || role === 'Parent') ? await myStudents(req) : [];
-    return { role, settings, matrix, staffId, scope, audiences, caps, kids, hidden };
+    return { role, settings, matrix, staffId, scope, audiences, caps, kids, hidden, skipsCourse };
   };
   const deny = (res, msg) => res.status(403).json({ error: msg || 'You do not have permission for this.' });
+
+  /** Every active staff member with whether they take the teachers' course (subjects come from the timetable's subject list). */
+  async function staffCourseList(settings) {
+    const st = await sql`SELECT id, first_name, last_name, designation, department, extra FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
+    let subj = []; try { subj = await sql`SELECT name, section_staff FROM subjects`; } catch (e) { subj = []; }
+    const roleOf = new Map(); try { (await sql`SELECT id, role FROM users WHERE deleted_at IS NULL`).forEach(u => roleOf.set(String(u.id), String(u.role || ''))); } catch (e) { /* older database: no sign-in roles */ }
+    const taught = {};
+    for (const r of subj) { const ss = J(r.section_staff, {}) || {}; for (const ids of Object.values(ss)) (Array.isArray(ids) ? ids : []).forEach(id => { (taught[String(id)] = taught[String(id)] || new Set()).add(String(r.name || '')); }); }
+    return st.map(r => { const ex = J(r.extra, {}) || {}; const subjects = Array.from(taught[String(r.id)] || []);
+      const t = teacherTakesCourse({ id: r.id, designation: r.designation, department: r.department, subjects, classTeacher: !!(ex.classTeacherClass && ex.classTeacherSection), loginRole: roleOf.get(String(ex.linkedUserId || '')) || '' }, settings);
+      return { id: String(r.id), row: r, name: fullName(r), designation: r.designation || '', subjects, takes: t.takes, reason: t.reason }; });
+  }
 
   /* ---- learners ---- */
   const parseKey = (key) => { const m = /^([ST]):(.{1,191})$/.exec(String(key || '')); return m ? { kind: m[1], ref: m[2] } : null; };
@@ -705,7 +753,7 @@ export function installRoutes(app, d) {
   /** May this person do lessons as this learner? */
   function canLearnAs(c, L) {
     if (!c.caps.learn) return false;
-    if (L.kind === 'T') return !!c.staffId && L.ref === c.staffId && c.settings.teachersOpen;
+    if (L.kind === 'T') return !!c.staffId && L.ref === c.staffId && c.settings.teachersOpen && !c.skipsCourse;
     return (c.role === 'Student' || c.role === 'Parent') && c.kids.some(k => String(k.id) === L.ref) && c.settings.studentsOpen;
   }
   const myKeys = (c) => [].concat(c.staffId ? ['T:' + c.staffId] : [], c.kids.map(k => 'S:' + k.id));
@@ -861,6 +909,7 @@ export function installRoutes(app, d) {
       const c = await ctx(req, res); if (!c) return;
       const out = [];
       for (const key of myKeys(c)) {
+        if (c.skipsCourse && key === 'T:' + c.staffId) continue;   // a teacher who skips Spoken English has no course of their own (a class teacher still sees the class)
         const L = await learner(key, false); if (!L) continue;
         const s = await learnerState(L, c);
         out.push(Object.assign(s, { canLearn: canLearnAs(c, L), courseOpen: L.kind === 'S' ? c.settings.studentsOpen : c.settings.teachersOpen }));
@@ -1166,9 +1215,10 @@ export function installRoutes(app, d) {
     if (t.kind === 'class') for (const x of t.classes || []) (await studentsIn(x.className, x.section)).forEach(s => keys.push({ key: 'S:' + s.id, name: fullName(s), className: s.class_name, section: s.section }));
     if (t.kind === 'students') for (const id of t.ids || []) { const s = await studentRow(id); if (s) keys.push({ key: 'S:' + s.id, name: fullName(s), className: s.class_name, section: s.section }); }
     if (t.kind === 'teachers') {
-      const st = t.all ? await sql`SELECT id, first_name, last_name FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')` : [];
-      if (t.all) st.forEach(s => keys.push({ key: 'T:' + s.id, name: fullName(s) }));
-      else for (const id of t.ids || []) { const s = await staffRow(id); if (s) keys.push({ key: 'T:' + s.id, name: fullName(s) }); }
+      // teachers who skip Spoken English never get its work, even when it is set for "all teachers"
+      const tk = (await staffCourseList(c.settings)).filter(x => x.takes);
+      if (t.all) tk.forEach(x => keys.push({ key: 'T:' + x.id, name: x.name }));
+      else { const ok = new Set(tk.map(x => x.id)); for (const id of t.ids || []) { if (!ok.has(String(id))) continue; const s = await staffRow(id); if (s) keys.push({ key: 'T:' + s.id, name: fullName(s) }); } }
     }
     const unitOf = (id) => { const h = ct.lessonIx.get(id); return h ? h.u.id : ''; };
     const people = [], counts = { 'not started': 0, 'in progress': 0, done: 0, 'done late': 0, late: 0 };
@@ -1251,8 +1301,10 @@ export function installRoutes(app, d) {
       const learners = await sql`SELECT id, kind, level, confirmed, placement FROM se_learners`;
       const by = { S: { F: 0, L1: 0, L2: 0, L3: 0 }, T: { F: 0, L1: 0, L2: 0, L3: 0 } };
       let unconfirmed = 0;
-      learners.forEach(l => { if (by[l.kind] && by[l.kind][l.level] != null) by[l.kind][l.level]++; if (!l.confirmed && l.placement) unconfirmed++; });
-      const staffN = Number(((await sql`SELECT COUNT(*) AS n FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`)[0] || {}).n || 0);
+      const staffAll = await staffCourseList(c.settings); const takers = new Set(staffAll.filter(x => x.takes).map(x => 'T:' + x.id));
+      const staffN = takers.size;
+      const learnersIn = learners.filter(l => l.kind !== 'T' || takers.has(l.id));
+      learnersIn.forEach(l => { if (by[l.kind] && by[l.kind][l.level] != null) by[l.kind][l.level]++; if (!l.confirmed && l.placement) unconfirmed++; });
       const studN = Number(((await sql`SELECT COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`)[0] || {}).n || 0);
       const mist = await sql`SELECT learner_id, topic, misses, resolved FROM se_mistakes WHERE resolved = 0`;
       const per = {}; mist.forEach(m => { const k = m.learner_id + '|' + m.topic; per[k] = (per[k] || 0) + Number(m.misses); });
@@ -1267,7 +1319,7 @@ export function installRoutes(app, d) {
       const activeWeek = Number(((await sql`SELECT COUNT(DISTINCT learner_id) AS n FROM se_attempts WHERE at >= ${weekFrom}`)[0] || {}).n || 0);
       return res.json({
         students: { total: studN, started: learners.filter(l => l.kind === 'S').length, byLevel: by.S },
-        teachers: { total: staffN, started: learners.filter(l => l.kind === 'T').length, byLevel: by.T },
+        teachers: { total: staffN, started: learnersIn.filter(l => l.kind === 'T').length, byLevel: by.T, skipped: staffAll.filter(x => !x.takes).length },
         unconfirmed, late, compulsory: comp, commonGaps, skippedUnits: skipped, activeWeek,
         reviewed: ct.reviewed, settings: c.settings,
       });
@@ -1280,7 +1332,8 @@ export function installRoutes(app, d) {
       if (!c.caps.seeAll) return deny(res, 'Only the Principal and Admin can open the school lists.');
       const f = clean(req.query.f, 120); const ct = await content();
       let keys = [];
-      if (f.startsWith('level:')) { const [, k, lv] = f.split(':'); keys = (await sql`SELECT id FROM se_learners WHERE kind = ${k} AND level = ${lv}`).map(r => r.id); }
+      if (f.startsWith('level:')) { const [, k, lv] = f.split(':'); keys = (await sql`SELECT id FROM se_learners WHERE kind = ${k} AND level = ${lv}`).map(r => r.id);
+        if (k === 'T') { const tk = new Set((await staffCourseList(c.settings)).filter(x => x.takes).map(x => 'T:' + x.id)); keys = keys.filter(x => tk.has(x)); } }
       else if (f === 'unconfirmed') keys = (await sql`SELECT id FROM se_learners WHERE confirmed = 0 AND placement IS NOT NULL`).map(r => r.id);
       else if (f.startsWith('gap:')) {
         const t = f.slice(4); const rows = await sql`SELECT learner_id, misses FROM se_mistakes WHERE topic = ${t} AND resolved = 0`;
@@ -1290,7 +1343,7 @@ export function installRoutes(app, d) {
       else if (f === 'active') keys = (await sql`SELECT DISTINCT learner_id FROM se_attempts WHERE at >= ${weekStart(todayStr())}`).map(r => r.learner_id);
       else if (f === 'teachers:notstarted' || f === 'students:notstarted') {
         const started = new Set((await sql`SELECT id FROM se_learners`).map(r => r.id));
-        const rows = f[0] === 't' ? await sql`SELECT id FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')` : await sql`SELECT id FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+        const rows = f[0] === 't' ? (await staffCourseList(c.settings)).filter(x => x.takes) : await sql`SELECT id FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
         keys = rows.map(r => (f[0] === 't' ? 'T:' : 'S:') + r.id).filter(k => !started.has(k)).slice(0, 500);
         const out = [];
         for (const k of keys) { const L = await learner(k, false); if (L) out.push({ key: k, name: L.name, className: L.className, section: L.section, track: L.track, level: L.level, lessonsDone: 0, notStarted: true }); }
@@ -1314,10 +1367,12 @@ export function installRoutes(app, d) {
       const c = await ctx(req, res); if (!c) return;
       if (!c.caps.seeAll) return deny(res, 'Only the Principal and Admin see every teacher.');
       const ct = await content();
-      const st = await sql`SELECT id, first_name, last_name, designation FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
+      const all = await staffCourseList(c.settings);
       const rows = [];
-      for (const s of st) { const r = await summaryRow('T:' + s.id, c, ct); rows.push(r || { key: 'T:' + s.id, name: fullName(s), track: 'teacher', level: 'F', confirmed: false, placed: false, lessonsDone: 0, avg: null, week: 0, gaps: [], skipped: [], notStarted: true }); }
-      return res.json({ rows });
+      for (const x of all.filter(y => y.takes)) { const r = await summaryRow('T:' + x.id, c, ct); rows.push(Object.assign(r || { key: 'T:' + x.id, name: x.name, track: 'teacher', level: 'F', confirmed: false, placed: false, lessonsDone: 0, avg: null, week: 0, gaps: [], skipped: [], notStarted: true }, { staffId: x.id, why: x.reason, subjects: x.subjects })); }
+      // teachers who skip the course: shown apart, with the reason, so the Principal can include anyone the rule got wrong
+      const skippedTeachers = all.filter(y => !y.takes).map(y => ({ staffId: y.id, name: y.name, designation: y.designation, subjects: y.subjects, why: y.reason }));
+      return res.json({ rows, skippedTeachers });
     } catch (e) { return fail(res, e, 'teachers'); }
   });
 

@@ -35,6 +35,21 @@ test('class to starting level', () => {
   assert.equal(S.levelForClass('1st Class'), 'F'); assert.equal(S.levelForClass('3rd Class'), 'L1'); assert.equal(S.levelForClass('7th Class'), 'L2'); assert.equal(S.levelForClass('10th Class'), 'L3'); assert.equal(S.levelForClass('LKG'), 'F');
 });
 
+test('teachers who skip Spoken English: Telugu, Hindi, PET, non-teaching staff; English keeps them in; the school decides', () => {
+  const d = S.normalizeSettings({}); const tk = (p, st) => S.teacherTakesCourse(p, st || d).takes;
+  assert.equal(tk({ id: '1', subjects: ['Telugu'] }), false); assert.equal(tk({ id: '2', subjects: ['Hindi', 'Second Language Hindi'] }), false);
+  assert.equal(tk({ id: '3', designation: 'PET', subjects: [] }), false); assert.equal(tk({ id: '4', subjects: ['Physical Education'] }), false);
+  assert.equal(tk({ id: '5', subjects: ['Telugu', 'English'] }), true, 'also teaches English'); assert.equal(tk({ id: '6', subjects: ['Maths', 'Hindi'] }), true, 'Maths still counts');
+  assert.equal(tk({ id: '7', designation: 'Driver' }), false, 'non-teaching staff'); assert.equal(tk({ id: '8', loginRole: 'Teacher' }), true, 'a Teacher sign-in counts even before subjects are set');
+  assert.equal(tk({ id: '9', designation: 'Teacher' }), true); assert.equal(tk({ id: '10', classTeacher: true }), true);
+  assert.equal(tk({ id: '11', designation: 'Driver' }, S.normalizeSettings({ teachingStaffOnly: false })), true);
+  assert.equal(tk({ id: '1', subjects: ['Telugu'] }, S.normalizeSettings({ includeStaffIds: ['1'] })), true, 'the Principal can include anyone');
+  assert.equal(tk({ id: '9', designation: 'Teacher', subjects: ['Maths'] }, S.normalizeSettings({ skipStaffIds: ['9'] })), false, 'the Principal can skip anyone');
+  assert.equal(tk({ id: '1', subjects: ['Telugu'] }, S.normalizeSettings({ skipSubjects: ['Hindi'] })), true, 'the subject list is the school\'s own');
+  assert.ok(d.skipSubjects.includes('Telugu') && d.skipSubjects.includes('Hindi') && d.skipSubjects.includes('PET'));
+  assert.equal(S.normalizeSettings({ skipSubjects: 'x' }).skipSubjects.length, d.skipSubjects.length, 'bad value keeps the default list');
+});
+
 /* ---------- content files ---------- */
 test('every written exercise is valid and its own answer key marks as right', () => {
   const courses = S.loadCourseFiles(); let n = 0;
@@ -252,6 +267,36 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
 });
 
 /* ---------- wiring ---------- */
+await routeTest('routes: skipped teachers are not shown, counted or given work; Admin and Principal open every lesson', async () => {
+  const TEL = { classTeacherOf: null, subjectSections: [{ subject: 'Telugu', className: '5th Class', section: 'A' }] };
+  { const e = boot({ scope: TEL, answers: [[/SELECT designation, department FROM staff/, [{ designation: 'Teacher' }]]] });
+    assert.deepEqual((await call(e.routes, 'GET /api/spoken/settings', { user: U.teacher })).body, { hidden: true }, 'a Telugu-only teacher never sees it');
+    assert.equal((await call(e.routes, 'GET /api/spoken/me', { user: U.teacher })).code, 403); }
+  { const e = boot({ answers: [[/SELECT designation, department FROM staff/, [{ designation: 'PET' }]]] });
+    assert.deepEqual((await call(e.routes, 'GET /api/spoken/settings', { user: U.teacher })).body, { hidden: true }, 'PET teacher'); }
+  { const e = boot({ scope: TEL, answers: [[/SELECT designation, department FROM staff WHERE id/, [{ designation: 'Teacher' }]]] });
+    const ok = boot({ scope: { classTeacherOf: null, subjectSections: [{ subject: 'English', className: '5th Class', section: 'A' }] } });
+    assert.equal((await call(ok.routes, 'GET /api/spoken/settings', { user: U.teacher })).code, 200); assert.ok((await call(ok.routes, 'GET /api/spoken/settings', { user: U.teacher })).body.settings, 'an English teacher sees it'); }
+  // a Telugu teacher who is class teacher still sees the class, but has no course of their own
+  { const e = boot({ scope: { classTeacherOf: { className: '5th Class', section: 'A' }, subjectSections: [{ subject: 'Telugu', className: '5th Class', section: 'A' }] }, answers: [STAFF] });
+    const m = await call(e.routes, 'GET /api/spoken/me', { user: U.teacher }); assert.equal(m.code, 200); assert.equal(m.body.learners.length, 0); }
+  // school figures and lists leave skipped staff out; the Principal sees them apart, with the reason
+  { const staff = [{ id: 'a', first_name: 'Anu', designation: 'Teacher', extra: '{}' }, { id: 'b', first_name: 'Bala', designation: 'Teacher', extra: '{}' }, { id: 'c', first_name: 'Chandra', designation: 'PET', extra: '{}' }, { id: 'd', first_name: 'Driver', designation: 'Driver', extra: '{}' }];
+    const subj = [{ name: 'Telugu', section_staff: JSON.stringify({ A: ['b'] }) }, { name: 'Maths', section_staff: { A: ['a'] } }];
+    const e = boot({ answers: [[/FROM staff WHERE \(status/, staff], [/FROM subjects/, subj], [/FROM se_learners/, [{ id: 'T:a', kind: 'T', level: 'F' }, { id: 'T:b', kind: 'T', level: 'F' }]]] });
+    const sc = await call(e.routes, 'GET /api/spoken/school', { user: U.principal }); assert.equal(sc.code, 200);
+    assert.equal(sc.body.teachers.total, 1); assert.equal(sc.body.teachers.started, 1, 'the Telugu teacher who once started is not counted'); assert.equal(sc.body.teachers.skipped, 3);
+    const tl = await call(e.routes, 'GET /api/spoken/teachers', { user: U.principal });
+    assert.deepEqual(tl.body.rows.map(r => r.staffId), ['a']); assert.deepEqual(tl.body.skippedTeachers.map(r => r.why), ['Teaches only Telugu', 'PET teacher', 'Not teaching staff']);
+    const ns = await call(e.routes, 'GET /api/spoken/people', { user: U.principal, query: { f: 'teachers:notstarted' } }); assert.equal(ns.body.rows.length, 0); }
+  // Admin and Principal can open every written lesson of every level, closed and not yet Reviewed, answers included in the content view
+  { const all = S.loadCourseFiles(); let n = 0;
+    for (const who of [U.admin, U.principal]) { const e = boot({ staff: null, teachersOpen: false });
+      for (const co of Object.values(all)) for (const u of co.units) for (const l of u.lessons) { if (l.ready === false) continue; n++;
+        assert.equal((await call(e.routes, 'GET /api/spoken/lesson/x', { user: who, params: { id: l.id } })).code, 200, who.role + ' ' + l.id);
+        const full = await call(e.routes, 'GET /api/spoken/content/lesson/x', { user: who, params: { id: l.id } }); assert.equal(full.code, 200); } }
+    const ready = Object.values(all).reduce((a, co) => a + co.units.reduce((b, u) => b + u.lessons.filter(l => l.ready !== false).length, 0), 0); assert.ok(ready >= 20); assert.equal(n, 2 * ready); }
+});
 test('wiring: server, menu, permissions, view switching, teacher portal and the screen file', () => {
   const server = read('server.js');
   assert.ok(/import \* as spokenAddon from '\.\/addons\/spoken-english\.js'/.test(server));

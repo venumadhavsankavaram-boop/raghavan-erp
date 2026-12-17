@@ -610,9 +610,25 @@
       <div class="se-card"><h4>📋 Needs attention</h4><div class="se-kpis">${kpi(d.late, 'Late on an assignment', "SE.people('late','Late')", d.late ? 'bad' : '')}${kpi(d.unconfirmed, 'Levels to confirm', "SE.people('unconfirmed','Levels to confirm')")}${kpi(d.skippedUnits, 'Units skipped on the unit check', "SE.people('skipped','Skipped units')")}${kpi(d.activeWeek, 'Practised this week', "SE.people('active','Practised this week')", 'good')}</div>
         ${d.commonGaps.length ? `<b style="font-size:.85rem">Most common gaps across the school</b><div>${d.commonGaps.map(g => `<button class="se-btn se-sm" style="margin:3px" onclick="SE.people('gap:${esc(g.topic)}','Gap: ${esc(g.topic)}')">${esc(g.topic)} · ${g.n}</button>`).join('')}</div>` : ''}</div>
       <div class="se-card"><div class="se-head"><h4 style="margin:0">Every teacher</h4><button class="se-btn se-sm" onclick="SE.csv()">⬇ Export (CSV)</button></div><div id="seTeachers" class="se-hint">Loading…</div></div>`;
-    const tr = await get('/api/spoken/teachers'); S.teachers = tr.rows;
-    $('seTeachers').innerHTML = `<table class="se-table"><thead><tr><th>Teacher</th><th>Level</th><th>Lessons done</th><th>Average</th><th>This week</th><th>Units skipped</th></tr></thead><tbody>${tr.rows.map(r => `<tr class="click" onclick="SE.learner('${esc(r.key)}')"><td><b>${esc(r.name)}</b></td><td>${r.notStarted ? '<span class="se-tag">not started</span>' : esc(levelName(r.level)) + (r.confirmed ? ' ✔' : '')}</td><td>${r.lessonsDone}</td><td>${r.avg == null ? '—' : r.avg + '%'}</td><td>${r.week || 0} / ${r.weekTarget || S.cfg.settings.lessonsPerWeek.T}</td><td>${(r.skipped || []).length}</td></tr>`).join('')}</tbody></table>`;
+    const tr = await get('/api/spoken/teachers'); S.teachers = tr.rows; S.skippedTeachers = tr.skippedTeachers || [];
+    $('seTeachers').innerHTML = `<table class="se-table"><thead><tr><th>Teacher</th><th>Level</th><th>Lessons done</th><th>Average</th><th>This week</th><th>Units skipped</th></tr></thead><tbody>${tr.rows.map(r => `<tr class="click" onclick="SE.learner('${esc(r.key)}')"><td><b>${esc(r.name)}</b></td><td>${r.notStarted ? '<span class="se-tag">not started</span>' : esc(levelName(r.level)) + (r.confirmed ? ' ✔' : '')}</td><td>${r.lessonsDone}</td><td>${r.avg == null ? '—' : r.avg + '%'}</td><td>${r.week || 0} / ${r.weekTarget || S.cfg.settings.lessonsPerWeek.T}</td><td>${(r.skipped || []).length}</td></tr>`).join('')}</tbody></table>${skipCard()}`;
   }
+  /* Teachers who skip Spoken English (Telugu, Hindi, PET... or named by the Principal): never counted, never in Teacher Growth */
+  function skipCard(){
+    const sk = S.skippedTeachers || [], can = caps().settings;
+    const inc = (S.cfg.settings.includeStaffIds || []);
+    return `<div style="margin-top:14px"><b>Teachers who skip Spoken English (${sk.length})</b>
+      <p class="se-hint">They do not see the teachers' course, are not counted in any figure above, get no compulsory work, and Spoken English never affects their Teacher Growth score. The subject list is in Settings.</p>
+      ${sk.length ? `<table class="se-table"><thead><tr><th>Teacher</th><th>Why</th>${can ? '<th></th>' : ''}</tr></thead><tbody>${sk.map(x => `<tr><td><b>${esc(x.name)}</b> <small>${esc(x.designation || '')}</small></td><td>${esc(x.why)}</td>${can ? `<td><button class="se-btn se-sm" onclick="SE.skipTeacher('${esc(x.staffId)}', false)">Include</button></td>` : ''}</tr>`).join('')}</tbody></table>` : `<p class="se-hint">${esc(t('empty'))}</p>`}
+      ${can && (S.teachers || []).length ? `<div class="se-f" style="margin-top:8px"><label>Skip another teacher<select id="seSkipPick"><option value="">Choose a teacher…</option>${S.teachers.map(r => `<option value="${esc(r.staffId || r.key.slice(2))}">${esc(r.name)}${inc.includes(r.staffId || r.key.slice(2)) ? ' (included by the school)' : ''}</option>`).join('')}</select></label>
+        <button class="se-btn se-sm" onclick="SE.skipTeacher($('seSkipPick').value, true)">Skip this teacher</button></div>` : ''}</div>`;
+  }
+  SE.skipTeacher = async (id, skip) => {
+    if(!id){ toast('Choose a teacher first.'); return; }
+    const s = S.cfg.settings; const sk = new Set(s.skipStaffIds || []), inc = new Set(s.includeStaffIds || []);
+    if(skip){ sk.add(id); inc.delete(id); } else { sk.delete(id); inc.add(id); }
+    try{ const d = await put('/api/spoken/settings', { skipStaffIds: Array.from(sk), includeStaffIds: Array.from(inc) }); S.cfg.settings = d.settings; toast(skip ? 'Skipped. Spoken English will not count for this teacher.' : 'Included in the teachers\' course.'); paint(); }catch(e){ toast(e.message); }
+  };
   SE.people = async (f, title) => {
     let d; try{ d = await get('/api/spoken/people?f=' + enc(f)); }catch(e){ toast(e.message); return; }
     overlay(`<h3>${esc(title)} (${d.rows.length})</h3>${d.rows.length ? `<table class="se-table"><thead><tr><th>Name</th><th>Class / role</th><th>Level</th><th>Lessons</th>${f === 'late' || f === 'compulsory' ? '<th>Assignment</th>' : ''}</tr></thead><tbody>${d.rows.map(r => `<tr class="click" onclick="SE.learner('${esc(r.key)}')"><td>${esc(r.name)}</td><td>${esc(r.track === 'teacher' ? 'Teacher' : (r.className || '') + ' ' + (r.section || ''))}</td><td>${esc(levelName(r.level || 'F'))}</td><td>${r.lessonsDone == null ? (r.done + '/' + r.total) : r.lessonsDone}</td>${f === 'late' || f === 'compulsory' ? `<td>${esc(r.assignment)} (${esc(dmy(r.due))}) <span class="se-tag ${r.state === 'late' ? 'red' : ''}">${esc(r.state)}</span></td>` : ''}</tr>`).join('')}</tbody></table>` : `<p class="se-hint">${esc(t('empty'))}</p>`}`, 'sePeople');
@@ -676,7 +692,7 @@
     const tbl = (key, lo, hi) => `<table class="se-table"><thead><tr>${lvKeys.map(k => `<th>${esc(lvLabel(k))}</th>`).join('')}</tr></thead><tbody><tr>${lvKeys.map(k => `<td><input type="number" class="seSt" data-k="${key}" data-l="${k}" min="${lo}" max="${hi}" value="${s[key][k]}" style="width:80px" ${canSet ? '' : 'disabled'}></td>`).join('')}</tr></tbody></table>`;
     const chk = (k, label, hint) => `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="seS_${k}" ${s[k] ? 'checked' : ''} ${canSet ? '' : 'disabled'}> <span>${esc(label)}<small style="display:block;font-weight:400;color:var(--ink-soft)">${esc(hint)}</small></span></label>`;
     const num = (k, label, lo, hi) => `<label>${esc(label)}<input type="number" id="seS_${k}" min="${lo}" max="${hi}" value="${s[k]}" ${canSet ? '' : 'disabled'}></label>`;
-    let staff = []; try{ staff = (await get('/api/spoken/teachers')).rows; }catch(e){}
+    let staff = []; try{ const tr = await get('/api/spoken/teachers'); staff = tr.rows.concat((tr.skippedTeachers || []).map(x => ({ key: 'T:' + x.staffId, name: x.name }))); }catch(e){}
     body.innerHTML = `<p class="se-hint">Every setting here belongs to this school only, so each school can choose its own.</p>
       <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Off: teachers do not see Spoken English at all (only Admin and Principal do). Switch on when the course is complete and checked. Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Off: students and parents do not see Spoken English at all. Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Learners see only levels marked Reviewed', 'Recommended: the Principal checks each level first.')}</div></div>
       <div class="se-card"><h4>Daily practice</h4><div class="se-f"><div class="se-grid2">${num('dailyMinutes', 'Daily plan (minutes)', 5, 120)}${num('maxLessonsPerDay', 'Most lessons a day (when the limit is on)', 1, 20)}</div>${chk('dailyLimitOn', 'Hard daily limit', 'Off: after the daily plan the app says "done for today" but the child may practise more. On: no more lessons after the number above.')}</div></div>
@@ -689,16 +705,21 @@
         <label>Term starts on (points count from here)<input type="date" id="seS_termStart" value="${esc(s.termStart)}" ${canSet ? '' : 'disabled'}></label></div></div>
       <div class="se-card"><h4>Other</h4><div class="se-f">${chk('teluguHints', 'Show Telugu help in lessons', 'Explanations and meanings in simple Telugu beside the English.')}${chk('reminders', 'Reminders', 'Off: no automatic messages. (Reminder messages come with a later phase and will need this switched on.)')}${num('reviewHoursPerWeek', 'Principal\'s review time (hours a week), to pace the content packs', 0, 40)}
         <label>English teachers (as well as anyone teaching an English subject)<select id="seS_eng" multiple size="6" ${canSet ? '' : 'disabled'}>${staff.map(x => `<option value="${esc(x.key.slice(2))}" ${s.englishTeacherIds.includes(x.key.slice(2)) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div></div>
+      <div class="se-card"><h4>Teachers who skip Spoken English</h4><div class="se-f">
+        <label>Subjects that do not need it (comma between each)<input id="seS_skipSubjects" maxlength="900" value="${esc((s.skipSubjects || []).join(', '))}" ${canSet ? '' : 'disabled'}></label>
+        <p class="se-hint">A teacher whose subjects are all on this list (for example only Telugu, or only PET) skips the teachers' course. A teacher who also teaches English stays in. Skipped teachers are not counted anywhere and Spoken English never affects their Teacher Growth score. To skip or include one teacher by name, use the list under School → Every teacher.</p>
+        ${chk('teachingStaffOnly', 'Count teaching staff only', 'On: drivers, helpers and office staff (no subject, no class, not called Teacher) are never counted.')}</div></div>
       ${canSet ? `<button class="se-btn pri" onclick="SE.saveSettings()">Save settings</button>` : ''}
       <div class="se-card" style="margin-top:16px" id="seMatrixCard"><h4>🔐 Who can do what</h4>${matrixHtml(!!S.cfg.isAdmin)}</div>`;
   }
   SE.saveSettings = async () => {
     const b = {};
-    ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders'].forEach(k => { b[k] = $('seS_' + k).checked; });
+    ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders', 'teachingStaffOnly'].forEach(k => { b[k] = $('seS_' + k).checked; });
     ['dailyMinutes', 'maxLessonsPerDay', 'retentionDays', 'slotMinutesPerDay', 'labPeriodsPerWeek', 'unitsPerTerm', 'testOutPct', 'levelSkipAfter', 'reviewHoursPerWeek'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['slotPeriod', 'termLabel', 'termStart'].forEach(k => { b[k] = $('seS_' + k).value; });
     ['lessonsPerWeek', 'minScore', 'termPoints'].forEach(k => { b[k] = {}; });
     document.querySelectorAll('.seSt').forEach(x => { b[x.dataset.k][x.dataset.l] = Number(x.value); });
+    b.skipSubjects = String($('seS_skipSubjects').value || '').split(',').map(x => x.trim()).filter(Boolean);
     b.englishTeacherIds = Array.from(($('seS_eng') || { selectedOptions: [] }).selectedOptions).map(o => o.value);
     try{ const d = await put('/api/spoken/settings', b); S.cfg.settings = d.settings; toast('Settings saved.'); paint(); }catch(e){ toast(e.message); }
   };
