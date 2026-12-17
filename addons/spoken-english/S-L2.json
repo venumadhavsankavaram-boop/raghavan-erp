@@ -1,321 +1,941 @@
 {
- "title": "Level 2 (A2), usually Classes 6 to 8",
- "titleTe": "స్థాయి 2 (A2), సాధారణంగా 6 నుండి 8 తరగతులు",
- "track": "student",
- "level": "L2",
- "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
- "units": [
-  {
-   "no": 1,
-   "title": "My village and town",
-   "titleTe": "నా ఊరు, పట్టణం",
-   "lessons": [
+  "title": "Level 2 (A2), usually Classes 6 to 8",
+  "titleTe": "స్థాయి 2 (A2), సాధారణంగా 6 నుండి 8 తరగతులు",
+  "track": "student",
+  "level": "L2",
+  "status": "Draft by Claude for the Principal's review. All 8 units are written.",
+  "sources": [
+    "Cambridge English A2 Key word list (cambridgeenglish.org): topic vocabulary",
+    "British Council LearnEnglish Teens (learnenglishteens.britishcouncil.org): grammar, reading, speaking"
+  ],
+  "units": [
     {
-     "title": "New words: near, far, market, temple, road",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "my village and town"
-     ]
+      "no": 1, "title": "My village and town", "titleTe": "నా ఊరు, పట్టణం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "places", "prompt": "We go to the ___ when we are ill.", "options": ["hospital", "market", "pond"], "answer": 0, "why": "hospital.", "lesson": "S-L2-U1-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "there are", "prompt": "___ two banks in our town.", "options": ["There are", "There is", "It is"], "answer": 0, "why": "There are.", "lesson": "S-L2-U1-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "there is", "prompt": "Is there a park? No, ___.", "options": ["there isn't", "there aren't", "it isn't there"], "answer": 0, "why": "No, there isn't.", "lesson": "S-L2-U1-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "compare places", "prompt": "The city is ___ than the village.", "options": ["busier", "busy", "more busy"], "answer": 0, "why": "busier.", "lesson": "S-L2-U1-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "It is small ___ clean.", "options": ["and", "because", "than"], "answer": 0, "why": "and.", "lesson": "S-L2-U1-L4" },
+        { "type": "order", "skill": "fluency", "topic": "places", "prompt": "Put the words in order.", "words": ["live", "I", "in a village"], "answers": ["I live in a village"], "why": "I live in a village.", "lesson": "S-L2-U1-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: near, far, market, temple, road", "titleTe": "కొత్త పదాలు: దగ్గర, దూరం, మార్కెట్, గుడి, రోడ్డు", "skill": "vocabulary", "topics": ["places"],
+          "goal": "Today you will learn words for places in your village or town.", "goalTe": "ఈ రోజు మీ ఊరు లేదా పట్టణంలోని ప్రదేశాల పదాలు నేర్చుకుంటారు.",
+          "explain": "Places: market, temple, mosque, church, hospital, post office, bank, bus stand, railway station, park, pond, field, well. Describing: near, far, busy (many people), quiet (few people), clean, crowded. \"The market is near my house.\" \"The hospital is far from our village.\"",
+          "explainTe": "market (మార్కెట్), temple (గుడి), hospital (ఆసుపత్రి), post office (తపాలా కార్యాలయం), bus stand (బస్టాండ్), pond (చెరువు), field (పొలం). near (దగ్గర), far (దూరం), busy (రద్దీగా), quiet (ప్రశాంతంగా).",
+          "examples": ["The market is near my house.", "The hospital is far from our village.", "Our village is quiet."],
+          "words": [
+            { "en": "market", "te": "మార్కెట్", "example": "a busy market" },
+            { "en": "hospital", "te": "ఆసుపత్రి", "example": "The hospital is far." },
+            { "en": "post office", "te": "తపాలా కార్యాలయం", "example": "next to the post office" },
+            { "en": "pond", "te": "చెరువు", "example": "a big pond" },
+            { "en": "near", "te": "దగ్గర", "example": "near the school" },
+            { "en": "far", "te": "దూరం", "example": "far from here" },
+            { "en": "busy", "te": "రద్దీగా", "example": "a busy road" }
+          ],
+          "passage": "I live in Pedapadu, a small village near Eluru.\nThere is a temple, a school and a big pond in our village.\nThe market is near the bus stand.\nThe hospital is far, in the town, so we go there by bus.",
+          "say": ["There is a temple and a big pond in our village.", "The market is near the bus stand."],
+          "recap": ["market, temple, hospital, post office, bus stand", "near / far (from)", "busy, quiet, crowded"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "places", "prompt": "Match the English with the Telugu.", "pairs": [["pond", "చెరువు"], ["hospital", "ఆసుపత్రి"], ["field", "పొలం"]], "why": "pond చెరువు, hospital ఆసుపత్రి, field పొలం." },
+            { "type": "pick", "skill": "vocabulary", "topic": "places", "prompt": "We send letters from the ___.", "options": ["post office", "temple", "pond"], "answer": 0, "why": "post office." },
+            { "type": "pick", "skill": "vocabulary", "topic": "places", "prompt": "A place with many people is ___.", "options": ["busy", "quiet", "empty"], "answer": 0, "why": "busy." },
+            { "type": "pick", "skill": "listening", "topic": "places", "prompt": "Listen. Which word do you hear?", "options": ["hospital", "hostel", "hotel"], "answer": 0, "why": "You heard \"hospital\".", "say": "hospital" },
+            { "type": "type", "skill": "spelling", "topic": "places", "prompt": "Type the word: m a r k _ t", "answers": ["market"], "why": "m-a-r-k-e-t.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "The hospital is far, in the town, so we go there by bus.", "prompt": "The hospital is in the village.", "answer": false, "why": "It is in the town." }
+          ],
+          "source": "Cambridge English A2 Key word list: places"
+        },
+        {
+          "title": "There is, there are", "titleTe": "There is, there are", "skill": "grammar", "topics": ["there is", "there are"],
+          "goal": "Today you will describe a place with \"there is\" and \"there are\".", "goalTe": "ఈ రోజు \"there is\", \"there are\" తో ప్రదేశాన్ని వర్ణించడం.",
+          "explain": "there is + one thing: \"There is a temple.\" there are + more than one: \"There are two schools.\" Negative: \"There isn't a cinema.\" \"There aren't any big shops.\" Question: \"Is there a hospital?\" \"Yes, there is.\" \"Are there any parks?\" \"No, there aren't.\"",
+          "explainTe": "ఒకటి: There is a temple. ఒకటి కంటే ఎక్కువ: There are two schools. లేదు: There isn't / There aren't any. ప్రశ్న: Is there ...? Are there any ...?",
+          "examples": ["There is a temple in my village.", "There are two schools.", "There isn't a cinema.", "Is there a hospital? Yes, there is."],
+          "words": [
+            { "en": "there is", "te": "ఉంది (ఒకటి)", "example": "There is a well." },
+            { "en": "there are", "te": "ఉన్నాయి", "example": "There are many trees." },
+            { "en": "any", "te": "ఏవైనా", "example": "Are there any shops?" },
+            { "en": "cinema", "te": "సినిమా హాలు", "example": "There isn't a cinema." }
+          ],
+          "passage": "There is a big banyan tree in the centre of our village.\nThere are three shops and a small bank.\nThere isn't a cinema, but there is a big playground.\nAre there any buses? Yes, there are four buses every day.",
+          "say": ["There is a big banyan tree.", "There are three shops and a small bank.", "There isn't a cinema."],
+          "recap": ["there is + one", "there are + many", "Is there ...? Are there any ...?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "there is", "prompt": "___ a temple near my house.", "options": ["There is", "There are", "It are"], "answer": 0, "why": "One temple: There is." },
+            { "type": "pick", "skill": "grammar", "topic": "there are", "prompt": "___ many trees in the park.", "options": ["There are", "There is", "It is"], "answer": 0, "why": "Many: There are." },
+            { "type": "pick", "skill": "grammar", "topic": "there is", "prompt": "Is there a bank? Yes, ___.", "options": ["there is", "there are", "it is there"], "answer": 0, "why": "Yes, there is." },
+            { "type": "pick", "skill": "grammar", "topic": "there are", "prompt": "Which is correct?", "options": ["There aren't any big shops.", "There isn't any big shops.", "There not big shops."], "answer": 0, "why": "Plural: aren't." },
+            { "type": "order", "skill": "grammar", "topic": "there are", "prompt": "Put the words in order.", "words": ["are", "there", "two", "schools"], "answers": ["there are two schools"], "why": "There are two schools." },
+            { "type": "truefalse", "skill": "reading", "passage": "There isn't a cinema, but there is a big playground.", "prompt": "There is a cinema in the village.", "answer": false, "why": "There isn't a cinema." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, there is / there are"
+        },
+        {
+          "title": "Listen and read: Two places", "titleTe": "విని చదవండి: రెండు ప్రదేశాలు", "skill": "reading", "topics": ["compare places"],
+          "goal": "Today you will read about a village and a city and compare them.", "goalTe": "ఈ రోజు గ్రామం, నగరం గురించి చదివి పోల్చడం.",
+          "explain": "To compare, use -er or more: \"The city is bigger than the village.\" \"The village is quieter.\" \"The city is more crowded.\" Find two things that are the same and two that are different.",
+          "explainTe": "పోల్చడానికి -er లేదా more: The city is bigger than the village. The city is more crowded. రెండు ఒకేలా, రెండు వేరుగా ఉన్నవి కనుక్కోండి.",
+          "examples": ["The city is bigger than the village.", "The village is quieter.", "The city is more crowded."],
+          "words": [
+            { "en": "bigger", "te": "పెద్దది", "example": "bigger than" },
+            { "en": "quieter", "te": "మరింత ప్రశాంతం", "example": "The village is quieter." },
+            { "en": "crowded", "te": "రద్దీగా", "example": "a crowded bus" },
+            { "en": "than", "te": "కంటే", "example": "bigger than my village" }
+          ],
+          "passage": "Ramesh lives in Vijayawada, a big city. His cousin Latha lives in a village near Tenali.\nVijayawada is bigger and busier than Latha's village.\nThere are many shops, buses and big hospitals in the city.\nLatha's village is quieter and greener. The air is cleaner there.\nRamesh likes visiting her in the holidays.",
+          "say": ["Vijayawada is bigger and busier than Latha's village.", "Latha's village is quieter and greener."],
+          "recap": ["Compare: -er than / more ... than", "Same and different", "big → bigger, busy → busier"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "compare places", "prompt": "Where does Ramesh live?", "options": ["in Vijayawada", "near Tenali", "in Hyderabad"], "answer": 0, "why": "Vijayawada." },
+            { "type": "pick", "skill": "reading", "topic": "compare places", "prompt": "Which place is quieter?", "options": ["Latha's village", "Vijayawada", "both"], "answer": 0, "why": "The village." },
+            { "type": "pick", "skill": "grammar", "topic": "compare places", "prompt": "The city is ___ than the village.", "options": ["bigger", "big", "more big"], "answer": 0, "why": "bigger." },
+            { "type": "pick", "skill": "grammar", "topic": "compare places", "prompt": "busy → ___", "options": ["busier", "busyer", "more busy than"], "answer": 0, "why": "busier." },
+            { "type": "dictation", "skill": "listening", "topic": "compare places", "prompt": "Listen and type.", "say": "The air is cleaner there", "answers": ["The air is cleaner there"], "why": "cleaner." },
+            { "type": "truefalse", "skill": "reading", "passage": "There are many shops, buses and big hospitals in the city.", "prompt": "The city has big hospitals.", "answer": true, "why": "There are big hospitals." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: where I live", "titleTe": "మాట్లాడండి: నేను ఎక్కడ ఉంటాను", "skill": "fluency", "topics": ["places"],
+          "goal": "Today you will talk about your village or town in five sentences.", "goalTe": "ఈ రోజు మీ ఊరి గురించి ఐదు వాక్యాల్లో మాట్లాడతారు.",
+          "explain": "Plan: 1. I live in ... (place), near ... 2. It is a ... (small / big / busy / quiet) village / town. 3. There is / There are ... 4. My favourite place is ... because ... 5. One problem is ... (e.g. the roads are bad). Use linking words: and, but, so.",
+          "explainTe": "1. I live in ... near ... 2. It is a ... village / town. 3. There is / There are ... 4. My favourite place is ... because ... 5. One problem is ... and, but, so తో కలపండి.",
+          "examples": ["I live in Kovur, near Nellore.", "It is a small but busy town.", "There is a big lake and a temple.", "My favourite place is the lake because it is peaceful."],
+          "words": [
+            { "en": "peaceful", "te": "ప్రశాంతమైన", "example": "a peaceful place" },
+            { "en": "problem", "te": "సమస్య", "example": "One problem is ..." },
+            { "en": "lake", "te": "సరస్సు", "example": "a big lake" },
+            { "en": "but", "te": "కానీ", "example": "small but busy" }
+          ],
+          "passage": "I live in Kovur, near Nellore.\nIt is a small but busy town.\nThere is a big lake and an old temple.\nMy favourite place is the lake because it is peaceful.\nOne problem is that the roads are very dusty.",
+          "say": ["It is a small but busy town.", "My favourite place is the lake because it is peaceful."],
+          "recap": ["I live in ..., near ...", "There is / there are ...", "My favourite place ... because ...", "One problem is ..."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "Which is correct?", "options": ["I live in Kovur.", "I am living at Kovur since.", "I live Kovur."], "answer": 0, "why": "live in + place." },
+            { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "It is small ___ busy.", "options": ["but", "so", "because"], "answer": 0, "why": "Contrast: but." },
+            { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "Which gives a reason?", "options": ["because it is peaceful", "and it is", "but it"], "answer": 0, "why": "because ..." },
+            { "type": "order", "skill": "fluency", "topic": "places", "prompt": "Put the words in order.", "words": ["is", "there", "a big lake"], "answers": ["there is a big lake"], "why": "There is a big lake." },
+            { "type": "order", "skill": "fluency", "topic": "places", "prompt": "Put the words in order.", "words": ["live", "I", "near Nellore", "in Kovur,"], "answers": ["I live in Kovur, near Nellore", "I live in Kovur near Nellore"], "why": "I live in Kovur, near Nellore." },
+            { "type": "truefalse", "skill": "reading", "passage": "One problem is that the roads are very dusty.", "prompt": "The roads are clean.", "answer": false, "why": "They are dusty." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Grammar: there is / there are; 5 sentences",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "my village and town"
-     ]
+      "no": 2, "title": "Yesterday", "titleTe": "నిన్న",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"see\":", "options": ["saw", "seed", "seen"], "answer": 0, "why": "saw.", "lesson": "S-L2-U2-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"eat\":", "options": ["ate", "eated", "eaten"], "answer": 0, "why": "ate.", "lesson": "S-L2-U2-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "Which is correct?", "options": ["I went home yesterday.", "I go home yesterday.", "I goed home yesterday."], "answer": 0, "why": "went.", "lesson": "S-L2-U2-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "Which is correct?", "options": ["She didn't come.", "She didn't came.", "She not came."], "answer": 0, "why": "didn't + base verb.", "lesson": "S-L2-U2-L2" },
+        { "type": "pick", "skill": "reading", "topic": "simple past", "prompt": "Which word shows the last event?", "options": ["Finally", "First", "Then"], "answer": 0, "why": "Finally.", "lesson": "S-L2-U2-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "simple past", "prompt": "Ask a friend:", "options": ["What did you do?", "What you did?", "What did you did?"], "answer": 0, "why": "What did you do?", "lesson": "S-L2-U2-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: went, saw, played, ate", "titleTe": "కొత్త పదాలు: went, saw, played, ate", "skill": "vocabulary", "topics": ["past verbs"],
+          "goal": "Today you will learn past forms of common verbs.", "goalTe": "ఈ రోజు సాధారణ క్రియల గత రూపాలు నేర్చుకుంటారు.",
+          "explain": "Regular verbs add -ed: play → played, watch → watched, help → helped, visit → visited. Irregular verbs change: go → went, see → saw, eat → ate, have → had, come → came, do → did, get → got, buy → bought, write → wrote. Learn the irregular ones by heart.",
+          "explainTe": "సాధారణ క్రియలకు -ed: play → played. కొన్ని మారిపోతాయి: go → went, see → saw, eat → ate, have → had, come → came, buy → bought. వీటిని కంఠస్థం చేయండి.",
+          "examples": ["Yesterday I went to the market.", "I saw a big elephant.", "We played cricket.", "I ate idli."],
+          "words": [
+            { "en": "went", "te": "వెళ్ళాను (go)", "example": "I went home." },
+            { "en": "saw", "te": "చూశాను (see)", "example": "I saw a film." },
+            { "en": "ate", "te": "తిన్నాను (eat)", "example": "I ate rice." },
+            { "en": "bought", "te": "కొన్నాను (buy)", "example": "I bought a pen." },
+            { "en": "played", "te": "ఆడాను (play)", "example": "We played kabaddi." },
+            { "en": "came", "te": "వచ్చాను (come)", "example": "He came late." },
+            { "en": "wrote", "te": "రాశాను (write)", "example": "I wrote a letter." }
+          ],
+          "passage": "Yesterday was Sunday.\nIn the morning, I went to the market with my father.\nWe bought vegetables and I saw a big elephant at the temple.\nIn the evening, I played cricket and ate dosa for dinner.",
+          "say": ["I went to the market.", "We bought vegetables.", "I played cricket."],
+          "recap": ["-ed: played, watched, visited", "go → went, see → saw, eat → ate", "buy → bought, come → came, write → wrote"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "past verbs", "prompt": "Match the verb to its past form.", "pairs": [["go", "went"], ["see", "saw"], ["eat", "ate"]], "why": "go went, see saw, eat ate." },
+            { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"buy\":", "options": ["bought", "buyed", "brought"], "answer": 0, "why": "bought." },
+            { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"play\":", "options": ["played", "plaied", "playd"], "answer": 0, "why": "played." },
+            { "type": "pick", "skill": "listening", "topic": "past verbs", "prompt": "Listen. Which word do you hear?", "options": ["bought", "brought", "boat"], "answer": 0, "why": "You heard \"bought\".", "say": "bought" },
+            { "type": "type", "skill": "spelling", "topic": "past verbs", "prompt": "Type the past of \"write\": w r _ t e", "answers": ["wrote"], "why": "w-r-o-t-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "We bought vegetables and I saw a big elephant at the temple.", "prompt": "The child saw an elephant.", "answer": true, "why": "At the temple." }
+          ],
+          "source": "Cambridge English A2 Key word list: irregular verbs"
+        },
+        {
+          "title": "Simple past: I went (not I go) yesterday", "titleTe": "సాధారణ భూతకాలం: I went yesterday", "skill": "grammar", "topics": ["simple past"],
+          "goal": "Today you will use the past tense for finished actions.", "goalTe": "ఈ రోజు ముగిసిన పనులకు భూతకాలం వాడటం.",
+          "explain": "For yesterday, last week, in 2020: use the past. \"I go yesterday\" is wrong; say \"I went yesterday\". Negative: did not (didn't) + base verb: \"I didn't go.\" (not I didn't went). Question: Did + base verb: \"Did you go?\" \"Yes, I did.\" Was / were: \"I was tired.\" \"They were happy.\"",
+          "explainTe": "yesterday, last week కు భూతకాలం: I went yesterday (I go yesterday తప్పు). లేదు: didn't + మూల క్రియ: I didn't go (didn't went తప్పు). ప్రశ్న: Did you go? Yes, I did. was / were.",
+          "examples": ["I went to school yesterday.", "I didn't go to the market.", "Did you see the match? Yes, I did.", "We were tired."],
+          "words": [
+            { "en": "yesterday", "te": "నిన్న", "example": "I went yesterday." },
+            { "en": "last week", "te": "పోయిన వారం", "example": "last week" },
+            { "en": "didn't", "te": "చేయలేదు", "example": "I didn't go." },
+            { "en": "were", "te": "ఉండిరి", "example": "They were happy." }
+          ],
+          "passage": "Last Saturday, we went on a school trip to Bhavani Island.\nWe didn't go by bus; we went by boat.\nDid we enjoy it? Yes, we did!\nWe were very tired but happy in the evening.",
+          "say": ["We went on a school trip.", "We didn't go by bus.", "Did we enjoy it? Yes, we did."],
+          "recap": ["yesterday / last week → past", "didn't + base verb", "Did ...? Yes, I did / No, I didn't", "was / were"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "Which is correct?", "options": ["I went to school yesterday.", "I go to school yesterday.", "I gone to school yesterday."], "answer": 0, "why": "went." },
+            { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "Which is correct?", "options": ["I didn't go.", "I didn't went.", "I not went."], "answer": 0, "why": "didn't + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "___ you see the match? Yes, I did.", "options": ["Did", "Do", "Were"], "answer": 0, "why": "Did ...?" },
+            { "type": "pick", "skill": "grammar", "topic": "simple past", "prompt": "They ___ very happy.", "options": ["were", "was", "is"], "answer": 0, "why": "They were." },
+            { "type": "type", "skill": "grammar", "topic": "simple past", "prompt": "Fill the gap: Last week I ___ (visit) my grandmother.", "answers": ["visited"], "why": "visited." },
+            { "type": "truefalse", "skill": "reading", "passage": "We didn't go by bus; we went by boat.", "prompt": "They went by bus.", "answer": false, "why": "By boat." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, past simple"
+        },
+        {
+          "title": "Listen and read: A bad day", "titleTe": "విని చదవండి: చెడ్డ రోజు", "skill": "reading", "topics": ["simple past"],
+          "goal": "Today you will read a story in the past and put the events in order.", "goalTe": "ఈ రోజు భూతకాలంలోని కథ చదివి సంఘటనలను క్రమంలో పెట్టడం.",
+          "explain": "Stories use the past tense. Order words help: first, then, after that, later, finally. Find each event and number it 1, 2, 3.",
+          "explainTe": "కథలు భూతకాలంలో ఉంటాయి. first, then, after that, later, finally క్రమం చూపుతాయి. ప్రతి సంఘటనకు 1, 2, 3 అంకెలు వేయండి.",
+          "examples": ["First, I woke up late.", "Then I missed the bus.", "Finally, I reached school at ten."],
+          "words": [
+            { "en": "late", "te": "ఆలస్యంగా", "example": "I woke up late." },
+            { "en": "missed", "te": "తప్పిపోయింది", "example": "I missed the bus." },
+            { "en": "forgot", "te": "మర్చిపోయాను", "example": "I forgot my book." },
+            { "en": "finally", "te": "చివరగా", "example": "Finally, I reached." }
+          ],
+          "passage": "Monday was a bad day for Arjun.\nFirst, he woke up late because the power was off.\nThen he missed the school bus, so he walked to school.\nAfter that, he saw that his homework was still at home.\nFinally, in the evening, it rained and he got wet. But his mother made hot bajji, and he felt happy.",
+          "say": ["First, he woke up late.", "Then he missed the school bus.", "Finally, it rained and he got wet."],
+          "recap": ["Stories use the past tense", "first, then, after that, finally", "Number the events"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "simple past", "prompt": "Why did Arjun wake up late?", "options": ["The power was off.", "He was ill.", "It was Sunday."], "answer": 0, "why": "The power was off." },
+            { "type": "pick", "skill": "reading", "topic": "simple past", "prompt": "How did he go to school?", "options": ["He walked.", "By bus.", "By bicycle."], "answer": 0, "why": "He walked." },
+            { "type": "pick", "skill": "reading", "topic": "simple past", "prompt": "What did he forget?", "options": ["his homework", "his lunch", "his shoes"], "answer": 0, "why": "his homework." },
+            { "type": "pick", "skill": "reading", "topic": "simple past", "prompt": "What happened last?", "options": ["It rained and he got wet.", "He missed the bus.", "He woke up late."], "answer": 0, "why": "Finally ..." },
+            { "type": "dictation", "skill": "listening", "topic": "simple past", "prompt": "Listen and type.", "say": "He missed the school bus", "answers": ["He missed the school bus"], "why": "missed." },
+            { "type": "truefalse", "skill": "reading", "passage": "But his mother made hot bajji, and he felt happy.", "prompt": "Arjun was happy at the end.", "answer": true, "why": "He felt happy." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: what I did yesterday", "titleTe": "మాట్లాడండి: నిన్న నేను ఏం చేశాను", "skill": "fluency", "topics": ["simple past"],
+          "goal": "Today you will tell a friend about your day yesterday.", "goalTe": "ఈ రోజు నిన్నటి మీ రోజు గురించి స్నేహితుడికి చెప్పడం.",
+          "explain": "Plan five sentences with time words: In the morning, I ... After school, I ... In the evening, I ... At night, I ... It was a ... (good / busy / boring) day. Check every verb is in the past. Then ask your friend: \"What did you do yesterday?\"",
+          "explainTe": "సమయ పదాలతో ఐదు వాక్యాలు: In the morning, I ... After school, I ... In the evening ... At night ... It was a ... day. ప్రతి క్రియ భూతకాలంలో ఉందో చూడండి. స్నేహితుడిని అడగండి: What did you do yesterday?",
+          "examples": ["In the morning, I went to school.", "After school, I played kabaddi.", "At night, I watched TV.", "What did you do yesterday?"],
+          "words": [
+            { "en": "boring", "te": "విసుగుగా", "example": "a boring day" },
+            { "en": "busy", "te": "తీరిక లేని", "example": "a busy day" },
+            { "en": "watched", "te": "చూశాను", "example": "I watched TV." },
+            { "en": "helped", "te": "సహాయం చేశాను", "example": "I helped my mother." }
+          ],
+          "passage": "Yesterday was a busy day.\nIn the morning, I went to school and wrote a test.\nAfter school, I played kabaddi with my friends.\nIn the evening, I helped my mother in the kitchen.\nAt night, I did my homework and slept at ten.",
+          "say": ["After school, I played kabaddi.", "In the evening, I helped my mother."],
+          "recap": ["Time words: in the morning, after school", "Every verb in the past", "Ask back: What did you do?"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "simple past", "prompt": "Which is correct?", "options": ["Yesterday I played kabaddi.", "Yesterday I play kabaddi.", "Yesterday I playing kabaddi."], "answer": 0, "why": "played." },
+            { "type": "pick", "skill": "fluency", "topic": "simple past", "prompt": "Ask a friend:", "options": ["What did you do yesterday?", "What you did yesterday?", "What did you did yesterday?"], "answer": 0, "why": "did + base verb." },
+            { "type": "pick", "skill": "fluency", "topic": "simple past", "prompt": "Past of \"sleep\":", "options": ["slept", "sleeped", "sleep"], "answer": 0, "why": "slept." },
+            { "type": "order", "skill": "fluency", "topic": "simple past", "prompt": "Put the words in order.", "words": ["helped", "I", "my mother"], "answers": ["I helped my mother"], "why": "I helped my mother." },
+            { "type": "order", "skill": "fluency", "topic": "simple past", "prompt": "Put the words in order.", "words": ["a", "it was", "busy day"], "answers": ["it was a busy day"], "why": "It was a busy day." },
+            { "type": "truefalse", "skill": "reading", "passage": "In the morning, I went to school and wrote a test.", "prompt": "The child wrote a test in the evening.", "answer": false, "why": "In the morning." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "my village and town"
-     ]
+      "no": 3, "title": "Plans", "titleTe": "ప్రణాళికలు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "future", "prompt": "The day after today:", "options": ["tomorrow", "yesterday", "last week"], "answer": 0, "why": "tomorrow.", "lesson": "S-L2-U3-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "going to", "prompt": "My ticket is booked. I ___ travel on Monday.", "options": ["am going to", "will to", "go to"], "answer": 0, "why": "Plan: going to.", "lesson": "S-L2-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "will", "prompt": "Which is correct?", "options": ["He will help you.", "He will helps you.", "He will helping you."], "answer": 0, "why": "will + base verb.", "lesson": "S-L2-U3-L2" },
+        { "type": "pick", "skill": "reading", "topic": "future", "prompt": "A notice tells you what, when, where and:", "options": ["what to bring", "a joke", "a song"], "answer": 0, "why": "what to bring.", "lesson": "S-L2-U3-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "going to", "prompt": "Ask a friend:", "options": ["What are you going to do on Sunday?", "What you going do Sunday?", "What are you go to do?"], "answer": 0, "why": "Correct question.", "lesson": "S-L2-U3-L4" },
+        { "type": "order", "skill": "fluency", "topic": "going to", "prompt": "Put the words in order.", "words": ["going to", "I am", "study"], "answers": ["I am going to study"], "why": "I am going to study.", "lesson": "S-L2-U3-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: will, going to, tomorrow, next week", "titleTe": "కొత్త పదాలు: will, going to, tomorrow, next week", "skill": "vocabulary", "topics": ["future"],
+          "goal": "Today you will learn words for talking about the future.", "goalTe": "ఈ రోజు భవిష్యత్తు గురించి మాట్లాడే పదాలు నేర్చుకుంటారు.",
+          "explain": "Time words: tomorrow, the day after tomorrow, tonight, this evening, next week, next month, next year, soon, later. Plan words: plan, visit, trip, holiday, prepare, practise.",
+          "explainTe": "tomorrow (రేపు), the day after tomorrow (ఎల్లుండి), tonight (ఈ రాత్రి), next week (వచ్చే వారం), next year (వచ్చే సంవత్సరం), soon (త్వరలో), plan (ప్రణాళిక), trip (యాత్ర).",
+          "examples": ["Tomorrow is a holiday.", "Next week we have exams.", "I will visit my grandmother soon."],
+          "words": [
+            { "en": "tomorrow", "te": "రేపు", "example": "See you tomorrow." },
+            { "en": "next week", "te": "వచ్చే వారం", "example": "next week" },
+            { "en": "tonight", "te": "ఈ రాత్రి", "example": "I will study tonight." },
+            { "en": "soon", "te": "త్వరలో", "example": "Exams are coming soon." },
+            { "en": "plan", "te": "ప్రణాళిక", "example": "my plan for Sunday" },
+            { "en": "trip", "te": "యాత్ర", "example": "a school trip" },
+            { "en": "prepare", "te": "సిద్ధమవు", "example": "prepare for the exam" }
+          ],
+          "passage": "Tomorrow is Sunday.\nIn the morning, I will help my father in the field.\nNext week, our class is going on a trip to Srisailam.\nNext month, we have exams, so I will prepare well.",
+          "say": ["Tomorrow is Sunday.", "Next week, our class is going on a trip."],
+          "recap": ["tomorrow, tonight, next week, next year", "soon, later", "plan, trip, prepare"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "future", "prompt": "Match the English with the Telugu.", "pairs": [["tomorrow", "రేపు"], ["next week", "వచ్చే వారం"], ["tonight", "ఈ రాత్రి"]], "why": "tomorrow, next week, tonight." },
+            { "type": "pick", "skill": "vocabulary", "topic": "future", "prompt": "The day after today is:", "options": ["tomorrow", "yesterday", "tonight"], "answer": 0, "why": "tomorrow." },
+            { "type": "pick", "skill": "vocabulary", "topic": "future", "prompt": "A short journey for fun is a:", "options": ["trip", "test", "plan"], "answer": 0, "why": "trip." },
+            { "type": "pick", "skill": "listening", "topic": "future", "prompt": "Listen. Which word do you hear?", "options": ["prepare", "repair", "prayer"], "answer": 0, "why": "You heard \"prepare\".", "say": "prepare" },
+            { "type": "type", "skill": "spelling", "topic": "future", "prompt": "Type the word: t o m o r r _ w", "answers": ["tomorrow"], "why": "t-o-m-o-r-r-o-w.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Next week, our class is going on a trip to Srisailam.", "prompt": "The trip is tomorrow.", "answer": false, "why": "It is next week." }
+          ],
+          "source": "Cambridge English A2 Key word list: time"
+        },
+        {
+          "title": "Will or going to", "titleTe": "Will లేదా going to", "skill": "grammar", "topics": ["will", "going to"],
+          "goal": "Today you will choose between \"will\" and \"going to\".", "goalTe": "ఈ రోజు \"will\", \"going to\" మధ్య ఎంచుకోవడం.",
+          "explain": "going to = a plan you made before: \"I am going to visit my aunt on Sunday.\" will = a decision now, a promise or a guess: \"The phone is ringing. I'll answer it.\" \"I will help you.\" \"It will rain tomorrow.\" After will, use the base verb: \"will go\" (not will goes / will going). Negative: won't = will not.",
+          "explainTe": "going to = ముందే అనుకున్న ప్రణాళిక: I am going to visit my aunt. will = ఇప్పుడే తీసుకున్న నిర్ణయం, వాగ్దానం, ఊహ: I'll answer it. will తర్వాత మూల క్రియ. won't = will not.",
+          "examples": ["I am going to visit my aunt on Sunday.", "I'll answer the phone.", "I will help you.", "It won't rain today."],
+          "words": [
+            { "en": "will", "te": "చేస్తాను", "example": "I will help." },
+            { "en": "won't", "te": "చేయను", "example": "I won't be late." },
+            { "en": "going to", "te": "చేయబోతున్నాను", "example": "I'm going to study." },
+            { "en": "promise", "te": "వాగ్దానం", "example": "I promise I will come." }
+          ],
+          "passage": "Ravi: What are you going to do in the holidays?\nSita: I'm going to learn swimming. My uncle booked the classes.\nRavi: That's great! Oh, it's hot. I'll get some water.\nSita: Thanks. I promise I will teach you swimming later!",
+          "say": ["I'm going to learn swimming.", "I'll get some water.", "I will teach you later."],
+          "recap": ["going to: plan made before", "will: decision now, promise, guess", "will + base verb; won't = will not"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "going to", "prompt": "My plan is ready: I ___ visit Tirupati next week.", "options": ["am going to", "will to", "going"], "answer": 0, "why": "Plan: going to." },
+            { "type": "pick", "skill": "grammar", "topic": "will", "prompt": "The phone is ringing. I ___ answer it.", "options": ["'ll", "am going to", "going"], "answer": 0, "why": "Decision now: will." },
+            { "type": "pick", "skill": "grammar", "topic": "will", "prompt": "Which is correct?", "options": ["She will come tomorrow.", "She will comes tomorrow.", "She will coming tomorrow."], "answer": 0, "why": "will + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "will", "prompt": "\"won't\" means:", "options": ["will not", "want not", "was not"], "answer": 0, "why": "won't = will not." },
+            { "type": "order", "skill": "grammar", "topic": "going to", "prompt": "Put the words in order.", "words": ["going to", "I am", "learn swimming"], "answers": ["I am going to learn swimming"], "why": "I am going to learn swimming." },
+            { "type": "truefalse", "skill": "reading", "passage": "Sita: I'm going to learn swimming. My uncle booked the classes.", "prompt": "Sita already has a plan to learn swimming.", "answer": true, "why": "Her uncle booked classes." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, future forms"
+        },
+        {
+          "title": "Listen and read: The school trip plan", "titleTe": "విని చదవండి: పాఠశాల యాత్ర ప్రణాళిక", "skill": "reading", "topics": ["future"],
+          "goal": "Today you will read a trip notice and find the key details.", "goalTe": "ఈ రోజు యాత్ర నోటీసు చదివి ముఖ్య వివరాలు కనుక్కోవడం.",
+          "explain": "Notices give: what, when, where, cost, what to bring. Read for each detail. Future forms in notices: \"The bus will leave at 6 a.m.\" \"Students are going to visit the dam.\"",
+          "explainTe": "నోటీసులో: ఏమి, ఎప్పుడు, ఎక్కడ, ఖర్చు, ఏం తీసుకురావాలి. ప్రతి వివరం కోసం చదవండి.",
+          "examples": ["The bus will leave at 6 a.m.", "Students are going to visit the dam.", "Bring water and a cap."],
+          "words": [
+            { "en": "notice", "te": "నోటీసు", "example": "Read the notice." },
+            { "en": "leave", "te": "బయలుదేరు", "example": "The bus will leave at six." },
+            { "en": "dam", "te": "ఆనకట్ట", "example": "Nagarjuna Sagar dam" },
+            { "en": "cost", "te": "ఖర్చు", "example": "The cost is 300 rupees." }
+          ],
+          "passage": "NOTICE: Class 7 trip to Nagarjuna Sagar\nDate: Saturday, 14 February\nThe bus will leave the school at 6 a.m. and return by 7 p.m.\nWe are going to visit the dam and the museum.\nCost: 300 rupees. Bring lunch, water and a cap.",
+          "say": ["The bus will leave the school at 6 a.m.", "We are going to visit the dam and the museum."],
+          "recap": ["Find what, when, where, cost", "will / going to in notices", "What to bring"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "Where is the trip?", "options": ["Nagarjuna Sagar", "Srisailam", "Tirupati"], "answer": 0, "why": "Nagarjuna Sagar." },
+            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "When will the bus leave?", "options": ["at 6 a.m.", "at 7 p.m.", "at 9 a.m."], "answer": 0, "why": "6 a.m." },
+            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "How much is the trip?", "options": ["300 rupees", "30 rupees", "3,000 rupees"], "answer": 0, "why": "300 rupees." },
+            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "What will they visit?", "options": ["the dam and the museum", "the zoo", "the beach"], "answer": 0, "why": "dam and museum." },
+            { "type": "dictation", "skill": "listening", "topic": "future", "prompt": "Listen and type.", "say": "Bring lunch water and a cap", "answers": ["Bring lunch water and a cap", "Bring lunch, water and a cap"], "why": "lunch, water, cap." },
+            { "type": "truefalse", "skill": "reading", "passage": "The bus will leave the school at 6 a.m. and return by 7 p.m.", "prompt": "The bus will return in the evening.", "answer": true, "why": "By 7 p.m." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: my plan for Sunday", "titleTe": "మాట్లాడండి: ఆదివారం నా ప్రణాళిక", "skill": "fluency", "topics": ["going to"],
+          "goal": "Today you will talk about your plans for Sunday.", "goalTe": "ఈ రోజు ఆదివారం మీ ప్రణాళికల గురించి మాట్లాడతారు.",
+          "explain": "Plan five sentences: 1. On Sunday, I am going to ... 2. In the morning, I'm going to ... 3. In the afternoon ... 4. In the evening ... 5. I think it will be a ... day. Ask a friend: \"What are you going to do on Sunday?\"",
+          "explainTe": "ఐదు వాక్యాలు: On Sunday, I am going to ... In the morning ... In the afternoon ... In the evening ... I think it will be a ... day. స్నేహితుడిని అడగండి.",
+          "examples": ["On Sunday, I am going to visit my cousins.", "In the afternoon, I'm going to play cricket.", "I think it will be a fun day.", "What are you going to do on Sunday?"],
+          "words": [
+            { "en": "afternoon", "te": "మధ్యాహ్నం", "example": "in the afternoon" },
+            { "en": "cousins", "te": "కజిన్స్", "example": "visit my cousins" },
+            { "en": "fun", "te": "సరదా", "example": "a fun day" },
+            { "en": "I think", "te": "నేను అనుకుంటున్నాను", "example": "I think it will rain." }
+          ],
+          "passage": "On Sunday, I am going to visit my cousins in Guntur.\nIn the morning, we are going to watch a film.\nIn the afternoon, we're going to play cricket.\nIn the evening, I'll come home and finish my homework.\nI think it will be a fun day!",
+          "say": ["On Sunday, I am going to visit my cousins.", "I think it will be a fun day!"],
+          "recap": ["I am going to ...", "I think it will be ...", "Ask back: What are you going to do?"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "going to", "prompt": "Which is correct?", "options": ["I am going to play.", "I going to play.", "I am go to play."], "answer": 0, "why": "am going to + verb." },
+            { "type": "pick", "skill": "fluency", "topic": "going to", "prompt": "Ask a friend:", "options": ["What are you going to do?", "What you going to do?", "What are you go to do?"], "answer": 0, "why": "What are you going to do?" },
+            { "type": "pick", "skill": "fluency", "topic": "will", "prompt": "A guess about the day:", "options": ["I think it will be fun.", "I think it is going fun.", "I think fun will."], "answer": 0, "why": "I think it will be ..." },
+            { "type": "order", "skill": "fluency", "topic": "going to", "prompt": "Put the words in order.", "words": ["going to", "we are", "watch a film"], "answers": ["we are going to watch a film"], "why": "We are going to watch a film." },
+            { "type": "order", "skill": "fluency", "topic": "will", "prompt": "Put the words in order.", "words": ["will", "it", "be fun"], "answers": ["it will be fun"], "why": "It will be fun." },
+            { "type": "truefalse", "skill": "reading", "passage": "In the evening, I'll come home and finish my homework.", "prompt": "The child will do homework in the evening.", "answer": true, "why": "finish my homework." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Speak: where I live",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "my village and town"
-     ]
+      "no": 4, "title": "Shop and market", "titleTe": "దుకాణం, మార్కెట్",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A low price means it is:", "options": ["cheap", "expensive", "heavy"], "answer": 0, "why": "cheap.", "lesson": "S-L2-U4-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A dozen eggs is:", "options": ["12 eggs", "10 eggs", "6 eggs"], "answer": 0, "why": "12.", "lesson": "S-L2-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "How much ___ the bananas?", "options": ["are", "is", "am"], "answer": 0, "why": "are.", "lesson": "S-L2-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "numbers", "prompt": "250 in words:", "options": ["two hundred and fifty", "two fifty hundred", "twenty-five hundred"], "answer": 0, "why": "two hundred and fifty.", "lesson": "S-L2-U4-L2" },
+        { "type": "pick", "skill": "reading", "topic": "shopping", "prompt": "You had 100 and spent 70. How much is left?", "options": ["30", "170", "70"], "answer": 0, "why": "100 - 70 = 30.", "lesson": "S-L2-U4-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "When you give something, say:", "options": ["Here you are.", "Sorry.", "Excuse me."], "answer": 0, "why": "Here you are.", "lesson": "S-L2-U4-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: How much, rupees, cheap, expensive", "titleTe": "కొత్త పదాలు: How much, rupees, cheap, expensive", "skill": "vocabulary", "topics": ["shopping"],
+          "goal": "Today you will learn words for buying and selling.", "goalTe": "ఈ రోజు కొనడం, అమ్మడం పదాలు నేర్చుకుంటారు.",
+          "explain": "price, cost, rupees, cheap (low price), expensive (high price), change (money you get back), discount, kilo, dozen (12), half a kilo, a packet of, a bottle of. Questions: \"How much is this?\" \"How much are the bananas?\"",
+          "explainTe": "price (ధర), cheap (చౌక), expensive (ఖరీదైన), change (చిల్లర), dozen (డజను, 12), half a kilo (అర కిలో), a packet of (ఒక ప్యాకెట్). How much is this? = ఇది ఎంత?",
+          "examples": ["How much is this pen?", "It's ten rupees.", "The mangoes are expensive.", "Here is your change."],
+          "words": [
+            { "en": "price", "te": "ధర", "example": "What is the price?" },
+            { "en": "cheap", "te": "చౌక", "example": "This is cheap." },
+            { "en": "expensive", "te": "ఖరీదైన", "example": "That is expensive." },
+            { "en": "change", "te": "చిల్లర", "example": "Here is your change." },
+            { "en": "dozen", "te": "డజను", "example": "a dozen bananas" },
+            { "en": "kilo", "te": "కిలో", "example": "a kilo of rice" },
+            { "en": "packet", "te": "ప్యాకెట్", "example": "a packet of biscuits" }
+          ],
+          "passage": "Mangoes are 120 rupees a kilo. They are expensive this week.\nBananas are cheap: 40 rupees a dozen.\nI gave the shopkeeper 100 rupees for a dozen bananas, and he gave me 60 rupees change.",
+          "say": ["Mangoes are 120 rupees a kilo.", "Bananas are 40 rupees a dozen."],
+          "recap": ["How much is / are ...?", "cheap / expensive, change", "a kilo of, a dozen, a packet of"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "shopping", "prompt": "Match the English with the Telugu.", "pairs": [["cheap", "చౌక"], ["expensive", "ఖరీదైన"], ["change", "చిల్లర"]], "why": "cheap, expensive, change." },
+            { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A dozen is:", "options": ["12", "10", "20"], "answer": 0, "why": "12." },
+            { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A high price means it is:", "options": ["expensive", "cheap", "free"], "answer": 0, "why": "expensive." },
+            { "type": "pick", "skill": "listening", "topic": "shopping", "prompt": "Listen. Which word do you hear?", "options": ["dozen", "doesn't", "cousin"], "answer": 0, "why": "You heard \"dozen\".", "say": "dozen" },
+            { "type": "type", "skill": "spelling", "topic": "shopping", "prompt": "Type the word: e x p e n s _ v e", "answers": ["expensive"], "why": "e-x-p-e-n-s-i-v-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "I gave the shopkeeper 100 rupees for a dozen bananas, and he gave me 60 rupees change.", "prompt": "The bananas cost 40 rupees.", "answer": true, "why": "100 - 60 = 40." }
+          ],
+          "source": "Cambridge English A2 Key word list: shopping"
+        },
+        {
+          "title": "A shop dialogue; prices in words", "titleTe": "దుకాణ సంభాషణ; ధరలు మాటల్లో", "skill": "grammar", "topics": ["how much", "numbers"],
+          "goal": "Today you will ask prices and say numbers in words.", "goalTe": "ఈ రోజు ధరలు అడగడం, సంఖ్యలు మాటల్లో చెప్పడం.",
+          "explain": "\"How much is it?\" (one thing) \"How much are they?\" (more than one). Say prices: 45 = forty-five rupees; 120 = one hundred and twenty rupees; 250 = two hundred and fifty. Asking: \"Can I have half a kilo of tomatoes, please?\" \"I'd like two packets of milk.\" \"Anything else?\" \"No, thank you.\"",
+          "explainTe": "How much is it? (ఒకటి), How much are they? (చాలా). ధరలు: 45 = forty-five; 120 = one hundred and twenty. Can I have ..., please? I'd like ... Anything else? No, thank you.",
+          "examples": ["How much are the tomatoes?", "They're forty rupees a kilo.", "Can I have half a kilo, please?", "That's one hundred and twenty rupees."],
+          "words": [
+            { "en": "How much", "te": "ఎంత", "example": "How much is it?" },
+            { "en": "I'd like", "te": "నాకు కావాలి", "example": "I'd like two packets." },
+            { "en": "anything else", "te": "ఇంకేమైనా", "example": "Anything else?" },
+            { "en": "hundred", "te": "వంద", "example": "one hundred" }
+          ],
+          "passage": "Customer: Good morning. How much are the tomatoes?\nShopkeeper: Forty rupees a kilo.\nCustomer: Can I have half a kilo, please? And I'd like two packets of milk.\nShopkeeper: That's twenty plus sixty: eighty rupees. Anything else?\nCustomer: No, thank you.",
+          "say": ["How much are the tomatoes?", "Can I have half a kilo, please?", "That's eighty rupees."],
+          "recap": ["How much is it / are they?", "Can I have ..., please? I'd like ...", "Numbers: forty-five, one hundred and twenty"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "How much ___ the apples?", "options": ["are", "is", "am"], "answer": 0, "why": "Plural: are." },
+            { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "How much ___ this book?", "options": ["is", "are", "be"], "answer": 0, "why": "One thing: is." },
+            { "type": "pick", "skill": "grammar", "topic": "numbers", "prompt": "120 in words:", "options": ["one hundred and twenty", "one twenty hundred", "twelve hundred"], "answer": 0, "why": "one hundred and twenty." },
+            { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "Polite way to ask:", "options": ["Can I have half a kilo, please?", "Give half kilo.", "Half kilo me."], "answer": 0, "why": "Can I have ..., please?" },
+            { "type": "type", "skill": "grammar", "topic": "numbers", "prompt": "Type 45 in words.", "answers": ["forty-five", "forty five"], "why": "forty-five (not fourty).", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Customer: Can I have half a kilo, please? And I'd like two packets of milk.", "prompt": "The customer buys two packets of milk.", "answer": true, "why": "two packets of milk." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, numbers"
+        },
+        {
+          "title": "Listen and read: At the weekly market", "titleTe": "విని చదవండి: వారపు సంతలో", "skill": "reading", "topics": ["shopping"],
+          "goal": "Today you will read about a market visit and do simple money sums.", "goalTe": "ఈ రోజు సంత సందర్శన గురించి చదివి చిన్న డబ్బు లెక్కలు చేయడం.",
+          "explain": "Read the story and note each item and its price. Add them to find the total. Words: total, spend, left (money that remains), bargain (ask for a lower price).",
+          "explainTe": "కథ చదివి ప్రతి వస్తువు, ధర రాసుకోండి. మొత్తం (total) లెక్కించండి. spend (ఖర్చు చేయు), left (మిగిలింది), bargain (బేరం).",
+          "examples": ["Kumar had 200 rupees.", "He spent 150 rupees.", "He had 50 rupees left."],
+          "words": [
+            { "en": "total", "te": "మొత్తం", "example": "The total is 150." },
+            { "en": "spend", "te": "ఖర్చు చేయు", "example": "I spent 50 rupees." },
+            { "en": "left", "te": "మిగిలిన", "example": "50 rupees left" },
+            { "en": "bargain", "te": "బేరం", "example": "She bargained for a lower price." }
+          ],
+          "passage": "Every Thursday there is a weekly market in Kumar's village.\nHis mother gave him 200 rupees.\nHe bought a kilo of onions for 40 rupees and a dozen eggs for 80 rupees.\nThe brinjals were 40 rupees, but he bargained and paid 30.\nHe went home with 50 rupees left and gave it back to his mother.",
+          "say": ["He bought a kilo of onions for 40 rupees.", "He went home with 50 rupees left."],
+          "recap": ["Note each item and price", "Add for the total", "spend, left, bargain"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "shopping", "prompt": "When is the market?", "options": ["every Thursday", "every Sunday", "every day"], "answer": 0, "why": "Thursday." },
+            { "type": "pick", "skill": "reading", "topic": "shopping", "prompt": "How much were the eggs?", "options": ["80 rupees", "40 rupees", "30 rupees"], "answer": 0, "why": "80 rupees." },
+            { "type": "pick", "skill": "reading", "topic": "shopping", "prompt": "How much did he pay for brinjals?", "options": ["30 rupees", "40 rupees", "50 rupees"], "answer": 0, "why": "He bargained: 30." },
+            { "type": "pick", "skill": "reading", "topic": "shopping", "prompt": "How much did he spend in total?", "options": ["150 rupees", "200 rupees", "160 rupees"], "answer": 0, "why": "40 + 80 + 30 = 150." },
+            { "type": "dictation", "skill": "listening", "topic": "shopping", "prompt": "Listen and type.", "say": "He bought a dozen eggs", "answers": ["He bought a dozen eggs"], "why": "a dozen eggs." },
+            { "type": "truefalse", "skill": "reading", "passage": "He went home with 50 rupees left and gave it back to his mother.", "prompt": "Kumar kept the money.", "answer": false, "why": "He gave it back." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: buying fruit", "titleTe": "మాట్లాడండి: పండ్లు కొనడం", "skill": "fluency", "topics": ["shopping"],
+          "goal": "Today you will act out buying fruit with a partner.", "goalTe": "ఈ రోజు భాగస్వామితో పండ్లు కొనే సంభాషణ నటించడం.",
+          "explain": "Partner A is the customer, B the fruit seller. A: greet, ask the price, ask for an amount, pay, say thank you. B: answer the price, give the fruit, say the total, give change. Then swap. Speak politely: \"please\", \"thank you\", \"here you are\".",
+          "explainTe": "A కొనేవారు, B పండ్ల అమ్మకందారు. A: పలకరించి, ధర అడిగి, ఎంత కావాలో చెప్పి, డబ్బు ఇచ్చి, thank you. B: ధర, మొత్తం, చిల్లర. తర్వాత మారండి.",
+          "examples": ["How much are the oranges?", "Can I have six, please?", "Here you are.", "Here's your change."],
+          "words": [
+            { "en": "here you are", "te": "ఇదిగోండి", "example": "Here you are." },
+            { "en": "seller", "te": "అమ్మకందారు", "example": "the fruit seller" },
+            { "en": "customer", "te": "కొనుగోలుదారు", "example": "the customer" },
+            { "en": "pay", "te": "చెల్లించు", "example": "I'll pay 50." }
+          ],
+          "passage": "Customer: Good evening. How much are the oranges?\nSeller: Ten rupees each.\nCustomer: Can I have six, please?\nSeller: Here you are. That's sixty rupees.\nCustomer: Here's one hundred.\nSeller: Here's your change: forty rupees. Thank you!",
+          "say": ["How much are the oranges?", "Can I have six, please?", "Here's your change: forty rupees."],
+          "recap": ["Greet, ask the price, ask for an amount", "Pay, take change, thank", "please, thank you, here you are"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "A good first line for the customer:", "options": ["Good evening. How much are the oranges?", "Oranges price tell.", "Give oranges."], "answer": 0, "why": "Greet and ask." },
+            { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "When you give something, say:", "options": ["Here you are.", "Take it fast.", "Welcome."], "answer": 0, "why": "Here you are." },
+            { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "Six oranges at ten rupees each cost:", "options": ["sixty rupees", "sixteen rupees", "six rupees"], "answer": 0, "why": "6 × 10 = 60." },
+            { "type": "order", "skill": "fluency", "topic": "shopping", "prompt": "Put the words in order.", "words": ["have", "can I", "six, please"], "answers": ["can I have six, please", "can I have six please"], "why": "Can I have six, please?" },
+            { "type": "order", "skill": "fluency", "topic": "shopping", "prompt": "Put the words in order.", "words": ["your", "here's", "change"], "answers": ["here's your change"], "why": "Here's your change." },
+            { "type": "truefalse", "skill": "reading", "passage": "Customer: Here's one hundred. Seller: Here's your change: forty rupees.", "prompt": "The customer pays with one hundred rupees.", "answer": true, "why": "Here's one hundred." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 5, "title": "Health", "titleTe": "ఆరోగ్యం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "health", "prompt": "Pain in your stomach:", "options": ["stomach ache", "headache", "fever"], "answer": 0, "why": "stomach ache.", "lesson": "S-L2-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "Which is correct?", "options": ["You should see a doctor.", "You should to see a doctor.", "You should sees a doctor."], "answer": 0, "why": "should + base verb.", "lesson": "S-L2-U5-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "You have a cough. You ___ drink cold drinks.", "options": ["shouldn't", "should", "must to"], "answer": 0, "why": "Not a good idea.", "lesson": "S-L2-U5-L2" },
+        { "type": "pick", "skill": "reading", "topic": "health", "prompt": "Wash your hands ___ you eat.", "options": ["before", "never", "without"], "answer": 0, "why": "before.", "lesson": "S-L2-U5-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "health", "prompt": "The doctor asks:", "options": ["What's the problem?", "How much is it?", "What time is it?"], "answer": 0, "why": "What's the problem?", "lesson": "S-L2-U5-L4" },
+        { "type": "order", "skill": "fluency", "topic": "health", "prompt": "Put the words in order.", "words": ["a fever", "have", "I"], "answers": ["I have a fever"], "why": "I have a fever.", "lesson": "S-L2-U5-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: fever, cough, headache, doctor", "titleTe": "కొత్త పదాలు: జ్వరం, దగ్గు, తలనొప్పి, డాక్టర్", "skill": "vocabulary", "topics": ["health"],
+          "goal": "Today you will learn words to say how you feel when you are ill.", "goalTe": "ఈ రోజు అనారోగ్యంగా ఉన్నప్పుడు ఎలా ఉందో చెప్పే పదాలు నేర్చుకుంటారు.",
+          "explain": "Illness: fever, cold, cough, headache, stomach ache, toothache, sore throat, cut, injury. People and places: doctor, nurse, patient, hospital, clinic, medicine, tablet. Say: \"I have a fever.\" \"I have a headache.\" \"My leg hurts.\"",
+          "explainTe": "fever (జ్వరం), cough (దగ్గు), cold (జలుబు), headache (తలనొప్పి), stomach ache (కడుపు నొప్పి), sore throat (గొంతు నొప్పి), medicine (మందు), nurse (నర్సు). I have a fever. My leg hurts.",
+          "examples": ["I have a fever.", "I have a bad cough.", "My leg hurts.", "The doctor gave me medicine."],
+          "words": [
+            { "en": "fever", "te": "జ్వరం", "example": "I have a fever." },
+            { "en": "cough", "te": "దగ్గు", "example": "a bad cough" },
+            { "en": "headache", "te": "తలనొప్పి", "example": "I have a headache." },
+            { "en": "stomach ache", "te": "కడుపు నొప్పి", "example": "a stomach ache" },
+            { "en": "medicine", "te": "మందు", "example": "Take your medicine." },
+            { "en": "nurse", "te": "నర్సు", "example": "The nurse is kind." },
+            { "en": "hurt", "te": "నొప్పి కలుగు", "example": "My hand hurts." }
+          ],
+          "passage": "Yesterday Meena had a fever and a sore throat.\nHer mother took her to the clinic.\nThe doctor checked her and gave her some medicine.\nToday she feels better, but she is still at home.",
+          "say": ["Meena had a fever and a sore throat.", "The doctor gave her some medicine."],
+          "recap": ["fever, cold, cough, headache", "I have a ... / My ... hurts", "doctor, nurse, clinic, medicine"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "health", "prompt": "Match the English with the Telugu.", "pairs": [["fever", "జ్వరం"], ["cough", "దగ్గు"], ["medicine", "మందు"]], "why": "fever, cough, medicine." },
+            { "type": "pick", "skill": "vocabulary", "topic": "health", "prompt": "Pain in your head is a:", "options": ["headache", "toothache", "stomach ache"], "answer": 0, "why": "headache." },
+            { "type": "pick", "skill": "vocabulary", "topic": "health", "prompt": "Which is correct?", "options": ["I have a fever.", "I am fever.", "I fever have."], "answer": 0, "why": "I have a fever." },
+            { "type": "pick", "skill": "listening", "topic": "health", "prompt": "Listen. Which word do you hear?", "options": ["cough", "cuff", "cow"], "answer": 0, "why": "You heard \"cough\" (kof).", "say": "cough" },
+            { "type": "type", "skill": "spelling", "topic": "health", "prompt": "Type the word: m e d _ c i n e", "answers": ["medicine"], "why": "m-e-d-i-c-i-n-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Today she feels better, but she is still at home.", "prompt": "Meena is at school today.", "answer": false, "why": "She is still at home." }
+          ],
+          "source": "Cambridge English A2 Key word list: health"
+        },
+        {
+          "title": "You should ...", "titleTe": "నువ్వు ... చేయాలి", "skill": "grammar", "topics": ["should"],
+          "goal": "Today you will give health advice with \"should\" and \"shouldn't\".", "goalTe": "ఈ రోజు \"should\", \"shouldn't\" తో ఆరోగ్య సలహా ఇవ్వడం.",
+          "explain": "should + base verb = good advice: \"You should drink water.\" \"You should see a doctor.\" shouldn't = not a good idea: \"You shouldn't eat oily food.\" Not: \"You should to rest\" or \"You should rests\". Ask: \"What should I do?\"",
+          "explainTe": "should + మూల క్రియ = మంచి సలహా: You should drink water. shouldn't = మంచిది కాదు. \"should to rest\" తప్పు. What should I do?",
+          "examples": ["You should drink a lot of water.", "You should see a doctor.", "You shouldn't eat oily food.", "What should I do?"],
+          "words": [
+            { "en": "should", "te": "చేయాలి (సలహా)", "example": "You should rest." },
+            { "en": "shouldn't", "te": "చేయకూడదు", "example": "You shouldn't run." },
+            { "en": "rest", "te": "విశ్రాంతి", "example": "Take rest." },
+            { "en": "advice", "te": "సలహా", "example": "good advice" }
+          ],
+          "passage": "Ravi: I have a bad cold. What should I do?\nNurse: You should drink warm water and rest.\nYou shouldn't eat ice cream this week.\nIf you have a fever, you should see the doctor.",
+          "say": ["What should I do?", "You should drink warm water and rest.", "You shouldn't eat ice cream."],
+          "recap": ["should + base verb", "shouldn't = not a good idea", "What should I do?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "Which is correct?", "options": ["You should rest.", "You should to rest.", "You should rests."], "answer": 0, "why": "should + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "I have a toothache. You ___ eat many sweets.", "options": ["shouldn't", "should", "will"], "answer": 0, "why": "Not a good idea." },
+            { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "I have a fever. You ___ see a doctor.", "options": ["should", "shouldn't", "won't"], "answer": 0, "why": "Good advice." },
+            { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "Ask for advice:", "options": ["What should I do?", "What I should do?", "What should I to do?"], "answer": 0, "why": "What should I do?" },
+            { "type": "order", "skill": "grammar", "topic": "should", "prompt": "Put the words in order.", "words": ["drink", "should", "you", "water"], "answers": ["you should drink water"], "why": "You should drink water." },
+            { "type": "truefalse", "skill": "reading", "passage": "Nurse: You should drink warm water and rest. You shouldn't eat ice cream this week.", "prompt": "The nurse says ice cream is good.", "answer": false, "why": "She says you shouldn't." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, modals"
+        },
+        {
+          "title": "Listen and read: Healthy habits", "titleTe": "విని చదవండి: ఆరోగ్యకర అలవాట్లు", "skill": "reading", "topics": ["health"],
+          "goal": "Today you will read a health poster and pick out the advice.", "goalTe": "ఈ రోజు ఆరోగ్య పోస్టర్ చదివి సలహాలు గుర్తించడం.",
+          "explain": "Posters use short instructions: \"Wash your hands.\" \"Don't share water bottles.\" Find the dos and the don'ts. Notice numbers: \"Sleep for 8 to 9 hours.\"",
+          "explainTe": "పోస్టర్లలో చిన్న సూచనలు: Wash your hands. Don't share bottles. చేయాల్సినవి, చేయకూడనివి వెతకండి.",
+          "examples": ["Wash your hands before you eat.", "Don't share water bottles.", "Sleep for 8 to 9 hours."],
+          "words": [
+            { "en": "habit", "te": "అలవాటు", "example": "a healthy habit" },
+            { "en": "healthy", "te": "ఆరోగ్యకరమైన", "example": "healthy food" },
+            { "en": "exercise", "te": "వ్యాయామం", "example": "Exercise every day." },
+            { "en": "junk food", "te": "చిరుతిండి", "example": "Don't eat junk food." }
+          ],
+          "passage": "HEALTHY HABITS FOR STUDENTS\nWash your hands with soap before you eat.\nDrink 6 to 8 glasses of water every day.\nPlay or exercise for 1 hour.\nSleep for 8 to 9 hours.\nDon't eat too much junk food.\nDon't share water bottles when you have a cold.",
+          "say": ["Wash your hands with soap before you eat.", "Sleep for 8 to 9 hours."],
+          "recap": ["Posters: short instructions", "Dos and don'ts", "Find the numbers"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "How much water should students drink?", "options": ["6 to 8 glasses", "1 glass", "20 glasses"], "answer": 0, "why": "6 to 8 glasses." },
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "How long should students sleep?", "options": ["8 to 9 hours", "5 hours", "12 hours"], "answer": 0, "why": "8 to 9 hours." },
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "When should you not share bottles?", "options": ["when you have a cold", "on Sundays", "after lunch"], "answer": 0, "why": "When you have a cold." },
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "Which is a \"don't\"?", "options": ["Don't eat too much junk food.", "Wash your hands.", "Play for 1 hour."], "answer": 0, "why": "Don't ..." },
+            { "type": "dictation", "skill": "listening", "topic": "health", "prompt": "Listen and type.", "say": "Wash your hands with soap", "answers": ["Wash your hands with soap"], "why": "with soap." },
+            { "type": "truefalse", "skill": "reading", "passage": "Play or exercise for 1 hour.", "prompt": "The poster says to exercise for one hour.", "answer": true, "why": "1 hour." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: at the doctor", "titleTe": "మాట్లాడండి: డాక్టర్ దగ్గర", "skill": "fluency", "topics": ["health"],
+          "goal": "Today you will act out a visit to the doctor.", "goalTe": "ఈ రోజు డాక్టర్ దగ్గరకు వెళ్ళే సంభాషణ నటించడం.",
+          "explain": "Patient: say the problem and since when: \"I have had a headache since yesterday.\" or simply \"I have a headache. It started yesterday.\" Doctor: ask questions: \"Do you have a fever?\" \"Did you eat outside?\" Give advice with should. Patient: \"Thank you, doctor.\"",
+          "explainTe": "రోగి: సమస్య, ఎప్పటి నుండి: I have a headache. It started yesterday. డాక్టర్: Do you have a fever? should తో సలహా. రోగి: Thank you, doctor.",
+          "examples": ["What's the problem?", "I have a stomach ache. It started last night.", "Did you eat outside?", "You should eat light food."],
+          "words": [
+            { "en": "problem", "te": "సమస్య", "example": "What's the problem?" },
+            { "en": "started", "te": "మొదలైంది", "example": "It started last night." },
+            { "en": "light food", "te": "తేలికపాటి ఆహారం", "example": "Eat light food." },
+            { "en": "patient", "te": "రోగి", "example": "The patient waited." }
+          ],
+          "passage": "Doctor: Good morning. What's the problem?\nPatient: I have a stomach ache, doctor. It started last night.\nDoctor: Did you eat outside?\nPatient: Yes, I ate panipuri at a roadside stall.\nDoctor: You should drink boiled water and eat light food. Take this tablet twice a day.\nPatient: Thank you, doctor.",
+          "say": ["I have a stomach ache. It started last night.", "You should drink boiled water and eat light food."],
+          "recap": ["Say the problem and when it started", "Doctor asks and advises with should", "Thank you, doctor"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "health", "prompt": "The doctor asks:", "options": ["What's the problem?", "What's your price?", "Where is your bag?"], "answer": 0, "why": "What's the problem?" },
+            { "type": "pick", "skill": "fluency", "topic": "health", "prompt": "Tell when it started:", "options": ["It started last night.", "It starts last night.", "It starting last night."], "answer": 0, "why": "Past: started." },
+            { "type": "pick", "skill": "fluency", "topic": "health", "prompt": "\"twice a day\" means:", "options": ["two times a day", "every two days", "once a day"], "answer": 0, "why": "two times." },
+            { "type": "order", "skill": "fluency", "topic": "health", "prompt": "Put the words in order.", "words": ["a", "I have", "headache"], "answers": ["I have a headache"], "why": "I have a headache." },
+            { "type": "order", "skill": "fluency", "topic": "health", "prompt": "Put the words in order.", "words": ["rest", "should", "you"], "answers": ["you should rest"], "why": "You should rest." },
+            { "type": "truefalse", "skill": "reading", "passage": "Patient: Yes, I ate panipuri at a roadside stall.", "prompt": "The patient ate at home.", "answer": false, "why": "At a roadside stall." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 6, "title": "Directions and travel", "titleTe": "దారి, ప్రయాణం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "Opposite of \"turn left\":", "options": ["turn right", "go back", "stop"], "answer": 0, "why": "turn right.", "lesson": "S-L2-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "\"opposite\" in Telugu is:", "options": ["ఎదురుగా", "పక్కన", "కింద"], "answer": 0, "why": "opposite = ఎదురుగా.", "lesson": "S-L2-U6-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "prepositions", "prompt": "The bank is ___ the school and the temple.", "options": ["between", "under", "in"], "answer": 0, "why": "between.", "lesson": "S-L2-U6-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "imperatives", "prompt": "Which is a direction?", "options": ["Cross the road.", "Crossing road was.", "Road crossed."], "answer": 0, "why": "Base verb.", "lesson": "S-L2-U6-L2" },
+        { "type": "pick", "skill": "reading", "topic": "travel", "prompt": "To leave a bus, you:", "options": ["get off", "get on", "get up"], "answer": 0, "why": "get off.", "lesson": "S-L2-U6-L3" },
+        { "type": "order", "skill": "fluency", "topic": "directions", "prompt": "Put the words in order.", "words": ["straight", "go", "from the gate,"], "answers": ["from the gate, go straight", "from the gate go straight"], "why": "From the gate, go straight.", "lesson": "S-L2-U6-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: turn left, straight, bus stand, ticket", "titleTe": "కొత్త పదాలు: ఎడమకు తిరుగు, నేరుగా, బస్టాండ్, టికెట్", "skill": "vocabulary", "topics": ["directions"],
+          "goal": "Today you will learn words for giving directions and travelling.", "goalTe": "ఈ రోజు దారి చెప్పడం, ప్రయాణం పదాలు నేర్చుకుంటారు.",
+          "explain": "Directions: go straight, turn left, turn right, cross the road, at the corner, at the signal, opposite, next to, between. Travel: bus stand, railway station, auto, ticket, platform, conductor, seat, journey.",
+          "explainTe": "go straight (నేరుగా వెళ్ళు), turn left (ఎడమకు తిరుగు), turn right (కుడికి తిరుగు), cross the road (రోడ్డు దాటు), opposite (ఎదురుగా), between (మధ్యలో). ticket (టికెట్), platform, journey (ప్రయాణం).",
+          "examples": ["Go straight and turn left.", "The bank is opposite the school.", "Buy a ticket at the counter."],
+          "words": [
+            { "en": "straight", "te": "నేరుగా", "example": "Go straight." },
+            { "en": "turn left", "te": "ఎడమకు తిరుగు", "example": "Turn left at the signal." },
+            { "en": "turn right", "te": "కుడికి తిరుగు", "example": "Turn right." },
+            { "en": "opposite", "te": "ఎదురుగా", "example": "opposite the temple" },
+            { "en": "between", "te": "మధ్యలో", "example": "between the bank and the shop" },
+            { "en": "ticket", "te": "టికెట్", "example": "a bus ticket" },
+            { "en": "journey", "te": "ప్రయాణం", "example": "a long journey" }
+          ],
+          "passage": "To reach the bus stand, go straight on Main Road.\nTurn right at the signal.\nThe bus stand is opposite the post office.\nBuy your ticket at the counter or from the conductor.",
+          "say": ["Go straight on Main Road.", "Turn right at the signal.", "The bus stand is opposite the post office."],
+          "recap": ["go straight, turn left, turn right", "opposite, next to, between", "ticket, platform, journey"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "directions", "prompt": "Match the English with the Telugu.", "pairs": [["opposite", "ఎదురుగా"], ["between", "మధ్యలో"], ["straight", "నేరుగా"]], "why": "opposite, between, straight." },
+            { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "Don't turn. Go ___.", "options": ["straight", "left", "right"], "answer": 0, "why": "straight." },
+            { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "You need a ___ to travel by bus.", "options": ["ticket", "pencil", "plate"], "answer": 0, "why": "ticket." },
+            { "type": "pick", "skill": "listening", "topic": "directions", "prompt": "Listen. Which word do you hear?", "options": ["right", "left", "straight"], "answer": 0, "why": "You heard \"Turn right\".", "say": "Turn right" },
+            { "type": "type", "skill": "spelling", "topic": "directions", "prompt": "Type the word: o p p o s _ t e", "answers": ["opposite"], "why": "o-p-p-o-s-i-t-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Turn right at the signal. The bus stand is opposite the post office.", "prompt": "You turn left at the signal.", "answer": false, "why": "Turn right." }
+          ],
+          "source": "Cambridge English A2 Key word list: directions, transport"
+        },
+        {
+          "title": "Giving directions; in, on, under, between", "titleTe": "దారి చెప్పడం; స్థల సూచకాలు", "skill": "grammar", "topics": ["prepositions", "imperatives"],
+          "goal": "Today you will give directions with instructions and place words.", "goalTe": "ఈ రోజు సూచనలు, స్థల పదాలతో దారి చెప్పడం.",
+          "explain": "Directions use the base verb with no subject: \"Go straight.\" \"Turn left.\" \"Cross the road.\" Place words: in (inside), on (on top / on a road), under, next to, opposite, between A and B, at the corner. \"The library is between the office and the lab.\"",
+          "explainTe": "దారి సూచనలకు మూల క్రియ: Go straight. Turn left. స్థల పదాలు: in, on, under, next to, opposite, between A and B, at the corner.",
+          "examples": ["Go straight and turn right.", "The library is between the office and the lab.", "The shop is at the corner.", "The cat is under the table."],
+          "words": [
+            { "en": "under", "te": "కింద", "example": "under the desk" },
+            { "en": "next to", "te": "పక్కన", "example": "next to the gate" },
+            { "en": "corner", "te": "మూల", "example": "at the corner" },
+            { "en": "cross", "te": "దాటు", "example": "Cross the road." }
+          ],
+          "passage": "Visitor: Excuse me, where is the school library?\nStudent: Go straight down this corridor.\nTurn left at the water tank.\nThe library is between the office and the science lab, opposite the staff room.",
+          "say": ["Go straight down this corridor.", "Turn left at the water tank.", "The library is between the office and the science lab."],
+          "recap": ["Base verb: Go, Turn, Cross", "between A and B, opposite, next to", "in, on, under, at the corner"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "imperatives", "prompt": "Which is a direction?", "options": ["Turn left.", "You are turning left yesterday.", "Left turned."], "answer": 0, "why": "Base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "prepositions", "prompt": "The library is ___ the office and the lab.", "options": ["between", "under", "in"], "answer": 0, "why": "between A and B." },
+            { "type": "pick", "skill": "grammar", "topic": "prepositions", "prompt": "The shop is ___ the corner.", "options": ["at", "under", "between"], "answer": 0, "why": "at the corner." },
+            { "type": "pick", "skill": "grammar", "topic": "prepositions", "prompt": "The ball is ___ the bed. (below)", "options": ["under", "on", "opposite"], "answer": 0, "why": "under." },
+            { "type": "order", "skill": "grammar", "topic": "imperatives", "prompt": "Put the words in order.", "words": ["at", "turn left", "the signal"], "answers": ["turn left at the signal"], "why": "Turn left at the signal." },
+            { "type": "truefalse", "skill": "reading", "passage": "The library is between the office and the science lab, opposite the staff room.", "prompt": "The library is next to the staff room.", "answer": false, "why": "It is opposite the staff room." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, prepositions of place"
+        },
+        {
+          "title": "Listen and read: A bus journey", "titleTe": "విని చదవండి: బస్సు ప్రయాణం", "skill": "reading", "topics": ["travel"],
+          "goal": "Today you will read about a bus journey and follow the route.", "goalTe": "ఈ రోజు బస్సు ప్రయాణం గురించి చదివి మార్గం అనుసరించడం.",
+          "explain": "Read and follow the route on a mental map. Note the places, times and changes of bus. Words: get on, get off, change buses, stop, reach.",
+          "explainTe": "చదువుతూ మనసులో మార్గం గీయండి. ప్రదేశాలు, సమయాలు, బస్సు మార్పులు గమనించండి. get on (ఎక్కు), get off (దిగు), change buses, reach (చేరు).",
+          "examples": ["We got on the bus at 7 a.m.", "We changed buses at Ongole.", "We reached Nellore at noon."],
+          "words": [
+            { "en": "get on", "te": "ఎక్కు", "example": "Get on the bus." },
+            { "en": "get off", "te": "దిగు", "example": "Get off at the next stop." },
+            { "en": "reach", "te": "చేరు", "example": "We reached at noon." },
+            { "en": "stop", "te": "ఆగే చోటు", "example": "the next stop" }
+          ],
+          "passage": "Last summer, Divya and her mother went to Nellore by bus.\nThey got on the bus at Chilakaluripet at 7 a.m.\nAt Ongole, they got off and changed buses.\nThe second bus was crowded, so Divya stood for an hour.\nThey reached Nellore at 12 noon, tired but happy.",
+          "say": ["They got on the bus at 7 a.m.", "At Ongole, they changed buses.", "They reached Nellore at 12 noon."],
+          "recap": ["Follow the route", "get on, get off, change buses, reach", "Note times and places"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "travel", "prompt": "Where did they start?", "options": ["Chilakaluripet", "Ongole", "Nellore"], "answer": 0, "why": "Chilakaluripet." },
+            { "type": "pick", "skill": "reading", "topic": "travel", "prompt": "Where did they change buses?", "options": ["Ongole", "Nellore", "Guntur"], "answer": 0, "why": "Ongole." },
+            { "type": "pick", "skill": "reading", "topic": "travel", "prompt": "Why did Divya stand?", "options": ["The bus was crowded.", "She liked standing.", "Her seat was broken."], "answer": 0, "why": "Crowded bus." },
+            { "type": "pick", "skill": "reading", "topic": "travel", "prompt": "When did they reach Nellore?", "options": ["at 12 noon", "at 7 a.m.", "at night"], "answer": 0, "why": "12 noon." },
+            { "type": "dictation", "skill": "listening", "topic": "travel", "prompt": "Listen and type.", "say": "They changed buses at Ongole", "answers": ["They changed buses at Ongole"], "why": "changed buses." },
+            { "type": "truefalse", "skill": "reading", "passage": "They reached Nellore at 12 noon, tired but happy.", "prompt": "The journey took about five hours.", "answer": true, "why": "7 a.m. to 12 noon." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: directions to the library", "titleTe": "మాట్లాడండి: గ్రంథాలయానికి దారి", "skill": "fluency", "topics": ["directions"],
+          "goal": "Today you will give clear directions inside your school or village.", "goalTe": "ఈ రోజు పాఠశాలలో లేదా ఊరిలో స్పష్టంగా దారి చెప్పడం.",
+          "explain": "Give directions in steps: 1. Start: \"From the gate, ...\" 2. Movements: go straight, turn left / right. 3. Landmark: \"at the big tree\", \"after the water tank\". 4. End: \"The library is on your right / opposite the ...\" Check: \"Is that clear?\"",
+          "explainTe": "దశలుగా దారి: 1. From the gate ... 2. go straight, turn left / right. 3. గుర్తు: at the big tree. 4. The library is on your right. చివర: Is that clear?",
+          "examples": ["From the gate, go straight.", "Turn left after the water tank.", "The library is on your right.", "Is that clear?"],
+          "words": [
+            { "en": "landmark", "te": "గుర్తు", "example": "a big tree is a landmark" },
+            { "en": "gate", "te": "గేటు", "example": "the school gate" },
+            { "en": "on your right", "te": "మీ కుడి వైపు", "example": "It's on your right." },
+            { "en": "clear", "te": "స్పష్టం", "example": "Is that clear?" }
+          ],
+          "passage": "Visitor: Excuse me, how do I get to the library?\nStudent: From the gate, go straight past the flagpole.\nTurn left after the water tank.\nWalk to the end of the corridor. The library is on your right, opposite Class 8.\nIs that clear?\nVisitor: Yes, thank you!",
+          "say": ["From the gate, go straight past the flagpole.", "The library is on your right, opposite Class 8."],
+          "recap": ["Start point, moves, landmark, end", "on your left / right", "Check: Is that clear?"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "A visitor asks for help. Start with:", "options": ["From the gate, go straight.", "I don't know, go.", "Library far."], "answer": 0, "why": "Clear first step." },
+            { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "A good landmark:", "options": ["the big neem tree", "a person walking", "a cloud"], "answer": 0, "why": "Something that does not move." },
+            { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "To check the listener understood:", "options": ["Is that clear?", "Go now.", "Bye."], "answer": 0, "why": "Is that clear?" },
+            { "type": "order", "skill": "fluency", "topic": "directions", "prompt": "Put the words in order.", "words": ["on", "it is", "your right"], "answers": ["it is on your right"], "why": "It is on your right." },
+            { "type": "order", "skill": "fluency", "topic": "directions", "prompt": "Put the words in order.", "words": ["after", "turn left", "the water tank"], "answers": ["turn left after the water tank"], "why": "Turn left after the water tank." },
+            { "type": "truefalse", "skill": "reading", "passage": "The library is on your right, opposite Class 8.", "prompt": "The library is opposite Class 8.", "answer": true, "why": "opposite Class 8." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 7, "title": "Friends and hobbies", "titleTe": "స్నేహితులు, అభిరుచులు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "hobbies", "prompt": "A person who always tells the truth is:", "options": ["honest", "funny", "shy"], "answer": 0, "why": "honest.", "lesson": "S-L2-U7-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "Which is correct?", "options": ["I enjoy dancing.", "I enjoy to dance.", "I enjoy dance."], "answer": 0, "why": "enjoy + -ing.", "lesson": "S-L2-U7-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "run + ing =", "options": ["running", "runing", "runeing"], "answer": 0, "why": "Double n.", "lesson": "S-L2-U7-L2" },
+        { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "An informal letter can end with:", "options": ["Your friend, Vamsi", "Dear Vamsi", "Hello"], "answer": 0, "why": "Your friend.", "lesson": "S-L2-U7-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "We met ___ 2022.", "options": ["in", "on", "at"], "answer": 0, "why": "in + year.", "lesson": "S-L2-U7-L4" },
+        { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["is", "she", "kind"], "answers": ["she is kind"], "why": "She is kind.", "lesson": "S-L2-U7-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: enjoy, because, cricket, drawing", "titleTe": "కొత్త పదాలు: enjoy, because, cricket, drawing", "skill": "vocabulary", "topics": ["hobbies"],
+          "goal": "Today you will learn words for hobbies and describing friends.", "goalTe": "ఈ రోజు అభిరుచులు, స్నేహితులను వర్ణించే పదాలు నేర్చుకుంటారు.",
+          "explain": "Hobbies: reading, drawing, painting, singing, dancing, gardening, collecting stamps, playing chess, cricket, kabaddi, kho-kho. Describing friends: kind, funny, helpful, honest, clever, friendly, shy. \"My hobby is gardening.\" \"She is funny and kind.\"",
+          "explainTe": "Hobbies (అభిరుచులు): reading, drawing, gardening (తోటపని), collecting stamps (స్టాంపుల సేకరణ), chess. స్నేహితుల గుణాలు: kind (దయగల), funny (నవ్వించే), helpful (సహాయపడే), honest (నిజాయితీ), shy (సిగ్గరి).",
+          "examples": ["My hobby is gardening.", "I enjoy playing chess.", "My friend is funny and helpful."],
+          "words": [
+            { "en": "hobby", "te": "అభిరుచి", "example": "My hobby is reading." },
+            { "en": "enjoy", "te": "ఆనందించు", "example": "I enjoy dancing." },
+            { "en": "funny", "te": "నవ్వించే", "example": "a funny friend" },
+            { "en": "helpful", "te": "సహాయపడే", "example": "She is helpful." },
+            { "en": "honest", "te": "నిజాయితీగల", "example": "an honest boy" },
+            { "en": "shy", "te": "సిగ్గరి", "example": "He is shy." },
+            { "en": "collect", "te": "సేకరించు", "example": "I collect stamps." }
+          ],
+          "passage": "My best friend is Imran.\nHe is funny and very helpful.\nHis hobby is collecting coins from different countries.\nI enjoy drawing, and we both enjoy playing cricket on Sundays.",
+          "say": ["He is funny and very helpful.", "His hobby is collecting coins."],
+          "recap": ["Hobbies: reading, drawing, gardening, chess", "kind, funny, helpful, honest, shy", "My hobby is ... / I enjoy ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "hobbies", "prompt": "Match the English with the Telugu.", "pairs": [["honest", "నిజాయితీగల"], ["shy", "సిగ్గరి"], ["helpful", "సహాయపడే"]], "why": "honest, shy, helpful." },
+            { "type": "pick", "skill": "vocabulary", "topic": "hobbies", "prompt": "Someone who makes you laugh is:", "options": ["funny", "shy", "angry"], "answer": 0, "why": "funny." },
+            { "type": "pick", "skill": "vocabulary", "topic": "hobbies", "prompt": "Growing plants is:", "options": ["gardening", "dancing", "painting"], "answer": 0, "why": "gardening." },
+            { "type": "pick", "skill": "listening", "topic": "hobbies", "prompt": "Listen. Which word do you hear?", "options": ["hobby", "happy", "lobby"], "answer": 0, "why": "You heard \"hobby\".", "say": "hobby" },
+            { "type": "type", "skill": "spelling", "topic": "hobbies", "prompt": "Type the word: h e l p f _ l", "answers": ["helpful"], "why": "h-e-l-p-f-u-l (one l at the end).", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "His hobby is collecting coins from different countries.", "prompt": "Imran collects stamps.", "answer": false, "why": "He collects coins." }
+          ],
+          "source": "Cambridge English A2 Key word list: hobbies, personality"
+        },
+        {
+          "title": "I enjoy ... because ...", "titleTe": "I enjoy ... because ...", "skill": "grammar", "topics": ["enjoy ing", "because"],
+          "goal": "Today you will say what you enjoy, using -ing, and give reasons.", "goalTe": "ఈ రోజు -ing తో ఇష్టమైనవి చెప్పి, కారణాలు ఇవ్వడం.",
+          "explain": "After enjoy, like, love, hate and don't mind, use verb + -ing: \"I enjoy reading.\" \"She loves dancing.\" Not: \"I enjoy to read.\" Spelling: dance → dancing (drop e), swim → swimming (double m), play → playing. Give a reason: \"because it is relaxing / exciting\".",
+          "explainTe": "enjoy, like, love, hate తర్వాత క్రియ + -ing: I enjoy reading (\"enjoy to read\" తప్పు). dance → dancing, swim → swimming. కారణం: because it is relaxing (విశ్రాంతినిచ్చే) / exciting (ఉత్సాహకరమైన).",
+          "examples": ["I enjoy reading because it is relaxing.", "She loves dancing.", "He hates waiting.", "We enjoy swimming in the pond."],
+          "words": [
+            { "en": "relaxing", "te": "విశ్రాంతినిచ్చే", "example": "Reading is relaxing." },
+            { "en": "exciting", "te": "ఉత్సాహకరమైన", "example": "Cricket is exciting." },
+            { "en": "hate", "te": "అసహ్యించుకో", "example": "I hate waiting." },
+            { "en": "love", "te": "ప్రేమించు / బాగా ఇష్టం", "example": "I love singing." }
+          ],
+          "passage": "I enjoy playing chess because it makes me think.\nMy sister loves dancing; she practises every evening.\nMy brother enjoys swimming in the village pond.\nI don't enjoy shopping because it is boring for me.",
+          "say": ["I enjoy playing chess because it makes me think.", "My sister loves dancing."],
+          "recap": ["enjoy / like / love / hate + -ing", "dancing, swimming, playing", "because it is ..."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "Which is correct?", "options": ["I enjoy reading.", "I enjoy to read.", "I enjoy read."], "answer": 0, "why": "enjoy + -ing." },
+            { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "swim + ing =", "options": ["swimming", "swiming", "swimeing"], "answer": 0, "why": "Double m." },
+            { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "dance + ing =", "options": ["dancing", "danceing", "dancking"], "answer": 0, "why": "Drop e." },
+            { "type": "pick", "skill": "grammar", "topic": "because", "prompt": "I like chess ___ it makes me think.", "options": ["because", "but", "so"], "answer": 0, "why": "Reason: because." },
+            { "type": "type", "skill": "grammar", "topic": "enjoy ing", "prompt": "Fill the gap: She loves ___ (sing).", "answers": ["singing"], "why": "singing." },
+            { "type": "truefalse", "skill": "reading", "passage": "I don't enjoy shopping because it is boring for me.", "prompt": "The writer loves shopping.", "answer": false, "why": "They don't enjoy it." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, verb + -ing"
+        },
+        {
+          "title": "Listen and read: A letter to a friend", "titleTe": "విని చదవండి: స్నేహితుడికి ఉత్తరం", "skill": "reading", "topics": ["hobbies"],
+          "goal": "Today you will read an informal letter and find the news and questions.", "goalTe": "ఈ రోజు అనధికారిక ఉత్తరం చదివి వార్తలు, ప్రశ్నలు కనుక్కోవడం.",
+          "explain": "An informal letter or message has: greeting (Dear Arun / Hi Arun), news, questions to the friend, and an ending (Your friend, Bye for now). Find each part.",
+          "explainTe": "అనధికారిక ఉత్తరంలో: పలకరింపు (Dear Arun), వార్తలు, స్నేహితుడికి ప్రశ్నలు, ముగింపు (Your friend). ప్రతి భాగం కనుక్కోండి.",
+          "examples": ["Dear Arun,", "How are you?", "Write soon. Your friend, Vamsi"],
+          "words": [
+            { "en": "dear", "te": "ప్రియమైన", "example": "Dear Arun," },
+            { "en": "news", "te": "వార్తలు", "example": "I have some news." },
+            { "en": "joined", "te": "చేరాను", "example": "I joined a club." },
+            { "en": "write soon", "te": "త్వరగా రాయి", "example": "Please write soon." }
+          ],
+          "passage": "Dear Arun,\nHow are you? I hope you are enjoying your new school in Chennai.\nI have some news: I joined the school drawing club! We meet every Wednesday.\nLast week my painting of our village won second prize.\nWhat are your new hobbies? Do you still play chess?\nWrite soon.\nYour friend,\nVamsi",
+          "say": ["I joined the school drawing club!", "What are your new hobbies?"],
+          "recap": ["Greeting, news, questions, ending", "Dear ... / Your friend, ...", "Ask your friend questions"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "Where is Arun's new school?", "options": ["in Chennai", "in Hyderabad", "in Vamsi's village"], "answer": 0, "why": "Chennai." },
+            { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "Which club did Vamsi join?", "options": ["drawing club", "chess club", "music club"], "answer": 0, "why": "drawing club." },
+            { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "What prize did his painting win?", "options": ["second prize", "first prize", "no prize"], "answer": 0, "why": "second prize." },
+            { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "How does the letter end?", "options": ["Your friend, Vamsi", "Dear Arun", "How are you?"], "answer": 0, "why": "Ending." },
+            { "type": "dictation", "skill": "listening", "topic": "hobbies", "prompt": "Listen and type.", "say": "We meet every Wednesday", "answers": ["We meet every Wednesday"], "why": "every Wednesday." },
+            { "type": "truefalse", "skill": "reading", "passage": "What are your new hobbies? Do you still play chess?", "prompt": "Vamsi asks Arun about chess.", "answer": true, "why": "Do you still play chess?" }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: my best friend", "titleTe": "మాట్లాడండి: నా ప్రాణ స్నేహితుడు", "skill": "fluency", "topics": ["friends"],
+          "goal": "Today you will describe your best friend for one minute.", "goalTe": "ఈ రోజు మీ ప్రాణ స్నేహితుడిని ఒక నిమిషం వర్ణించడం.",
+          "explain": "Plan: 1. My best friend is ... 2. We met in ... (class / year / place). 3. He / She is ... and ... (two qualities). 4. An example: \"Once, when I was ill, she brought my notes.\" 5. We both enjoy ... Use he / she correctly and give one example.",
+          "explainTe": "1. My best friend is ... 2. We met in ... 3. రెండు గుణాలు. 4. ఒక ఉదాహరణ: Once, when I was ill, she brought my notes. 5. We both enjoy ... he / she సరిగ్గా వాడండి.",
+          "examples": ["My best friend is Divya.", "We met in Class 3.", "She is honest and helpful.", "Once, when I was ill, she brought my notes."],
+          "words": [
+            { "en": "best friend", "te": "ప్రాణ స్నేహితుడు", "example": "my best friend" },
+            { "en": "met", "te": "కలిశాము", "example": "We met in Class 3." },
+            { "en": "once", "te": "ఒకసారి", "example": "Once, she helped me." },
+            { "en": "both", "te": "ఇద్దరం", "example": "We both enjoy music." }
+          ],
+          "passage": "My best friend is Divya. We met in Class 3.\nShe is honest and very helpful.\nOnce, when I was ill for a week, she brought me her notes every day.\nWe both enjoy reading stories and playing kho-kho.\nI am lucky to have a friend like her.",
+          "say": ["She is honest and very helpful.", "Once, when I was ill, she brought me her notes."],
+          "recap": ["Name, how you met, two qualities", "One example with Once, ...", "We both enjoy ..."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "Which is correct for a girl?", "options": ["She is helpful.", "He is helpful.", "Her is helpful."], "answer": 0, "why": "She." },
+            { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "Which gives an example?", "options": ["Once, she brought me her notes.", "She is nice.", "She is a friend."], "answer": 0, "why": "A real example." },
+            { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "We met ___ Class 3.", "options": ["in", "on", "at"], "answer": 0, "why": "in Class 3." },
+            { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["both", "we", "enjoy reading"], "answers": ["we both enjoy reading"], "why": "We both enjoy reading." },
+            { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["is", "my best friend", "Divya"], "answers": ["my best friend is Divya"], "why": "My best friend is Divya." },
+            { "type": "truefalse", "skill": "reading", "passage": "Once, when I was ill for a week, she brought me her notes every day.", "prompt": "Divya helped her friend when she was ill.", "answer": true, "why": "She brought notes." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 8, "title": "Telephone and polite talk", "titleTe": "ఫోన్, మర్యాదగా మాట్లాడటం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "\"Hold on, please\" means:", "options": ["Please wait.", "Please go.", "Please shout."], "answer": 0, "why": "wait.", "lesson": "S-L2-U8-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Ask for someone politely:", "options": ["May I speak to Ravi, please?", "Ravi give.", "Call Ravi now."], "answer": 0, "why": "May I speak to ...?", "lesson": "S-L2-U8-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question:", "options": ["Who's calling, please?", "Who are you?", "Why you call?"], "answer": 0, "why": "Who's calling?", "lesson": "S-L2-U8-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Tell him call me.\"", "options": ["Could you ask him to call me?", "Tell him calling me.", "Him tell call."], "answer": 0, "why": "ask him to call me.", "lesson": "S-L2-U8-L2" },
+        { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "You dialled the wrong person. Say:", "options": ["Sorry, wrong number.", "Who are you?", "Bye."], "answer": 0, "why": "Sorry, wrong number.", "lesson": "S-L2-U8-L3" },
+        { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["a message", "can I", "take"], "answers": ["can I take a message"], "why": "Can I take a message?", "lesson": "S-L2-U8-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: May I speak to, call back, message", "titleTe": "కొత్త పదాలు: May I speak to, call back, message", "skill": "vocabulary", "topics": ["telephone"],
+          "goal": "Today you will learn words and phrases for phone calls.", "goalTe": "ఈ రోజు ఫోన్ కాల్ పదాలు, వాక్యాలు నేర్చుకుంటారు.",
+          "explain": "call, phone, ring, answer, hang up, call back (phone again later), message, busy (on another call), wrong number, hold on (wait), speaking (\"This is Ravi speaking.\"). Phrases: \"May I speak to ...?\" \"Who's calling?\" \"Can I take a message?\"",
+          "explainTe": "call back (మళ్ళీ ఫోన్ చేయు), message (సందేశం), hold on (ఆగండి), wrong number (తప్పు నంబర్), hang up (ఫోన్ పెట్టేయు). May I speak to ...? Who's calling? Can I take a message?",
+          "examples": ["May I speak to Mrs Rao, please?", "Who's calling?", "Hold on, please.", "Can I take a message?"],
+          "words": [
+            { "en": "call back", "te": "మళ్ళీ ఫోన్ చేయు", "example": "I'll call back later." },
+            { "en": "message", "te": "సందేశం", "example": "Can I take a message?" },
+            { "en": "hold on", "te": "ఆగండి", "example": "Hold on, please." },
+            { "en": "wrong number", "te": "తప్పు నంబర్", "example": "Sorry, wrong number." },
+            { "en": "speaking", "te": "మాట్లాడుతున్నాను", "example": "This is Ravi speaking." },
+            { "en": "busy", "te": "తీరిక లేని", "example": "The line is busy." },
+            { "en": "hang up", "te": "ఫోన్ పెట్టేయు", "example": "Don't hang up." }
+          ],
+          "passage": "Ring ring!\nSita: Hello, this is Sita speaking.\nCaller: Hello. May I speak to your father, please?\nSita: Hold on, please. Sorry, he is out. Can I take a message?\nCaller: Please ask him to call back Mr Reddy.",
+          "say": ["This is Sita speaking.", "May I speak to your father, please?", "Can I take a message?"],
+          "recap": ["May I speak to ...?", "Hold on. / Can I take a message?", "call back, wrong number, hang up"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "telephone", "prompt": "Match the phrase to its meaning.", "pairs": [["hold on", "wait"], ["call back", "phone again later"], ["hang up", "end the call"]], "why": "hold on, call back, hang up." },
+            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Polite way to ask for someone:", "options": ["May I speak to Ravi, please?", "Give Ravi.", "Ravi there?"], "answer": 0, "why": "May I speak to ...?" },
+            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "The person is not there. You say:", "options": ["Can I take a message?", "Go away.", "Wrong person."], "answer": 0, "why": "Take a message." },
+            { "type": "pick", "skill": "listening", "topic": "telephone", "prompt": "Listen. Which phrase do you hear?", "options": ["Hold on, please.", "Hold up, please.", "Go on, please."], "answer": 0, "why": "You heard \"Hold on, please\".", "say": "Hold on, please." },
+            { "type": "type", "skill": "spelling", "topic": "telephone", "prompt": "Type the word: m e s s _ g e", "answers": ["message"], "why": "m-e-s-s-a-g-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Caller: Please ask him to call back Mr Reddy.", "prompt": "Mr Reddy wants Sita's father to phone him.", "answer": true, "why": "call back Mr Reddy." }
+          ],
+          "source": "Cambridge English A2 Key word list: communication"
+        },
+        {
+          "title": "A phone dialogue; correct the mistakes", "titleTe": "ఫోన్ సంభాషణ; తప్పులు సరిదిద్దండి", "skill": "grammar", "topics": ["telephone", "polite forms"],
+          "goal": "Today you will use correct, polite forms on the phone.", "goalTe": "ఈ రోజు ఫోన్‌లో సరైన, మర్యాద రూపాలు వాడటం.",
+          "explain": "On the phone say \"This is Ravi\" (not \"I am Ravi\" in careful English, though both are understood). \"Who's calling?\" (not \"Who are you?\"). \"Could you ask him to call me?\" (not \"Tell him call me\"). \"I'll tell him.\" Common errors: \"I am calling from Ravi\" → \"This is Ravi calling.\" \"Give phone to father\" → \"Could I speak to your father, please?\"",
+          "explainTe": "ఫోన్‌లో: This is Ravi. Who's calling? (Who are you? కాదు). Could you ask him to call me? (Tell him call me కాదు). Give phone to father → Could I speak to your father, please?",
+          "examples": ["This is Ravi calling.", "Who's calling, please?", "Could you ask him to call me back?", "I'll tell him."],
+          "words": [
+            { "en": "calling", "te": "ఫోన్ చేస్తున్నాను", "example": "This is Ravi calling." },
+            { "en": "could you", "te": "చేయగలరా", "example": "Could you tell him?" },
+            { "en": "I'll tell him", "te": "నేను చెబుతాను", "example": "Sure, I'll tell him." },
+            { "en": "number", "te": "నంబర్", "example": "my number is ..." }
+          ],
+          "passage": "Anil: Hello. This is Anil calling. Could I speak to Kiran, please?\nKiran's mother: Who's calling, please?\nAnil: Anil, his classmate.\nKiran's mother: He's having a bath. Could you call back in ten minutes?\nAnil: Sure. Could you ask him to bring my science book tomorrow?\nKiran's mother: Yes, I'll tell him.",
+          "say": ["This is Anil calling.", "Who's calling, please?", "Could you ask him to bring my science book?"],
+          "recap": ["This is ... calling", "Who's calling? (not Who are you?)", "Could you ask him to ...?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question on the phone:", "options": ["Who's calling, please?", "Who are you?", "What you want?"], "answer": 0, "why": "Who's calling?" },
+            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Give phone to father.\"", "options": ["Could I speak to your father, please?", "Father phone give.", "Give father phone fast."], "answer": 0, "why": "Polite request." },
+            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Tell him call me.\"", "options": ["Could you ask him to call me?", "Tell him calling me.", "Him call me tell."], "answer": 0, "why": "ask him to call." },
+            { "type": "pick", "skill": "grammar", "topic": "telephone", "prompt": "Best way to say who you are:", "options": ["This is Anil calling.", "I am calling from Anil.", "Anil is me."], "answer": 0, "why": "This is ... calling." },
+            { "type": "order", "skill": "grammar", "topic": "polite forms", "prompt": "Put the words in order.", "words": ["call back", "could you", "in ten minutes"], "answers": ["could you call back in ten minutes"], "why": "Could you call back in ten minutes?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Kiran's mother: He's having a bath. Could you call back in ten minutes?", "prompt": "Kiran is at school.", "answer": false, "why": "He is having a bath." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, polite requests"
+        },
+        {
+          "title": "Listen and read: The wrong number", "titleTe": "విని చదవండి: తప్పు నంబర్", "skill": "reading", "topics": ["telephone"],
+          "goal": "Today you will read a funny phone story and answer questions.", "goalTe": "ఈ రోజు సరదా ఫోన్ కథ చదివి ప్రశ్నలకు సమాధానాలు.",
+          "explain": "Read the dialogue. Who is talking? What is the mistake? How does it end? Polite people say \"Sorry, wrong number\" and don't get angry.",
+          "explainTe": "సంభాషణ చదవండి. ఎవరు మాట్లాడుతున్నారు? పొరపాటు ఏమిటి? ఎలా ముగిసింది? మర్యాదగల వారు \"Sorry, wrong number\" అంటారు.",
+          "examples": ["Sorry, I think you have the wrong number.", "No problem.", "Have a nice day."],
+          "words": [
+            { "en": "pizza", "te": "పిజ్జా", "example": "order a pizza" },
+            { "en": "order", "te": "ఆర్డర్", "example": "I want to order food." },
+            { "en": "laugh", "te": "నవ్వు", "example": "They both laughed." },
+            { "en": "no problem", "te": "పర్వాలేదు", "example": "No problem." }
+          ],
+          "passage": "Grandfather: Hello?\nCaller: Hello! Is this Star Pizza? I want to order two large pizzas.\nGrandfather: Pizza? No, this is a house. I only have idli and chutney!\nCaller: Oh! Sorry, I think I have the wrong number.\nGrandfather: No problem. Have a nice day.\nThey both laughed.",
+          "say": ["Is this Star Pizza?", "Sorry, I think I have the wrong number.", "No problem. Have a nice day."],
+          "recap": ["Who, what mistake, how it ends", "Sorry, wrong number", "Stay polite"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "What did the caller want?", "options": ["two pizzas", "idli", "a taxi"], "answer": 0, "why": "two large pizzas." },
+            { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "Who answered the phone?", "options": ["Grandfather", "Star Pizza", "a child"], "answer": 0, "why": "Grandfather." },
+            { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "What was the mistake?", "options": ["a wrong number", "a wrong address", "a broken phone"], "answer": 0, "why": "wrong number." },
+            { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "How did the call end?", "options": ["They both laughed.", "They both shouted.", "The phone broke."], "answer": 0, "why": "They laughed." },
+            { "type": "dictation", "skill": "listening", "topic": "telephone", "prompt": "Listen and type.", "say": "I think I have the wrong number", "answers": ["I think I have the wrong number"], "why": "the wrong number." },
+            { "type": "truefalse", "skill": "reading", "passage": "Grandfather: No problem. Have a nice day.", "prompt": "Grandfather was angry.", "answer": false, "why": "He was polite." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: a phone call", "titleTe": "మాట్లాడండి: ఫోన్ కాల్", "skill": "fluency", "topics": ["telephone"],
+          "goal": "Today you will make and answer a phone call with a partner.", "goalTe": "ఈ రోజు భాగస్వామితో ఫోన్ చేయడం, ఎత్తడం.",
+          "explain": "Partner A calls a classmate's house to ask about homework. Partner B is the parent. A: greet, say who you are, ask for the friend. B: ask who is calling, say the friend is out, offer to take a message. A: give the message, say thank you, say goodbye. Then swap. Sit back to back so you can't see each other, like a real call.",
+          "explainTe": "A: పలకరించి, మీరు ఎవరో చెప్పి, స్నేహితుడిని అడగండి. B (తల్లిదండ్రి): Who's calling? బయట ఉన్నాడని చెప్పి, message తీసుకోండి. A: message, thank you, goodbye. వెనక్కి తిరిగి కూర్చొని ప్రాక్టీస్ చేయండి.",
+          "examples": ["Hello, this is Priya. May I speak to Swathi, please?", "Sorry, she's out. Can I take a message?", "Could you ask her to call me back?", "Thank you. Goodbye."],
+          "words": [
+            { "en": "goodbye", "te": "వీడ్కోలు", "example": "Goodbye, aunty." },
+            { "en": "out", "te": "బయట", "example": "She's out." },
+            { "en": "homework", "te": "ఇంటి పని", "example": "the Maths homework" },
+            { "en": "partner", "te": "భాగస్వామి", "example": "Work with a partner." }
+          ],
+          "passage": "Priya: Hello, aunty. This is Priya, Swathi's classmate. May I speak to Swathi, please?\nAunty: Sorry, Priya, she's at her tuition. Can I take a message?\nPriya: Yes, please. Could you ask her to call me back? I need the Maths homework.\nAunty: Sure, I'll tell her.\nPriya: Thank you, aunty. Goodbye.",
+          "say": ["May I speak to Swathi, please?", "Can I take a message?", "Could you ask her to call me back?"],
+          "recap": ["Greet and say who you are", "Ask for the person; take a message", "Thank and say goodbye"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "First line when you call:", "options": ["Hello, this is Priya.", "Who is this?", "Give Swathi."], "answer": 0, "why": "Greet and say who you are." },
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "The person is out. The parent says:", "options": ["Can I take a message?", "Call never.", "Who are you?"], "answer": 0, "why": "Offer to take a message." },
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "End of the call:", "options": ["Thank you. Goodbye.", "OK, cut.", "Bye, hang."], "answer": 0, "why": "Thank and say goodbye." },
+            { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["speak to", "may I", "Swathi, please"], "answers": ["may I speak to Swathi, please", "may I speak to Swathi please"], "why": "May I speak to Swathi, please?" },
+            { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["take", "can I", "a message"], "answers": ["can I take a message"], "why": "Can I take a message?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Aunty: Sorry, Priya, she's at her tuition.", "prompt": "Swathi is at tuition.", "answer": true, "why": "at her tuition." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "no": 2,
-   "title": "Yesterday",
-   "titleTe": "నిన్న",
-   "lessons": [
-    {
-     "title": "New words: went, saw, played, ate",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "yesterday"
-     ]
-    },
-    {
-     "title": "Grammar: simple past; correct \"I go yesterday\"",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "yesterday"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "yesterday"
-     ]
-    },
-    {
-     "title": "Speak: what I did yesterday",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "yesterday"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 3,
-   "title": "Plans",
-   "titleTe": "ప్రణాళికలు",
-   "lessons": [
-    {
-     "title": "New words: will, going to, tomorrow, next week",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "plans"
-     ]
-    },
-    {
-     "title": "Grammar: will or going to",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "plans"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "plans"
-     ]
-    },
-    {
-     "title": "Speak: my plan for Sunday",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "plans"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 4,
-   "title": "Shop and market",
-   "titleTe": "దుకాణం, మార్కెట్",
-   "lessons": [
-    {
-     "title": "New words: How much, rupees, cheap, expensive",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "shop and market"
-     ]
-    },
-    {
-     "title": "Grammar: a shop dialogue; prices in words",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "shop and market"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "shop and market"
-     ]
-    },
-    {
-     "title": "Speak: buying fruit",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "shop and market"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 5,
-   "title": "Health",
-   "titleTe": "ఆరోగ్యం",
-   "lessons": [
-    {
-     "title": "New words: fever, cough, headache, doctor",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "health"
-     ]
-    },
-    {
-     "title": "Grammar: You should ___",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "health"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "health"
-     ]
-    },
-    {
-     "title": "Speak: at the doctor",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "health"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 6,
-   "title": "Directions and travel",
-   "titleTe": "దారి, ప్రయాణం",
-   "lessons": [
-    {
-     "title": "New words: turn left, straight, bus stand, ticket",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "directions and travel"
-     ]
-    },
-    {
-     "title": "Grammar: directions; prepositions of place",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "directions and travel"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "directions and travel"
-     ]
-    },
-    {
-     "title": "Speak: directions to the library",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "directions and travel"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 7,
-   "title": "Friends and hobbies",
-   "titleTe": "స్నేహితులు, అభిరుచులు",
-   "lessons": [
-    {
-     "title": "New words: enjoy, because, cricket, drawing",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "friends and hobbies"
-     ]
-    },
-    {
-     "title": "Grammar: I enjoy ___ because ___",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "friends and hobbies"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "friends and hobbies"
-     ]
-    },
-    {
-     "title": "Speak: my best friend",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "friends and hobbies"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 8,
-   "title": "Telephone and polite talk",
-   "titleTe": "ఫోన్, మర్యాదగా మాట్లాడటం",
-   "lessons": [
-    {
-     "title": "New words: May I speak to, call back, message",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "telephone and polite talk"
-     ]
-    },
-    {
-     "title": "Grammar: a phone dialogue; correct the mistake",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "telephone and polite talk"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "telephone and polite talk"
-     ]
-    },
-    {
-     "title": "Speak: a phone call",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "telephone and polite talk"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
