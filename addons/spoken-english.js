@@ -857,7 +857,9 @@ export function installRoutes(app, d) {
 
   /** Every active staff member with whether they take the teachers' course (subjects come from the timetable's subject list). */
   async function staffCourseList(settings) {
-    const st = await sql`SELECT id, first_name, last_name, designation, department, extra FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
+    // no ORDER BY here: staff.extra can hold a photo, and sorting those rows in MySQL ran out of sort memory on a live school. Sorted below instead.
+    const st = (await sql`SELECT id, first_name, last_name, designation, department, extra FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`)
+      .sort((a, b) => String(a.first_name || '').localeCompare(String(b.first_name || '')));
     let subj = []; try { subj = await sql`SELECT name, section_staff FROM subjects`; } catch (e) { subj = []; }
     const roleOf = new Map(); try { (await sql`SELECT id, role FROM users WHERE deleted_at IS NULL`).forEach(u => roleOf.set(String(u.id), String(u.role || ''))); } catch (e) { /* older database: no sign-in roles */ }
     const taught = {};
