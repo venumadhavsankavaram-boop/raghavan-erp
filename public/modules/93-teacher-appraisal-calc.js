@@ -49,8 +49,10 @@
   const LABELS = { results: 'Students\' results and progress', visits: 'Class visits', survey: 'Student feedback', record: 'Professional record' };
   const ORDER = ['results', 'visits', 'survey', 'record'];
 
-  /* parts = { results:{score}, visits:{score}, survey:{score}, record:{score} }; weights = {results,visits,survey,record}; on = switches */
-  function composite(parts, weights, on){
+  /* parts = { results:{score}, visits:{score}, survey:{score}, record:{score} }; weights = {results,visits,survey,record}; on = switches.
+     extra (optional) = { score, weight, label }: the Spoken English part. It is ADD-ONLY: it joins the score only when it raises it,
+     so it can never lower a teacher's score, and teachers who skip Spoken English (no extra) are not affected at all. */
+  function composite(parts, weights, on, extra){
     on = on || {};
     const used = [], left = [];
     ORDER.forEach(k => {
@@ -62,9 +64,19 @@
     });
     const total = used.reduce((a, u) => a + u.weight, 0);
     if(!used.length || !total) return { score: null, band: null, used: [], left, of: left.length + used.length, basis: 'Nothing has been measured yet' };
-    used.forEach(u => { u.share = r1(u.weight / total * 100); });
-    const score = r1(used.reduce((a, u) => a + u.score * u.weight, 0) / total);
-    return { score, band: band(score), used, left, of: used.length + left.length, basis: 'Based on ' + used.length + ' of ' + (used.length + left.length) + ' measures' };
+    let score = r1(used.reduce((a, u) => a + u.score * u.weight, 0) / total);
+    const raw = used.reduce((a, u) => a + u.score * u.weight, 0) / total;
+    let all = total, extraNote = '';
+    const ex = extra && num(extra.score) !== null && num(extra.weight) > 0 ? extra : null;
+    if(ex){
+      const blended = (raw * total + num(ex.score) * num(ex.weight)) / (total + num(ex.weight));
+      if(blended > raw){ used.push({ key: 'spoken', label: ex.label || 'Spoken English', score: num(ex.score), weight: num(ex.weight), addOnly: true }); all = total + num(ex.weight); score = r1(blended); }
+      else extraNote = (ex.label || 'Spoken English') + ' is counted only when it raises the score, so it is not added now';
+    }
+    used.forEach(u => { u.share = r1(u.weight / all * 100); });
+    const main = used.filter(u => !u.addOnly).length;
+    return { score, band: band(score), used, left, of: main + left.length, extraNote,
+      basis: 'Based on ' + main + ' of ' + (main + left.length) + ' measures' + (used.length > main ? ' + ' + (ex.label || 'Spoken English') + ' (adds only)' : '') };
   }
   function band(s){
     if(s === null || s === undefined) return null;
@@ -75,7 +87,7 @@
   function rank(list){
     const scored = list.filter(x => x.composite && x.composite.score !== null).sort((a, b) => b.composite.score - a.composite.score);
     let n = 0;
-    return scored.map(x => ({ item: x, no: x.composite.used.length >= 2 ? ++n : null }));
+    return scored.map(x => ({ item: x, no: x.composite.used.filter(u => !(u && u.addOnly)).length >= 2 ? ++n : null }));
   }
 
   window.AppraisalCalc = { fromFour, resultsPart, recordPart, composite, band, rank, LABELS, ORDER };

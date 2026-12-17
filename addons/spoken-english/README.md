@@ -53,3 +53,9 @@ Once a week a learner records a short spoken answer (20 to 60 seconds) to the sp
 - **Level-up.** When voice notes are on, moving up a level also needs the last 3 marked notes to average at least 3 out of 4. Both numbers are settings.
 - **The rubric** can be changed in Settings → Voice notes. Each skill needs four short descriptions. CBSE alignment is the Principal's decision.
 - **Writing a unit's speaking task.** A unit can have its own `"voicePrompt"` (and `"voicePromptTe"`). Without one, the task is made from the unit's last speaking lesson and its "Say it" sentences.
+
+## Teacher Growth, parent report and admissions page
+
+- **Teacher Growth.** For teachers who take the course, Teacher Growth gets a "Spoken English (adds only)" part. It comes from the teacher's own lessons and voice notes, and from how many students practise in the sections where they teach English (and their scores). It is counted only when it **raises** the teacher's overall score, so it can never lower anyone. Teachers who skip Spoken English (Telugu, Hindi, PET and others) get no line at all. Nothing shows until the teachers' course is open. Switch and weight: Settings → Teacher Growth and reports.
+- **One-page report.** "One-page report" on My progress (and on a learner opened by a teacher) prints the level and what it means, growth since the placement test, units and points, the last three voice-note scores, badges and the next goal, in English with Telugu headings.
+- **Admissions page.** The School tab and Admissions & Retention → Strength show the figures for visiting parents: children placed, practising, lessons done, moved up a level this year, voice notes marked, teachers practising. A percentage shows only when enough children are counted (a setting, 20 by default). "Page for visiting parents" prints the level scale, how it works, sample lessons and, once there are enough results, the figures.

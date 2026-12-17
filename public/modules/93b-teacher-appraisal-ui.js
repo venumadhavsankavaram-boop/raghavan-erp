@@ -98,6 +98,9 @@
     S.settings = sum.settings || cfg.settings; S.people = sum.people || {}; S.ranking = !!sum.ranking; S.year = sum.year || { start: '', label: '' };
     S.questions = cfg.questions || []; S.rubric = cfg.rubric || []; S.answerWords = cfg.answerWords || {}; S.ratingWords = cfg.ratingWords || {};
     await ensureMarks();
+    /* Spoken English (its own add-on): an add-only part for teachers who take that course; nothing for anyone else */
+    S.spoken = { on: false, people: {} };
+    if(typeof isAddonOn === 'function' && isAddonOn('spoken')){ try{ S.spoken = await get('/api/spoken/growth-link'); }catch(e){} }
     S.rows = new Map(); S.growth = new Map();
     try{ (teacherPerformanceDashboardRows('', {}) || []).forEach(r => S.rows.set(r.teacherId, r)); }catch(e){}
     try{ S.growth = window.teacherGrowthRows ? window.teacherGrowthRows({}) : new Map(); }catch(e){}
@@ -116,8 +119,9 @@
     const sv = p.survey || null;
     const survey = { score: sv && !sv.hidden ? calc.fromFour(sv.avg) : null, avg: sv && !sv.hidden ? sv.avg : null, n: sv ? sv.n : 0, hidden: !!(sv && sv.hidden), need: sv ? sv.need : 0, perQ: sv && sv.perQ };
     const record = calc.recordPart(row, p.trainingHours || 0, set.trainingTarget || 50);
-    const comp = calc.composite({ results, visits, survey, record }, set.weights, { visits: set.visits, survey: set.survey, record: set.record });
-    return { id, row, growth: g, results, visits, survey, record, comp, plan: p.plan || null, hours: p.trainingHours || 0 };
+    const se = S.spoken && S.spoken.on && S.spoken.people ? S.spoken.people[id] || null : null;
+    const comp = calc.composite({ results, visits, survey, record }, set.weights, { visits: set.visits, survey: set.survey, record: set.record }, se ? { score: se.score, weight: S.spoken.weight, label: 'Spoken English' } : null);
+    return { id, row, growth: g, results, visits, survey, record, comp, spoken: se, plan: p.plan || null, hours: p.trainingHours || 0 };
   }
   const staffName = id => nameOf(staffs().find(s => s.id === id));
 
@@ -153,6 +157,10 @@
         ${set.visits ? partCard(C().LABELS.visits, P.visits.score, [P.visits.n ? `${P.visits.n} visit${P.visits.n > 1 ? 's' : ''} by ${P.visits.observers} observer${P.visits.observers > 1 ? 's' : ''} · average ${P.visits.avg} of 4` : 'No visits recorded yet', P.visits.second ? 'Only one observer so far: a second observer is recommended' : ''].filter(Boolean)) : ''}
         ${set.survey ? partCard(C().LABELS.survey, P.survey.score, [P.survey.hidden ? `${P.survey.n} student${P.survey.n === 1 ? '' : 's'} answered. Results show after ${P.survey.need}, to keep every child anonymous.` : P.survey.n ? `${P.survey.n} students answered · average ${P.survey.avg} of 4` : 'Feedback not collected yet'].filter(Boolean)) : ''}
         ${set.record ? partCard(C().LABELS.record, P.record.score, [esc(P.record.note)].concat(P.record.parts.map(x => esc(x.label) + ': ' + Math.round(x.value) + '%'))) : ''}
+        ${P.spoken ? partCard('Spoken English (adds only)', P.spoken.score, P.spoken.lines.map(x => esc(x.label) + ': ' + Math.round(x.value)).concat([
+          P.spoken.lessonsDone + ' lesson' + (P.spoken.lessonsDone === 1 ? '' : 's') + ' done' + (P.spoken.voiceNotes ? ' · ' + P.spoken.voiceNotes + ' voice note' + (P.spoken.voiceNotes === 1 ? '' : 's') + ' marked' : ''),
+          P.spoken.sections.length ? 'English classes: ' + esc(P.spoken.sections.join(', ')) + ' (' + P.spoken.practising + ' of ' + P.spoken.students + ' students practising)' : '',
+          c.used.some(u => u.key === 'spoken') ? 'Counted, because it raises the overall score' : esc(c.extraNote || 'Not counted: it would not raise the overall score')].filter(Boolean))) : ''}
       </div>
       ${P.survey.perQ ? `<div class="tga-card"><h4>What students said (average of 4)</h4>${S.questions.map((q, i) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:.82rem;padding:3px 0"><span>${esc(q.en)}</span><b>${P.survey.perQ[i]}</b></div>`).join('')}</div>` : ''}
       <div class="tga-card"><h4>Growth plan</h4>${planHtml(P, own)}</div>

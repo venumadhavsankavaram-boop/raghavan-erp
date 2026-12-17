@@ -462,7 +462,7 @@
     const L = st.learner;
     const placed = L.placement ? L.placement.pct : null;
     const recent = st.attempts.filter(a => a.kind === 'lesson').slice(0, 5); const recentAvg = recent.length ? Math.round(recent.reduce((s, a) => s + (a.overridePct == null ? a.pct : a.overridePct), 0) / recent.length) : null;
-    let h = `<div class="se-card"><h4>${esc(L.name)} ${L.className ? `<span class="se-tag">${esc(L.className + ' ' + L.section)}</span>` : ''}</h4><div class="se-hint" style="margin:0">${levelLine(st)}</div></div>`;
+    let h = `<div class="se-card"><div class="se-head"><h4 style="margin:0">${esc(L.name)} ${L.className ? `<span class="se-tag">${esc(L.className + ' ' + L.section)}</span>` : ''}</h4><button class="se-btn se-sm" onclick="SE.report('${esc(L.key)}')">🖨 ${esc(tt('One-page report', 'ఒక పేజీ నివేదిక'))}</button></div><div class="se-hint" style="margin:4px 0 0">${levelLine(st)}</div></div>`;
     h += `<div class="se-card"><h4>📊 ${esc(forTeacher ? tt('Nine skills', 'తొమ్మిది నైపుణ్యాలు') : t('skills'))}</h4>${st.skills.map(s => `<div class="se-bar"><span>${esc(tt(s.en, s.te))}</span>${meter(s.pct)}<b style="width:120px;font-size:.78rem">${s.pct == null ? '—' : s.pct + '%'}${s.level ? ' · ' + esc(levelName(s.level)) : ''}</b></div>`).join('')}
       <p class="se-hint">${esc(tt('These bars come from the lesson questions. Speaking itself is marked by the teacher from voice notes (below).', 'ఈ బార్లు పాఠాల ప్రశ్నల నుండి. మాట్లాడటాన్ని టీచర్ వాయిస్ నోట్స్ ద్వారా మార్కులు వేస్తారు (క్రింద).'))}</p></div>`;
     h += `<div class="se-card"><h4>📈 ${esc(t('growth'))}</h4><p>${placed == null ? esc(tt('No placement test yet.', 'ఇంకా స్థాయి పరీక్ష లేదు.')) : `${esc(tt('Placement test', 'స్థాయి పరీక్ష'))}: <b>${placed}%</b> → ${esc(tt('last 5 lessons', 'చివరి 5 పాఠాలు'))}: <b>${recentAvg == null ? '—' : recentAvg + '%'}</b>`}</p>
@@ -614,6 +614,7 @@
       <div class="se-card"><h4>📋 Needs attention</h4><div class="se-kpis">${kpi(d.late, 'Late on an assignment', "SE.people('late','Late')", d.late ? 'bad' : '')}${kpi(d.unconfirmed, 'Levels to confirm', "SE.people('unconfirmed','Levels to confirm')")}${kpi(d.skippedUnits, 'Units skipped on the unit check', "SE.people('skipped','Skipped units')")}${kpi(d.activeWeek, 'Practised this week', "SE.people('active','Practised this week')", 'good')}</div>
         ${d.commonGaps.length ? `<b style="font-size:.85rem">Most common gaps across the school</b><div>${d.commonGaps.map(g => `<button class="se-btn se-sm" style="margin:3px" onclick="SE.people('gap:${esc(g.topic)}','Gap: ${esc(g.topic)}')">${esc(g.topic)} · ${g.n}</button>`).join('')}</div>` : ''}</div>
       <div class="se-card"><div class="se-head"><h4 style="margin:0">Every teacher</h4><button class="se-btn se-sm" onclick="SE.csv()">⬇ Export (CSV)</button></div><div id="seTeachers" class="se-hint">Loading…</div></div>`;
+    window.seAdmissionsCard(body);
     const tr = await get('/api/spoken/teachers'); S.teachers = tr.rows; S.skippedTeachers = tr.skippedTeachers || [];
     $('seTeachers').innerHTML = `<table class="se-table"><thead><tr><th>Teacher</th><th>Level</th><th>Lessons done</th><th>Average</th><th>This week</th><th>Units skipped</th></tr></thead><tbody>${tr.rows.map(r => `<tr class="click" onclick="SE.learner('${esc(r.key)}')"><td><b>${esc(r.name)}</b></td><td>${r.notStarted ? '<span class="se-tag">not started</span>' : esc(levelName(r.level)) + (r.confirmed ? ' ✔' : '')}</td><td>${r.lessonsDone}</td><td>${r.avg == null ? '—' : r.avg + '%'}</td><td>${r.week || 0} / ${r.weekTarget || S.cfg.settings.lessonsPerWeek.T}</td><td>${(r.skipped || []).length}</td></tr>`).join('')}</tbody></table>${skipCard()}`;
   }
@@ -708,6 +709,8 @@
         <label>Who may mark teachers' voice notes (as well as the Principal and Admin)<select id="seS_assess" multiple size="5" ${canSet ? '' : 'disabled'}>${staff.map(x => `<option value="${esc(x.key.slice(2))}" ${(s.voiceAssessorIds || []).includes(x.key.slice(2)) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
         <p class="se-hint">Who can listen: the learner (for a child, the family login), the child's English teacher, the Principal and the Admin. Every listen is logged. The scores and comments stay after a recording is deleted.</p>
         <b style="font-size:.82rem">Marking rubric</b>${rubricEditor(canSet)}</div></div>
+      <div class="se-card"><h4>📈 Teacher Growth and reports</h4><div class="se-f">${chk('growthOn', 'Add Spoken English to Teacher Growth', 'For teachers who take the course: their own progress and their English classes\' progress. It is counted only when it RAISES the teacher\'s score, so it can never lower anyone. Teachers who skip Spoken English get no line at all. Nothing shows until the teachers\' course is open.')}
+        <div class="se-grid2">${num('growthWeight', 'Its weight in Teacher Growth', 1, 50)}${num('reportMinStudents', 'Admissions figures: children needed before a percentage shows', 5, 500)}</div></div></div>
       <div class="se-card"><h4>Class leaderboard</h4><div class="se-f">${chk('leaderboard', 'Allow a class leaderboard', 'Off by default: each child is compared only with their own start.')}</div></div>
       <div class="se-card"><h4>Timetable slot</h4><div class="se-f"><div class="se-grid2">${num('slotMinutesPerDay', 'Daily English slot (minutes)', 0, 90)}${num('labPeriodsPerWeek', 'Language lab or phone-room periods a week', 0, 10)}</div>
         <label>Which period (in the school's words)<input id="seS_slotPeriod" maxlength="60" value="${esc(s.slotPeriod)}" placeholder="For example: Period 1, after assembly" ${canSet ? '' : 'disabled'}></label></div></div>
@@ -726,7 +729,8 @@
   SE.saveSettings = async () => {
     const b = {};
     ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders', 'teachingStaffOnly'].forEach(k => { b[k] = $('seS_' + k).checked; });
-    b.voiceOn = $('seS_voiceOn').checked; b.rubric = readRubric();
+    b.voiceOn = $('seS_voiceOn').checked; b.rubric = readRubric(); b.growthOn = $('seS_growthOn').checked;
+    ['growthWeight', 'reportMinStudents'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     b.voiceAssessorIds = Array.from(($('seS_assess') || { selectedOptions: [] }).selectedOptions).map(o => o.value);
     ['voicePerWeek', 'voiceMinSeconds', 'voiceMaxSeconds', 'voiceLevelUpCount', 'voiceLevelUpAvg', 'spotCheckPerMonth'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['dailyMinutes', 'maxLessonsPerDay', 'retentionDays', 'slotMinutesPerDay', 'labPeriodsPerWeek', 'unitsPerTerm', 'testOutPct', 'levelSkipAfter', 'reviewHoursPerWeek'].forEach(k => { b[k] = Number($('seS_' + k).value); });
@@ -955,6 +959,72 @@
   function readRubric(){
     return Array.from(document.querySelectorAll('.seRbRow')).map(tr => ({ key: tr.dataset.key, en: tr.querySelector('.seRbEn').value.trim(), te: ((rubricOf().find(k => k.key === tr.dataset.key) || {}).te) || '', levels: Array.from(tr.querySelectorAll('.seRbL')).map(x => x.value.trim()) })).filter(k => k.en);
   }
+
+  /* ======================= Phase 3: one-page parent report, admissions page ======================= */
+  const schoolName = () => { try{ return (typeof schoolInfo !== 'undefined' && schoolInfo && schoolInfo.name) || ''; }catch(e){ return ''; } };
+  function printPage(title, inner){
+    const w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups to print.'); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+      body{font-family:system-ui,'Noto Sans Telugu','Nirmala UI',Arial,sans-serif;color:#1a1530;margin:22px;font-size:14px;line-height:1.45}
+      h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:16px 0 6px;border-bottom:2px solid #e7e3f3;padding-bottom:3px}.te{color:#5b5470;font-size:.92em}
+      .kp{display:flex;gap:10px;flex-wrap:wrap}.kp div{border:1px solid #ddd6ee;border-radius:10px;padding:8px 12px;min-width:120px}.kp b{display:block;font-size:1.2rem}
+      table{border-collapse:collapse;width:100%}td,th{border:1px solid #e3def0;padding:5px 7px;text-align:left;font-size:.9em}.hint{color:#6b6480;font-size:.85em}
+      .bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;width:140px;display:inline-block;vertical-align:middle}.bar i{display:block;height:100%;background:#188f86}
+      @media print{body{margin:10mm}}</style></head><body>${inner}<p class="hint" style="margin-top:18px">${esc(schoolName())} · ${esc(dmy(todayIso()))} · Spoken English</p></body></html>`);
+    w.document.close(); setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 400);
+  }
+  /** One printable page per child: level and what it means, growth, units and points, last three voice notes, badges, next goal. */
+  SE.report = (key) => {
+    const st = (S.detail && S.detail.learner.key === key) ? S.detail : (S.learners.find(x => x.learner.key === key) || null);
+    if(!st){ toast('Open the learner first.'); return; }
+    const L = st.learner, tg = st.targets, cd = (S.cfg.canDo || {})[L.level] || null, student = L.kind === 'S';
+    const recent = st.attempts.filter(a => a.kind === 'lesson').slice(0, 5);
+    const recentAvg = recent.length ? Math.round(recent.reduce((s, a) => s + (a.overridePct == null ? a.pct : a.overridePct), 0) / recent.length) : null;
+    const notes = ((st.voice && st.voice.notes) || []).filter(n => n.status === 'marked').slice(0, 3);
+    const next = st.path && st.path[0] ? st.path[0].title : '';
+    const lu = st.levelUp;
+    const missing = lu ? [lu.unitsOk ? '' : 'finish more units (' + lu.unitsPct + '% of 80%)', lu.avgOk ? '' : 'raise the average to 75% (now ' + lu.avg + '%)', lu.voice && !lu.voice.ok ? 'voice notes averaging ' + lu.voice.min + ' of 4 (now ' + lu.voice.n + ' marked, average ' + lu.voice.avg + ')' : ''].filter(Boolean) : [];
+    const h = `<h1>${esc(L.name)}</h1><div class="hint">${L.className ? esc(L.className + ' ' + L.section) + ' · ' : ''}${esc(tg ? S.cfg.settings.termLabel : '')}</div>
+      <h2>Level · స్థాయి</h2><p><b style="font-size:1.15rem">${esc(S.cfg.levelNames[L.level])}</b> (${esc(L.cefr)}) ${L.confirmed ? '· confirmed by the teacher' : '· waiting for the teacher to confirm'}</p>
+      ${cd && student ? `<p><b>At this level your child:</b> ${esc(cd.en)}<br><span class="te">${esc(cd.te)}</span></p>` : ''}
+      <h2>This term · ఈ టర్మ్</h2><div class="kp"><div><b>${tg.unitsDone} / ${tg.unitsPerTerm}</b>units done</div><div><b>${tg.termPoints} / ${tg.termPointsTarget}</b>points</div><div><b>${tg.lessonsThisWeek} / ${tg.lessonsPerWeek}</b>lessons this week</div><div><b>${st.streak}</b>weeks in a row</div></div>
+      <h2>Growth · ప్రగతి</h2><p>${L.placement ? `Placement test: <b>${L.placement.pct}%</b> → last ${recent.length} lessons: <b>${recentAvg == null ? '—' : recentAvg + '%'}</b>` : 'No placement test yet.'}</p>
+      <table><tbody>${st.skills.filter(s => s.total).map(s => `<tr><td>${esc(s.en)} <span class="te">${esc(s.te)}</span></td><td><span class="bar"><i style="width:${s.pct || 0}%"></i></span> ${s.pct}%</td></tr>`).join('') || '<tr><td class="hint">Skills show after the first lessons.</td></tr>'}</tbody></table>
+      <h2>Voice notes · వాయిస్ నోట్స్</h2>${notes.length ? `<table><thead><tr><th>Date</th><th>Average (of 4)</th><th>Teacher's comment</th></tr></thead><tbody>${notes.map(n => `<tr><td>${esc(dmy(n.at.slice(0, 10)))}</td><td><b>${n.avg}</b></td><td>${esc(n.comment || '')}</td></tr>`).join('')}</tbody></table>`
+        : `<p class="hint">${st.voice && st.voice.needsConsent && !(st.voice.consent && st.voice.consent.given) ? 'Voice notes start after a parent gives consent.' : 'No marked voice notes yet.'}</p>`}
+      ${st.badges.length ? `<h2>Badges · బ్యాడ్జీలు</h2><p>${st.badges.map(b => esc(b.en)).join(' · ')}</p>` : ''}
+      <h2>Next goal · తదుపరి లక్ష్యం</h2><p>${next ? 'Next lesson: <b>' + esc(next) + '</b>. ' : ''}${lu && lu.ready ? 'Ready for the teacher to confirm the next level.' : missing.length ? 'To move up a level: ' + esc(missing.join('; ')) + '.' : ''}</p>
+      ${student ? `<p class="hint">Please see that your child does a short lesson most days. You do not need to teach English: the lessons explain, read aloud and mark themselves.</p>` : ''}`;
+    printPage('Spoken English report: ' + L.name, h);
+  };
+
+  /** School figures for visiting parents. Used on the School tab and inside Admissions & Retention. */
+  window.seAdmissionsCard = async function(host){
+    if(!host || (typeof isAddonOn === 'function' && !isAddonOn('spoken'))) return;
+    let d; try{ d = await get('/api/spoken/admissions-report'); }catch(e){ return; }
+    css(); S.adm = d;
+    const pct = (p, n) => p == null ? String(n) : p + '%';
+    const box = document.createElement('div'); box.className = 'se-card se-wrap'; box.id = 'seAdmCard'; const old = $('seAdmCard'); if(old) old.remove();
+    box.innerHTML = `<h4>🗣️ Spoken English: figures for visiting parents</h4>
+      ${d.ready ? '' : `<div class="se-note">${esc(d.note)}</div>`}
+      <div class="se-kpis">${kpi(d.placed, 'Children placed on a level')}${kpi(pct(d.practisingPct, d.practising), d.practisingPct == null ? 'Children practising' : 'Of children practising')}${kpi(d.lessons, 'Lessons completed')}
+        ${kpi(pct(d.movedUpPct, d.movedUp), 'Moved up a level this year', '', 'good')}${kpi(d.voiceMarked, 'Voice notes marked')}${kpi(d.teachers.practising + ' / ' + d.teachers.taking, 'Teachers practising')}</div>
+      <p class="se-hint">Counted from ${esc(dmy(d.yearStart))}. Percentages show only when at least ${d.minN} children are counted, so a small number is never made to look big. ${d.ready ? esc(d.note) : ''}</p>
+      <button class="se-btn pri" onclick="SE.admPrint()">🖨 Page for visiting parents</button>`;
+    host.appendChild(box);
+  };
+  SE.admPrint = async () => {
+    const d = S.adm; if(!d) return;
+    let sample = []; try{ const cs = await courses(); const co = cs.find(c => c.key === 'S-L1') || cs[0]; sample = co ? co.units.slice(0, 4).map(u => u.title + ': ' + u.lessons.map(l => l.title).slice(0, 3).join(', ')) : []; }catch(e){}
+    const lv = ['F', 'L1', 'L2', 'L3'];
+    const h = `<h1>Spoken English at ${esc(schoolName() || 'our school')}</h1><p>Every child learns to speak English step by step, with short daily lessons, a teacher who listens to their voice, and a clear level they can see.</p>
+      <h2>The four levels · నాలుగు స్థాయిలు</h2><table><thead><tr><th>Level</th><th>What your child can do</th></tr></thead><tbody>${lv.map(k => `<tr><td><b>${esc(d.levelNames[k])}</b><br><span class="hint">${esc(d.cefr[k])} on the international (CEFR) scale</span></td><td>${esc(d.canDo[k].en)}<br><span class="te">${esc(d.canDo[k].te)}</span></td></tr>`).join('')}</tbody></table>
+      <h2>How it works</h2><ul><li>A short placement test finds each child's level in nine skills, so they study only what they still need.</li><li>Lessons of about 20 minutes: listen, read, practise and speak. Every answer is marked at once, with the reason.</li>
+        <li>Once a week the child records a short voice note. The English teacher listens and marks it on a clear rubric (with parent consent).</li><li>Parents get a one-page report with the level, growth and the next goal.</li><li>Teachers take their own spoken-English course first.</li></ul>
+      ${sample.length ? `<h2>Sample lessons (Level 1)</h2><ul>${sample.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${d.ready ? `<h2>Our results so far</h2><div class="kp"><div><b>${d.placed}</b>children placed on a level</div><div><b>${d.lessons}</b>lessons completed</div><div><b>${d.movedUpPct == null ? d.movedUp : d.movedUpPct + '%'}</b>moved up a level this year</div><div><b>${d.teachers.practising}</b>teachers practising</div></div><p class="hint">${esc(d.note)}</p>` : ''}`;
+    printPage('Spoken English at our school', h);
+  };
 
   /* ======================= hooks into the rest of the ERP ======================= */
   window.initSpokenView = function(){ S.classes = null; S.courses = null; init(); };

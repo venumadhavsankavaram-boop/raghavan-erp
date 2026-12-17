@@ -455,6 +455,49 @@ await routeTest('routes: voice notes need consent, who can listen (logged), mark
     assert.deepEqual(v.markedAvgs, [3.5]); assert.equal(r.body.learners[0].levelUp.voice.n, 1); assert.ok(r.body.learners[0].badges.some(b => b.key === 'voice')); }
 });
 
+/* ---------- Phase 3: Teacher Growth link (add-only), parent report, admissions figures ---------- */
+test('Phase 3 rules: growth part, add-only, moved up, fair percentages, can-do words', () => {
+  assert.equal(S.growthPart({}, null).score, null, 'nothing measured, no part');
+  const own = S.growthPart({ lessonsAvg: 80, lessonsDone: 4, voiceAvg: 3.4 }, null); assert.equal(own.own, 80); assert.equal(own.score, 80);
+  assert.equal(S.growthPart({ lessonsAvg: 90, lessonsDone: 0 }, null).score, null, 'no lessons done, no own figure');
+  assert.equal(S.growthPart({}, { students: 4, started: 4, avg: 90 }).score, null, 'fewer than 5 students never decide a figure');
+  const cls = S.growthPart({}, { students: 10, started: 5, avg: 70 }); assert.equal(cls.classes, 60);
+  assert.equal(S.addOnly(70, 100, 90, 10).added, true); assert.ok(S.addOnly(70, 100, 90, 10).score > 70);
+  assert.deepEqual(S.addOnly(70, 100, 40, 10), { score: 70, added: false }, 'never lowers');
+  assert.deepEqual(S.addOnly(null, 100, 90, 10), { score: null, added: false }, 'never makes a score on its own');
+  assert.equal(S.movedUp([{ learner: 'S:a', what: 'level', before: 'F (not confirmed)', after: 'L1' }, { learner: 'S:a', what: 'level', before: 'L1', after: 'L2' },
+    { learner: 'S:b', what: 'level', before: 'L2', after: 'L1' }, { learner: 'S:c', what: 'level', before: 'L1 (not confirmed)', after: 'L1' }]), 1, 'only real moves up, each child once');
+  assert.equal(S.fairPct(5, 10, 20), null, 'too few children: no percentage'); assert.equal(S.fairPct(10, 40, 20), 25);
+  for (const k of S.LEVELS) assert.ok(S.CAN_DO[k].en.length > 30 && S.CAN_DO[k].te.length > 10);
+  const st = S.normalizeSettings({}); assert.equal(st.growthOn, true); assert.equal(st.growthWeight, 10); assert.equal(st.reportMinStudents, 20);
+});
+await routeTest('routes: Teacher Growth link only for teachers who take the course and only once open; admissions figures are honest', async () => {
+  const OPEN_T = [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, studentsOpen: true }) }]];
+  const staffList = [/FROM staff WHERE \(status/, [{ id: 'a', first_name: 'Eng', last_name: 'T', designation: 'Teacher' }, { id: 'b', first_name: 'Tel', last_name: 'T', designation: 'Teacher' }]];
+  const subjects = [/SELECT name, section_staff FROM subjects|SELECT name, class_name, section_staff FROM subjects/, [{ name: 'English', class_name: '5th Class', section_staff: JSON.stringify({ A: ['a'] }) }, { name: 'Telugu', class_name: '5th Class', section_staff: JSON.stringify({ A: ['b'] }) }]];
+  const prog = [/SELECT learner_id, AVG\(best_pct\) AS a, SUM\(completed\) AS n FROM se_progress GROUP BY/, [{ learner_id: 'T:a', a: 80, n: 3 }, { learner_id: 'T:b', a: 99, n: 9 }].concat([1, 2, 3, 4, 5, 6].map(i => ({ learner_id: 'S:s' + i, a: 70, n: i % 2 })))];
+  const studs = [/SELECT id, class_name, section FROM students WHERE deleted_at/, [1, 2, 3, 4, 5, 6].map(i => ({ id: 's' + i, class_name: '5th Class', section: 'A' }))];
+  { const e = boot({ answers: [OPEN_T, staffList, subjects, prog, studs], staff: null });
+    const r = await call(e.routes, 'GET /api/spoken/growth-link', { user: U.principal }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.deepEqual(Object.keys(r.body.people), ['a'], 'the Telugu-only teacher gets no line at all'); assert.equal(r.body.people.a.students, 6); assert.equal(r.body.people.a.practising, 3); assert.equal(r.body.weight, 10); }
+  { const e = boot({ answers: [staffList, subjects, prog, studs], staff: null, teachersOpen: false });
+    const r = await call(e.routes, 'GET /api/spoken/growth-link', { user: U.principal }); assert.equal(r.body.on, false, 'nothing until the teachers\' course is open'); assert.deepEqual(r.body.people, {}); }
+  { const e = boot({ answers: [[/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, growthOn: false }) }]]], staff: null });
+    assert.equal((await call(e.routes, 'GET /api/spoken/growth-link', { user: U.principal })).body.on, false, 'the school can switch it off'); }
+  { const e = boot({ answers: [OPEN_T, STAFF, prog], staff: { id: 'a' }, scope: { classTeacherOf: null, subjectSections: [{ className: '5th Class', section: 'A', subject: 'English' }] } });
+    const r = await call(e.routes, 'GET /api/spoken/growth-link', { user: U.teacher }); assert.deepEqual(Object.keys(r.body.people), ['a'], 'a teacher sees only their own'); }
+  { const e = boot({ answers: [OPEN_T, [/FROM staff WHERE id/, [{ id: 'b', first_name: 'Tel', last_name: 'T', designation: 'Telugu Teacher' }]], prog], staff: { id: 'b' }, scope: { classTeacherOf: { className: '5th Class', section: 'A' }, subjectSections: [{ className: '5th Class', section: 'A', subject: 'Telugu' }] } });
+    const r = await call(e.routes, 'GET /api/spoken/growth-link', { user: U.teacher }); assert.deepEqual(r.body.people, {}, 'a skipped class teacher gets no line'); }
+  // admissions figures: Principal/Admin only; no percentage until enough children
+  { const e = boot({ answers: [KID, STAFF], scope: { classTeacherOf: null, subjectSections: [{ className: '5th Class', section: 'A', subject: 'English' }] } });
+    assert.equal((await call(e.routes, 'GET /api/spoken/admissions-report', { user: U.teacher })).code, 403); }
+  { const e = boot({ answers: [[/SELECT COUNT\(\*\) AS n FROM students/, [{ n: 300 }]], [/FROM se_learners WHERE kind = 'S'/, [{ id: 'S:1', level: 'L1', confirmed: 1, placed_at: '2026-12-01' }, { id: 'S:2', level: 'F', confirmed: 0, placed_at: '2026-12-01' }]],
+      [/FROM se_progress WHERE learner_id LIKE 'S:%'/, [{ learner_id: 'S:1', n: 4, a: 80 }, { learner_id: 'S:2', n: 0, a: 0 }]], [/FROM se_changes WHERE what = 'level'/, [{ learner_id: 'S:1', what: 'level', before_v: 'F', after_v: 'L1' }]]], staff: null });
+    const r = await call(e.routes, 'GET /api/spoken/admissions-report', { user: U.principal }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.equal(r.body.ready, false); assert.equal(r.body.placed, 2); assert.equal(r.body.practising, 1); assert.equal(r.body.lessons, 4); assert.equal(r.body.movedUp, 1);
+    assert.equal(r.body.movedUpPct, null, 'no percentage from 2 children'); assert.equal(r.body.confirmedLevels.L1, 1); assert.ok(/Not enough results/.test(r.body.note)); }
+});
+
 test('wiring: server, menu, permissions, view switching, teacher portal and the screen file', () => {
   const server = read('server.js');
   assert.ok(/import \* as spokenAddon from '\.\/addons\/spoken-english\.js'/.test(server));
@@ -471,7 +514,7 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   assert.ok(read('public/modules/52-teacher-portal.js').includes("'addonSpoken'")); assert.ok(read('public/modules/52-teacher-portal.js').includes('window.seVisible()'), 'teacher tile hidden until open');
   assert.ok(perm.includes('window.seVisible()'), 'menu hidden until open'); assert.ok(vs.includes('window.seVisible()'));
   const ui = read('public/modules/95-spoken-english-ui.js'); new Function(ui);
-  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
+  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(ui.includes('SE.report') && ui.includes('window.seAdmissionsCard'), 'parent report and admissions page'); assert.ok(read('public/modules/94b-admissions-retention-ui.js').includes('window.seAdmissionsCard')); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
 });
 
 done('Spoken English' + (routeFails ? ' (route tests failed)' : ''));

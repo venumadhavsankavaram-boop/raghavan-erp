@@ -99,6 +99,9 @@ export const DEFAULT_SETTINGS = {
   spotCheckPerMonth: 5,         // the Principal re-listens to this many marked notes a month (fair marking)
   voiceAssessorIds: [],         // staff who may mark teachers' voice notes (besides the Principal and Admin)
   rubric: null,                 // null = the standard rubric below; the Principal can change the words (CBSE alignment is the Principal's call)
+  growthOn: true,               // Teacher Growth: a Spoken English part for teachers who take the course. It only ever ADDS (Venu): it is counted only when it raises the score
+  growthWeight: 10,             // its weight next to the other Teacher Growth parts
+  reportMinStudents: 20,        // admissions figures: a percentage is shown only when at least this many children are counted
   leaderboard: false,           // no class ranking unless the school switches it on
   slotMinutesPerDay: 15,        // the daily English slot in the timetable
   slotPeriod: '',               // which period, in the school's own words (for example "Period 1, after assembly")
@@ -184,6 +187,8 @@ export function normalizeSettings(raw) {
     spotCheckPerMonth: intIn(s.spotCheckPerMonth, 0, 50, d.spotCheckPerMonth),
     voiceAssessorIds: idList(s.voiceAssessorIds),
     rubric: normalizeRubric(s.rubric),
+    growthOn: bool('growthOn'), growthWeight: intIn(s.growthWeight, 1, 50, d.growthWeight),
+    reportMinStudents: intIn(s.reportMinStudents, 5, 500, d.reportMinStudents),
   };
 }
 
@@ -637,6 +642,54 @@ export function validateAssignment(b, today) {
   return { ok: { title, due, lessonIds, minPct, compulsory: kind === 'teachers', target: { kind, classes, ids, all: allTeachers } } };
 }
 
+/* ---------- Phase 3: Teacher Growth link, parent report, admissions figures ---------- */
+/** What each student level lets a child do (parent report and admissions page). Plain words, CEFR-based. */
+export const CAN_DO = {
+  F: { en: 'Greets people, says their name and age, names colours, body parts and things at home, and follows simple classroom instructions.', te: 'పలకరించడం, తన పేరు, వయస్సు చెప్పడం, రంగులు, శరీర భాగాలు, ఇంట్లోని వస్తువుల పేర్లు చెప్పడం, తరగతిలో చిన్న సూచనలు పాటించడం.' },
+  L1: { en: 'Talks about family, school, food and daily routine in short sentences, asks simple questions and reads short stories aloud.', te: 'కుటుంబం, పాఠశాల, ఆహారం, రోజువారీ పనుల గురించి చిన్న వాక్యాలలో మాట్లాడటం, సరళమైన ప్రశ్నలు అడగడం, చిన్న కథలు బిగ్గరగా చదవడం.' },
+  L2: { en: 'Describes places and past events, gives simple directions, compares things and speaks for about a minute on a familiar topic.', te: 'ప్రదేశాలు, జరిగిన సంఘటనలు వివరించడం, దారి చెప్పడం, పోల్చడం, తెలిసిన అంశంపై సుమారు ఒక నిమిషం మాట్లాడటం.' },
+  L3: { en: 'Gives opinions with reasons, tells a story in order, takes part in a short discussion and speaks clearly in front of the class.', te: 'కారణాలతో అభిప్రాయం చెప్పడం, కథను క్రమంగా చెప్పడం, చిన్న చర్చలో పాల్గొనడం, తరగతి ముందు స్పష్టంగా మాట్లాడటం.' },
+};
+const mean = (a) => { const v = a.filter(x => x != null && !isNaN(x)).map(Number); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const r1 = (n) => (n == null ? null : Math.round(n * 10) / 10);
+/** The Spoken English part of a teacher's Teacher Growth profile, 0-100, from two sides:
+ *  own = { lessonsAvg (0-100), lessonsDone, voiceAvg (1-4, last 3 marked) }; classes = { students, started, avg (0-100) } for the sections the teacher teaches English.
+ *  A side with no data is left out. A class side needs at least 5 students, so one child never decides a teacher's figure. */
+export function growthPart(own, classes) {
+  const o = own || {}, k = classes || {};
+  const ownParts = [];
+  if (Number(o.lessonsDone) > 0 && o.lessonsAvg != null) ownParts.push(Number(o.lessonsAvg));
+  if (o.voiceAvg != null) ownParts.push((Number(o.voiceAvg) - 1) / 3 * 100);
+  const ownScore = mean(ownParts);
+  let classScore = null;
+  if (Number(k.students) >= 5 && Number(k.started) > 0) classScore = mean([Number(k.started) / Number(k.students) * 100, k.avg]);
+  const lines = [];
+  if (ownScore != null) lines.push({ label: 'Own course', value: r1(ownScore) });
+  if (classScore != null) lines.push({ label: 'Classes taught (students practising and their scores)', value: r1(classScore) });
+  return { score: r1(mean([ownScore, classScore])), own: r1(ownScore), classes: r1(classScore), lines };
+}
+/** Add-only: the Spoken English part joins the teacher's overall score only when it raises it. Returns the new score and whether it was added. */
+export function addOnly(baseScore, baseWeight, extraScore, extraWeight) {
+  if (baseScore == null || extraScore == null || !(extraWeight > 0) || !(baseWeight > 0)) return { score: baseScore, added: false };
+  const blended = (baseScore * baseWeight + extraScore * extraWeight) / (baseWeight + extraWeight);
+  return blended > baseScore ? { score: r1(blended), added: true } : { score: baseScore, added: false };
+}
+const LV_ORDER = { F: 0, L1: 1, L2: 2, L3: 3 };
+/** "L1 (not confirmed)" -> "L1" */
+const lvOf = (s) => { const m = /\b(F|L1|L2|L3)\b/.exec(String(s || '')); return m ? m[1] : ''; };
+/** Learners who moved UP a level (a teacher's confirmed change from a lower level), each counted once. */
+export function movedUp(changes) {
+  const set = new Set();
+  for (const c of changes || []) {
+    if (c.what !== 'level') continue;
+    const a = lvOf(c.before), b = lvOf(c.after);
+    if (a && b && LV_ORDER[b] > LV_ORDER[a]) set.add(c.learner);
+  }
+  return set.size;
+}
+/** Honest percentage: only when enough children are counted, otherwise null (the screen then shows the plain count). */
+export const fairPct = (n, of, minN) => (of >= minN && of > 0 ? Math.round(n / of * 100) : null);
+
 /* ---------- badges and targets ---------- */
 export function badgesFor({ lessonsDone = 0, unitsDone = 0, levelDone = false, weeksStreak = 0, voiceNotes = 0 }) {
   const b = [];
@@ -967,7 +1020,7 @@ export function installRoutes(app, d) {
     try {
       const c = await ctx(req, res, { peek: true }); if (!c) return;
       if (c.hidden) return res.json({ hidden: true });
-      return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: LEVEL_NAMES, levelNamesTe: LEVEL_NAMES_TE, cefr: CEFR,
+      return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: LEVEL_NAMES, levelNamesTe: LEVEL_NAMES_TE, cefr: CEFR, canDo: CAN_DO,
         capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin' });
     } catch (e) { return fail(res, e, 'settings'); }
   });
@@ -1803,5 +1856,87 @@ export function installRoutes(app, d) {
       const rows = await sql`SELECT voice_id, action, detail, by_name, by_role, at FROM se_voice_log WHERE learner_id = ${L.key} ORDER BY id DESC LIMIT 300`;
       return res.json({ log: rows.map(r => ({ voiceId: r.voice_id || '', action: r.action, detail: r.detail || '', by: r.by_name || '', role: r.by_role || '', at: iso(r.at) })) });
     } catch (e) { return fail(res, e, 'voice log'); }
+  });
+  /* ======================= Phase 3: Teacher Growth link and admissions figures ======================= */
+  /** The Spoken English part of Teacher Growth, for teachers who take the course. Skipped teachers (Telugu, Hindi, PET...) are never in
+   *  the list, so they get no line at all. The Teacher Growth screen adds it only when it raises the score (see addOnly). */
+  app.get('/api/spoken/growth-link', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const set = c.settings;
+      if (!set.growthOn) return res.json({ on: false, reason: 'switched off', people: {} });
+      if (!set.teachersOpen) return res.json({ on: false, reason: 'the teachers\' course is not open yet', people: {} });
+      let ids = [];
+      if (c.caps.seeAll) ids = (await staffCourseList(set)).filter(x => x.takes).map(x => x.id);
+      else if (c.staffId && !c.skipsCourse) ids = [c.staffId];
+      if (!ids.length) return res.json({ on: true, weight: set.growthWeight, people: {} });
+      const prog = await sql`SELECT learner_id, AVG(best_pct) AS a, SUM(completed) AS n FROM se_progress GROUP BY learner_id`;
+      const pm = new Map(prog.map(r => [String(r.learner_id), { avg: r.a == null ? null : Number(r.a), done: Number(r.n || 0) }]));
+      const voice = await sql`SELECT learner_id, avg10 FROM se_voice WHERE status = 'marked' AND avg10 IS NOT NULL ORDER BY created_at DESC`;
+      const vm = new Map(); voice.forEach(v => { const k = String(v.learner_id); const a = vm.get(k) || []; if (a.length < 3) a.push(Number(v.avg10) / 10); vm.set(k, a); });
+      // which sections each teacher teaches English in (Manage Subjects), and the students there (only once the student course is open)
+      const rooms = new Map();
+      if (set.studentsOpen) {
+        let subj = []; try { subj = await sql`SELECT name, class_name, section_staff FROM subjects`; } catch (e) { subj = []; }
+        for (const r of subj) { if (!/english/i.test(String(r.name || ''))) continue; const ss = J(r.section_staff, {}) || {};
+          for (const [sec, sids] of Object.entries(ss)) (Array.isArray(sids) ? sids : []).forEach(id => { const k = String(id); const a = rooms.get(k) || new Set(); a.add(r.class_name + '|' + sec); rooms.set(k, a); }); }
+      }
+      const studs = rooms.size ? await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')` : [];
+      const people = {};
+      for (const id of ids) {
+        const p = pm.get('T:' + id) || { avg: null, done: 0 };
+        const v = vm.get('T:' + id) || [];
+        const own = { lessonsAvg: p.avg, lessonsDone: p.done, voiceAvg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null };
+        const my = rooms.get(id);
+        let classes = null;
+        if (my && my.size) {
+          const kids = studs.filter(s => my.has(s.class_name + '|' + s.section));
+          const started = kids.map(s => pm.get('S:' + s.id)).filter(x => x && x.done > 0);
+          classes = { students: kids.length, started: started.length, avg: started.length ? started.reduce((a, x) => a + (x.avg || 0), 0) / started.length : null, sections: Array.from(my).map(x => x.replace('|', ' ')) };
+        }
+        const g = growthPart(own, classes);
+        if (g.score == null) continue;   // nothing measured yet: no line, nothing changes
+        people[id] = Object.assign(g, { lessonsDone: p.done, voiceNotes: v.length, sections: classes ? classes.sections : [], students: classes ? classes.students : 0, practising: classes ? classes.started : 0 });
+      }
+      return res.json({ on: true, weight: set.growthWeight, people });
+    } catch (e) { return fail(res, e, 'growth link'); }
+  });
+
+  /** Figures for visiting parents (Admissions & Retention) and the Principal: counts from the module's own records only.
+   *  A percentage is given only when enough children are counted; until then the screen says so. */
+  app.get('/api/spoken/admissions-report', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.seeAll) return deny(res, 'Only the Principal or Admin can see the school figures.');
+      const set = c.settings, minN = set.reportMinStudents;
+      const t = todayStr(); const y = Number(t.slice(0, 4)) - (t.slice(5, 7) < '06' ? 1 : 0);
+      const yearStart = set.termStart || (y + '-06-01');
+      const active = await sql`SELECT COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+      const totalStudents = Number((active[0] || {}).n || 0);
+      const ls = await sql`SELECT id, level, confirmed, placed_at FROM se_learners WHERE kind = 'S'`;
+      const prog = await sql`SELECT learner_id, SUM(completed) AS n, AVG(best_pct) AS a FROM se_progress WHERE learner_id LIKE 'S:%' GROUP BY learner_id`;
+      const practising = prog.filter(r => Number(r.n || 0) > 0);
+      const lessons = practising.reduce((a, r) => a + Number(r.n || 0), 0);
+      const changes = await sql`SELECT learner_id, what, before_v, after_v FROM se_changes WHERE what = 'level' AND learner_id LIKE 'S:%' AND at >= ${yearStart + ' 00:00:00'}`;
+      const up = movedUp(changes.map(x => ({ learner: x.learner_id, what: x.what, before: x.before_v, after: x.after_v })));
+      const vRows = await sql`SELECT COUNT(*) AS n, AVG(avg10) AS a FROM se_voice WHERE status = 'marked' AND learner_id LIKE 'S:%'`;
+      const voiceMarked = Number((vRows[0] || {}).n || 0);
+      const levels = {}; LEVELS.forEach(l => { levels[l] = 0; }); ls.filter(r => r.confirmed).forEach(r => { if (levels[r.level] != null) levels[r.level]++; });
+      const placed = ls.filter(r => r.placed_at).length;
+      const takers = (await staffCourseList(set)).filter(x => x.takes);
+      const tProg = await sql`SELECT learner_id, SUM(completed) AS n FROM se_progress WHERE learner_id LIKE 'T:%' GROUP BY learner_id`;
+      const takerIds = new Set(takers.map(x => 'T:' + x.id));
+      const teachersPractising = tProg.filter(r => takerIds.has(String(r.learner_id)) && Number(r.n || 0) > 0).length;
+      const ready = placed >= minN && practising.length >= minN;
+      return res.json({
+        yearStart, minN, ready, studentsOpen: set.studentsOpen, teachersOpen: set.teachersOpen,
+        totalStudents, placed, practising: practising.length, practisingPct: fairPct(practising.length, totalStudents, minN), lessons,
+        movedUp: up, movedUpPct: fairPct(up, placed, minN), confirmedLevels: levels,
+        voiceMarked, voiceAvg: voiceMarked >= minN ? Math.round(Number((vRows[0] || {}).a || 0)) / 10 : null,
+        teachers: { taking: takers.length, practising: teachersPractising },
+        canDo: CAN_DO, levelNames: LEVEL_NAMES, cefr: CEFR.student,
+        note: ready ? 'Figures from the module\'s own records. Every number can be shown from the records.' : `Not enough results yet to show to parents (needs at least ${minN} children placed and practising). Show the level scale and a sample lesson instead.`,
+      });
+    } catch (e) { return fail(res, e, 'admissions report'); }
   });
 }

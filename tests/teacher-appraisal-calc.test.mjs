@@ -29,4 +29,16 @@ test('record: averages what exists; training capped at target', () => {
   assert.equal(r.score, Math.round((90 + 70 + 100) / 3 * 10) / 10);
   assert.equal(C.recordPart({}, 0, 50).score, null);
 });
+test('Spoken English is add-only: it raises a score or is left out, never lowers it', () => {
+  const W = { results: 35, visits: 25, survey: 20, record: 20 }, P = { results: { score: 60 }, record: { score: 70 } };
+  const base = C.composite(P, W, {});
+  const up = C.composite(P, W, {}, { score: 95, weight: 10, label: 'Spoken English' });
+  assert.ok(up.score > base.score); assert.ok(up.used.some(u => u.key === 'spoken' && u.addOnly)); assert.ok(/adds only/.test(up.basis)); assert.equal(up.of, base.of);
+  const down = C.composite(P, W, {}, { score: 10, weight: 10, label: 'Spoken English' });
+  assert.equal(down.score, base.score, 'a low Spoken English figure changes nothing'); assert.ok(!down.used.some(u => u.key === 'spoken')); assert.ok(down.extraNote);
+  const none = C.composite(P, W, {}, null); assert.deepEqual(none, Object.assign({}, base), 'a teacher who skips Spoken English (no extra) is exactly as before');
+  assert.equal(C.composite({}, W, {}, { score: 90, weight: 10 }).score, null, 'Spoken English alone never makes a score');
+  const shares = up.used.reduce((a, u) => a + u.share, 0); assert.ok(Math.abs(shares - 100) < 0.5);
+  const r = C.rank([{ composite: C.composite({ results: { score: 60 } }, W, {}, { score: 99, weight: 10 }) }]); assert.equal(r[0].no, null, 'Spoken English does not count as a second measure for ranking');
+});
 done();

@@ -323,6 +323,7 @@
         <td>${r.capacity ? `<div class="adr-meter"><i style="width:${Math.min(100, Math.round(r.current / r.capacity * 100))}%"></i></div>` : '—'}</td>
         <td>${r.lastYear == null ? '—' : r.lastYear}</td><td style="color:${r.change < 0 ? '#b42318' : r.change > 0 ? '#2e9e5b' : 'inherit'}">${chg(r.change)}</td><td>${r.enquiries}</td><td>${r.openEnquiries}</td><td>${r.admitted}</td></tr>`).join('')}</tbody></table></div>
       <p class="adr-hint">Seats and last year's numbers are typed in Settings (last year is saved automatically from next year onwards). Classes with open enquiries but no seats left, or with falling numbers, need attention first.</p>`;
+    if(typeof window.seAdmissionsCard === 'function') window.seAdmissionsCard(b);   // Spoken English add-on, when the school has it
   }
 
   /* ---------- Parent survey (results) ---------- */
