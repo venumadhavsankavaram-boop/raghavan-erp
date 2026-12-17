@@ -73,7 +73,7 @@
     /* Scouts & Guides: only for a teacher who leads a unit (the menu button is switched on for them by the Scouts module). */
     if(t[9] === 'scoutLeader'){ const nb = $('navScouts'); return !!nb && nb.style.display !== 'none'; }
     /* Spoken English add-on: only when the school has it ticked and the screen is loaded */
-    if(t[9] === 'addonSpoken') return typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (function(){ try{ return (getRoleViews(role()) || []).includes('spoken_english'); }catch(e){ return false; } })();
+    if(t[9] === 'addonSpoken') return typeof window.initSpokenView === 'function' && typeof window.seVisible === 'function' && window.seVisible() && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (function(){ try{ return (getRoleViews(role()) || []).includes('spoken_english'); }catch(e){ return false; } })();
     if(how.fn) return typeof window[how.fn] === 'function';
     let views = []; try{ views = getRoleViews(role()) || []; }catch(e){}
     if(how.nav) return !!$(how.nav) || views.includes(how.view);

@@ -28,7 +28,7 @@ function switchView(view){
     else if(setupPages.includes(view)) permitted = allowed.includes('setup');
     else if(view === 'deleteditems') permitted = ['Admin','Principal'].includes(currentUser.role);
     else if(adminOnlyPages.includes(view)) permitted = currentUser.role === 'Admin';
-    else if(view === 'spoken') permitted = (allowed.includes('spoken_english') || ['Student','Parent'].includes(currentUser.role)) && typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken'));
+    else if(view === 'spoken') permitted = (allowed.includes('spoken_english') || ['Student','Parent'].includes(currentUser.role)) && typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (typeof window.seVisible !== 'function' || window.seVisible());
     else if(view === 'admretention') permitted = allowed.includes('adm_retention') && typeof window.initAdmRetentionView === 'function';
     else if(view === 'staffappraisal') permitted = allowed.includes('staff_appraisal') && typeof window.initAppraisalView === 'function';
     else if(STAFF_SUBVIEWS[view]){

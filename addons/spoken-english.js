@@ -80,7 +80,7 @@ export const DEFAULT_MATRIX = {
 /* Per-school settings. Every value here can be changed by the school (Venu: "provide options to customise them"). */
 export const DEFAULT_SETTINGS = {
   studentsOpen: false,          // teachers go first: students start only when the school opens the student course
-  teachersOpen: true,
+  teachersOpen: false,          // hidden from teachers too until the school opens it (Venu: nobody but Admin/Principal sees it until the course is complete and tested)
   onlyReviewed: true,           // learners see only levels the Principal has marked Reviewed
   dailyMinutes: 20,             // the daily plan: about 20 minutes, then "done for today"
   dailyLimitOn: false,          // no hard limit by default; the school can switch one on
@@ -166,6 +166,15 @@ export function capsFor(audiences, matrix) {
   const caps = {};
   for (const c of CAPS) caps[c.key] = audiences.includes('admin') || audiences.some(a => m[a] && m[a][c.key]);
   return caps;
+}
+
+/** Is the add-on invisible to this person? Admin, Principal and anyone allowed to manage it always see it;
+ *  teachers see it only once the teachers' course is open, students and parents once the student course is open. */
+export function isHiddenFor(role, caps, settings) {
+  if (role === 'Admin' || role === 'Principal') return false;
+  if (caps && (caps.seeAll || caps.settings || caps.editContent || caps.reviewContent)) return false;
+  const s = settings || {};
+  return (role === 'Student' || role === 'Parent') ? !s.studentsOpen : !s.teachersOpen;
 }
 
 /* ---------- content ---------- */
@@ -636,7 +645,7 @@ export function installRoutes(app, d) {
   const isReleased = (ct, set, key) => !set.onlyReviewed || !!ct.reviewed[key];
 
   /* ---- who is asking ---- */
-  const ctx = async (req, res) => {
+  const ctx = async (req, res, opts) => {
     if (!req.authUser) { res.status(401).json({ error: 'Please sign in.' }); return null; }
     if (!addonOn(ADDON.id)) { closed(res); return null; }
     await ensure();
@@ -655,8 +664,11 @@ export function installRoutes(app, d) {
     };
     const audiences = audiencesOf(role, scope);
     const caps = capsFor(audiences, matrix);
+    // Until the school opens a course, it is invisible to that side: only Admin, Principal and content editors see the add-on.
+    const hidden = isHiddenFor(role, caps, settings);
+    if (hidden && !(opts && opts.peek)) { res.status(403).json({ error: 'Spoken English is not open yet.', notOpen: true }); return null; }
     const kids = (role === 'Student' || role === 'Parent') ? await myStudents(req) : [];
-    return { role, settings, matrix, staffId, scope, audiences, caps, kids };
+    return { role, settings, matrix, staffId, scope, audiences, caps, kids, hidden };
   };
   const deny = (res, msg) => res.status(403).json({ error: msg || 'You do not have permission for this.' });
 
@@ -810,7 +822,8 @@ export function installRoutes(app, d) {
   /* ======================= routes ======================= */
   app.get('/api/spoken/settings', async (req, res) => {
     try {
-      const c = await ctx(req, res); if (!c) return;
+      const c = await ctx(req, res, { peek: true }); if (!c) return;
+      if (c.hidden) return res.json({ hidden: true });
       return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: LEVEL_NAMES, levelNamesTe: LEVEL_NAMES_TE, cefr: CEFR,
         capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin' });
     } catch (e) { return fail(res, e, 'settings'); }

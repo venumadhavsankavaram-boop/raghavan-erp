@@ -159,8 +159,9 @@ const call = async (routes, key, { user, params = {}, query = {}, body = {} }) =
 };
 const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 'u-p', role: 'Principal', name: 'Principal' }, teacher: { id: 'u-t', role: 'Teacher', name: 'Teacher' },
   student: { id: 'u-s', role: 'Student', name: 'Kid' }, parent: { id: 'u-par', role: 'Parent', name: 'Parent' }, imp: { id: 'u-a', role: 'Admin', name: 'Venu', impersonatedBy: 'x' } };
-function boot({ on = true, override, answers = [], kids = [{ id: 'k1', name: 'Kid' }], scope, staff = { id: 's1' } } = {}) {
+function boot({ on = true, override, answers = [], kids = [{ id: 'k1', name: 'Kid' }], scope, staff = { id: 's1' }, teachersOpen = true } = {}) {
   const log = [];
+  answers = answers.concat([[/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen }) }]]]);
   const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); const hit = answers.find(([re]) => re.test(text)); const v = hit ? hit[1] : []; return typeof v === 'function' ? v(vals) : v; };
   const { app, routes } = makeApp(); const audits = [];
   S.installRoutes(app, { sql, addonOn: () => on, crypto, log() {}, today: () => '2026-12-14', myStudents: async () => kids, getRoleOverride: async () => override,
@@ -192,7 +193,7 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
   // teachers go first: a student cannot practise until the school opens the student course
   { const e = boot({ answers: [KID], staff: null });
     const r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.student, body: { learner: 'S:k1', lessonId: lessonF.id, answers: {} } });
-    assert.equal(r.code, 403); assert.ok(/not opened/.test(r.body.error)); }
+    assert.equal(r.code, 403); assert.ok(/not open/.test(r.body.error)); assert.equal(r.body.notOpen, true); }
   // a student cannot practise as another child
   { const e = boot({ answers: [KID, OPEN], staff: null, kids: [{ id: 'k9' }] });
     assert.equal((await call(e.routes, 'POST /api/spoken/attempt', { user: U.student, body: { learner: 'S:k1', lessonId: lessonF.id, answers: {} } })).code, 403); }
@@ -233,6 +234,16 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
     const mk = (sec) => ({ title: 'Homework 1', due: '2026-12-30', lessonIds: [lessonF.id], target: { kind: 'class', classes: [{ className: '5th Class', section: sec }] } });
     assert.equal((await call(e.routes, 'POST /api/spoken/assignments', { user: U.teacher, body: mk('B') })).code, 403);
     assert.equal((await call(e.routes, 'POST /api/spoken/assignments', { user: U.teacher, body: mk('A') })).code, 200); }
+  // until the school opens it, teachers, students and parents do not see the add-on at all; Admin and Principal always do
+  { const e = boot({ teachersOpen: false, scope: { classTeacherOf: { className: '5th Class', section: 'A' }, subjectSections: [] } });
+    const s = await call(e.routes, 'GET /api/spoken/settings', { user: U.teacher }); assert.equal(s.code, 200); assert.deepEqual(s.body, { hidden: true });
+    const m = await call(e.routes, 'GET /api/spoken/me', { user: U.teacher }); assert.equal(m.code, 403); assert.equal(m.body.notOpen, true);
+    assert.equal((await call(e.routes, 'GET /api/spoken/classes', { user: U.teacher })).code, 403, 'a class teacher is hidden too');
+    const a = await call(e.routes, 'GET /api/spoken/settings', { user: U.admin }); assert.equal(a.code, 200); assert.ok(a.body.settings);
+    const p = await call(e.routes, 'GET /api/spoken/settings', { user: U.principal }); assert.ok(p.body.settings);
+    const st = boot({ staff: null }); assert.deepEqual((await call(st.routes, 'GET /api/spoken/settings', { user: U.parent })).body, { hidden: true }, 'students closed by default');
+    assert.equal(S.DEFAULT_SETTINGS.teachersOpen, false, 'a new school starts hidden from teachers');
+    assert.equal(S.isHiddenFor('Teacher', { reviewContent: true }, {}), false, 'a content reviewer still sees it'); }
   // only the Principal edits content, with a note; a teacher cannot
   { const e = boot(); const lesson = JSON.parse(JSON.stringify(lessonF));
     assert.equal((await call(e.routes, 'PUT /api/spoken/content/lesson/x', { user: U.teacher, params: { id: lessonF.id }, body: { lesson, note: 'fix' } })).code, 403);
@@ -254,7 +265,8 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   assert.ok(perm.includes("key:'spoken_english'")); assert.ok(perm.includes("isAddonOn('spoken')"));
   const vs = read('public/modules/03-view-switching.js');
   assert.ok(vs.includes("view === 'spoken'")); assert.ok(vs.includes('window.initSpokenView()'));
-  assert.ok(read('public/modules/52-teacher-portal.js').includes("'addonSpoken'"));
+  assert.ok(read('public/modules/52-teacher-portal.js').includes("'addonSpoken'")); assert.ok(read('public/modules/52-teacher-portal.js').includes('window.seVisible()'), 'teacher tile hidden until open');
+  assert.ok(perm.includes('window.seVisible()'), 'menu hidden until open'); assert.ok(vs.includes('window.seVisible()'));
   const ui = read('public/modules/95-spoken-english-ui.js'); new Function(ui);
   assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
 });

@@ -678,7 +678,7 @@
     const num = (k, label, lo, hi) => `<label>${esc(label)}<input type="number" id="seS_${k}" min="${lo}" max="${hi}" value="${s[k]}" ${canSet ? '' : 'disabled'}></label>`;
     let staff = []; try{ staff = (await get('/api/spoken/teachers')).rows; }catch(e){}
     body.innerHTML = `<p class="se-hint">Every setting here belongs to this school only, so each school can choose its own.</p>
-      <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Learners see only levels marked Reviewed', 'Recommended: the Principal checks each level first.')}</div></div>
+      <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Off: teachers do not see Spoken English at all (only Admin and Principal do). Switch on when the course is complete and checked. Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Off: students and parents do not see Spoken English at all. Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Learners see only levels marked Reviewed', 'Recommended: the Principal checks each level first.')}</div></div>
       <div class="se-card"><h4>Daily practice</h4><div class="se-f"><div class="se-grid2">${num('dailyMinutes', 'Daily plan (minutes)', 5, 120)}${num('maxLessonsPerDay', 'Most lessons a day (when the limit is on)', 1, 20)}</div>${chk('dailyLimitOn', 'Hard daily limit', 'Off: after the daily plan the app says "done for today" but the child may practise more. On: no more lessons after the number above.')}</div></div>
       <div class="se-card"><h4>Recordings (used from the next phase)</h4><div class="se-f">${num('retentionDays', 'Keep voice recordings for (days), then delete', 7, 365)}<p class="se-hint">Recording starts only after a parent consents. Every listen is logged. No public use without written consent.</p></div></div>
       <div class="se-card"><h4>Class leaderboard</h4><div class="se-f">${chk('leaderboard', 'Allow a class leaderboard', 'Off by default: each child is compared only with their own start.')}</div></div>
@@ -729,6 +729,7 @@
   async function portalCard(body){
     if(!body || !['Student', 'Parent'].includes(role())) return;
     if(typeof isAddonOn === 'function' && !isAddonOn('spoken')) return;
+    if(!(await checkVisible())) { const old = $('sePortal'); if(old) old.remove(); return; }
     css(); const te = (() => { try{ return localStorage.getItem('portalLang') === 'te'; }catch(e){ return false; } })();
     const old = $('sePortal'); if(old) old.remove();
     const box = document.createElement('div'); box.id = 'sePortal';
@@ -741,6 +742,28 @@
     window.renderMyProfileBody = async function(){ const r = await o.apply(this, arguments); try{ await portalCard($('myProfileBody')); }catch(e){} return r; };
     window.renderMyProfileBody.__se = true;
   }
+  /* Visibility: until the school opens a course, only Admin, Principal and content editors see Spoken English at all
+     (no menu item, no teacher tile, no student card). Hidden by default for everyone else until the server says it is open. */
+  let visKey = '', visible = false, visAsk = null;
+  window.seVisible = function(){ const r = role(); return r === 'Admin' || r === 'Principal' || (visKey === visibleKey() && visible); };
+  function visibleKey(){ const u = me(); return u ? (u.id || u.username || '') + '|' + u.role : ''; }
+  async function checkVisible(){
+    const k = visibleKey(); if(!k) return false;
+    const r = role(); if(r === 'Admin' || r === 'Principal') return true;
+    if(visKey === k) return visible;
+    if(!visAsk) visAsk = get('/api/spoken/settings').then(d => !!(d && !d.hidden)).catch(() => false).then(v => { visKey = k; visible = v; visAsk = null; return v; });
+    return visAsk;
+  }
+  async function applyVisible(){
+    const k = visibleKey(); if(!k || k === visKey) return;
+    const was = window.seVisible(); const now = await checkVisible();
+    const b = $('navSpoken');
+    if(b && !now && !['Admin', 'Principal'].includes(role())) b.style.display = 'none';
+    if(b && now && b.style.display === 'none'){ try{ const allowed = getRoleViews(role()) || []; if(allowed.includes('spoken_english') && (typeof isAddonOn !== 'function' || isAddonOn('spoken'))) b.style.display = 'flex'; }catch(e){} }
+    if(was !== now && typeof window.tpRepaint === 'function') try{ window.tpRepaint(); }catch(e){}
+  }
+  setInterval(applyVisible, 1500);
+  window.seRecheckVisible = () => { visKey = ''; return applyVisible(); };
   wrapPortal(); watchRoles();
   window.addEventListener('load', () => { wrapPortal(); });
   try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}
