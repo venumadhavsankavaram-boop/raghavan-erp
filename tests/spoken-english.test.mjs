@@ -65,7 +65,7 @@ test('every written exercise is valid and its own answer key marks as right', ()
   const ids = new Set(); for (const c of Object.values(courses)) for (const u of c.units) for (const l of u.lessons) { assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id); }
   assert.ok(courses['S-F'].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every Foundation unit is written, with its unit check');
   assert.ok(courses['T-L1'].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every teacher Level 1 unit is written, with its unit check');
-  for (const k of ['T-F', 'T-L2', 'T-L3', 'S-L1', 'S-L2']) assert.ok(courses[k].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every ' + k + ' unit is written, with its unit check');
+  for (const k of ['T-F', 'T-L2', 'T-L3', 'S-L1', 'S-L2', 'S-L3']) assert.ok(courses[k].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every ' + k + ' unit is written, with its unit check');
   // every unit-check question is valid, marks its own key as right, and points at a lesson of its own unit
   for (const c of Object.values(courses)) for (const u of c.units) for (const it of u.testOut || []) {
     assert.equal(S.validateItem(it), null, it.id);

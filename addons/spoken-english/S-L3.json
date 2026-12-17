@@ -1,321 +1,941 @@
 {
- "title": "Level 3 (A2+ to B1), usually Classes 9 to 10",
- "titleTe": "స్థాయి 3 (A2+ నుండి B1), సాధారణంగా 9, 10 తరగతులు",
- "track": "student",
- "level": "L3",
- "status": "Outline only. Lessons are written level by level and sent to the Principal for review (Phase 4).",
- "units": [
-  {
-   "no": 1,
-   "title": "Morning assembly speech",
-   "titleTe": "ప్రార్థనా సమావేశ ప్రసంగం",
-   "lessons": [
+  "title": "Level 3 (A2+ to B1), usually Classes 9 to 10",
+  "titleTe": "స్థాయి 3 (A2+ నుండి B1), సాధారణంగా 9, 10 తరగతులు",
+  "track": "student",
+  "level": "L3",
+  "status": "Draft by Claude for the Principal's review. All 8 units are written.",
+  "sources": [
+    "Cambridge English B1 Preliminary word list (cambridgeenglish.org): topic vocabulary",
+    "British Council LearnEnglish Teens (learnenglishteens.britishcouncil.org) and LearnEnglish Grammar: grammar, reading, speaking, presentations"
+  ],
+  "units": [
     {
-     "title": "New words: thought for the day, news, request",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "morning assembly speech"
-     ]
+      "no": 1, "title": "Morning assembly speech", "titleTe": "ప్రార్థనా సమావేశ ప్రసంగం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "assembly", "prompt": "We congratulate the team ___ winning.", "options": ["on", "at", "to"], "answer": 0, "why": "on.", "lesson": "S-L3-U1-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "Which is correct?", "options": ["I will talk about plastic.", "I will tell about plastic.", "I will talk plastic about."], "answer": 0, "why": "talk about.", "lesson": "S-L3-U1-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "End a speech with:", "options": ["Thank you.", "Thanking you.", "Thanks you."], "answer": 0, "why": "Thank you.", "lesson": "S-L3-U1-L2" },
+        { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "A thought-for-the-day talk has a quote, meaning, example and:", "options": ["a lesson", "a song", "a test"], "answer": 0, "why": "a lesson.", "lesson": "S-L3-U1-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "After the quote, explain with:", "options": ["It means ...", "Bye.", "Next."], "answer": 0, "why": "It means.", "lesson": "S-L3-U1-L4" },
+        { "type": "order", "skill": "fluency", "topic": "assembly", "prompt": "Put the words in order.", "words": ["wealth", "is", "health"], "answers": ["health is wealth"], "why": "Health is wealth.", "lesson": "S-L3-U1-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: thought for the day, news, request", "titleTe": "కొత్త పదాలు: ఈ రోజు సూక్తి, వార్తలు, విన్నపం", "skill": "vocabulary", "topics": ["assembly"],
+          "goal": "Today you will learn words used in a school assembly.", "goalTe": "ఈ రోజు పాఠశాల ప్రార్థనా సమావేశంలో వాడే పదాలు నేర్చుకుంటారు.",
+          "explain": "assembly, pledge, prayer, thought for the day, news headlines, announcement, achievement, congratulate, request, respected, audience, quote. \"Today's thought is ...\" \"We congratulate Ravi on winning ...\" \"I request all students to ...\"",
+          "explainTe": "assembly (ప్రార్థనా సమావేశం), pledge (ప్రతిజ్ఞ), thought for the day (ఈ రోజు సూక్తి), headlines (ముఖ్య వార్తలు), achievement (విజయం), congratulate (అభినందించు), request (విన్నవించు), audience (శ్రోతలు).",
+          "examples": ["Today's thought for the day is ...", "Here are today's news headlines.", "We congratulate Anjali on winning the quiz.", "I request everyone to keep the campus clean."],
+          "words": [
+            { "en": "pledge", "te": "ప్రతిజ్ఞ", "example": "the national pledge" },
+            { "en": "headlines", "te": "ముఖ్య వార్తలు", "example": "news headlines" },
+            { "en": "congratulate", "te": "అభినందించు", "example": "We congratulate the team." },
+            { "en": "achievement", "te": "విజయం", "example": "a great achievement" },
+            { "en": "request", "te": "విన్నవించు", "example": "I request you to be silent." },
+            { "en": "audience", "te": "శ్రోతలు", "example": "the audience" },
+            { "en": "quote", "te": "ఉల్లేఖనం", "example": "a famous quote" }
+          ],
+          "passage": "Good morning, respected Principal, teachers and dear friends.\nToday's thought for the day is: \"Practice makes progress.\"\nNow the news headlines. India won the cricket series yesterday.\nWe congratulate Anjali of Class 9 on winning the district quiz.\nI request everyone to keep our campus clean. Thank you.",
+          "say": ["Today's thought for the day is: Practice makes progress.", "We congratulate Anjali on winning the district quiz."],
+          "recap": ["thought for the day, headlines", "congratulate ... on ...ing", "I request everyone to ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "assembly", "prompt": "Match the English with the Telugu.", "pairs": [["pledge", "ప్రతిజ్ఞ"], ["audience", "శ్రోతలు"], ["achievement", "విజయం"]], "why": "pledge, audience, achievement." },
+            { "type": "pick", "skill": "vocabulary", "topic": "assembly", "prompt": "We congratulate Anjali ___ winning the quiz.", "options": ["on", "for to", "at"], "answer": 0, "why": "congratulate ... on." },
+            { "type": "pick", "skill": "vocabulary", "topic": "assembly", "prompt": "The most important news in short:", "options": ["headlines", "footnotes", "pledges"], "answer": 0, "why": "headlines." },
+            { "type": "pick", "skill": "listening", "topic": "assembly", "prompt": "Listen. Which word do you hear?", "options": ["congratulate", "concentrate", "celebrate"], "answer": 0, "why": "You heard \"congratulate\".", "say": "congratulate" },
+            { "type": "type", "skill": "spelling", "topic": "assembly", "prompt": "Type the word: a c h i e v _ m e n t", "answers": ["achievement"], "why": "a-c-h-i-e-v-e-m-e-n-t.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "We congratulate Anjali of Class 9 on winning the district quiz.", "prompt": "Anjali won a state quiz.", "answer": false, "why": "A district quiz." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: school"
+        },
+        {
+          "title": "Order a speech; fix 5 mistakes", "titleTe": "ప్రసంగాన్ని క్రమంలో పెట్టండి; 5 తప్పులు", "skill": "grammar", "topics": ["speech order", "common errors"],
+          "goal": "Today you will put an assembly speech in order and correct common mistakes.", "goalTe": "ఈ రోజు ప్రసంగం క్రమంలో పెట్టి సాధారణ తప్పులు సరిదిద్దడం.",
+          "explain": "Speech order: 1. Greeting 2. Topic 3. Main points 4. Request or message 5. Thank you. Common mistakes: \"Respected principal sir\" → \"Respected Principal\"; \"I am going to tell about\" → \"I am going to talk about\"; \"Each and every students\" → \"Every student\"; \"Thanking you\" → \"Thank you\"; \"discuss about\" → \"discuss\".",
+          "explainTe": "క్రమం: 1. పలకరింపు 2. అంశం 3. ముఖ్య విషయాలు 4. విన్నపం 5. ధన్యవాదాలు. తప్పులు: tell about → talk about; each and every students → every student; Thanking you → Thank you; discuss about → discuss.",
+          "examples": ["Today I am going to talk about water.", "Every student must save water.", "Thank you."],
+          "words": [
+            { "en": "greeting", "te": "పలకరింపు", "example": "Start with a greeting." },
+            { "en": "topic", "te": "అంశం", "example": "my topic today" },
+            { "en": "message", "te": "సందేశం", "example": "the main message" },
+            { "en": "talk about", "te": "గురించి మాట్లాడు", "example": "I will talk about trees." }
+          ],
+          "passage": "Good morning, respected Principal, teachers and friends.\nToday I am going to talk about saving water.\nEvery drop is precious. We waste water when we leave taps open.\nI request every student to close the tap after use.\nThank you.",
+          "say": ["Today I am going to talk about saving water.", "I request every student to close the tap after use."],
+          "recap": ["Greeting, topic, points, request, thanks", "talk about (not tell about)", "every student; Thank you"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "Which is correct?", "options": ["I am going to talk about trees.", "I am going to tell about trees.", "I going to talk trees."], "answer": 0, "why": "talk about." },
+            { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "Which is correct?", "options": ["Every student must come.", "Each and every students must come.", "Every students must come."], "answer": 0, "why": "every + singular." },
+            { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "End of a speech:", "options": ["Thank you.", "Thanking you.", "Thanks you."], "answer": 0, "why": "Thank you." },
+            { "type": "pick", "skill": "grammar", "topic": "speech order", "prompt": "What comes first in a speech?", "options": ["Greeting", "Thank you", "Request"], "answer": 0, "why": "Greeting first." },
+            { "type": "order", "skill": "grammar", "topic": "speech order", "prompt": "Put the words in order.", "words": ["talk about", "I am going to", "saving water"], "answers": ["I am going to talk about saving water"], "why": "I am going to talk about saving water." },
+            { "type": "truefalse", "skill": "reading", "passage": "I request every student to close the tap after use.", "prompt": "The speaker asks students to leave taps open.", "answer": false, "why": "Close the tap." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking skills"
+        },
+        {
+          "title": "Listen and read: Thought for the day", "titleTe": "విని చదవండి: ఈ రోజు సూక్తి", "skill": "reading", "topics": ["assembly"],
+          "goal": "Today you will read a short assembly talk and find its message.", "goalTe": "ఈ రోజు చిన్న ప్రసంగం చదివి సందేశం కనుక్కోవడం.",
+          "explain": "A good thought-for-the-day talk has: the quote, its meaning, a short example and the lesson. Find these four parts. Ask: what does the speaker want us to do?",
+          "explainTe": "మంచి సూక్తి ప్రసంగంలో: సూక్తి, అర్థం, చిన్న ఉదాహరణ, పాఠం. ఈ నాలుగు భాగాలు కనుక్కోండి.",
+          "examples": ["The quote is ...", "It means ...", "For example, ...", "So, let us ..."],
+          "words": [
+            { "en": "meaning", "te": "అర్థం", "example": "the meaning of the quote" },
+            { "en": "fail", "te": "విఫలమవు", "example": "Don't fear to fail." },
+            { "en": "try again", "te": "మళ్ళీ ప్రయత్నించు", "example": "Try again." },
+            { "en": "lesson", "te": "పాఠం", "example": "the lesson of the story" }
+          ],
+          "passage": "Good morning, everyone. Today's thought is: \"Failure is the first step to success.\"\nIt means that mistakes teach us how to do better.\nFor example, Thomas Edison tried many times before his light bulb worked.\nIn the same way, if you get low marks in one test, don't give up.\nSo, let us learn from our mistakes and try again. Thank you.",
+          "say": ["It means that mistakes teach us how to do better.", "So, let us learn from our mistakes and try again."],
+          "recap": ["Quote, meaning, example, lesson", "It means ... For example ... So, let us ...", "Find the message"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the thought?", "options": ["Failure is the first step to success.", "Practice makes perfect.", "Health is wealth."], "answer": 0, "why": "The quote." },
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "Which example does the speaker give?", "options": ["Thomas Edison", "a cricket player", "a farmer"], "answer": 0, "why": "Edison." },
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the message?", "options": ["Learn from mistakes and try again.", "Never take tests.", "Mistakes are bad."], "answer": 0, "why": "Try again." },
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "Which phrase gives the meaning?", "options": ["It means ...", "Good morning ...", "Thank you."], "answer": 0, "why": "It means." },
+            { "type": "dictation", "skill": "listening", "topic": "assembly", "prompt": "Listen and type.", "say": "Let us learn from our mistakes", "answers": ["Let us learn from our mistakes", "Let's learn from our mistakes"], "why": "Let us learn." },
+            { "type": "truefalse", "skill": "reading", "passage": "If you get low marks in one test, don't give up.", "prompt": "The speaker says to give up after low marks.", "answer": false, "why": "Don't give up." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: a 1-minute assembly speech", "titleTe": "మాట్లాడండి: ఒక నిమిషం ప్రసంగం", "skill": "fluency", "topics": ["assembly"],
+          "goal": "Today you will give a one-minute thought-for-the-day speech.", "goalTe": "ఈ రోజు ఒక నిమిషం సూక్తి ప్రసంగం ఇస్తారు.",
+          "explain": "Choose a quote (e.g. \"Health is wealth\", \"Honesty is the best policy\"). Plan: greeting, quote, \"It means ...\", one example from school life, \"So, let us ...\", thank you. Stand straight, look at the audience, speak slowly, and pause after the quote.",
+          "explainTe": "ఒక సూక్తి ఎంచుకోండి. ప్రణాళిక: పలకరింపు, సూక్తి, It means ..., పాఠశాల జీవితం నుండి ఒక ఉదాహరణ, So, let us ..., Thank you. నిటారుగా నిలబడి, శ్రోతలను చూస్తూ, నెమ్మదిగా మాట్లాడండి.",
+          "examples": ["Today's thought is: Honesty is the best policy.", "It means we should always tell the truth.", "So, let us be honest in exams and in life."],
+          "words": [
+            { "en": "honesty", "te": "నిజాయితీ", "example": "Honesty is the best policy." },
+            { "en": "policy", "te": "విధానం", "example": "the best policy" },
+            { "en": "truth", "te": "నిజం", "example": "tell the truth" },
+            { "en": "stand straight", "te": "నిటారుగా నిలబడు", "example": "Stand straight on stage." }
+          ],
+          "passage": "Good morning, respected Principal, teachers and friends.\nToday's thought is: \"Health is wealth.\"\nIt means that a healthy body is more valuable than money.\nFor example, if we are ill during exams, we cannot write well, even if we studied.\nSo, let us eat fruit, play every day and sleep on time. Thank you.",
+          "say": ["Today's thought is: Health is wealth.", "It means that a healthy body is more valuable than money."],
+          "recap": ["Greeting, quote, meaning, example, lesson, thanks", "Pause after the quote", "Look at the audience"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "After the quote, say:", "options": ["It means ...", "Thanking you.", "The end."], "answer": 0, "why": "Explain the meaning." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Where should you look?", "options": ["at the audience", "at the floor", "at the ceiling"], "answer": 0, "why": "At the audience." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good ending line:", "options": ["So, let us be honest. Thank you.", "That's all, bye.", "Finish."], "answer": 0, "why": "Lesson + thanks." },
+            { "type": "order", "skill": "fluency", "topic": "assembly", "prompt": "Put the words in order.", "words": ["thought", "today's", "is"], "answers": ["today's thought is"], "why": "Today's thought is ..." },
+            { "type": "order", "skill": "fluency", "topic": "assembly", "prompt": "Put the words in order.", "words": ["the truth", "always tell", "we should"], "answers": ["we should always tell the truth"], "why": "We should always tell the truth." },
+            { "type": "truefalse", "skill": "reading", "passage": "So, let us eat fruit, play every day and sleep on time.", "prompt": "The speaker gives health advice.", "answer": true, "why": "Eat fruit, play, sleep on time." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Grammar: order a speech; fix 5 mistakes",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "morning assembly speech"
-     ]
+      "no": 2, "title": "Explaining a project", "titleTe": "ప్రాజెక్ట్ వివరణ",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "project words", "prompt": "The goal of a project is its:", "options": ["aim", "result", "material"], "answer": 0, "why": "aim.", "lesson": "S-L3-U2-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Stones ___ added.", "options": ["were", "was", "is"], "answer": 0, "why": "Plural: were.", "lesson": "S-L3-U2-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Which is correct?", "options": ["The water was poured.", "The water was pour.", "The water poured was."], "answer": 0, "why": "was + V3.", "lesson": "S-L3-U2-L2" },
+        { "type": "pick", "skill": "reading", "topic": "project", "prompt": "\"It is useful because it saves gas.\" This tells you:", "options": ["why it is useful", "what it is made of", "who made it"], "answer": 0, "why": "Why.", "lesson": "S-L3-U2-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know an answer. Say:", "options": ["That's a good question. I'll find out.", "Go away.", "Wrong question."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U2-L4" },
+        { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["our model", "this is"], "answers": ["this is our model"], "why": "This is our model.", "lesson": "S-L3-U2-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: first, then, next, finally, because", "titleTe": "కొత్త పదాలు: first, then, next, finally, because", "skill": "vocabulary", "topics": ["project words"],
+          "goal": "Today you will learn words to explain how something works.", "goalTe": "ఈ రోజు ఏదైనా ఎలా పనిచేస్తుందో వివరించే పదాలు నేర్చుకుంటారు.",
+          "explain": "Project words: model, materials, aim, method, result, conclusion, experiment, observe, measure. Sequence words: first, then, next, after that, finally. Reason and result: because, so, therefore.",
+          "explainTe": "model (నమూనా), materials (సామగ్రి), aim (లక్ష్యం), method (పద్ధతి), result (ఫలితం), conclusion (ముగింపు), observe (గమనించు), measure (కొలువు). క్రమం: first, then, next, finally.",
+          "examples": ["The aim of my project is to clean water.", "First, we collected the materials.", "Finally, we observed the result."],
+          "words": [
+            { "en": "aim", "te": "లక్ష్యం", "example": "the aim of the project" },
+            { "en": "materials", "te": "సామగ్రి", "example": "We need these materials." },
+            { "en": "method", "te": "పద్ధతి", "example": "the method we used" },
+            { "en": "result", "te": "ఫలితం", "example": "a good result" },
+            { "en": "observe", "te": "గమనించు", "example": "We observed the plant." },
+            { "en": "measure", "te": "కొలువు", "example": "Measure the length." },
+            { "en": "conclusion", "te": "ముగింపు", "example": "In conclusion, ..." }
+          ],
+          "passage": "The aim of our project was to make a simple water filter.\nThe materials were a plastic bottle, sand, small stones and cotton.\nFirst, we cut the bottle. Then we added cotton, sand and stones in layers.\nFinally, we poured dirty water and observed the result: the water came out cleaner.",
+          "say": ["The aim of our project was to make a water filter.", "Finally, we observed the result."],
+          "recap": ["aim, materials, method, result, conclusion", "first, then, next, finally", "because, so"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "project words", "prompt": "Match the English with the Telugu.", "pairs": [["aim", "లక్ష్యం"], ["method", "పద్ధతి"], ["result", "ఫలితం"]], "why": "aim, method, result." },
+            { "type": "pick", "skill": "vocabulary", "topic": "project words", "prompt": "The things you use to make a model are:", "options": ["materials", "results", "aims"], "answer": 0, "why": "materials." },
+            { "type": "pick", "skill": "vocabulary", "topic": "project words", "prompt": "The last step word:", "options": ["finally", "first", "then"], "answer": 0, "why": "finally." },
+            { "type": "pick", "skill": "listening", "topic": "project words", "prompt": "Listen. Which word do you hear?", "options": ["observe", "deserve", "reserve"], "answer": 0, "why": "You heard \"observe\".", "say": "observe" },
+            { "type": "type", "skill": "spelling", "topic": "project words", "prompt": "Type the word: m a t e r i _ l s", "answers": ["materials"], "why": "m-a-t-e-r-i-a-l-s.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "The materials were a plastic bottle, sand, small stones and cotton.", "prompt": "They used a glass bottle.", "answer": false, "why": "A plastic bottle." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: science"
+        },
+        {
+          "title": "Sequencing: a six-sentence explanation", "titleTe": "క్రమం: ఆరు వాక్యాల వివరణ", "skill": "grammar", "topics": ["sequencing", "past passive"],
+          "goal": "Today you will explain steps in order, using sequence words and simple passives.", "goalTe": "ఈ రోజు క్రమ పదాలు, సరళ కర్మణి వాక్యాలతో దశలు వివరించడం.",
+          "explain": "Use sequence words at the start, followed by a comma: \"First, ...\" \"Next, ...\". In science, we often use the passive: \"The bottle was cut.\" \"Sand was added.\" (was / were + past participle). Six sentences: aim, materials, three steps, result.",
+          "explainTe": "క్రమ పదాలు వాక్యం మొదట్లో, తర్వాత కామా: First, ... సైన్స్‌లో కర్మణి వాక్యం: The bottle was cut. Sand was added. (was / were + V3). ఆరు వాక్యాలు: లక్ష్యం, సామగ్రి, మూడు దశలు, ఫలితం.",
+          "examples": ["First, the bottle was cut.", "Next, sand was added.", "Then the water was poured.", "Finally, the result was observed."],
+          "words": [
+            { "en": "was cut", "te": "కత్తిరించబడింది", "example": "The bottle was cut." },
+            { "en": "was added", "te": "కలపబడింది", "example": "Sand was added." },
+            { "en": "poured", "te": "పోశాము", "example": "Water was poured." },
+            { "en": "layer", "te": "పొర", "example": "a layer of sand" }
+          ],
+          "passage": "Aim: to show that plants need sunlight.\nTwo plants were taken.\nFirst, one plant was kept in the sun.\nNext, the other plant was kept in a dark room.\nAfter a week, both plants were observed.\nResult: the plant in the dark was weak and yellow.",
+          "say": ["First, one plant was kept in the sun.", "After a week, both plants were observed."],
+          "recap": ["Sequence word + comma", "was / were + past participle", "Aim, materials, steps, result"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Sand ___ added to the bottle.", "options": ["was", "were", "is being to"], "answer": 0, "why": "was added." },
+            { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Two plants ___ taken.", "options": ["were", "was", "are being"], "answer": 0, "why": "Plural: were." },
+            { "type": "pick", "skill": "grammar", "topic": "sequencing", "prompt": "Which comes first?", "options": ["First", "Next", "Finally"], "answer": 0, "why": "First." },
+            { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Which is correct?", "options": ["The bottle was cut.", "The bottle was cutted.", "The bottle cut was."], "answer": 0, "why": "cut → cut." },
+            { "type": "order", "skill": "grammar", "topic": "sequencing", "prompt": "Put the words in order.", "words": ["was", "first,", "the bottle", "cut"], "answers": ["first, the bottle was cut", "first the bottle was cut"], "why": "First, the bottle was cut." },
+            { "type": "truefalse", "skill": "reading", "passage": "Result: the plant in the dark was weak and yellow.", "prompt": "The plant in the dark grew well.", "answer": false, "why": "It was weak and yellow." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, passive"
+        },
+        {
+          "title": "Listen and read: A science fair stall", "titleTe": "విని చదవండి: సైన్స్ ఫెయిర్ స్టాల్", "skill": "reading", "topics": ["project"],
+          "goal": "Today you will read a student explaining a project and answer questions.", "goalTe": "ఈ రోజు విద్యార్థి ప్రాజెక్ట్ వివరణ చదివి ప్రశ్నలకు సమాధానాలు.",
+          "explain": "Explanations to visitors answer: What is it? How does it work? Why is it useful? Find these three answers.",
+          "explainTe": "సందర్శకులకు వివరణ: ఇది ఏమిటి? ఎలా పనిచేస్తుంది? ఎందుకు ఉపయోగం? మూడు సమాధానాలు కనుక్కోండి.",
+          "examples": ["This is a solar cooker.", "It works because ...", "It is useful because ..."],
+          "words": [
+            { "en": "solar", "te": "సౌర", "example": "solar energy" },
+            { "en": "reflect", "te": "ప్రతిబింబించు", "example": "The foil reflects sunlight." },
+            { "en": "useful", "te": "ఉపయోగకరమైన", "example": "It is useful." },
+            { "en": "save", "te": "ఆదా చేయు", "example": "save gas" }
+          ],
+          "passage": "Good morning, sir. This is our solar cooker.\nWe made it with a cardboard box, black paper, aluminium foil and glass.\nThe foil reflects sunlight into the box, and the black paper absorbs heat.\nIt can cook rice in about two hours.\nIt is useful because it saves gas and does not cause pollution.",
+          "say": ["The foil reflects sunlight into the box.", "It is useful because it saves gas."],
+          "recap": ["What is it? How does it work? Why is it useful?", "because, and, so", "Numbers and materials"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "project", "prompt": "What is the project?", "options": ["a solar cooker", "a water filter", "a windmill"], "answer": 0, "why": "solar cooker." },
+            { "type": "pick", "skill": "reading", "topic": "project", "prompt": "What does the foil do?", "options": ["reflects sunlight", "absorbs water", "makes noise"], "answer": 0, "why": "reflects sunlight." },
+            { "type": "pick", "skill": "reading", "topic": "project", "prompt": "How long does it take to cook rice?", "options": ["about two hours", "ten minutes", "a whole day"], "answer": 0, "why": "about two hours." },
+            { "type": "pick", "skill": "reading", "topic": "project", "prompt": "Why is it useful?", "options": ["It saves gas.", "It is big.", "It is black."], "answer": 0, "why": "saves gas, no pollution." },
+            { "type": "dictation", "skill": "listening", "topic": "project", "prompt": "Listen and type.", "say": "The black paper absorbs heat", "answers": ["The black paper absorbs heat"], "why": "absorbs heat." },
+            { "type": "truefalse", "skill": "reading", "passage": "It is useful because it saves gas and does not cause pollution.", "prompt": "The cooker causes pollution.", "answer": false, "why": "It does not." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: explain a science project", "titleTe": "మాట్లాడండి: సైన్స్ ప్రాజెక్ట్ వివరించండి", "skill": "fluency", "topics": ["project"],
+          "goal": "Today you will explain a project to a visitor in six sentences.", "goalTe": "ఈ రోజు ఆరు వాక్యాల్లో ఒక ప్రాజెక్ట్‌ను సందర్శకుడికి వివరించడం.",
+          "explain": "Plan: 1. Greet: \"Good morning. This is our ...\" 2. Aim 3. Materials 4. How it works (first, then) 5. Why it is useful 6. Invite questions: \"Do you have any questions?\" If you don't know an answer, say: \"That's a good question. I'll find out.\"",
+          "explainTe": "1. Good morning. This is our ... 2. లక్ష్యం 3. సామగ్రి 4. ఎలా పనిచేస్తుంది 5. ఉపయోగం 6. Do you have any questions? తెలియకపోతే: That's a good question. I'll find out.",
+          "examples": ["Good morning. This is our rainwater model.", "The aim is to save rainwater.", "Do you have any questions?", "That's a good question. I'll find out."],
+          "words": [
+            { "en": "visitor", "te": "సందర్శకుడు", "example": "a visitor at the fair" },
+            { "en": "invite", "te": "ఆహ్వానించు", "example": "invite questions" },
+            { "en": "find out", "te": "కనుక్కో", "example": "I'll find out." },
+            { "en": "rainwater", "te": "వర్షపు నీరు", "example": "save rainwater" }
+          ],
+          "passage": "Good morning, madam. This is our rainwater harvesting model.\nThe aim is to collect rainwater from the roof.\nWe used a cardboard house, pipes and a plastic tank.\nFirst, rain falls on the roof. Then it flows through the pipe into the tank.\nThis water can be used for plants, so we save groundwater.\nDo you have any questions?",
+          "say": ["This is our rainwater harvesting model.", "Do you have any questions?"],
+          "recap": ["Greet, aim, materials, how, why", "first, then, so", "Invite questions; I'll find out"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "First line at a stall:", "options": ["Good morning. This is our model.", "What you want?", "Model here."], "answer": 0, "why": "Greet and introduce." },
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know the answer. Say:", "options": ["That's a good question. I'll find out.", "I don't know, go.", "No questions."], "answer": 0, "why": "Polite and honest." },
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "End by saying:", "options": ["Do you have any questions?", "Finished, go.", "Bye bye."], "answer": 0, "why": "Invite questions." },
+            { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["is", "the aim", "to save water"], "answers": ["the aim is to save water"], "why": "The aim is to save water." },
+            { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["any questions", "do you", "have"], "answers": ["do you have any questions"], "why": "Do you have any questions?" },
+            { "type": "truefalse", "skill": "reading", "passage": "This water can be used for plants, so we save groundwater.", "prompt": "The water is used for drinking only.", "answer": false, "why": "For plants." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "morning assembly speech"
-     ]
+      "no": 3, "title": "Giving opinions", "titleTe": "అభిప్రాయాలు చెప్పడం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but ...", "You are wrong!", "No way, stupid."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U3-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Which gives an opinion?", "options": ["In my opinion, ...", "It is 10 o'clock.", "The bus is red."], "answer": 0, "why": "In my opinion.", "lesson": "S-L3-U3-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Which is complete?", "options": ["I like reading because it is fun.", "Because it is fun.", "Because fun."], "answer": 0, "why": "Complete sentence.", "lesson": "S-L3-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "A conclusion begins with:", "options": ["To sum up,", "Firstly,", "For example,"], "answer": 0, "why": "To sum up.", "lesson": "S-L3-U3-L2" },
+        { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "Which is a fact?", "options": ["The school has 500 students.", "School is boring.", "I love Mondays."], "answer": 0, "why": "Can be checked.", "lesson": "S-L3-U3-L3" },
+        { "type": "order", "skill": "fluency", "topic": "opinions", "prompt": "Put the words in order.", "words": ["useful", "homework is", "I think"], "answers": ["I think homework is useful"], "why": "I think homework is useful.", "lesson": "S-L3-U3-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: I think, in my opinion, agree, disagree", "titleTe": "కొత్త పదాలు: I think, in my opinion, agree, disagree", "skill": "vocabulary", "topics": ["opinions"],
+          "goal": "Today you will learn phrases to give and respond to opinions.", "goalTe": "ఈ రోజు అభిప్రాయం చెప్పడం, స్పందించడం వాక్యాలు నేర్చుకుంటారు.",
+          "explain": "Giving: I think ..., I believe ..., In my opinion ..., I feel that ... Agreeing: I agree with you. That's true. Exactly. Disagreeing politely: I don't agree, because ... I see your point, but ... Not sure: It depends. Avoid: \"You are wrong!\"",
+          "explainTe": "అభిప్రాయం: I think, In my opinion, I believe. అంగీకారం: I agree, That's true. మర్యాదగా విభేదం: I don't agree, because ... / I see your point, but ... \"You are wrong!\" అనకండి.",
+          "examples": ["In my opinion, sports are as important as studies.", "I agree with you.", "I see your point, but I don't agree.", "It depends."],
+          "words": [
+            { "en": "opinion", "te": "అభిప్రాయం", "example": "In my opinion, ..." },
+            { "en": "agree", "te": "అంగీకరించు", "example": "I agree with Ravi." },
+            { "en": "disagree", "te": "విభేదించు", "example": "I disagree." },
+            { "en": "believe", "te": "నమ్ము", "example": "I believe that ..." },
+            { "en": "depends", "te": "ఆధారపడి ఉంటుంది", "example": "It depends." },
+            { "en": "point", "te": "అంశం", "example": "a good point" },
+            { "en": "reason", "te": "కారణం", "example": "Give a reason." }
+          ],
+          "passage": "Teacher: Should we have a school uniform?\nKiran: In my opinion, yes. Everyone looks equal.\nAnu: I agree with Kiran. It also saves time in the morning.\nVijay: I see your point, but I don't agree. Uniforms are hot in summer.",
+          "say": ["In my opinion, yes.", "I agree with Kiran.", "I see your point, but I don't agree."],
+          "recap": ["I think / In my opinion / I believe", "I agree / That's true", "I see your point, but ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "opinions", "prompt": "Match the phrase to its use.", "pairs": [["In my opinion", "giving an opinion"], ["I agree", "saying yes to an idea"], ["I see your point, but", "polite disagreeing"]], "why": "giving, agreeing, disagreeing." },
+            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but I don't agree.", "You are wrong!", "Stupid idea."], "answer": 0, "why": "Polite." },
+            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Which gives an opinion?", "options": ["I believe that games are useful.", "The match is at 4.", "It is Monday."], "answer": 0, "why": "I believe ..." },
+            { "type": "pick", "skill": "listening", "topic": "opinions", "prompt": "Listen. Which phrase do you hear?", "options": ["In my opinion", "In my option", "In my operation"], "answer": 0, "why": "You heard \"In my opinion\".", "say": "In my opinion" },
+            { "type": "type", "skill": "spelling", "topic": "opinions", "prompt": "Type the word: o p i n _ o n", "answers": ["opinion"], "why": "o-p-i-n-i-o-n.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Vijay: I see your point, but I don't agree. Uniforms are hot in summer.", "prompt": "Vijay agrees with uniforms.", "answer": false, "why": "He disagrees." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: opinions"
+        },
+        {
+          "title": "An opinion paragraph", "titleTe": "అభిప్రాయ పేరా", "skill": "grammar", "topics": ["opinion paragraph"],
+          "goal": "Today you will build an opinion paragraph: opinion, reasons, example, conclusion.", "goalTe": "ఈ రోజు అభిప్రాయ పేరా: అభిప్రాయం, కారణాలు, ఉదాహరణ, ముగింపు.",
+          "explain": "Structure: 1. Opinion: \"I think ...\" 2. Reason 1: \"Firstly, ...\" 3. Reason 2: \"Secondly, ...\" 4. Example: \"For example, ...\" 5. Conclusion: \"So, I believe ...\" / \"To sum up, ...\" Use \"because\" to join a reason to its sentence. Don't use \"Because\" alone as a sentence: \"Because it is useful.\" is incomplete.",
+          "explainTe": "నిర్మాణం: 1. I think ... 2. Firstly, ... 3. Secondly, ... 4. For example, ... 5. To sum up, ... \"Because it is useful.\" ఒక్కటే అసంపూర్ణ వాక్యం; ముందు వాక్యంతో కలపండి.",
+          "examples": ["I think every school should have a library period.", "Firstly, reading improves vocabulary.", "Secondly, it is relaxing.", "To sum up, a library period is very useful."],
+          "words": [
+            { "en": "firstly", "te": "మొదటగా", "example": "Firstly, ..." },
+            { "en": "secondly", "te": "రెండవదిగా", "example": "Secondly, ..." },
+            { "en": "to sum up", "te": "సంక్షిప్తంగా", "example": "To sum up, ..." },
+            { "en": "improve", "te": "మెరుగుపరచు", "example": "improve vocabulary" }
+          ],
+          "passage": "I think every school should have a garden.\nFirstly, students learn about plants by growing them.\nSecondly, a garden makes the school green and cool.\nFor example, our school garden gives vegetables for the midday meal.\nTo sum up, a school garden is useful and beautiful.",
+          "say": ["I think every school should have a garden.", "To sum up, a school garden is useful and beautiful."],
+          "recap": ["Opinion, reason 1, reason 2, example, conclusion", "Firstly, Secondly, For example, To sum up", "Join because to a full sentence"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Which is a complete sentence?", "options": ["I like it because it is useful.", "Because it is useful.", "Because useful."], "answer": 0, "why": "Join because to a sentence." },
+            { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Which comes last?", "options": ["To sum up, ...", "Firstly, ...", "I think ..."], "answer": 0, "why": "Conclusion." },
+            { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "\"For example, our garden gives vegetables.\" This is:", "options": ["an example", "the opinion", "the conclusion"], "answer": 0, "why": "Example." },
+            { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Second reason starts with:", "options": ["Secondly,", "Finally the end,", "Firstly,"], "answer": 0, "why": "Secondly." },
+            { "type": "order", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Put the words in order.", "words": ["should have", "every school", "a garden"], "answers": ["every school should have a garden"], "why": "Every school should have a garden." },
+            { "type": "truefalse", "skill": "reading", "passage": "For example, our school garden gives vegetables for the midday meal.", "prompt": "The garden gives flowers for festivals.", "answer": false, "why": "Vegetables for the midday meal." }
+          ],
+          "source": "British Council LearnEnglish Teens: writing, opinion"
+        },
+        {
+          "title": "Listen and read: Two opinions on uniforms", "titleTe": "విని చదవండి: యూనిఫాంపై రెండు అభిప్రాయాలు", "skill": "reading", "topics": ["opinions"],
+          "goal": "Today you will read two opinions and compare the reasons.", "goalTe": "ఈ రోజు రెండు అభిప్రాయాలు చదివి కారణాలు పోల్చడం.",
+          "explain": "When two people disagree, list each person's reasons. Then decide which reasons are stronger. A fact (\"Uniforms cost 800 rupees\") is stronger than a feeling (\"Uniforms are boring\").",
+          "explainTe": "ఇద్దరు విభేదిస్తే, ప్రతి ఒక్కరి కారణాలు రాయండి. ఏవి బలమైనవో నిర్ణయించండి. వాస్తవం (fact) భావన (feeling) కంటే బలమైనది.",
+          "examples": ["Swathi thinks ...", "Rahul disagrees because ...", "A fact is stronger than a feeling."],
+          "words": [
+            { "en": "fact", "te": "వాస్తవం", "example": "That is a fact." },
+            { "en": "feeling", "te": "భావన", "example": "It's just a feeling." },
+            { "en": "equal", "te": "సమానం", "example": "Everyone looks equal." },
+            { "en": "comfortable", "te": "సౌకర్యవంతమైన", "example": "comfortable clothes" }
+          ],
+          "passage": "Swathi: In my opinion, uniforms are a good idea. Rich and poor students look equal, and parents don't need to buy many dresses.\nRahul: I disagree. Polyester uniforms are hot in our summer, and some families find it hard to pay 800 rupees for two sets.\nSwathi: That's true, but the school could choose cotton uniforms.",
+          "say": ["Rich and poor students look equal.", "Polyester uniforms are hot in our summer.", "The school could choose cotton uniforms."],
+          "recap": ["List each person's reasons", "Facts are stronger than feelings", "Look for a solution"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "Swathi thinks uniforms are:", "options": ["a good idea", "a bad idea", "too cheap"], "answer": 0, "why": "a good idea." },
+            { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "One of Rahul's reasons:", "options": ["Polyester uniforms are hot.", "Uniforms are colourful.", "Uniforms are free."], "answer": 0, "why": "hot in summer." },
+            { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "What solution does Swathi give?", "options": ["cotton uniforms", "no uniforms", "two uniforms"], "answer": 0, "why": "cotton." },
+            { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "Which is a fact?", "options": ["Two sets cost 800 rupees.", "Uniforms are boring.", "I hate blue."], "answer": 0, "why": "Can be checked." },
+            { "type": "dictation", "skill": "listening", "topic": "opinions", "prompt": "Listen and type.", "say": "That's true, but the school could choose cotton", "answers": ["That's true, but the school could choose cotton", "That's true but the school could choose cotton"], "why": "That's true, but ..." },
+            { "type": "truefalse", "skill": "reading", "passage": "Rahul: some families find it hard to pay 800 rupees for two sets.", "prompt": "Rahul talks about cost.", "answer": true, "why": "800 rupees." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: my opinion on homework", "titleTe": "మాట్లాడండి: హోంవర్క్‌పై నా అభిప్రాయం", "skill": "fluency", "topics": ["opinions"],
+          "goal": "Today you will give your opinion on homework and respond to a partner.", "goalTe": "ఈ రోజు హోంవర్క్‌పై అభిప్రాయం చెప్పి, భాగస్వామికి స్పందించడం.",
+          "explain": "Speak for 45 seconds: opinion, two reasons, one example, conclusion. Then your partner responds with \"I agree, because ...\" or \"I see your point, but ...\". Keep calm and polite, and always give a reason.",
+          "explainTe": "45 సెకన్లు: అభిప్రాయం, రెండు కారణాలు, ఉదాహరణ, ముగింపు. భాగస్వామి: I agree, because ... లేదా I see your point, but ... ఎప్పుడూ కారణం ఇవ్వండి.",
+          "examples": ["I think short daily homework is useful.", "Firstly, it helps us revise.", "I see your point, but too much homework is tiring."],
+          "words": [
+            { "en": "revise", "te": "పునశ్చరణ చేయు", "example": "revise the lesson" },
+            { "en": "tiring", "te": "అలసట కలిగించే", "example": "Too much work is tiring." },
+            { "en": "balance", "te": "సమతుల్యం", "example": "a good balance" },
+            { "en": "calm", "te": "ప్రశాంతంగా", "example": "Stay calm." }
+          ],
+          "passage": "I think short daily homework is useful.\nFirstly, it helps us revise what we learned in class.\nSecondly, it builds the habit of studying every day.\nFor example, ten maths sums a day made me faster.\nHowever, homework should not take more than one hour, because we also need time to play.\nTo sum up, a little homework every day is a good balance.",
+          "say": ["Firstly, it helps us revise what we learned.", "To sum up, a little homework every day is a good balance."],
+          "recap": ["Opinion, reasons, example, conclusion", "Respond: I agree / I see your point, but", "Always give a reason"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "opinions", "prompt": "Start your opinion with:", "options": ["I think ...", "You must ...", "Nobody ..."], "answer": 0, "why": "I think." },
+            { "type": "pick", "skill": "fluency", "topic": "opinions", "prompt": "Respond politely when you disagree:", "options": ["I see your point, but ...", "No, you are wrong.", "Shut up."], "answer": 0, "why": "Polite." },
+            { "type": "pick", "skill": "fluency", "topic": "opinions", "prompt": "When you agree, also give:", "options": ["a reason", "a shout", "nothing"], "answer": 0, "why": "A reason." },
+            { "type": "order", "skill": "fluency", "topic": "opinions", "prompt": "Put the words in order.", "words": ["agree", "I", "with you"], "answers": ["I agree with you"], "why": "I agree with you." },
+            { "type": "order", "skill": "fluency", "topic": "opinions", "prompt": "Put the words in order.", "words": ["helps us", "it", "revise"], "answers": ["it helps us revise"], "why": "It helps us revise." },
+            { "type": "truefalse", "skill": "reading", "passage": "However, homework should not take more than one hour, because we also need time to play.", "prompt": "The speaker wants three hours of homework.", "answer": false, "why": "Not more than one hour." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     },
     {
-     "title": "Speak: a 1-minute assembly speech",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "morning assembly speech"
-     ]
+      "no": 4, "title": "Debate: mobile phones in school", "titleTe": "చర్చ: పాఠశాలలో మొబైల్ ఫోన్లు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "Speaking \"against\" the motion means:", "options": ["opposing it", "supporting it", "judging it"], "answer": 0, "why": "opposing.", "lesson": "S-L3-U4-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "The topic of a debate:", "options": ["the motion", "the judge", "the time limit"], "answer": 0, "why": "motion.", "lesson": "S-L3-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "Which word shows a result?", "options": ["Therefore", "Moreover", "However"], "answer": 0, "why": "Therefore.", "lesson": "S-L3-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "Which word adds a point?", "options": ["Moreover", "However", "Therefore"], "answer": 0, "why": "Moreover.", "lesson": "S-L3-U4-L2" },
+        { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "\"My opponent said ..., but ...\" is a:", "options": ["rebuttal", "greeting", "motion"], "answer": 0, "why": "rebuttal.", "lesson": "S-L3-U4-L3" },
+        { "type": "order", "skill": "fluency", "topic": "debate", "prompt": "Put the words in order.", "words": ["for", "I am speaking", "the motion"], "answers": ["I am speaking for the motion"], "why": "I am speaking for the motion.", "lesson": "S-L3-U4-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: for, against, advantage, danger", "titleTe": "కొత్త పదాలు: for, against, advantage, danger", "skill": "vocabulary", "topics": ["debate"],
+          "goal": "Today you will learn words for a debate.", "goalTe": "ఈ రోజు డిబేట్ (చర్చా పోటీ) పదాలు నేర్చుకుంటారు.",
+          "explain": "debate, motion (the topic), for (supporting), against (opposing), argument, point, advantage, disadvantage, benefit, danger, risk, distraction, rebut (answer the other side), judge, time limit. \"I am speaking for the motion.\" \"One disadvantage is ...\"",
+          "explainTe": "debate (చర్చ), motion (అంశం), for (అనుకూలం), against (వ్యతిరేకం), advantage (లాభం), disadvantage (నష్టం), danger (ప్రమాదం), distraction (దృష్టి మళ్ళింపు), judge (న్యాయనిర్ణేత).",
+          "examples": ["The motion is: Mobile phones should be allowed in school.", "I am speaking for the motion.", "One advantage is ...", "One danger is ..."],
+          "words": [
+            { "en": "motion", "te": "చర్చాంశం", "example": "the motion for today" },
+            { "en": "for", "te": "అనుకూలంగా", "example": "speak for the motion" },
+            { "en": "against", "te": "వ్యతిరేకంగా", "example": "speak against the motion" },
+            { "en": "advantage", "te": "లాభం", "example": "a big advantage" },
+            { "en": "disadvantage", "te": "నష్టం", "example": "one disadvantage" },
+            { "en": "danger", "te": "ప్రమాదం", "example": "a danger to health" },
+            { "en": "distraction", "te": "దృష్టి మళ్ళింపు", "example": "Phones are a distraction." }
+          ],
+          "passage": "Today's motion is: \"Students should be allowed to bring mobile phones to school.\"\nThe first speaker is for the motion. She says phones help in emergencies.\nThe second speaker is against it. He says phones are a distraction in class.\nThe judges will choose the best speaker.",
+          "say": ["The first speaker is for the motion.", "He says phones are a distraction in class."],
+          "recap": ["motion, for, against", "advantage, disadvantage, danger, risk", "judge, time limit"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "debate", "prompt": "Match the English with the Telugu.", "pairs": [["advantage", "లాభం"], ["danger", "ప్రమాదం"], ["against", "వ్యతిరేకంగా"]], "why": "advantage, danger, against." },
+            { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "The topic of a debate is the:", "options": ["motion", "judge", "time"], "answer": 0, "why": "motion." },
+            { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "Speaking \"for\" the motion means:", "options": ["supporting it", "opposing it", "not speaking"], "answer": 0, "why": "supporting." },
+            { "type": "pick", "skill": "listening", "topic": "debate", "prompt": "Listen. Which word do you hear?", "options": ["distraction", "destruction", "direction"], "answer": 0, "why": "You heard \"distraction\".", "say": "distraction" },
+            { "type": "type", "skill": "spelling", "topic": "debate", "prompt": "Type the word: a d v a n t _ g e", "answers": ["advantage"], "why": "a-d-v-a-n-t-a-g-e.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "The second speaker is against it. He says phones are a distraction in class.", "prompt": "The second speaker supports phones in school.", "answer": false, "why": "He is against." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: debate"
+        },
+        {
+          "title": "A four-line argument", "titleTe": "నాలుగు వాక్యాల వాదన", "skill": "grammar", "topics": ["argument"],
+          "goal": "Today you will build an argument with a claim, reason, example and link back.", "goalTe": "ఈ రోజు వాదన: వాదం, కారణం, ఉదాహరణ, తిరిగి ముడిపెట్టడం.",
+          "explain": "Four lines: 1. Claim: \"Phones should not be allowed in class.\" 2. Reason: \"This is because they distract students.\" 3. Example / fact: \"For instance, a 2015 UK study found that test scores went up when schools banned phones.\" 4. Link back: \"Therefore, phones should stay at home.\" Useful: \"Moreover\" (adding), \"However\" (contrast), \"Therefore\" (result).",
+          "explainTe": "నాలుగు వాక్యాలు: 1. వాదం 2. కారణం (This is because ...) 3. ఉదాహరణ / వాస్తవం (For instance, ...) 4. తిరిగి ముడి (Therefore, ...). Moreover (ఇంకా), However (అయితే), Therefore (అందువల్ల).",
+          "examples": ["Phones should not be allowed in class.", "This is because they distract students.", "For instance, ...", "Therefore, phones should stay at home."],
+          "words": [
+            { "en": "claim", "te": "వాదం", "example": "my main claim" },
+            { "en": "moreover", "te": "ఇంకా", "example": "Moreover, ..." },
+            { "en": "however", "te": "అయితే", "example": "However, ..." },
+            { "en": "therefore", "te": "అందువల్ల", "example": "Therefore, ..." }
+          ],
+          "passage": "Phones can be useful in school.\nThis is because students can use them to look up information quickly.\nFor instance, in a science class, we can watch a short video about volcanoes.\nTherefore, phones should be allowed for learning, with the teacher's permission.",
+          "say": ["This is because students can look up information quickly.", "Therefore, phones should be allowed for learning."],
+          "recap": ["Claim, reason, example, link back", "This is because ... / For instance, ...", "Moreover, However, Therefore"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "Which word adds another point?", "options": ["Moreover", "However", "Therefore"], "answer": 0, "why": "Moreover = adding." },
+            { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "Which word shows contrast?", "options": ["However", "Moreover", "Firstly"], "answer": 0, "why": "However." },
+            { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "Which word shows a result?", "options": ["Therefore", "However", "For instance"], "answer": 0, "why": "Therefore." },
+            { "type": "pick", "skill": "grammar", "topic": "argument", "prompt": "The last line of an argument should:", "options": ["link back to the claim", "start a new topic", "tell a joke"], "answer": 0, "why": "Link back." },
+            { "type": "order", "skill": "grammar", "topic": "argument", "prompt": "Put the words in order.", "words": ["is because", "this", "they distract us"], "answers": ["this is because they distract us"], "why": "This is because they distract us." },
+            { "type": "truefalse", "skill": "reading", "passage": "For instance, in a science class, we can watch a short video about volcanoes.", "prompt": "The example is about a maths class.", "answer": false, "why": "A science class." }
+          ],
+          "source": "British Council LearnEnglish Teens: writing, argument"
+        },
+        {
+          "title": "Listen and read: The debate", "titleTe": "విని చదవండి: చర్చ", "skill": "reading", "topics": ["debate"],
+          "goal": "Today you will read two debate speeches and find each side's points.", "goalTe": "ఈ రోజు రెండు డిబేట్ ప్రసంగాలు చదివి ప్రతి వైపు అంశాలు కనుక్కోవడం.",
+          "explain": "Make a table: For | Against. Write each point in the right column. Notice how the second speaker rebuts (answers) the first: \"My opponent said ..., but ...\".",
+          "explainTe": "పట్టిక: For | Against. ప్రతి అంశం సరైన వైపు రాయండి. రెండవ వక్త మొదటి వక్తకు ఎలా జవాబిస్తారో గమనించండి: My opponent said ..., but ...",
+          "examples": ["My opponent said ..., but ...", "Phones help in emergencies.", "Phones can lead to cyberbullying."],
+          "words": [
+            { "en": "opponent", "te": "ప్రత్యర్థి", "example": "my opponent" },
+            { "en": "emergency", "te": "అత్యవసర పరిస్థితి", "example": "in an emergency" },
+            { "en": "cyberbullying", "te": "ఆన్‌లైన్ వేధింపు", "example": "Cyberbullying hurts." },
+            { "en": "rebut", "te": "తిరస్కరించు", "example": "rebut the point" }
+          ],
+          "passage": "Speaker 1 (for): Good morning. Phones keep us safe. In an emergency, we can call our parents at once. Moreover, phones help us learn with apps and videos.\nSpeaker 2 (against): Good morning. My opponent said phones keep us safe, but every school already has an office phone for emergencies. Moreover, phones distract students and can lead to cyberbullying. Therefore, I am against the motion.",
+          "say": ["In an emergency, we can call our parents at once.", "My opponent said phones keep us safe, but every school already has an office phone."],
+          "recap": ["Table: For | Against", "Rebut: My opponent said ..., but ...", "Moreover, Therefore"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "Speaker 1's first point:", "options": ["Phones keep us safe.", "Phones are expensive.", "Phones are a distraction."], "answer": 0, "why": "Safety." },
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "How does Speaker 2 answer the safety point?", "options": ["Schools already have an office phone.", "Phones are cheap.", "Parents don't care."], "answer": 0, "why": "Office phone." },
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "Which point is against phones?", "options": ["They can lead to cyberbullying.", "They help with apps.", "They keep us safe."], "answer": 0, "why": "Against." },
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "\"My opponent said ..., but ...\" is used to:", "options": ["rebut the other side", "greet the judges", "end the debate"], "answer": 0, "why": "Rebut." },
+            { "type": "dictation", "skill": "listening", "topic": "debate", "prompt": "Listen and type.", "say": "Therefore I am against the motion", "answers": ["Therefore I am against the motion", "Therefore, I am against the motion"], "why": "Therefore, ..." },
+            { "type": "truefalse", "skill": "reading", "passage": "Speaker 1 (for): Moreover, phones help us learn with apps and videos.", "prompt": "Speaker 1 says phones help learning.", "answer": true, "why": "apps and videos." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: for or against", "titleTe": "మాట్లాడండి: అనుకూలం లేదా వ్యతిరేకం", "skill": "fluency", "topics": ["debate"],
+          "goal": "Today you will speak for or against the motion in one minute.", "goalTe": "ఈ రోజు ఒక నిమిషం అనుకూలంగా లేదా వ్యతిరేకంగా మాట్లాడతారు.",
+          "explain": "Choose a side. Plan: greeting; \"I am speaking for / against the motion that ...\"; two points with reasons and examples (Firstly ..., Moreover ...); one rebuttal (\"Some people say ..., but ...\"); conclusion (\"Therefore, I urge you to support / oppose the motion. Thank you.\"). Speak to the judges, not to the floor, and keep to time.",
+          "explainTe": "ఒక వైపు ఎంచుకోండి: I am speaking for / against the motion. రెండు అంశాలు (Firstly, Moreover), ఒక తిరస్కరణ (Some people say ..., but ...), ముగింపు (Therefore, ... Thank you). సమయ పరిమితి పాటించండి.",
+          "examples": ["I am speaking against the motion.", "Firstly, phones distract students.", "Some people say phones keep us safe, but ...", "Therefore, I urge you to oppose the motion."],
+          "words": [
+            { "en": "urge", "te": "కోరు", "example": "I urge you to agree." },
+            { "en": "support", "te": "సమర్థించు", "example": "support the motion" },
+            { "en": "oppose", "te": "వ్యతిరేకించు", "example": "oppose the motion" },
+            { "en": "time limit", "te": "సమయ పరిమితి", "example": "Keep to the time limit." }
+          ],
+          "passage": "Good morning, judges and friends. I am speaking for the motion that students should be allowed to bring phones.\nFirstly, phones help in emergencies; parents can reach us after school.\nMoreover, we can use dictionaries and maps for projects.\nSome people say phones distract us, but the school can make a rule: phones stay off in class.\nTherefore, I urge you to support the motion. Thank you.",
+          "say": ["I am speaking for the motion.", "Some people say phones distract us, but the school can make a rule."],
+          "recap": ["Name your side", "Two points + one rebuttal", "Therefore, I urge you to ... Thank you."],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "First, say your side:", "options": ["I am speaking for the motion.", "I think maybe yes no.", "Phones."], "answer": 0, "why": "Clear side." },
+            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A rebuttal starts with:", "options": ["Some people say ..., but ...", "Thank you.", "Good morning."], "answer": 0, "why": "Answer the other side." },
+            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A strong conclusion:", "options": ["Therefore, I urge you to support the motion.", "That's it.", "OK bye."], "answer": 0, "why": "Clear conclusion." },
+            { "type": "order", "skill": "fluency", "topic": "debate", "prompt": "Put the words in order.", "words": ["the motion", "I am speaking", "against"], "answers": ["I am speaking against the motion"], "why": "I am speaking against the motion." },
+            { "type": "order", "skill": "fluency", "topic": "debate", "prompt": "Put the words in order.", "words": ["you", "I urge", "to support it"], "answers": ["I urge you to support it"], "why": "I urge you to support it." },
+            { "type": "truefalse", "skill": "reading", "passage": "Some people say phones distract us, but the school can make a rule: phones stay off in class.", "prompt": "The speaker suggests a rule for phones in class.", "answer": true, "why": "phones stay off in class." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 5, "title": "Telling a story", "titleTe": "కథ చెప్పడం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "story words", "prompt": "Word for a surprise:", "options": ["Suddenly", "Usually", "Every day"], "answer": 0, "why": "Suddenly.", "lesson": "S-L3-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ TV when the power went off.", "options": ["was watching", "watch", "am watching"], "answer": 0, "why": "was watching.", "lesson": "S-L3-U5-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "Fix it: \"Last week I go to Tirupati.\"", "options": ["Last week I went to Tirupati.", "Last week I going to Tirupati.", "Last week I goes to Tirupati."], "answer": 0, "why": "went.", "lesson": "S-L3-U5-L2" },
+        { "type": "pick", "skill": "reading", "topic": "story", "prompt": "Every story has a beginning, a problem and:", "options": ["an ending", "a test", "a price"], "answer": 0, "why": "an ending.", "lesson": "S-L3-U5-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "End a story with:", "options": ["In the end, ...", "One day, ...", "Once upon a time, ..."], "answer": 0, "why": "In the end.", "lesson": "S-L3-U5-L4" },
+        { "type": "order", "skill": "fluency", "topic": "story", "prompt": "Put the words in order.", "words": ["was walking", "I", "when it rained"], "answers": ["I was walking when it rained"], "why": "I was walking when it rained.", "lesson": "S-L3-U5-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: once, suddenly, finally, past tenses", "titleTe": "కొత్త పదాలు: once, suddenly, finally, భూతకాలాలు", "skill": "vocabulary", "topics": ["story words"],
+          "goal": "Today you will learn words that make a story exciting and clear.", "goalTe": "ఈ రోజు కథను ఆసక్తికరంగా, స్పష్టంగా చేసే పదాలు నేర్చుకుంటారు.",
+          "explain": "Story starters: Once upon a time, One day, Last summer. Time and surprise: suddenly, all of a sudden, at that moment, meanwhile, later, in the end, finally. Feelings: scared, surprised, relieved, proud, nervous. Describing: dark, huge, tiny, strange.",
+          "explainTe": "కథ మొదలు: Once upon a time, One day. ఆశ్చర్యం: suddenly (అకస్మాత్తుగా), at that moment. ముగింపు: in the end, finally. భావనలు: scared (భయపడిన), relieved (ఊపిరి పీల్చుకున్న), proud (గర్వపడిన), nervous (ఆందోళనగా).",
+          "examples": ["One day, Ravi was walking home.", "Suddenly, he heard a strange noise.", "In the end, he felt proud."],
+          "words": [
+            { "en": "suddenly", "te": "అకస్మాత్తుగా", "example": "Suddenly, the lights went off." },
+            { "en": "scared", "te": "భయపడిన", "example": "She was scared." },
+            { "en": "relieved", "te": "ఊపిరి పీల్చుకున్న", "example": "I was relieved." },
+            { "en": "proud", "te": "గర్వపడిన", "example": "He felt proud." },
+            { "en": "nervous", "te": "ఆందోళనగా", "example": "I was nervous before the exam." },
+            { "en": "strange", "te": "వింతైన", "example": "a strange noise" },
+            { "en": "in the end", "te": "చివరకు", "example": "In the end, all was well." }
+          ],
+          "passage": "One evening, Kavya was studying alone at home.\nSuddenly, the lights went off and she heard a strange noise in the kitchen.\nShe was scared, but she took a torch and walked slowly to the kitchen.\nIt was only the neighbour's cat! In the end, she laughed and felt relieved.",
+          "say": ["Suddenly, the lights went off.", "She was scared, but she took a torch.", "In the end, she felt relieved."],
+          "recap": ["Once upon a time, One day", "suddenly, at that moment, in the end", "scared, relieved, proud, nervous"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "story words", "prompt": "Match the English with the Telugu.", "pairs": [["suddenly", "అకస్మాత్తుగా"], ["scared", "భయపడిన"], ["proud", "గర్వపడిన"]], "why": "suddenly, scared, proud." },
+            { "type": "pick", "skill": "vocabulary", "topic": "story words", "prompt": "Word for a surprise moment:", "options": ["Suddenly", "Usually", "Always"], "answer": 0, "why": "Suddenly." },
+            { "type": "pick", "skill": "vocabulary", "topic": "story words", "prompt": "After danger is over, you feel:", "options": ["relieved", "nervous", "hungry"], "answer": 0, "why": "relieved." },
+            { "type": "pick", "skill": "listening", "topic": "story words", "prompt": "Listen. Which word do you hear?", "options": ["relieved", "received", "believed"], "answer": 0, "why": "You heard \"relieved\".", "say": "relieved" },
+            { "type": "type", "skill": "spelling", "topic": "story words", "prompt": "Type the word: s u d d e n l _", "answers": ["suddenly"], "why": "s-u-d-d-e-n-l-y.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "It was only the neighbour's cat!", "prompt": "The noise was a thief.", "answer": false, "why": "It was a cat." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: narrative"
+        },
+        {
+          "title": "Past simple and past continuous in stories", "titleTe": "కథల్లో past simple, past continuous", "skill": "grammar", "topics": ["past continuous"],
+          "goal": "Today you will use past continuous for background and past simple for events.", "goalTe": "ఈ రోజు నేపథ్యానికి past continuous, సంఘటనలకు past simple.",
+          "explain": "Past continuous (was / were + -ing) sets the scene: \"It was raining. We were playing.\" Past simple tells what happened: \"The lights went off.\" Together with when / while: \"I was reading when the phone rang.\" \"While we were playing, it started to rain.\" Keep the story in the past: don't jump to present tense.",
+          "explainTe": "was / were + -ing: నేపథ్యం (It was raining). past simple: జరిగిన సంఘటన (The phone rang). I was reading when the phone rang. కథ మొత్తం భూతకాలంలో ఉంచండి.",
+          "examples": ["I was reading when the phone rang.", "While we were playing, it started to rain.", "It was raining and the wind was blowing."],
+          "words": [
+            { "en": "was reading", "te": "చదువుతూ ఉన్నాను", "example": "I was reading." },
+            { "en": "when", "te": "అప్పుడు", "example": "when the phone rang" },
+            { "en": "while", "te": "ఉండగా", "example": "while we were playing" },
+            { "en": "rang", "te": "మోగింది", "example": "The bell rang." }
+          ],
+          "passage": "It was a hot afternoon. My friends and I were playing cricket in the field.\nWhile Raju was batting, a dog ran onto the pitch.\nIt took the ball in its mouth and ran away!\nWe were all laughing when the dog came back and dropped the ball at Raju's feet.",
+          "say": ["My friends and I were playing cricket.", "While Raju was batting, a dog ran onto the pitch."],
+          "recap": ["was / were + -ing: background", "past simple: events", "when / while; stay in the past"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the phone rang.", "options": ["was reading", "read", "am reading"], "answer": 0, "why": "Background: was reading." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "While we ___ playing, it started to rain.", "options": ["were", "was", "are"], "answer": 0, "why": "we were." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "The bell ___ while I was writing.", "options": ["rang", "was ring", "rings"], "answer": 0, "why": "Event: rang." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "Fix the tense: \"Yesterday a dog runs onto the field.\"", "options": ["Yesterday a dog ran onto the field.", "Yesterday a dog running onto the field.", "Yesterday a dog is run onto the field."], "answer": 0, "why": "Stay in the past." },
+            { "type": "order", "skill": "grammar", "topic": "past continuous", "prompt": "Put the words in order.", "words": ["was raining", "it", "when we left"], "answers": ["it was raining when we left"], "why": "It was raining when we left." },
+            { "type": "truefalse", "skill": "reading", "passage": "While Raju was batting, a dog ran onto the pitch.", "prompt": "The dog ran onto the pitch while Raju was batting.", "answer": true, "why": "while Raju was batting." }
+          ],
+          "source": "British Council LearnEnglish Grammar: past continuous"
+        },
+        {
+          "title": "Listen and read: The honest boy", "titleTe": "విని చదవండి: నిజాయితీ గల అబ్బాయి", "skill": "reading", "topics": ["story"],
+          "goal": "Today you will read a story and identify its beginning, problem and ending.", "goalTe": "ఈ రోజు కథ చదివి మొదలు, సమస్య, ముగింపు గుర్తించడం.",
+          "explain": "Every story has: a beginning (who, where, when), a problem (something goes wrong or a choice), and an ending (how it is solved) with a lesson. Find each part.",
+          "explainTe": "ప్రతి కథలో: మొదలు (ఎవరు, ఎక్కడ, ఎప్పుడు), సమస్య, ముగింపు (ఎలా పరిష్కారమైంది), పాఠం.",
+          "examples": ["One morning, Suresh was walking to school.", "He found a purse with 2,000 rupees.", "He gave it to the headmaster."],
+          "words": [
+            { "en": "purse", "te": "పర్సు", "example": "a brown purse" },
+            { "en": "owner", "te": "యజమాని", "example": "the owner of the purse" },
+            { "en": "reward", "te": "బహుమానం", "example": "a small reward" },
+            { "en": "honest", "te": "నిజాయితీగల", "example": "an honest boy" }
+          ],
+          "passage": "One morning, Suresh was walking to school when he saw a brown purse on the road.\nInside there were 2,000 rupees and an Aadhaar card.\nHis friend said, \"Keep it! Nobody saw you.\" But Suresh shook his head.\nHe gave the purse to the headmaster, who called the owner, an old farmer.\nThe farmer thanked Suresh with tears in his eyes. \"That money was for my wife's medicine,\" he said.\nThe headmaster praised Suresh in the assembly the next day.",
+          "say": ["He gave the purse to the headmaster.", "That money was for my wife's medicine."],
+          "recap": ["Beginning, problem, ending", "Find the lesson", "was walking when he saw"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "story", "prompt": "Where did Suresh find the purse?", "options": ["on the road", "in the classroom", "at home"], "answer": 0, "why": "on the road." },
+            { "type": "pick", "skill": "reading", "topic": "story", "prompt": "What did his friend say?", "options": ["Keep it!", "Give it back.", "Call the police."], "answer": 0, "why": "Keep it." },
+            { "type": "pick", "skill": "reading", "topic": "story", "prompt": "Who was the owner?", "options": ["an old farmer", "a teacher", "the headmaster"], "answer": 0, "why": "an old farmer." },
+            { "type": "pick", "skill": "reading", "topic": "story", "prompt": "What is the lesson?", "options": ["Honesty helps others.", "Money is everything.", "Don't go to school."], "answer": 0, "why": "Be honest." },
+            { "type": "dictation", "skill": "listening", "topic": "story", "prompt": "Listen and type.", "say": "He gave the purse to the headmaster", "answers": ["He gave the purse to the headmaster"], "why": "gave the purse." },
+            { "type": "truefalse", "skill": "reading", "passage": "That money was for my wife's medicine.", "prompt": "The money was for a new phone.", "answer": false, "why": "For medicine." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: a story in one minute", "titleTe": "మాట్లాడండి: ఒక నిమిషంలో కథ", "skill": "fluency", "topics": ["story"],
+          "goal": "Today you will tell a true or made-up story in one minute.", "goalTe": "ఈ రోజు ఒక నిజమైన లేదా కల్పిత కథ ఒక నిమిషంలో చెబుతారు.",
+          "explain": "Plan with three boxes: Beginning (One day, I was ... when ...), Middle (Suddenly, ... I felt ...), End (In the end, ... I learned that ...). Use past tenses, one feeling word and one surprise. Change your voice at \"Suddenly\" and pause before the ending.",
+          "explainTe": "మూడు పెట్టెలు: మొదలు (One day, I was ... when ...), మధ్య (Suddenly ... I felt ...), ముగింపు (In the end ... I learned that ...). భూతకాలం, ఒక భావన పదం. Suddenly వద్ద గొంతు మార్చండి.",
+          "examples": ["One day, I was cycling to school when my chain broke.", "Suddenly, it started to rain.", "In the end, a kind uncle helped me.", "I learned that people are kind."],
+          "words": [
+            { "en": "chain", "te": "గొలుసు", "example": "The cycle chain broke." },
+            { "en": "learned", "te": "నేర్చుకున్నాను", "example": "I learned a lesson." },
+            { "en": "kind", "te": "దయగల", "example": "a kind uncle" },
+            { "en": "made-up", "te": "కల్పిత", "example": "a made-up story" }
+          ],
+          "passage": "One day last year, I was cycling to school when my chain broke.\nSuddenly, it started to rain heavily. I was worried because I had a test.\nAt that moment, a mechanic uncle saw me and fixed the chain in five minutes.\nHe didn't take any money. In the end, I reached school just in time.\nI learned that small kindness can make a big difference.",
+          "say": ["I was cycling to school when my chain broke.", "I learned that small kindness can make a big difference."],
+          "recap": ["Beginning, middle, end", "Past tenses, a feeling word, a surprise", "Voice change at Suddenly; pause before the end"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "A good story beginning:", "options": ["One day, I was walking home when ...", "The end.", "I learned that ..."], "answer": 0, "why": "Beginning." },
+            { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "Where should you change your voice?", "options": ["at \"Suddenly\"", "at the full stop only", "never"], "answer": 0, "why": "At the surprise." },
+            { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "End with:", "options": ["I learned that ...", "One day ...", "Suddenly ..."], "answer": 0, "why": "The lesson." },
+            { "type": "order", "skill": "fluency", "topic": "story", "prompt": "Put the words in order.", "words": ["started", "it", "to rain", "suddenly,"], "answers": ["suddenly, it started to rain", "suddenly it started to rain"], "why": "Suddenly, it started to rain." },
+            { "type": "order", "skill": "fluency", "topic": "story", "prompt": "Put the words in order.", "words": ["reached school", "I", "just in time"], "answers": ["I reached school just in time"], "why": "I reached school just in time." },
+            { "type": "truefalse", "skill": "reading", "passage": "He didn't take any money.", "prompt": "The mechanic asked for a lot of money.", "answer": false, "why": "He took no money." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 6, "title": "Interview and introduction", "titleTe": "ఇంటర్వ్యూ, పరిచయం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "interview", "prompt": "Something you are good at is a:", "options": ["strength", "weakness", "career"], "answer": 0, "why": "strength.", "lesson": "S-L3-U6-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "Which is correct?", "options": ["I am Kiran.", "Myself Kiran.", "Me is Kiran."], "answer": 0, "why": "I am.", "lesson": "S-L3-U6-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "I want to become ___ doctor.", "options": ["a", "an", "the any"], "answer": 0, "why": "a doctor.", "lesson": "S-L3-U6-L2" },
+        { "type": "pick", "skill": "reading", "topic": "interview", "prompt": "A good interview answer gives:", "options": ["an example", "one word", "nothing"], "answer": 0, "why": "An example.", "lesson": "S-L3-U6-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "In an interview, look at:", "options": ["the interviewer", "the floor", "the window"], "answer": 0, "why": "Eye contact.", "lesson": "S-L3-U6-L4" },
+        { "type": "order", "skill": "fluency", "topic": "interview", "prompt": "Put the words in order.", "words": ["from Ongole", "I am"], "answers": ["I am from Ongole"], "why": "I am from Ongole.", "lesson": "S-L3-U6-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: strengths, hobbies, future plans", "titleTe": "కొత్త పదాలు: బలాలు, అభిరుచులు, భవిష్యత్ ప్రణాళికలు", "skill": "vocabulary", "topics": ["interview"],
+          "goal": "Today you will learn words to talk about yourself in an interview.", "goalTe": "ఈ రోజు ఇంటర్వ్యూలో మీ గురించి చెప్పే పదాలు నేర్చుకుంటారు.",
+          "explain": "strength (something you are good at), weakness (something to improve), hardworking, punctual (on time), confident, curious, team player, goal, ambition, career, achievement. \"My strength is that I am hardworking.\" \"My goal is to become an engineer.\"",
+          "explainTe": "strength (బలం), weakness (బలహీనత), hardworking (కష్టపడే), punctual (సమయపాలన), confident (ఆత్మవిశ్వాసం), goal / ambition (లక్ష్యం), career (వృత్తి).",
+          "examples": ["My strength is that I am hardworking.", "My weakness is that I get nervous on stage.", "My goal is to become a doctor."],
+          "words": [
+            { "en": "strength", "te": "బలం", "example": "my biggest strength" },
+            { "en": "weakness", "te": "బలహీనత", "example": "one weakness" },
+            { "en": "punctual", "te": "సమయపాలన గల", "example": "She is always punctual." },
+            { "en": "confident", "te": "ఆత్మవిశ్వాసం గల", "example": "Speak confidently." },
+            { "en": "ambition", "te": "ఆశయం", "example": "My ambition is to be a pilot." },
+            { "en": "career", "te": "వృత్తి", "example": "a career in science" },
+            { "en": "team player", "te": "జట్టుతో పనిచేసే వ్యక్తి", "example": "I am a team player." }
+          ],
+          "passage": "I am Harika, a Class 10 student.\nMy strength is that I am hardworking and punctual.\nMy weakness is that I get nervous on stage, so I am practising in the English club.\nMy ambition is to become a software engineer.",
+          "say": ["My strength is that I am hardworking and punctual.", "My ambition is to become a software engineer."],
+          "recap": ["strength, weakness", "hardworking, punctual, confident, team player", "goal, ambition, career"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "interview", "prompt": "Match the English with the Telugu.", "pairs": [["strength", "బలం"], ["weakness", "బలహీనత"], ["ambition", "ఆశయం"]], "why": "strength, weakness, ambition." },
+            { "type": "pick", "skill": "vocabulary", "topic": "interview", "prompt": "A person who is always on time is:", "options": ["punctual", "nervous", "curious"], "answer": 0, "why": "punctual." },
+            { "type": "pick", "skill": "vocabulary", "topic": "interview", "prompt": "Something you need to improve is a:", "options": ["weakness", "strength", "hobby"], "answer": 0, "why": "weakness." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Listen. Which word do you hear?", "options": ["confident", "confidential", "continent"], "answer": 0, "why": "You heard \"confident\".", "say": "confident" },
+            { "type": "type", "skill": "spelling", "topic": "interview", "prompt": "Type the word: s t r e n g _ h", "answers": ["strength"], "why": "s-t-r-e-n-g-t-h.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "My weakness is that I get nervous on stage, so I am practising in the English club.", "prompt": "Harika is doing something to improve her weakness.", "answer": true, "why": "Practising in the English club." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: personal qualities"
+        },
+        {
+          "title": "Interview answers; correct the mistakes", "titleTe": "ఇంటర్వ్యూ సమాధానాలు; తప్పులు సరిదిద్దండి", "skill": "grammar", "topics": ["interview answers"],
+          "goal": "Today you will give full interview answers and fix common errors.", "goalTe": "ఈ రోజు పూర్తి ఇంటర్వ్యూ సమాధానాలు, సాధారణ తప్పుల సవరణ.",
+          "explain": "Answer in full sentences, not one word. Q: \"What are your hobbies?\" A: \"I enjoy reading and playing chess.\" Common errors: \"Myself Harika\" → \"I am Harika\"; \"I am having two brothers\" → \"I have two brothers\"; \"I want to become engineer\" → \"I want to become an engineer\"; \"My native is Guntur\" → \"I am from Guntur\" / \"My native place is Guntur\".",
+          "explainTe": "ఒక పదం కాదు, పూర్తి వాక్యాల్లో సమాధానం. తప్పులు: Myself Harika → I am Harika; I am having two brothers → I have two brothers; become engineer → become an engineer; My native is Guntur → I am from Guntur.",
+          "examples": ["I am Harika.", "I have two brothers.", "I want to become an engineer.", "I am from Guntur."],
+          "words": [
+            { "en": "native place", "te": "స్వస్థలం", "example": "My native place is Guntur." },
+            { "en": "full sentence", "te": "పూర్తి వాక్యం", "example": "Answer in a full sentence." },
+            { "en": "become", "te": "అవ్వు", "example": "become a doctor" },
+            { "en": "an", "te": "ఒక (అచ్చు ముందు)", "example": "an engineer" }
+          ],
+          "passage": "Interviewer: Please introduce yourself.\nStudent: Good morning. I am Rahul. I am from Kurnool.\nI have one sister. I enjoy playing football and reading science magazines.\nI want to become an engineer because I love making things.",
+          "say": ["I am Rahul. I am from Kurnool.", "I want to become an engineer because I love making things."],
+          "recap": ["Full sentences", "I am ... (not Myself ...)", "I have (not I am having)", "an engineer, a doctor"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "Which is correct?", "options": ["I am Rahul.", "Myself Rahul.", "Me Rahul."], "answer": 0, "why": "I am Rahul." },
+            { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "Which is correct?", "options": ["I have two brothers.", "I am having two brothers.", "I having two brothers."], "answer": 0, "why": "I have." },
+            { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "I want to become ___ engineer.", "options": ["an", "a", "no word"], "answer": 0, "why": "an engineer." },
+            { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "Best answer to \"What are your hobbies?\"", "options": ["I enjoy reading and playing chess.", "Reading.", "Hobbies are reading chess."], "answer": 0, "why": "Full sentence." },
+            { "type": "order", "skill": "grammar", "topic": "interview answers", "prompt": "Put the words in order.", "words": ["from", "I am", "Kurnool"], "answers": ["I am from Kurnool"], "why": "I am from Kurnool." },
+            { "type": "truefalse", "skill": "reading", "passage": "I want to become an engineer because I love making things.", "prompt": "Rahul wants to become a doctor.", "answer": false, "why": "An engineer." }
+          ],
+          "source": "British Council LearnEnglish Teens: grammar, common errors"
+        },
+        {
+          "title": "Listen and read: A student interview", "titleTe": "విని చదవండి: విద్యార్థి ఇంటర్వ్యూ", "skill": "reading", "topics": ["interview"],
+          "goal": "Today you will read an interview for a school leader post.", "goalTe": "ఈ రోజు స్కూల్ లీడర్ పదవి ఇంటర్వ్యూ చదువుతారు.",
+          "explain": "Read the questions and answers. Good answers are complete, honest and give an example. Find the example in each answer.",
+          "explainTe": "ప్రశ్నలు, సమాధానాలు చదవండి. మంచి సమాధానం పూర్తిగా, నిజాయితీగా, ఉదాహరణతో ఉంటుంది.",
+          "examples": ["Why do you want to be school leader?", "Can you give an example?", "What will you do first?"],
+          "words": [
+            { "en": "leader", "te": "నాయకుడు", "example": "school leader" },
+            { "en": "responsible", "te": "బాధ్యతాయుతమైన", "example": "a responsible student" },
+            { "en": "organise", "te": "నిర్వహించు", "example": "organise an event" },
+            { "en": "improve", "te": "మెరుగుపరచు", "example": "improve the library" }
+          ],
+          "passage": "Principal: Why do you want to be school leader?\nPooja: Because I am responsible and I like helping others.\nPrincipal: Can you give an example?\nPooja: Last year I organised the Class 9 sports day with my teacher. Everything finished on time.\nPrincipal: What will you do first if you are selected?\nPooja: I will start a reading corner in every classroom.",
+          "say": ["I am responsible and I like helping others.", "Last year I organised the Class 9 sports day.", "I will start a reading corner in every classroom."],
+          "recap": ["Complete, honest answers", "Give an example", "Future plan: I will ..."],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "interview", "prompt": "What post is Pooja applying for?", "options": ["school leader", "sports captain", "class monitor"], "answer": 0, "why": "school leader." },
+            { "type": "pick", "skill": "reading", "topic": "interview", "prompt": "What example does she give?", "options": ["She organised sports day.", "She won a quiz.", "She cleaned the library."], "answer": 0, "why": "sports day." },
+            { "type": "pick", "skill": "reading", "topic": "interview", "prompt": "What will she do first?", "options": ["start a reading corner", "buy new uniforms", "stop sports"], "answer": 0, "why": "reading corner." },
+            { "type": "pick", "skill": "reading", "topic": "interview", "prompt": "A good interview answer includes:", "options": ["an example", "only one word", "a joke"], "answer": 0, "why": "An example." },
+            { "type": "dictation", "skill": "listening", "topic": "interview", "prompt": "Listen and type.", "say": "I am responsible and I like helping others", "answers": ["I am responsible and I like helping others"], "why": "responsible." },
+            { "type": "truefalse", "skill": "reading", "passage": "Last year I organised the Class 9 sports day with my teacher. Everything finished on time.", "prompt": "The sports day finished late.", "answer": false, "why": "On time." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: Tell me about yourself", "titleTe": "మాట్లాడండి: మీ గురించి చెప్పండి", "skill": "fluency", "topics": ["interview"],
+          "goal": "Today you will answer \"Tell me about yourself\" in one minute.", "goalTe": "ఈ రోజు \"Tell me about yourself\" కి ఒక నిమిషం సమాధానం.",
+          "explain": "Plan: 1. Greeting and name, class, school. 2. Where you are from and family (one line). 3. Two strengths with a short example. 4. Hobbies. 5. Your goal and why. Sit straight, smile, look at the interviewer, and don't memorise word for word: remember the five points.",
+          "explainTe": "ప్రణాళిక: 1. పలకరింపు, పేరు, తరగతి 2. ఊరు, కుటుంబం (ఒక వాక్యం) 3. రెండు బలాలు, ఉదాహరణ 4. అభిరుచులు 5. లక్ష్యం, ఎందుకు. నిటారుగా కూర్చొని, చిరునవ్వుతో; పదం పదం కంఠస్థం కాకుండా ఐదు అంశాలు గుర్తుంచుకోండి.",
+          "examples": ["Good morning. I am Sneha, a Class 10 student.", "I am from Ongole.", "My strengths are that I am curious and hardworking.", "My goal is to become a teacher, because ..."],
+          "words": [
+            { "en": "curious", "te": "ఆసక్తి గల", "example": "a curious mind" },
+            { "en": "interviewer", "te": "ఇంటర్వ్యూ చేసేవారు", "example": "Look at the interviewer." },
+            { "en": "memorise", "te": "కంఠస్థం చేయు", "example": "Don't memorise every word." },
+            { "en": "goal", "te": "లక్ష్యం", "example": "my goal" }
+          ],
+          "passage": "Good morning, sir. I am Sneha, a Class 10 student at ZP High School, Ongole.\nI live with my parents and my younger brother.\nMy strengths are that I am curious and hardworking. For example, I made a weather chart for our class every day for a whole year.\nIn my free time, I enjoy reading and drawing.\nMy goal is to become a science teacher, because I want to make science fun for children.",
+          "say": ["My strengths are that I am curious and hardworking.", "My goal is to become a science teacher."],
+          "recap": ["Name, place, strengths + example, hobbies, goal", "Remember points, not words", "Sit straight, smile, eye contact"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "Good start:", "options": ["Good morning, sir. I am Sneha.", "Myself Sneha, sir.", "Sneha me."], "answer": 0, "why": "Greet and I am ..." },
+            { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "After a strength, give:", "options": ["an example", "your phone number", "a song"], "answer": 0, "why": "An example." },
+            { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "Best way to prepare:", "options": ["Remember the five points.", "Memorise every word.", "Don't prepare."], "answer": 0, "why": "Remember points." },
+            { "type": "order", "skill": "fluency", "topic": "interview", "prompt": "Put the words in order.", "words": ["to become", "my goal is", "a teacher"], "answers": ["my goal is to become a teacher"], "why": "My goal is to become a teacher." },
+            { "type": "order", "skill": "fluency", "topic": "interview", "prompt": "Put the words in order.", "words": ["reading", "I enjoy", "in my free time"], "answers": ["I enjoy reading in my free time", "in my free time I enjoy reading"], "why": "I enjoy reading in my free time." },
+            { "type": "truefalse", "skill": "reading", "passage": "For example, I made a weather chart for our class every day for a whole year.", "prompt": "Sneha gives an example of being hardworking.", "answer": true, "why": "weather chart for a year." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 7, "title": "Environment and community", "titleTe": "పర్యావరణం, సమాజం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "Using things again is:", "options": ["reuse", "pollute", "waste"], "answer": 0, "why": "reuse.", "lesson": "S-L3-U7-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "\"drought\" in Telugu is:", "options": ["కరువు", "వరద", "వర్షం"], "answer": 0, "why": "drought = కరువు.", "lesson": "S-L3-U7-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "imperatives", "prompt": "Negative action in an appeal:", "options": ["Don't waste water.", "Not waste water.", "No wasting you."], "answer": 0, "why": "Don't + verb.", "lesson": "S-L3-U7-L2" },
+        { "type": "pick", "skill": "reading", "topic": "community", "prompt": "A news report's first sentence gives:", "options": ["the main facts", "a joke", "the ending"], "answer": 0, "why": "Main facts.", "lesson": "S-L3-U7-L3" },
+        { "type": "pick", "skill": "reading", "topic": "community", "prompt": "Mosquitoes breed in:", "options": ["standing water", "dry sand", "fire"], "answer": 0, "why": "standing water.", "lesson": "S-L3-U7-L3" },
+        { "type": "order", "skill": "fluency", "topic": "appeal", "prompt": "Put the words in order.", "words": ["save water", "let's"], "answers": ["let's save water"], "why": "Let's save water.", "lesson": "S-L3-U7-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: pollution, save water, plant trees", "titleTe": "కొత్త పదాలు: కాలుష్యం, నీటి పొదుపు, చెట్లు నాటడం", "skill": "vocabulary", "topics": ["environment"],
+          "goal": "Today you will learn words about the environment and helping your community.", "goalTe": "ఈ రోజు పర్యావరణం, సమాజ సేవ పదాలు నేర్చుకుంటారు.",
+          "explain": "pollution (air, water, noise), waste, plastic, recycle, reuse, reduce, save water, plant trees, groundwater, drought, flood, climate, community, volunteer, campaign. \"Plastic waste blocks drains.\" \"We should reduce, reuse and recycle.\"",
+          "explainTe": "pollution (కాలుష్యం), waste (వ్యర్థం), recycle (పునర్వినియోగం), reduce (తగ్గించు), groundwater (భూగర్భ జలం), drought (కరువు), flood (వరద), volunteer (స్వచ్ఛంద సేవకుడు), campaign (ఉద్యమం).",
+          "examples": ["Plastic waste blocks drains.", "We should reduce, reuse and recycle.", "Volunteers planted 200 trees."],
+          "words": [
+            { "en": "pollution", "te": "కాలుష్యం", "example": "air pollution" },
+            { "en": "waste", "te": "వ్యర్థం", "example": "plastic waste" },
+            { "en": "recycle", "te": "పునర్వినియోగం చేయు", "example": "Recycle paper." },
+            { "en": "drought", "te": "కరువు", "example": "a long drought" },
+            { "en": "groundwater", "te": "భూగర్భ జలం", "example": "Groundwater is falling." },
+            { "en": "volunteer", "te": "స్వచ్ఛంద సేవకుడు", "example": "school volunteers" },
+            { "en": "campaign", "te": "ఉద్యమం", "example": "a clean-village campaign" }
+          ],
+          "passage": "Our village faced a drought last summer. The groundwater level fell and many borewells went dry.\nSo our school started a campaign: \"Save Every Drop\".\nStudent volunteers planted 200 trees and dug small pits to collect rainwater.\nWe also collected plastic waste and sent it for recycling.",
+          "say": ["Our village faced a drought last summer.", "Student volunteers planted 200 trees."],
+          "recap": ["pollution, waste, plastic", "reduce, reuse, recycle", "drought, flood, groundwater", "volunteer, campaign"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "environment", "prompt": "Match the English with the Telugu.", "pairs": [["drought", "కరువు"], ["flood", "వరద"], ["pollution", "కాలుష్యం"]], "why": "drought, flood, pollution." },
+            { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "Using something again is:", "options": ["reuse", "waste", "pollute"], "answer": 0, "why": "reuse." },
+            { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "A long time with no rain is a:", "options": ["drought", "flood", "storm"], "answer": 0, "why": "drought." },
+            { "type": "pick", "skill": "listening", "topic": "environment", "prompt": "Listen. Which word do you hear?", "options": ["recycle", "bicycle", "recipe"], "answer": 0, "why": "You heard \"recycle\".", "say": "recycle" },
+            { "type": "type", "skill": "spelling", "topic": "environment", "prompt": "Type the word: p o l l u t _ o n", "answers": ["pollution"], "why": "p-o-l-l-u-t-i-o-n.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "Student volunteers planted 200 trees and dug small pits to collect rainwater.", "prompt": "The volunteers planted 20 trees.", "answer": false, "why": "200 trees." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: environment"
+        },
+        {
+          "title": "Reading an article; writing a short appeal", "titleTe": "వ్యాసం చదవడం; చిన్న విజ్ఞప్తి రాయడం", "skill": "grammar", "topics": ["appeal", "imperatives"],
+          "goal": "Today you will write a short appeal using persuasive language.", "goalTe": "ఈ రోజు ఒప్పించే భాషతో చిన్న విజ్ఞప్తి రాయడం.",
+          "explain": "An appeal asks people to act. Structure: 1. Attention: a question or fact (\"Did you know that one dripping tap wastes thousands of litres of water a year?\"). 2. Problem. 3. Actions with imperatives: \"Close the tap.\" \"Don't throw plastic.\" 4. Strong ending: \"Let's act now!\" Use \"we\" and \"let's\" to include everyone.",
+          "explainTe": "విజ్ఞప్తి: 1. దృష్టి ఆకర్షణ: ప్రశ్న లేదా వాస్తవం. 2. సమస్య. 3. చర్యలు: Close the tap. Don't throw plastic. 4. బలమైన ముగింపు: Let's act now! we, let's వాడండి.",
+          "examples": ["Did you know that a dripping tap wastes a lot of water?", "Close the tap after use.", "Don't throw plastic in drains.", "Let's act now!"],
+          "words": [
+            { "en": "appeal", "te": "విజ్ఞప్తి", "example": "an appeal to save water" },
+            { "en": "dripping", "te": "కారుతున్న", "example": "a dripping tap" },
+            { "en": "let's", "te": "మనం ... చేద్దాం", "example": "Let's save water." },
+            { "en": "act", "te": "చర్య తీసుకో", "example": "Act now." }
+          ],
+          "passage": "Did you know that one dripping tap can waste thousands of litres of water in a year?\nIn our school, many taps are left open after lunch.\nPlease close the tap after you wash your plate.\nDon't throw leftover food in the drain.\nTell a teacher if a tap is leaking.\nEvery drop counts. Let's save water today!",
+          "say": ["Please close the tap after you wash your plate.", "Every drop counts. Let's save water today!"],
+          "recap": ["Attention, problem, actions, ending", "Imperatives: Close, Don't throw", "We / Let's"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "imperatives", "prompt": "Which is an action in an appeal?", "options": ["Close the tap after use.", "Taps were closed.", "Tap is a word."], "answer": 0, "why": "Imperative." },
+            { "type": "pick", "skill": "grammar", "topic": "imperatives", "prompt": "Negative imperative:", "options": ["Don't throw plastic.", "No throwing plastic you.", "Not throw plastic."], "answer": 0, "why": "Don't + verb." },
+            { "type": "pick", "skill": "grammar", "topic": "appeal", "prompt": "A strong ending:", "options": ["Let's act now!", "That is all.", "Maybe sometime."], "answer": 0, "why": "Let's ..." },
+            { "type": "pick", "skill": "grammar", "topic": "appeal", "prompt": "Good attention opener:", "options": ["Did you know that ...?", "Hello, I am bored.", "OK, listen or not."], "answer": 0, "why": "Question or fact." },
+            { "type": "order", "skill": "grammar", "topic": "appeal", "prompt": "Put the words in order.", "words": ["save water", "let's", "today"], "answers": ["let's save water today"], "why": "Let's save water today." },
+            { "type": "truefalse", "skill": "reading", "passage": "In our school, many taps are left open after lunch.", "prompt": "The problem is about open taps.", "answer": true, "why": "Taps left open." }
+          ],
+          "source": "British Council LearnEnglish Teens: writing"
+        },
+        {
+          "title": "Listen and read: A clean village", "titleTe": "విని చదవండి: పరిశుభ్ర గ్రామం", "skill": "reading", "topics": ["community"],
+          "goal": "Today you will read a news report about a community project.", "goalTe": "ఈ రోజు సమాజ ప్రాజెక్ట్ గురించి వార్తా నివేదిక చదువుతారు.",
+          "explain": "A news report answers: who, what, where, when, why and how. The first sentence gives the main facts. Find each answer.",
+          "explainTe": "వార్తా నివేదిక: ఎవరు, ఏమి, ఎక్కడ, ఎప్పుడు, ఎందుకు, ఎలా. మొదటి వాక్యంలో ముఖ్య వాస్తవాలు.",
+          "examples": ["Students cleaned the village on Sunday.", "They wanted to stop dengue.", "They removed standing water."],
+          "words": [
+            { "en": "report", "te": "నివేదిక", "example": "a news report" },
+            { "en": "dengue", "te": "డెంగ్యూ", "example": "dengue fever" },
+            { "en": "mosquito", "te": "దోమ", "example": "Mosquitoes breed in water." },
+            { "en": "standing water", "te": "నిలిచిన నీరు", "example": "Remove standing water." }
+          ],
+          "passage": "PEDDAPURAM, 12 August: Forty students of ZP High School cleaned their village on Sunday to stop the spread of dengue.\nWith help from the panchayat, they removed standing water from old tyres, pots and coconut shells, where mosquitoes breed.\nThey also put up posters asking families to cover water drums.\n\"We want our village to be dengue-free,\" said Class 10 student Lavanya.",
+          "say": ["Forty students cleaned their village on Sunday to stop the spread of dengue.", "They removed standing water, where mosquitoes breed."],
+          "recap": ["Who, what, where, when, why, how", "First sentence = main facts", "Quotes show what people said"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "community", "prompt": "Who cleaned the village?", "options": ["forty students", "the doctors", "four teachers"], "answer": 0, "why": "Forty students." },
+            { "type": "pick", "skill": "reading", "topic": "community", "prompt": "Why did they clean it?", "options": ["to stop dengue", "for a festival", "for a competition"], "answer": 0, "why": "to stop dengue." },
+            { "type": "pick", "skill": "reading", "topic": "community", "prompt": "Where do mosquitoes breed?", "options": ["in standing water", "in dry sand", "in trees only"], "answer": 0, "why": "standing water." },
+            { "type": "pick", "skill": "reading", "topic": "community", "prompt": "Who helped them?", "options": ["the panchayat", "a film star", "the police"], "answer": 0, "why": "the panchayat." },
+            { "type": "dictation", "skill": "listening", "topic": "community", "prompt": "Listen and type.", "say": "Cover your water drums", "answers": ["Cover your water drums"], "why": "Cover the drums." },
+            { "type": "truefalse", "skill": "reading", "passage": "\"We want our village to be dengue-free,\" said Class 10 student Lavanya.", "prompt": "Lavanya is a teacher.", "answer": false, "why": "A Class 10 student." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: an appeal to save water", "titleTe": "మాట్లాడండి: నీటి పొదుపు విజ్ఞప్తి", "skill": "fluency", "topics": ["appeal"],
+          "goal": "Today you will make a one-minute spoken appeal at assembly.", "goalTe": "ఈ రోజు ప్రార్థనలో ఒక నిమిషం మౌఖిక విజ్ఞప్తి.",
+          "explain": "Plan: greeting; attention (question or fact); the problem in our school or village; three actions (Please ..., Don't ..., Let's ...); a short slogan; thank you. Speak with energy: stress the action words, and pause before the slogan.",
+          "explainTe": "ప్రణాళిక: పలకరింపు; దృష్టి ఆకర్షణ; సమస్య; మూడు చర్యలు (Please ..., Don't ..., Let's ...); చిన్న నినాదం; ధన్యవాదాలు. చర్య పదాలను నొక్కి చెప్పండి, నినాదానికి ముందు ఆగండి.",
+          "examples": ["Did you know that our borewell is drying up?", "Please turn off the tap while brushing.", "Let's water plants with leftover water.", "Save water, save life!"],
+          "words": [
+            { "en": "slogan", "te": "నినాదం", "example": "a short slogan" },
+            { "en": "energy", "te": "ఉత్సాహం", "example": "speak with energy" },
+            { "en": "borewell", "te": "బోరుబావి", "example": "The borewell is dry." },
+            { "en": "leftover", "te": "మిగిలిన", "example": "leftover water" }
+          ],
+          "passage": "Good morning, friends.\nDid you know that our school borewell almost dried up last May?\nWe waste water every day: open taps, long baths, leaking pipes.\nPlease turn off the tap while you brush. Don't play with the water at lunch.\nLet's use the water from washing plates for our garden.\nRemember: Save water, save life! Thank you.",
+          "say": ["Did you know that our school borewell almost dried up?", "Remember: Save water, save life!"],
+          "recap": ["Attention, problem, three actions, slogan", "Please / Don't / Let's", "Stress action words; pause before the slogan"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Start an appeal with:", "options": ["Did you know that ...?", "Bye, everyone.", "I don't care."], "answer": 0, "why": "Attention." },
+            { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Which is a slogan?", "options": ["Save water, save life!", "Water is a liquid.", "I drank water."], "answer": 0, "why": "Short and catchy." },
+            { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Stress the:", "options": ["action words", "small words like the", "nothing"], "answer": 0, "why": "Action words." },
+            { "type": "order", "skill": "fluency", "topic": "appeal", "prompt": "Put the words in order.", "words": ["turn off", "please", "the tap"], "answers": ["please turn off the tap"], "why": "Please turn off the tap." },
+            { "type": "order", "skill": "fluency", "topic": "appeal", "prompt": "Put the words in order.", "words": ["life", "save water,", "save"], "answers": ["save water, save life", "save water save life"], "why": "Save water, save life!" },
+            { "type": "truefalse", "skill": "reading", "passage": "Let's use the water from washing plates for our garden.", "prompt": "The speaker suggests using plate water for the garden.", "answer": true, "why": "For the garden." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
+    },
+    {
+      "no": 8, "title": "Presenting a topic", "titleTe": "అంశాన్ని ప్రదర్శించడం",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To change to the next point:", "options": ["Let's move on to ...", "Good morning.", "Thank you."], "answer": 0, "why": "Let's move on.", "lesson": "S-L3-U8-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To end a talk:", "options": ["To conclude, ...", "Firstly, ...", "Today I'd like to ..."], "answer": 0, "why": "To conclude.", "lesson": "S-L3-U8-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Each main point needs:", "options": ["an example", "a joke", "a new topic"], "answer": 0, "why": "An example.", "lesson": "S-L3-U8-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Notes should be:", "options": ["key words", "the full speech", "blank"], "answer": 0, "why": "Key words.", "lesson": "S-L3-U8-L2" },
+        { "type": "pick", "skill": "reading", "topic": "presentation", "prompt": "\"Secondly\" introduces the:", "options": ["second point", "conclusion", "greeting"], "answer": 0, "why": "Second point.", "lesson": "S-L3-U8-L3" },
+        { "type": "order", "skill": "fluency", "topic": "presentation", "prompt": "Put the words in order.", "words": ["three parts", "my talk has"], "answers": ["my talk has three parts"], "why": "My talk has three parts.", "lesson": "S-L3-U8-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "New words: introduce, point, example, conclude", "titleTe": "కొత్త పదాలు: introduce, point, example, conclude", "skill": "vocabulary", "topics": ["presentation"],
+          "goal": "Today you will learn words and phrases for a class presentation.", "goalTe": "ఈ రోజు తరగతి ప్రెజెంటేషన్ పదాలు, వాక్యాలు నేర్చుకుంటారు.",
+          "explain": "presentation, introduce, topic, outline, point, example, slide, chart, summarise, conclude, conclusion, questions. Phrases: \"Today I'd like to talk about ...\" \"My presentation has three parts.\" \"Let's move on to ...\" \"As you can see in this chart, ...\" \"To conclude, ...\"",
+          "explainTe": "presentation (ప్రదర్శన), introduce (పరిచయం చేయు), outline (రూపురేఖ), slide (స్లైడ్), chart (పట్టిక), conclude (ముగించు). Today I'd like to talk about ... Let's move on to ... To conclude, ...",
+          "examples": ["Today I'd like to talk about solar energy.", "My presentation has three parts.", "Let's move on to the second point.", "To conclude, ..."],
+          "words": [
+            { "en": "presentation", "te": "ప్రదర్శన", "example": "a class presentation" },
+            { "en": "outline", "te": "రూపురేఖ", "example": "Here is the outline." },
+            { "en": "move on", "te": "ముందుకు వెళ్ళు", "example": "Let's move on." },
+            { "en": "chart", "te": "పట్టిక / చార్ట్", "example": "Look at this chart." },
+            { "en": "conclude", "te": "ముగించు", "example": "To conclude, ..." },
+            { "en": "summarise", "te": "సంక్షిప్తీకరించు", "example": "Let me summarise." },
+            { "en": "slide", "te": "స్లైడ్", "example": "the next slide" }
+          ],
+          "passage": "Good morning. Today I'd like to talk about solar energy.\nMy presentation has three parts: what it is, how it works, and why it matters for India.\nLet's start with the first part.\nAs you can see in this chart, India's solar power has grown very fast in the last ten years.\nTo conclude, solar energy is clean, and India gets plenty of sunshine.",
+          "say": ["My presentation has three parts.", "As you can see in this chart, ...", "To conclude, solar energy is clean."],
+          "recap": ["introduce, outline, point, example", "Let's move on to ...", "As you can see ..., To conclude, ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "presentation", "prompt": "Match the phrase to its job.", "pairs": [["Today I'd like to talk about", "introducing"], ["Let's move on to", "changing point"], ["To conclude", "ending"]], "why": "introducing, changing point, ending." },
+            { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To go to the next point, say:", "options": ["Let's move on to ...", "Stop now.", "Who cares?"], "answer": 0, "why": "Let's move on." },
+            { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "A list of the parts of a talk is an:", "options": ["outline", "ending", "audience"], "answer": 0, "why": "outline." },
+            { "type": "pick", "skill": "listening", "topic": "presentation", "prompt": "Listen. Which phrase do you hear?", "options": ["To conclude", "To include", "To confuse"], "answer": 0, "why": "You heard \"To conclude\".", "say": "To conclude" },
+            { "type": "type", "skill": "spelling", "topic": "presentation", "prompt": "Type the word: p r e s e n t a t _ o n", "answers": ["presentation"], "why": "p-r-e-s-e-n-t-a-t-i-o-n.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "My presentation has three parts: what it is, how it works, and why it matters for India.", "prompt": "The presentation has two parts.", "answer": false, "why": "Three parts." }
+          ],
+          "source": "Cambridge English B1 Preliminary word list: presentations"
+        },
+        {
+          "title": "A presentation outline", "titleTe": "ప్రెజెంటేషన్ రూపురేఖ", "skill": "grammar", "topics": ["outline"],
+          "goal": "Today you will plan a talk: introduction, three points, conclusion.", "goalTe": "ఈ రోజు ప్రసంగ ప్రణాళిక: పరిచయం, మూడు అంశాలు, ముగింపు.",
+          "explain": "Outline: 1. Introduction: greet, topic, why it matters, outline. 2. Point 1 + example. 3. Point 2 + example. 4. Point 3 + example. 5. Conclusion: summary + final thought + \"Thank you. Any questions?\" Write notes as key words, not full sentences, so you speak naturally.",
+          "explainTe": "రూపురేఖ: 1. పరిచయం: పలకరింపు, అంశం, ప్రాముఖ్యత, భాగాలు. 2-4. మూడు అంశాలు, ప్రతిదానికీ ఉదాహరణ. 5. ముగింపు: సారాంశం + చివరి ఆలోచన + Thank you. Any questions? నోట్స్‌లో ముఖ్య పదాలే రాయండి.",
+          "examples": ["Introduction: topic and outline", "Point 1: ... For example, ...", "Conclusion: To sum up, ...", "Thank you. Any questions?"],
+          "words": [
+            { "en": "introduction", "te": "పరిచయం", "example": "a short introduction" },
+            { "en": "summary", "te": "సారాంశం", "example": "a quick summary" },
+            { "en": "key words", "te": "ముఖ్య పదాలు", "example": "Write key words." },
+            { "en": "naturally", "te": "సహజంగా", "example": "speak naturally" }
+          ],
+          "passage": "Topic: Why we should read every day\nIntroduction: greet; reading = 15 min a day; 3 reasons\nPoint 1: vocabulary grows (e.g. new words from stories)\nPoint 2: better marks in all subjects (e.g. understanding questions)\nPoint 3: relaxes the mind (e.g. before sleep)\nConclusion: summary; \"A reader lives a thousand lives\"; questions",
+          "say": ["Point 1: vocabulary grows.", "Conclusion: summary and questions."],
+          "recap": ["Introduction, 3 points with examples, conclusion", "Notes = key words", "End: Thank you. Any questions?"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "What comes first?", "options": ["Introduction", "Conclusion", "Questions"], "answer": 0, "why": "Introduction." },
+            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Each point needs:", "options": ["an example", "a song", "a new topic"], "answer": 0, "why": "An example." },
+            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Your notes should be:", "options": ["key words", "the full speech", "empty"], "answer": 0, "why": "Key words." },
+            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Last words of a presentation:", "options": ["Thank you. Any questions?", "Good morning.", "Firstly,"], "answer": 0, "why": "Thank you. Any questions?" },
+            { "type": "order", "skill": "grammar", "topic": "outline", "prompt": "Put the words in order.", "words": ["has", "my talk", "three parts"], "answers": ["my talk has three parts"], "why": "My talk has three parts." },
+            { "type": "truefalse", "skill": "reading", "passage": "Point 3: relaxes the mind (e.g. before sleep)", "prompt": "The third point is about relaxing the mind.", "answer": true, "why": "relaxes the mind." }
+          ],
+          "source": "British Council LearnEnglish Teens: presentations"
+        },
+        {
+          "title": "Listen and read: A presentation on millets", "titleTe": "విని చదవండి: చిరుధాన్యాలపై ప్రెజెంటేషన్", "skill": "reading", "topics": ["presentation"],
+          "goal": "Today you will read a full student presentation and follow its structure.", "goalTe": "ఈ రోజు పూర్తి విద్యార్థి ప్రెజెంటేషన్ చదివి నిర్మాణం అనుసరించడం.",
+          "explain": "Find the introduction, the three points, the examples and the conclusion. Notice the signposts: firstly, secondly, finally, to conclude.",
+          "explainTe": "పరిచయం, మూడు అంశాలు, ఉదాహరణలు, ముగింపు కనుక్కోండి. firstly, secondly, finally, to conclude గమనించండి.",
+          "examples": ["Today I'd like to talk about millets.", "Firstly, millets are healthy.", "To conclude, ..."],
+          "words": [
+            { "en": "millets", "te": "చిరుధాన్యాలు", "example": "ragi and jowar are millets" },
+            { "en": "fibre", "te": "పీచు పదార్థం", "example": "rich in fibre" },
+            { "en": "crop", "te": "పంట", "example": "a dry-land crop" },
+            { "en": "traditional", "te": "సాంప్రదాయ", "example": "traditional food" }
+          ],
+          "passage": "Good morning, everyone. Today I'd like to talk about millets like ragi, jowar and korra.\nMy talk has three parts: health, farming and food.\nFirstly, millets are healthy. They are rich in fibre and iron.\nSecondly, they need much less water than rice, so they are good for dry areas like Anantapur.\nFinally, they are tasty: think of ragi sankati or jowar rotti.\nTo conclude, millets are good for our bodies, our farmers and our planet. Thank you. Any questions?",
+          "say": ["Firstly, millets are healthy.", "Secondly, they need much less water than rice.", "To conclude, millets are good for our bodies, our farmers and our planet."],
+          "recap": ["Introduction with outline", "Three points with signposts", "Conclusion + questions"],
+          "exercises": [
+            { "type": "pick", "skill": "reading", "topic": "presentation", "prompt": "What is the topic?", "options": ["millets", "rice", "rain"], "answer": 0, "why": "millets." },
+            { "type": "pick", "skill": "reading", "topic": "presentation", "prompt": "Why are millets good for dry areas?", "options": ["They need less water.", "They need more water.", "They grow in snow."], "answer": 0, "why": "Less water." },
+            { "type": "pick", "skill": "reading", "topic": "presentation", "prompt": "Which food example is given?", "options": ["ragi sankati", "pizza", "noodles"], "answer": 0, "why": "ragi sankati." },
+            { "type": "pick", "skill": "reading", "topic": "presentation", "prompt": "Which word starts the conclusion?", "options": ["To conclude", "Firstly", "Secondly"], "answer": 0, "why": "To conclude." },
+            { "type": "dictation", "skill": "listening", "topic": "presentation", "prompt": "Listen and type.", "say": "Millets are rich in fibre and iron", "answers": ["Millets are rich in fibre and iron"], "why": "fibre and iron." },
+            { "type": "truefalse", "skill": "reading", "passage": "My talk has three parts: health, farming and food.", "prompt": "The talk has three parts.", "answer": true, "why": "health, farming, food." }
+          ],
+          "source": "British Council LearnEnglish Teens: reading"
+        },
+        {
+          "title": "Speak: a two-minute talk", "titleTe": "మాట్లాడండి: రెండు నిమిషాల ప్రసంగం", "skill": "fluency", "topics": ["presentation"],
+          "goal": "Today you will give a two-minute talk on a topic you choose.", "goalTe": "ఈ రోజు మీకు నచ్చిన అంశంపై రెండు నిమిషాల ప్రసంగం.",
+          "explain": "Choose a topic you know (a festival, a sport, a famous person from your state, a science idea). Use your outline: introduction, three points with examples, conclusion. Practise twice with a timer. During the talk: stand still, look at different parts of the room, use your notes only to check, and smile. End with \"Thank you. Any questions?\"",
+          "explainTe": "తెలిసిన అంశం ఎంచుకోండి. రూపురేఖ: పరిచయం, మూడు అంశాలు + ఉదాహరణలు, ముగింపు. టైమర్‌తో రెండుసార్లు ప్రాక్టీస్ చేయండి. గది అంతటా చూడండి, నోట్స్ చెక్ చేయడానికి మాత్రమే. చివర: Thank you. Any questions?",
+          "examples": ["Today I'd like to talk about Kabaddi.", "My talk has three parts.", "Let's move on to the second point.", "Thank you. Any questions?"],
+          "words": [
+            { "en": "timer", "te": "టైమర్", "example": "Use a timer." },
+            { "en": "famous", "te": "ప్రసిద్ధ", "example": "a famous person" },
+            { "en": "practise", "te": "అభ్యాసం చేయు", "example": "Practise twice." },
+            { "en": "still", "te": "కదలకుండా", "example": "Stand still." }
+          ],
+          "passage": "Good morning. Today I'd like to talk about Dr A. P. J. Abdul Kalam.\nMy talk has three parts: his childhood, his work and his message.\nFirstly, he grew up in Rameswaram and sold newspapers to help his family.\nSecondly, he became a great scientist and helped build India's missiles and rockets.\nFinally, as President, he told students: \"Dream, dream, dream.\"\nTo conclude, his life shows that hard work can take us anywhere. Thank you. Any questions?",
+          "say": ["My talk has three parts.", "Firstly, he grew up in Rameswaram.", "To conclude, his life shows that hard work can take us anywhere."],
+          "recap": ["Introduction, three points, conclusion", "Practise twice with a timer", "Look around, use notes only to check, smile"],
+          "exercises": [
+            { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "Where should you look while speaking?", "options": ["at different parts of the room", "only at your notes", "at the ceiling"], "answer": 0, "why": "Look around." },
+            { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "How should you practise?", "options": ["twice, with a timer", "never", "only in your head once"], "answer": 0, "why": "Twice, timed." },
+            { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "Your notes are for:", "options": ["checking points", "reading every word", "hiding your face"], "answer": 0, "why": "Checking." },
+            { "type": "order", "skill": "fluency", "topic": "presentation", "prompt": "Put the words in order.", "words": ["talk about", "today I'd like to", "Kabaddi"], "answers": ["today I'd like to talk about Kabaddi"], "why": "Today I'd like to talk about Kabaddi." },
+            { "type": "order", "skill": "fluency", "topic": "presentation", "prompt": "Put the words in order.", "words": ["any questions", "thank you."], "answers": ["thank you. any questions", "thank you any questions"], "why": "Thank you. Any questions?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Firstly, he grew up in Rameswaram and sold newspapers to help his family.", "prompt": "Dr Kalam sold newspapers as a child.", "answer": true, "why": "He sold newspapers." }
+          ],
+          "source": "British Council LearnEnglish Teens: speaking"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "no": 2,
-   "title": "Explaining a project",
-   "titleTe": "ప్రాజెక్ట్ వివరణ",
-   "lessons": [
-    {
-     "title": "New words: first, then, next, finally, because",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "explaining a project"
-     ]
-    },
-    {
-     "title": "Grammar: sequencing words; 6-sentence explanation",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "explaining a project"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "explaining a project"
-     ]
-    },
-    {
-     "title": "Speak: explain a science project",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "explaining a project"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 3,
-   "title": "Giving opinions",
-   "titleTe": "అభిప్రాయాలు చెప్పడం",
-   "lessons": [
-    {
-     "title": "New words: I think, in my opinion, agree, disagree",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "giving opinions"
-     ]
-    },
-    {
-     "title": "Grammar: opinion paragraph",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "giving opinions"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "giving opinions"
-     ]
-    },
-    {
-     "title": "Speak: my opinion on homework",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "giving opinions"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 4,
-   "title": "Debate: mobile phones in school",
-   "titleTe": "చర్చ: పాఠశాలలో మొబైల్ ఫోన్లు",
-   "lessons": [
-    {
-     "title": "New words: for, against, advantage, danger",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "debate: mobile phones in school"
-     ]
-    },
-    {
-     "title": "Grammar: a 4-line argument",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "debate: mobile phones in school"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "debate: mobile phones in school"
-     ]
-    },
-    {
-     "title": "Speak: speak for or against",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "debate: mobile phones in school"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 5,
-   "title": "Telling a story",
-   "titleTe": "కథ చెప్పడం",
-   "lessons": [
-    {
-     "title": "New words: once, suddenly, finally, past tenses",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "telling a story"
-     ]
-    },
-    {
-     "title": "Grammar: fix tenses in a story",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "telling a story"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "telling a story"
-     ]
-    },
-    {
-     "title": "Speak: a story in 1 minute",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "telling a story"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 6,
-   "title": "Interview and introduction",
-   "titleTe": "ఇంటర్వ్యూ, పరిచయం",
-   "lessons": [
-    {
-     "title": "New words: strengths, hobbies, future plans",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "interview and introduction"
-     ]
-    },
-    {
-     "title": "Grammar: interview answers; correct the mistake",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "interview and introduction"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "interview and introduction"
-     ]
-    },
-    {
-     "title": "Speak: \"Tell me about yourself\"",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "interview and introduction"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 7,
-   "title": "Environment and community",
-   "titleTe": "పర్యావరణం, సమాజం",
-   "lessons": [
-    {
-     "title": "New words: pollution, save water, plant trees",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "environment and community"
-     ]
-    },
-    {
-     "title": "Grammar: read an article; a short appeal",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "environment and community"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "environment and community"
-     ]
-    },
-    {
-     "title": "Speak: an appeal to save water",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "environment and community"
-     ]
-    }
-   ]
-  },
-  {
-   "no": 8,
-   "title": "Presenting a topic",
-   "titleTe": "అంశాన్ని ప్రదర్శించడం",
-   "lessons": [
-    {
-     "title": "New words: introduce, point, example, conclude",
-     "ready": false,
-     "skill": "vocabulary",
-     "topics": [
-      "presenting a topic"
-     ]
-    },
-    {
-     "title": "Grammar: a presentation outline",
-     "ready": false,
-     "skill": "grammar",
-     "topics": [
-      "presenting a topic"
-     ]
-    },
-    {
-     "title": "Listen and read",
-     "ready": false,
-     "skill": "reading",
-     "topics": [
-      "presenting a topic"
-     ]
-    },
-    {
-     "title": "Speak: a 2-minute talk",
-     "ready": false,
-     "skill": "fluency",
-     "topics": [
-      "presenting a topic"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
