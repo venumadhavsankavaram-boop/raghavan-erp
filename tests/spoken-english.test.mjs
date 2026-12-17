@@ -56,19 +56,26 @@ test('every written exercise is valid and its own answer key marks as right', ()
   assert.deepEqual(Object.keys(courses).sort(), S.COURSE_KEYS.slice().sort());
   for (const c of Object.values(courses)) for (const u of c.units) {
     for (const l of u.lessons) for (const it of (l.ready === false ? [] : l.exercises || [])) {
-      n++; const v = S.validateItem(it); assert.ok(!v || !v.error, it.id + ': ' + (v && v.error));
+      n++; assert.equal(S.validateItem(it), null, it.id);
       const key = it.type === 'pick' || it.type === 'truefalse' ? it.answer : it.type === 'match' ? it.pairs.map(p => p[1]) : (it.answers || it.accept || [it.answer])[0];
       assert.equal(S.markItem(it, key).correct, true, it.id);
     }
   }
   assert.ok(n >= 100, 'at least 100 ready exercises, got ' + n);
   const ids = new Set(); for (const c of Object.values(courses)) for (const u of c.units) for (const l of u.lessons) { assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id); }
-  assert.ok(courses['S-F'].units[0].lessons.every(l => l.ready !== false), 'Foundation Unit 1 is written');
-  assert.ok(courses['T-L1'].units[0].lessons.every(l => l.ready !== false), 'teacher Level 1 Unit 1 is written');
+  assert.ok(courses['S-F'].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every Foundation unit is written, with its unit check');
+  assert.ok(courses['T-L1'].units.every(u => u.lessons.every(l => l.ready !== false) && (u.testOut || []).length >= 5), 'every teacher Level 1 unit is written, with its unit check');
+  // every unit-check question is valid, marks its own key as right, and points at a lesson of its own unit
+  for (const c of Object.values(courses)) for (const u of c.units) for (const it of u.testOut || []) {
+    assert.equal(S.validateItem(it), null, it.id);
+    const key = it.type === 'pick' || it.type === 'truefalse' ? it.answer : it.type === 'match' ? it.pairs.map(p => p[1]) : (it.answers || [it.answer])[0];
+    assert.equal(S.markItem(it, key).correct, true, it.id);
+    assert.ok(u.lessons.some(l => l.id === it.lesson), it.id + ' points at ' + it.lesson);
+  }
 });
 test('placement test: 2 questions per skill per level, all valid', () => {
   const p = S.loadPlacement(); const count = {};
-  p.items.forEach(it => { const v = S.validateItem(it); assert.ok(!v || !v.error, it.id); const k = it.skill + '|' + it.level; count[k] = (count[k] || 0) + 1; });
+  p.items.forEach(it => { assert.equal(S.validateItem(it), null, it.id); const k = it.skill + '|' + it.level; count[k] = (count[k] || 0) + 1; });
   Object.values(count).forEach(v => assert.equal(v, 2)); assert.ok(Object.keys(count).length >= 32);
 });
 test('public lesson never carries answers', () => {

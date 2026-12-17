@@ -3,7 +3,7 @@
   "titleTe": "ప్రాథమిక స్థాయి (Pre-A1), సాధారణంగా 1, 2 తరగతులు",
   "track": "student",
   "level": "F",
-  "status": "Draft by Claude for the Principal's review. Units 1 to 3 are complete; units 4 to 8 are outlines.",
+  "status": "Draft by Claude for the Principal's review. All 8 units are written.",
   "sources": [
     "British Council LearnEnglish Kids (learnenglishkids.britishcouncil.org): greetings, family, colours, body, numbers",
     "Cambridge English Pre A1 Starters word list (cambridgeenglish.org)",
@@ -359,30 +359,603 @@
         }
       ]
     },
-    { "no": 4, "title": "School things", "titleTe": "పాఠశాల వస్తువులు", "lessons": [
-      { "title": "Book, pen, bag", "ready": false, "skill": "vocabulary", "topics": ["school things"] },
-      { "title": "I have a ...", "ready": false, "skill": "grammar", "topics": ["i have a"] },
-      { "title": "Listen and pick", "ready": false, "skill": "listening", "topics": ["school things"] },
-      { "title": "Point and say", "ready": false, "skill": "fluency", "topics": ["this is a"] } ] },
-    { "no": 5, "title": "Animals and birds", "titleTe": "జంతువులు, పక్షులు", "lessons": [
-      { "title": "Cow, dog, cat", "ready": false, "skill": "vocabulary", "topics": ["animals"] },
-      { "title": "Parrot and crow", "ready": false, "skill": "vocabulary", "topics": ["birds"] },
-      { "title": "Animal sounds", "ready": false, "skill": "listening", "topics": ["animals"] },
-      { "title": "Name five animals", "ready": false, "skill": "fluency", "topics": ["animals"] } ] },
-    { "no": 6, "title": "Food and fruits", "titleTe": "ఆహారం, పండ్లు", "lessons": [
-      { "title": "Rice, milk, egg", "ready": false, "skill": "vocabulary", "topics": ["food"] },
-      { "title": "Mango and banana", "ready": false, "skill": "vocabulary", "topics": ["fruits"] },
-      { "title": "I like ...", "ready": false, "skill": "grammar", "topics": ["i like"] },
-      { "title": "Three things I like", "ready": false, "skill": "fluency", "topics": ["i like"] } ] },
-    { "no": 7, "title": "Numbers and days", "titleTe": "సంఖ్యలు, రోజులు", "lessons": [
-      { "title": "Eleven to twenty", "ready": false, "skill": "vocabulary", "topics": ["numbers 11-20"] },
-      { "title": "Days of the week", "ready": false, "skill": "vocabulary", "topics": ["days"] },
-      { "title": "Spell the numbers", "ready": false, "skill": "spelling", "topics": ["numbers 11-20"] },
-      { "title": "Count to twenty", "ready": false, "skill": "fluency", "topics": ["numbers 11-20"] } ] },
-    { "no": 8, "title": "Classroom words", "titleTe": "తరగతి గది మాటలు", "lessons": [
-      { "title": "Stand up, sit down", "ready": false, "skill": "listening", "topics": ["commands"] },
-      { "title": "Open and close", "ready": false, "skill": "vocabulary", "topics": ["commands"] },
-      { "title": "Please ...", "ready": false, "skill": "grammar", "topics": ["please"] },
-      { "title": "Give three commands", "ready": false, "skill": "fluency", "topics": ["commands"] } ] }
+    {
+      "no": 4, "title": "School things", "titleTe": "పాఠశాల వస్తువులు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "school things", "prompt": "We write in a ___.", "options": ["notebook", "ruler", "bag"], "answer": 0, "why": "We write in a notebook.", "lesson": "S-F-U4-L1" },
+        { "type": "type", "skill": "spelling", "topic": "school things", "prompt": "Listen and type the word.", "answers": ["pencil"], "why": "p - e - n - c - i - l.", "say": "pencil", "allowSlip": false, "lesson": "S-F-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an"], "answer": 1, "why": "Eraser starts with a vowel sound: an eraser.", "lesson": "S-F-U4-L2" },
+        { "type": "order", "skill": "grammar", "topic": "i have a", "prompt": "Put the words in order.", "words": ["pen", "a", "I", "have"], "answers": ["I have a pen"], "why": "I + have + a + pen.", "lesson": "S-F-U4-L2" },
+        { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What colour is the bag?", "options": ["red", "black", "green"], "answer": 2, "why": "You heard \"a green bag\".", "say": "This is a green bag.", "lesson": "S-F-U4-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The book is far from you. You say: ___ is a book.", "options": ["This", "That"], "answer": 1, "why": "Far away: that.", "lesson": "S-F-U4-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Book, pen, bag", "titleTe": "పుస్తకం, పెన్ను, బ్యాగ్", "skill": "vocabulary", "topics": ["school things"],
+          "goal": "Today you will name the things in your school bag.", "goalTe": "ఈ రోజు మీ బ్యాగ్‌లోని వస్తువుల పేర్లు ఇంగ్లీషులో నేర్చుకుంటారు.",
+          "explain": "book, notebook, pen, pencil, eraser, ruler, bag. In India we often say \"rubber\" for an eraser and \"scale\" for a ruler. \"Eraser\" and \"ruler\" are understood everywhere.",
+          "explainTe": "book (పుస్తకం), notebook (నోట్ పుస్తకం), pen (పెన్ను), pencil (పెన్సిల్), eraser (రబ్బరు), ruler (స్కేలు), bag (బ్యాగ్ / సంచి).",
+          "examples": ["This is my bag.", "I have a red pencil.", "My ruler is long."],
+          "words": [
+            { "en": "book", "te": "పుస్తకం", "example": "I read my book." },
+            { "en": "notebook", "te": "నోట్ పుస్తకం", "example": "I write in my notebook." },
+            { "en": "pen", "te": "పెన్ను", "example": "This is a blue pen." },
+            { "en": "pencil", "te": "పెన్సిల్", "example": "My pencil is short." },
+            { "en": "eraser", "te": "రబ్బరు", "example": "I have an eraser." },
+            { "en": "ruler", "te": "స్కేలు", "example": "My ruler is long." },
+            { "en": "bag", "te": "బ్యాగ్", "example": "My bag is heavy." }
+          ],
+          "passage": "This is my school bag.\nIn my bag I have a book, a notebook and a pencil.\nI have a red pen and a long ruler.",
+          "say": ["This is my bag.", "I have a pencil.", "I have a ruler."],
+          "recap": ["book, notebook, pen, pencil", "eraser (rubber), ruler (scale), bag", "We read a book. We write in a notebook."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "school things", "prompt": "Match the English with the Telugu.", "pairs": [["book", "పుస్తకం"], ["pen", "పెన్ను"], ["ruler", "స్కేలు"]], "why": "book పుస్తకం, pen పెన్ను, ruler స్కేలు." },
+            { "type": "pick", "skill": "vocabulary", "topic": "school things", "prompt": "We draw a straight line with a ___.", "options": ["ruler", "bag", "book"], "answer": 0, "why": "A ruler helps us draw a straight line." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Which word do you hear?", "options": ["pen", "pencil", "bag"], "answer": 1, "why": "You heard \"pencil\".", "say": "pencil" },
+            { "type": "type", "skill": "spelling", "topic": "school things", "prompt": "Type the word: b _ o k", "answers": ["book"], "why": "b - o - o - k.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "In my bag I have a book, a notebook and a pencil. I have a red pen.", "prompt": "The pen is blue.", "answer": false, "why": "The child says \"a red pen\"." },
+            { "type": "pick", "skill": "vocabulary", "topic": "school things", "prompt": "We write our homework in a ___.", "options": ["notebook", "ruler", "eraser"], "answer": 0, "why": "We write in a notebook." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: school"
+        },
+        {
+          "title": "I have a ...", "titleTe": "నా దగ్గర ఒక ... ఉంది", "skill": "grammar", "topics": ["i have a", "a an"],
+          "goal": "Today you will say what you have, with \"a\" and \"an\".", "goalTe": "ఈ రోజు \"I have a ...\" అని చెప్పడం, \"a\" మరియు \"an\" వాడటం నేర్చుకుంటారు.",
+          "explain": "\"I have a pen.\" Use \"a\" before a word that starts with a consonant sound: a pen, a bag, a ruler. Use \"an\" before a word that starts with a vowel sound (a, e, i, o, u): an eraser, an apple, an egg.",
+          "explainTe": "\"I have a pen\" = నా దగ్గర ఒక పెన్ను ఉంది. a, e, i, o, u శబ్దంతో మొదలయ్యే పదం ముందు \"an\" వాడతాం: an eraser, an egg. మిగతా పదాల ముందు \"a\": a pen, a bag.",
+          "examples": ["I have a pencil.", "I have an eraser.", "I have a new bag."],
+          "words": [
+            { "en": "have", "te": "ఉంది (నా దగ్గర)", "example": "I have a pen." },
+            { "en": "a", "te": "ఒక", "example": "a book" },
+            { "en": "an", "te": "ఒక (a, e, i, o, u ముందు)", "example": "an eraser" },
+            { "en": "new", "te": "కొత్త", "example": "I have a new bag." }
+          ],
+          "passage": "I have a bag.\nI have a book and a pencil.\nI have an eraser too.",
+          "say": ["I have a pen.", "I have an eraser.", "I have a book."],
+          "recap": ["I have a + thing.", "a pen, a bag, a book", "an eraser, an egg, an apple (a, e, i, o, u)"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an"], "answer": 1, "why": "Eraser starts with \"e\", a vowel sound, so we say \"an eraser\".", "rule": "Before a, e, i, o, u sounds: an." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ pencil.", "options": ["a", "an"], "answer": 0, "why": "Pencil starts with \"p\", so we say \"a pencil\".", "rule": "Before other sounds: a." },
+            { "type": "type", "skill": "grammar", "topic": "i have a", "prompt": "Fill the gap: I ___ a ruler.", "answers": ["have"], "why": "With \"I\" we say \"I have\".", "rule": "I + have." },
+            { "type": "order", "skill": "grammar", "topic": "i have a", "prompt": "Put the words in order.", "words": ["a", "have", "I", "bag"], "answers": ["I have a bag"], "why": "I + have + a + bag." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "Which is right?", "options": ["a apple", "an apple"], "answer": 1, "why": "Apple starts with \"a\", a vowel sound: an apple." },
+            { "type": "truefalse", "skill": "reading", "passage": "I have a bag. I have a book and a pencil. I have an eraser too.", "prompt": "The child has an eraser.", "answer": true, "why": "The child says \"I have an eraser too\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: a and an"
+        },
+        {
+          "title": "Listen and pick", "titleTe": "విని ఎంచుకోండి", "skill": "listening", "topics": ["school things"],
+          "goal": "Today you will listen carefully and find the right school thing.", "goalTe": "ఈ రోజు జాగ్రత్తగా విని సరైన వస్తువును ఎంచుకుంటారు.",
+          "explain": "Listen to the whole sentence. Find the thing and its colour or size. \"Show me the red pen.\" The thing is a pen and the colour is red.",
+          "explainTe": "మొత్తం వాక్యం వినండి. వస్తువు ఏమిటి, దాని రంగు లేదా పరిమాణం ఏమిటి అని చూడండి.",
+          "examples": ["Show me the red pen.", "Where is your notebook?", "Take out your ruler."],
+          "words": [
+            { "en": "show", "te": "చూపించు", "example": "Show me your book." },
+            { "en": "where", "te": "ఎక్కడ", "example": "Where is my pencil?" },
+            { "en": "take out", "te": "బయటకు తీయి", "example": "Take out your notebook." },
+            { "en": "long", "te": "పొడవైన", "example": "a long ruler" },
+            { "en": "short", "te": "పొట్టి", "example": "a short pencil" }
+          ],
+          "passage": "Teacher: Take out your notebook.\nTeacher: Show me a short pencil.\nTeacher: Where is your ruler? Is it in your bag?",
+          "say": ["Show me the red pen.", "Where is your notebook?"],
+          "recap": ["Listen for the thing.", "Listen for the colour or size.", "Where = ఎక్కడ"],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What does the teacher want?", "options": ["a book", "a ruler", "a bag"], "answer": 1, "why": "The teacher said \"Show me your ruler\".", "say": "Show me your ruler." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What colour is the pen?", "options": ["red", "blue", "green"], "answer": 1, "why": "You heard \"a blue pen\".", "say": "I have a blue pen." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Which pencil?", "options": ["a long pencil", "a short pencil"], "answer": 1, "why": "You heard \"a short pencil\".", "say": "Show me a short pencil." },
+            { "type": "dictation", "skill": "listening", "topic": "school things", "prompt": "Listen and type what you hear.", "say": "my bag", "answers": ["my bag"], "why": "You heard \"my bag\"." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Where is the book?", "options": ["in the bag", "on the table"], "answer": 0, "why": "You heard \"The book is in the bag\".", "say": "The book is in the bag." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: Take out your notebook. Teacher: Show me a short pencil.", "prompt": "The teacher asks for a long pencil.", "answer": false, "why": "The teacher says \"a short pencil\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: listening games"
+        },
+        {
+          "title": "Point and say", "titleTe": "చూపించి చెప్పండి", "skill": "fluency", "topics": ["this is a", "what is this"],
+          "goal": "Today you will point and say \"This is a ...\" and ask \"What is this?\"", "goalTe": "ఈ రోజు వస్తువును చూపిస్తూ \"This is a ...\" అని చెప్పడం, \"What is this?\" అని అడగడం నేర్చుకుంటారు.",
+          "explain": "Near you: \"This is a pen.\" Far from you: \"That is a bag.\" To ask: \"What is this?\" Answer: \"It is a book.\"",
+          "explainTe": "దగ్గర ఉన్నది: \"This is ...\" (ఇది). దూరంగా ఉన్నది: \"That is ...\" (అది). \"What is this?\" = ఇది ఏమిటి? జవాబు: \"It is a book.\"",
+          "examples": ["What is this? It is a pencil.", "This is my book.", "That is your bag."],
+          "words": [
+            { "en": "this", "te": "ఇది", "example": "This is a pen." },
+            { "en": "that", "te": "అది", "example": "That is a bag." },
+            { "en": "what", "te": "ఏమిటి", "example": "What is this?" },
+            { "en": "it", "te": "అది (వస్తువు)", "example": "It is a ruler." }
+          ],
+          "passage": "Sita: What is this?\nRavi: It is an eraser.\nSita: And what is that?\nRavi: That is my bag.",
+          "say": ["What is this?", "It is a pen.", "That is my bag."],
+          "recap": ["This = near. That = far.", "What is this? It is a ...", "Say it in a full sentence."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "what is this", "prompt": "Sita asks \"What is this?\" Pick the best answer.", "options": ["It is a pen.", "Yes, pen.", "Pen is."], "answer": 0, "why": "A full answer: \"It is a pen.\"" },
+            { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The bag is far from you. You say: ___ is a bag.", "options": ["This", "That"], "answer": 1, "why": "For a thing far away we say \"that\".", "rule": "Near: this. Far: that." },
+            { "type": "order", "skill": "grammar", "topic": "what is this", "prompt": "Put the words in order.", "words": ["is", "What", "this"], "answers": ["What is this"], "why": "What + is + this?" },
+            { "type": "order", "skill": "grammar", "topic": "this is a", "prompt": "Put the words in order.", "words": ["a", "This", "pencil", "is"], "answers": ["This is a pencil"], "why": "This + is + a + pencil." },
+            { "type": "type", "skill": "grammar", "topic": "what is this", "prompt": "Fill the gap: What is this? ___ is a ruler.", "answers": ["it"], "why": "We answer with \"It is ...\"." },
+            { "type": "truefalse", "skill": "reading", "passage": "Sita: What is this? Ravi: It is an eraser.", "prompt": "Ravi says it is a pencil.", "answer": false, "why": "Ravi says \"It is an eraser\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: this and that"
+        }
+      ]
+    },
+    {
+      "no": 5, "title": "Animals and birds", "titleTe": "జంతువులు, పక్షులు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "animals", "prompt": "Which animal gives us milk?", "options": ["cow", "dog", "crow"], "answer": 0, "why": "A cow gives milk.", "lesson": "S-F-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["goat", "goats"], "answer": 1, "why": "More than one: add s.", "lesson": "S-F-U5-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "birds", "prompt": "Our national bird is the ___.", "options": ["crow", "peacock", "parrot"], "answer": 1, "why": "The peacock is India's national bird.", "lesson": "S-F-U5-L2" },
+        { "type": "type", "skill": "spelling", "topic": "birds", "prompt": "Listen and type the word.", "answers": ["duck"], "why": "d - u - c - k.", "say": "duck", "allowSlip": false, "lesson": "S-F-U5-L2" },
+        { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Which animal says this?", "options": ["dog", "cat", "cow"], "answer": 2, "why": "A cow says \"moo\".", "say": "Moo!", "lesson": "S-F-U5-L3" },
+        { "type": "order", "skill": "grammar", "topic": "i can see", "prompt": "Put the words in order.", "words": ["can", "a", "I", "see", "cat"], "answers": ["I can see a cat"], "why": "I + can + see + a + cat.", "lesson": "S-F-U5-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Cow, dog, cat", "titleTe": "ఆవు, కుక్క, పిల్లి", "skill": "vocabulary", "topics": ["animals"],
+          "goal": "Today you will name animals you see every day.", "goalTe": "ఈ రోజు రోజూ చూసే జంతువుల పేర్లు ఇంగ్లీషులో నేర్చుకుంటారు.",
+          "explain": "cow, buffalo, dog, cat, goat, horse, elephant. One animal: a dog. Many animals: two dogs, three cats. We add \"s\".",
+          "explainTe": "cow (ఆవు), buffalo (గేదె), dog (కుక్క), cat (పిల్లి), goat (మేక), horse (గుర్రం), elephant (ఏనుగు). ఒకటి కంటే ఎక్కువైతే చివర \"s\": two dogs.",
+          "examples": ["I can see a cow.", "The elephant is big.", "I have two cats."],
+          "words": [
+            { "en": "cow", "te": "ఆవు", "example": "The cow gives milk." },
+            { "en": "buffalo", "te": "గేదె", "example": "The buffalo is black." },
+            { "en": "dog", "te": "కుక్క", "example": "My dog is brown." },
+            { "en": "cat", "te": "పిల్లి", "example": "The cat drinks milk." },
+            { "en": "goat", "te": "మేక", "example": "The goat eats leaves." },
+            { "en": "horse", "te": "గుర్రం", "example": "The horse runs fast." },
+            { "en": "elephant", "te": "ఏనుగు", "example": "The elephant is very big." }
+          ],
+          "passage": "In my village I can see a cow and a buffalo.\nWe have a dog. Its name is Tiger.\nMy grandmother has two goats.",
+          "say": ["I can see a cow.", "The elephant is big.", "We have a dog."],
+          "recap": ["cow, buffalo, dog, cat, goat, horse, elephant", "one dog, two dogs (add s)", "big = పెద్ద, small = చిన్న"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "animals", "prompt": "Match the English with the Telugu.", "pairs": [["cow", "ఆవు"], ["goat", "మేక"], ["horse", "గుర్రం"]], "why": "cow ఆవు, goat మేక, horse గుర్రం." },
+            { "type": "pick", "skill": "vocabulary", "topic": "animals", "prompt": "Which animal is very big and has a long nose (trunk)?", "options": ["cat", "elephant", "dog"], "answer": 1, "why": "The elephant has a long trunk." },
+            { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Which animal do you hear?", "options": ["goat", "cow", "cat"], "answer": 0, "why": "You heard \"goat\".", "say": "goat" },
+            { "type": "type", "skill": "spelling", "topic": "animals", "prompt": "Type the word: d _ g", "answers": ["dog"], "why": "d - o - g.", "allowSlip": false },
+            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["cat", "cats"], "answer": 1, "why": "Two is more than one, so we add \"s\": two cats.", "rule": "More than one: add s." },
+            { "type": "truefalse", "skill": "reading", "passage": "In my village I can see a cow and a buffalo. We have a dog. Its name is Tiger.", "prompt": "Tiger is a cat.", "answer": false, "why": "Tiger is the family's dog." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: animals"
+        },
+        {
+          "title": "Parrot and crow", "titleTe": "చిలుక, కాకి", "skill": "vocabulary", "topics": ["birds"],
+          "goal": "Today you will name birds and say what they can do.", "goalTe": "ఈ రోజు పక్షుల పేర్లు, అవి ఏమి చేయగలవో చెప్పడం నేర్చుకుంటారు.",
+          "explain": "parrot, crow, sparrow, peacock, hen, duck. Birds have wings. Most birds can fly: \"A crow can fly.\" A hen cannot fly far.",
+          "explainTe": "parrot (చిలుక), crow (కాకి), sparrow (పిచ్చుక), peacock (నెమలి), hen (కోడి), duck (బాతు). Birds have wings (రెక్కలు).",
+          "examples": ["The parrot is green.", "A crow is black.", "The peacock is our national bird."],
+          "words": [
+            { "en": "parrot", "te": "చిలుక", "example": "The parrot is green." },
+            { "en": "crow", "te": "కాకి", "example": "The crow is black." },
+            { "en": "sparrow", "te": "పిచ్చుక", "example": "A sparrow is small." },
+            { "en": "peacock", "te": "నెమలి", "example": "The peacock can dance." },
+            { "en": "hen", "te": "కోడి", "example": "The hen lays eggs." },
+            { "en": "duck", "te": "బాతు", "example": "The duck can swim." },
+            { "en": "wings", "te": "రెక్కలు", "example": "Birds have wings." },
+            { "en": "fly", "te": "ఎగరు", "example": "A parrot can fly." }
+          ],
+          "passage": "I see a green parrot in the tree.\nA black crow sits on the wall.\nThe peacock is our national bird. It is very beautiful.",
+          "say": ["The parrot is green.", "A crow can fly.", "Birds have wings."],
+          "recap": ["parrot, crow, sparrow, peacock, hen, duck", "Birds have wings.", "A duck can swim. A crow can fly."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "birds", "prompt": "Match the English with the Telugu.", "pairs": [["parrot", "చిలుక"], ["crow", "కాకి"], ["peacock", "నెమలి"]], "why": "parrot చిలుక, crow కాకి, peacock నెమలి." },
+            { "type": "pick", "skill": "vocabulary", "topic": "birds", "prompt": "Which bird is green?", "options": ["crow", "parrot", "duck"], "answer": 1, "why": "A parrot is green." },
+            { "type": "pick", "skill": "vocabulary", "topic": "birds", "prompt": "Which bird lays eggs that we eat?", "options": ["hen", "crow", "sparrow"], "answer": 0, "why": "We eat hens' eggs." },
+            { "type": "type", "skill": "spelling", "topic": "birds", "prompt": "Listen and type the word.", "answers": ["crow"], "why": "c - r - o - w.", "say": "crow", "allowSlip": false },
+            { "type": "pick", "skill": "grammar", "topic": "can", "prompt": "A duck can ___.", "options": ["swim", "read", "write"], "answer": 0, "why": "A duck can swim." },
+            { "type": "truefalse", "skill": "reading", "passage": "I see a green parrot in the tree. A black crow sits on the wall.", "prompt": "The crow is in the tree.", "answer": false, "why": "The crow sits on the wall. The parrot is in the tree." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: animals (birds)"
+        },
+        {
+          "title": "Animal sounds", "titleTe": "జంతువుల శబ్దాలు", "skill": "listening", "topics": ["animals"],
+          "goal": "Today you will listen to sentences about animals and pick the right answer.", "goalTe": "ఈ రోజు జంతువుల గురించి వాక్యాలు విని సరైన జవాబు ఎంచుకుంటారు.",
+          "explain": "In English a dog says \"woof\", a cat says \"miaow\", a cow says \"moo\". Listen for the animal and the action: \"The dog is running.\"",
+          "explainTe": "ఇంగ్లీషులో: కుక్క \"woof\", పిల్లి \"miaow\", ఆవు \"moo\" అంటాయి. జంతువు ఏమి చేస్తోందో జాగ్రత్తగా వినండి.",
+          "examples": ["The dog says woof.", "The cat is sleeping.", "The cow is eating grass."],
+          "words": [
+            { "en": "says", "te": "అంటుంది", "example": "The cat says miaow." },
+            { "en": "sleeping", "te": "నిద్రపోతోంది", "example": "The dog is sleeping." },
+            { "en": "eating", "te": "తింటోంది", "example": "The cow is eating grass." },
+            { "en": "running", "te": "పరిగెత్తుతోంది", "example": "The horse is running." },
+            { "en": "grass", "te": "గడ్డి", "example": "Cows eat grass." }
+          ],
+          "passage": "Listen! The dog says woof.\nThe cat is sleeping on the bed.\nThe cow is eating grass in the field.",
+          "say": ["The dog says woof.", "The cow says moo."],
+          "recap": ["dog: woof, cat: miaow, cow: moo", "Listen for the animal.", "Listen for what it is doing."],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Which animal says this?", "options": ["cat", "cow", "dog"], "answer": 2, "why": "A dog says \"woof\".", "say": "Woof! Woof!" },
+            { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. What is the cat doing?", "options": ["eating", "sleeping", "running"], "answer": 1, "why": "You heard \"The cat is sleeping\".", "say": "The cat is sleeping." },
+            { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Where is the cow?", "options": ["in the field", "in the house", "in the tree"], "answer": 0, "why": "You heard \"in the field\".", "say": "The cow is in the field." },
+            { "type": "dictation", "skill": "listening", "topic": "animals", "prompt": "Listen and type what you hear.", "say": "a big dog", "answers": ["a big dog"], "why": "You heard \"a big dog\"." },
+            { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. How many goats?", "options": ["two", "three", "five"], "answer": 1, "why": "You heard \"three goats\".", "say": "I can see three goats." },
+            { "type": "truefalse", "skill": "reading", "passage": "The cat is sleeping on the bed. The cow is eating grass in the field.", "prompt": "The cow is sleeping.", "answer": false, "why": "The cow is eating grass. The cat is sleeping." }
+          ],
+          "source": "British Council LearnEnglish Kids: animals"
+        },
+        {
+          "title": "Name five animals", "titleTe": "ఐదు జంతువుల పేర్లు చెప్పండి", "skill": "fluency", "topics": ["animals", "i can see"],
+          "goal": "Today you will say five animals in full sentences.", "goalTe": "ఈ రోజు ఐదు జంతువుల గురించి పూర్తి వాక్యాల్లో చెబుతారు.",
+          "explain": "Use a full sentence: \"I can see a cow.\" Add a word about it: \"It is big.\" \"It is black.\" For two or more: \"I can see two dogs.\"",
+          "explainTe": "పూర్తి వాక్యంలో చెప్పండి: \"I can see a cow\" (నేను ఒక ఆవును చూడగలను). దాని గురించి ఒక మాట: \"It is big.\"",
+          "examples": ["I can see a horse. It is brown.", "I can see two cats.", "I like the peacock."],
+          "words": [
+            { "en": "can see", "te": "చూడగలను", "example": "I can see a cow." },
+            { "en": "big", "te": "పెద్ద", "example": "It is big." },
+            { "en": "small", "te": "చిన్న", "example": "It is small." },
+            { "en": "brown", "te": "గోధుమ రంగు", "example": "The horse is brown." }
+          ],
+          "passage": "I can see a cow. It is white.\nI can see a crow. It is black.\nI can see two goats. They are small.",
+          "say": ["I can see a cow. It is white.", "I can see a crow. It is black.", "I can see two goats."],
+          "recap": ["I can see a ...", "It is big / small / black.", "Two or more: they are ..."],
+          "exercises": [
+            { "type": "order", "skill": "grammar", "topic": "i can see", "prompt": "Put the words in order.", "words": ["see", "I", "a", "can", "horse"], "answers": ["I can see a horse"], "why": "I + can + see + a + horse." },
+            { "type": "pick", "skill": "grammar", "topic": "i can see", "prompt": "Pick the full sentence.", "options": ["Cow.", "I can see a cow.", "See cow."], "answer": 1, "why": "A full sentence: \"I can see a cow.\"" },
+            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I can see three ___.", "options": ["goat", "goats"], "answer": 1, "why": "Three is more than one: goats." },
+            { "type": "pick", "skill": "grammar", "topic": "it they", "prompt": "I can see two dogs. ___ are brown.", "options": ["It", "They"], "answer": 1, "why": "For two or more we say \"they\"." },
+            { "type": "type", "skill": "grammar", "topic": "i can see", "prompt": "Fill the gap: I can ___ a parrot.", "answers": ["see"], "why": "I can see a parrot." },
+            { "type": "truefalse", "skill": "reading", "passage": "I can see a cow. It is white. I can see a crow. It is black.", "prompt": "The cow is black.", "answer": false, "why": "The cow is white. The crow is black." }
+          ],
+          "source": "British Council LearnEnglish Kids: I can see"
+        }
+      ]
+    },
+    {
+      "no": 6, "title": "Food and fruits", "titleTe": "ఆహారం, పండ్లు",
+      "testOut": [
+        { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ milk.", "options": ["eat", "drink"], "answer": 1, "why": "We drink milk.", "lesson": "S-F-U6-L1" },
+        { "type": "type", "skill": "spelling", "topic": "food", "prompt": "Listen and type the word.", "answers": ["rice"], "why": "r - i - c - e.", "say": "rice", "allowSlip": false, "lesson": "S-F-U6-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ apple.", "options": ["a", "an"], "answer": 1, "why": "an apple", "lesson": "S-F-U6-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Pick the right sentence.", "options": ["I am like bananas.", "I like bananas."], "answer": 1, "why": "I like (not I am like).", "lesson": "S-F-U6-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Do you like grapes? Yes, I ___.", "options": ["do", "am", "like"], "answer": 0, "why": "Yes, I do.", "lesson": "S-F-U6-L3" },
+        { "type": "order", "skill": "grammar", "topic": "favourite", "prompt": "Put the words in order.", "words": ["is", "My", "fruit", "favourite", "apple"], "answers": ["My favourite fruit is apple"], "why": "My favourite fruit is apple.", "lesson": "S-F-U6-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Rice, milk, egg", "titleTe": "అన్నం, పాలు, గుడ్డు", "skill": "vocabulary", "topics": ["food"],
+          "goal": "Today you will name the food you eat every day.", "goalTe": "ఈ రోజు రోజూ తినే ఆహారం పేర్లు ఇంగ్లీషులో నేర్చుకుంటారు.",
+          "explain": "rice, dal, curd, milk, egg, bread, water. We eat rice and dal. We drink milk and water. Note: we \"eat\" food and \"drink\" milk or water.",
+          "explainTe": "rice (అన్నం), dal (పప్పు), curd (పెరుగు), milk (పాలు), egg (గుడ్డు), bread (బ్రెడ్ / రొట్టె), water (నీళ్ళు). తినేవి: eat. తాగేవి: drink.",
+          "examples": ["I eat rice and dal.", "I drink milk in the morning.", "My brother likes eggs."],
+          "words": [
+            { "en": "rice", "te": "అన్నం", "example": "We eat rice for lunch." },
+            { "en": "dal", "te": "పప్పు", "example": "Dal is yellow." },
+            { "en": "curd", "te": "పెరుగు", "example": "I eat curd rice." },
+            { "en": "milk", "te": "పాలు", "example": "I drink milk." },
+            { "en": "egg", "te": "గుడ్డు", "example": "I eat an egg." },
+            { "en": "bread", "te": "బ్రెడ్", "example": "I eat bread." },
+            { "en": "water", "te": "నీళ్ళు", "example": "Drink water." },
+            { "en": "eat", "te": "తిను", "example": "We eat rice." },
+            { "en": "drink", "te": "తాగు", "example": "We drink water." }
+          ],
+          "passage": "In the morning I drink milk.\nFor lunch I eat rice, dal and curd.\nAt school I drink water.",
+          "say": ["I eat rice.", "I drink milk.", "I drink water."],
+          "recap": ["rice, dal, curd, milk, egg, bread, water", "eat: rice, dal, egg", "drink: milk, water"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "food", "prompt": "Match the English with the Telugu.", "pairs": [["rice", "అన్నం"], ["milk", "పాలు"], ["curd", "పెరుగు"]], "why": "rice అన్నం, milk పాలు, curd పెరుగు." },
+            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ water.", "options": ["eat", "drink"], "answer": 1, "why": "We drink water.", "rule": "Food: eat. Water and milk: drink." },
+            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ rice.", "options": ["eat", "drink"], "answer": 0, "why": "We eat rice." },
+            { "type": "pick", "skill": "listening", "topic": "food", "prompt": "Listen. Which word do you hear?", "options": ["egg", "milk", "dal"], "answer": 0, "why": "You heard \"egg\".", "say": "egg" },
+            { "type": "type", "skill": "spelling", "topic": "food", "prompt": "Type the word: m _ l k", "answers": ["milk"], "why": "m - i - l - k.", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "In the morning I drink milk. For lunch I eat rice, dal and curd.", "prompt": "The child drinks milk for lunch.", "answer": false, "why": "The child drinks milk in the morning." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: food and drink"
+        },
+        {
+          "title": "Mango and banana", "titleTe": "మామిడి, అరటి", "skill": "vocabulary", "topics": ["fruits"],
+          "goal": "Today you will name fruits.", "goalTe": "ఈ రోజు పండ్ల పేర్లు ఇంగ్లీషులో నేర్చుకుంటారు.",
+          "explain": "mango, banana, apple, orange, grapes, guava. With a vowel sound we say \"an\": an apple, an orange. Others: a mango, a banana, a guava.",
+          "explainTe": "mango (మామిడి పండు), banana (అరటి పండు), apple (ఆపిల్), orange (నారింజ / కమలా పండు), grapes (ద్రాక్ష), guava (జామ పండు).",
+          "examples": ["The mango is yellow.", "I have an apple.", "Grapes are green."],
+          "words": [
+            { "en": "mango", "te": "మామిడి పండు", "example": "The mango is sweet." },
+            { "en": "banana", "te": "అరటి పండు", "example": "A banana is yellow." },
+            { "en": "apple", "te": "ఆపిల్", "example": "An apple is red." },
+            { "en": "orange", "te": "నారింజ / కమలా పండు", "example": "I have an orange." },
+            { "en": "grapes", "te": "ద్రాక్ష", "example": "Grapes are small." },
+            { "en": "guava", "te": "జామ పండు", "example": "A guava is green." },
+            { "en": "sweet", "te": "తీపి", "example": "Mangoes are sweet." }
+          ],
+          "passage": "In summer we eat mangoes. They are sweet.\nMy sister likes bananas.\nI have an apple and an orange in my lunch box.",
+          "say": ["The mango is sweet.", "I have an apple.", "I have an orange."],
+          "recap": ["mango, banana, apple, orange, grapes, guava", "an apple, an orange", "a mango, a banana, a guava"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "fruits", "prompt": "Match the English with the Telugu.", "pairs": [["mango", "మామిడి పండు"], ["banana", "అరటి పండు"], ["guava", "జామ పండు"]], "why": "mango మామిడి, banana అరటి, guava జామ." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ orange.", "options": ["a", "an"], "answer": 1, "why": "Orange starts with a vowel sound: an orange." },
+            { "type": "pick", "skill": "vocabulary", "topic": "fruits", "prompt": "Which fruit is yellow and long?", "options": ["banana", "grapes", "apple"], "answer": 0, "why": "A banana is yellow and long." },
+            { "type": "pick", "skill": "listening", "topic": "fruits", "prompt": "Listen. Which fruit do you hear?", "options": ["guava", "grapes", "mango"], "answer": 1, "why": "You heard \"grapes\".", "say": "grapes" },
+            { "type": "type", "skill": "spelling", "topic": "fruits", "prompt": "Listen and type the word.", "answers": ["mango"], "why": "m - a - n - g - o.", "say": "mango", "allowSlip": false },
+            { "type": "truefalse", "skill": "reading", "passage": "In summer we eat mangoes. They are sweet. My sister likes bananas.", "prompt": "The sister likes mangoes.", "answer": false, "why": "The sister likes bananas." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: food (fruit)"
+        },
+        {
+          "title": "I like ...", "titleTe": "నాకు ... ఇష్టం", "skill": "grammar", "topics": ["i like"],
+          "goal": "Today you will say what you like and what you do not like.", "goalTe": "ఈ రోజు మీకు ఏది ఇష్టమో, ఏది ఇష్టం లేదో చెప్పడం నేర్చుకుంటారు.",
+          "explain": "\"I like mangoes.\" \"I don't like eggs.\" (don't = do not). To ask: \"Do you like bananas?\" Answer: \"Yes, I do.\" or \"No, I don't.\" With fruits we usually add \"s\": I like apples.",
+          "explainTe": "\"I like mangoes\" = నాకు మామిడి పండ్లు ఇష్టం. \"I don't like ...\" = నాకు ... ఇష్టం లేదు. \"Do you like ...?\" = నీకు ... ఇష్టమా? జవాబు: \"Yes, I do.\" / \"No, I don't.\"",
+          "examples": ["I like bananas.", "I don't like curd.", "Do you like grapes? Yes, I do."],
+          "words": [
+            { "en": "like", "te": "ఇష్టం", "example": "I like milk." },
+            { "en": "don't", "te": "కాదు / లేదు (do not)", "example": "I don't like eggs." },
+            { "en": "do you", "te": "నీకు ...?", "example": "Do you like rice?" },
+            { "en": "yes", "te": "అవును", "example": "Yes, I do." },
+            { "en": "no", "te": "కాదు", "example": "No, I don't." }
+          ],
+          "passage": "Ravi: Do you like mangoes, Sita?\nSita: Yes, I do. I like mangoes very much.\nRavi: Do you like eggs?\nSita: No, I don't.",
+          "say": ["I like mangoes.", "I don't like eggs.", "Do you like bananas?"],
+          "recap": ["I like ...", "I don't like ...", "Do you like ...? Yes, I do. / No, I don't."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Do you like apples? Yes, I ___.", "options": ["do", "like", "am"], "answer": 0, "why": "Short answer: \"Yes, I do.\"", "rule": "Do you ...? Yes, I do. / No, I don't." },
+            { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Pick the right sentence.", "options": ["I likes mangoes.", "I like mangoes.", "I am like mangoes."], "answer": 1, "why": "With \"I\" we say \"I like\". Not \"I am like\".", "rule": "I like (not I am like)." },
+            { "type": "type", "skill": "grammar", "topic": "i like", "prompt": "Fill the gap: I ___ like eggs. (do not)", "answers": ["don't", "do not"], "why": "do not = don't: I don't like eggs." },
+            { "type": "order", "skill": "grammar", "topic": "i like", "prompt": "Put the words in order.", "words": ["you", "Do", "like", "milk"], "answers": ["Do you like milk"], "why": "Do + you + like + milk?" },
+            { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Do you like curd? No, I ___.", "options": ["don't", "do", "not"], "answer": 0, "why": "Short answer: \"No, I don't.\"" },
+            { "type": "truefalse", "skill": "reading", "passage": "Ravi: Do you like eggs? Sita: No, I don't.", "prompt": "Sita likes eggs.", "answer": false, "why": "Sita says \"No, I don't\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: I like"
+        },
+        {
+          "title": "Three things I like", "titleTe": "నాకు ఇష్టమైన మూడు", "skill": "fluency", "topics": ["i like", "favourite"],
+          "goal": "Today you will say three foods you like and your favourite fruit.", "goalTe": "ఈ రోజు మీకు ఇష్టమైన మూడు ఆహారాలు, మీ ఇష్టమైన పండు చెబుతారు.",
+          "explain": "Say three sentences: \"I like rice. I like milk. I like bananas.\" Then: \"My favourite fruit is mango.\" Favourite = the one you like most.",
+          "explainTe": "మూడు వాక్యాలు చెప్పండి. తర్వాత: \"My favourite fruit is mango\" = నాకు అన్నిటికంటే ఇష్టమైన పండు మామిడి.",
+          "examples": ["I like dal and rice.", "My favourite fruit is guava.", "I like milk and bananas."],
+          "words": [
+            { "en": "favourite", "te": "అన్నిటికంటే ఇష్టమైన", "example": "My favourite fruit is mango." },
+            { "en": "and", "te": "మరియు", "example": "rice and dal" },
+            { "en": "very much", "te": "చాలా", "example": "I like mangoes very much." }
+          ],
+          "passage": "I like rice and dal.\nI like milk.\nI like bananas very much.\nMy favourite fruit is mango.",
+          "say": ["I like rice and dal.", "I like milk.", "My favourite fruit is mango."],
+          "recap": ["I like ... and ...", "My favourite fruit is ...", "Say three full sentences."],
+          "exercises": [
+            { "type": "order", "skill": "grammar", "topic": "favourite", "prompt": "Put the words in order.", "words": ["fruit", "My", "is", "favourite", "mango"], "answers": ["My favourite fruit is mango"], "why": "My + favourite + fruit + is + mango." },
+            { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Pick the full sentence.", "options": ["Rice like.", "I like rice.", "Like rice I."], "answer": 1, "why": "A full sentence: \"I like rice.\"" },
+            { "type": "type", "skill": "vocabulary", "topic": "favourite", "prompt": "Fill the gap: My ___ fruit is banana. (the one I like most)", "answers": ["favourite", "favorite"], "why": "Favourite = the one you like most." },
+            { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "I like rice ___ dal.", "options": ["and", "is", "the"], "answer": 0, "why": "We join two things with \"and\"." },
+            { "type": "pick", "skill": "listening", "topic": "i like", "prompt": "Listen. What is her favourite fruit?", "options": ["apple", "guava", "orange"], "answer": 1, "why": "You heard \"My favourite fruit is guava\".", "say": "My favourite fruit is guava." },
+            { "type": "truefalse", "skill": "reading", "passage": "I like rice and dal. I like milk. My favourite fruit is mango.", "prompt": "The child's favourite fruit is banana.", "answer": false, "why": "The favourite fruit is mango." }
+          ],
+          "source": "British Council LearnEnglish Kids: food"
+        }
+      ]
+    },
+    {
+      "no": 7, "title": "Numbers and days", "titleTe": "సంఖ్యలు, రోజులు",
+      "testOut": [
+        { "type": "pick", "skill": "listening", "topic": "numbers 11-20", "prompt": "Listen. Which number do you hear?", "options": ["14", "40", "4"], "answer": 0, "why": "fourteen, 14", "say": "fourteen", "lesson": "S-F-U7-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "What day comes after Friday?", "options": ["Saturday", "Thursday", "Sunday"], "answer": 0, "why": "Friday, Saturday.", "lesson": "S-F-U7-L2" },
+        { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["monday", "Monday"], "answer": 1, "why": "Days start with a capital letter.", "lesson": "S-F-U7-L2" },
+        { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type the number word.", "answers": ["fifteen"], "why": "fifteen, not fiveteen.", "say": "fifteen", "allowSlip": false, "lesson": "S-F-U7-L3" },
+        { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Type the word for 12.", "answers": ["twelve"], "why": "t - w - e - l - v - e.", "allowSlip": false, "lesson": "S-F-U7-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "how many", "prompt": "How many books do you have?", "options": ["I have ten book.", "I have ten books."], "answer": 1, "why": "More than one: books.", "lesson": "S-F-U7-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Eleven to twenty", "titleTe": "పదకొండు నుండి ఇరవై", "skill": "vocabulary", "topics": ["numbers 11-20"],
+          "goal": "Today you will count from eleven to twenty.", "goalTe": "ఈ రోజు పదకొండు నుండి ఇరవై వరకు లెక్కపెట్టడం నేర్చుకుంటారు.",
+          "explain": "11 eleven, 12 twelve, 13 thirteen, 14 fourteen, 15 fifteen, 16 sixteen, 17 seventeen, 18 eighteen, 19 nineteen, 20 twenty. Thirteen to nineteen end in \"-teen\". Say \"-teen\" long and strong: thir-TEEN.",
+          "explainTe": "13 నుండి 19 వరకు చివర \"-teen\" వస్తుంది. \"thirteen\" (13) మరియు \"thirty\" (30) వేరు: thir-TEEN అని చివర గట్టిగా పలకండి.",
+          "examples": ["There are twenty children in my class.", "I am eleven years old.", "My house number is fifteen."],
+          "words": [
+            { "en": "eleven", "te": "పదకొండు (11)", "example": "eleven pencils" },
+            { "en": "twelve", "te": "పన్నెండు (12)", "example": "twelve months" },
+            { "en": "thirteen", "te": "పదమూడు (13)", "example": "thirteen books" },
+            { "en": "fifteen", "te": "పదిహేను (15)", "example": "fifteen girls" },
+            { "en": "eighteen", "te": "పద్దెనిమిది (18)", "example": "eighteen boys" },
+            { "en": "twenty", "te": "ఇరవై (20)", "example": "twenty children" }
+          ],
+          "passage": "In my class there are twelve boys and eight girls.\nThat is twenty children.\nOur teacher has fifteen books on the table.",
+          "say": ["eleven, twelve, thirteen", "There are twenty children.", "I have fifteen pencils."],
+          "recap": ["11 eleven, 12 twelve", "13 to 19 end in -teen", "20 twenty"],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "numbers 11-20", "prompt": "Match the number to the word.", "pairs": [["11", "eleven"], ["12", "twelve"], ["15", "fifteen"], ["20", "twenty"]], "why": "11 eleven, 12 twelve, 15 fifteen, 20 twenty." },
+            { "type": "pick", "skill": "listening", "topic": "numbers 11-20", "prompt": "Listen. Which number do you hear?", "options": ["13", "30", "3"], "answer": 0, "why": "You heard \"thirteen\", 13. Thirteen ends in \"-teen\".", "say": "thirteen" },
+            { "type": "pick", "skill": "vocabulary", "topic": "numbers 11-20", "prompt": "What comes after sixteen?", "options": ["fifteen", "seventeen", "eighteen"], "answer": 1, "why": "16, 17: sixteen, seventeen." },
+            { "type": "pick", "skill": "vocabulary", "topic": "numbers 11-20", "prompt": "10 + 10 = ?", "options": ["twelve", "twenty", "eleven"], "answer": 1, "why": "10 + 10 = 20, twenty." },
+            { "type": "type", "skill": "vocabulary", "topic": "numbers 11-20", "prompt": "Type the word for 19.", "answers": ["nineteen"], "why": "19 is nineteen." },
+            { "type": "truefalse", "skill": "reading", "passage": "In my class there are twelve boys and eight girls. That is twenty children.", "prompt": "There are eight boys.", "answer": false, "why": "There are twelve boys and eight girls." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: numbers 1-20"
+        },
+        {
+          "title": "Days of the week", "titleTe": "వారంలోని రోజులు", "skill": "vocabulary", "topics": ["days"],
+          "goal": "Today you will say the seven days of the week.", "goalTe": "ఈ రోజు వారంలోని ఏడు రోజుల పేర్లు నేర్చుకుంటారు.",
+          "explain": "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Days always start with a capital letter. \"Today is Monday.\" \"On Sunday I play.\" Wednesday is said \"WENZ-day\": the first \"d\" is silent.",
+          "explainTe": "Monday (సోమవారం), Tuesday (మంగళవారం), Wednesday (బుధవారం), Thursday (గురువారం), Friday (శుక్రవారం), Saturday (శనివారం), Sunday (ఆదివారం). రోజుల పేర్లు ఎప్పుడూ పెద్ద అక్షరంతో మొదలవుతాయి.",
+          "examples": ["Today is Tuesday.", "On Sunday there is no school.", "Wednesday comes after Tuesday."],
+          "words": [
+            { "en": "Monday", "te": "సోమవారం", "example": "Today is Monday." },
+            { "en": "Tuesday", "te": "మంగళవారం", "example": "On Tuesday I have music." },
+            { "en": "Wednesday", "te": "బుధవారం", "example": "Wednesday is the middle day." },
+            { "en": "Thursday", "te": "గురువారం", "example": "On Thursday we play." },
+            { "en": "Friday", "te": "శుక్రవారం", "example": "On Friday we have a test." },
+            { "en": "Saturday", "te": "శనివారం", "example": "Saturday is a half day." },
+            { "en": "Sunday", "te": "ఆదివారం", "example": "On Sunday I help my mother." },
+            { "en": "today", "te": "ఈ రోజు", "example": "Today is Friday." }
+          ],
+          "passage": "There are seven days in a week.\nWe go to school from Monday to Saturday.\nOn Sunday there is no school. I play with my friends.",
+          "say": ["Today is Monday.", "On Sunday I play.", "There are seven days in a week."],
+          "recap": ["Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday", "Capital letter: Monday, not monday", "Today is ...", "On Sunday ..."],
+          "exercises": [
+            { "type": "match", "skill": "vocabulary", "topic": "days", "prompt": "Match the English with the Telugu.", "pairs": [["Monday", "సోమవారం"], ["Friday", "శుక్రవారం"], ["Sunday", "ఆదివారం"]], "why": "Monday సోమవారం, Friday శుక్రవారం, Sunday ఆదివారం." },
+            { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "What day comes after Tuesday?", "options": ["Monday", "Wednesday", "Thursday"], "answer": 1, "why": "Tuesday, Wednesday." },
+            { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "How many days are there in a week?", "options": ["five", "seven", "ten"], "answer": 1, "why": "There are seven days in a week." },
+            { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["sunday", "Sunday"], "answer": 1, "why": "Days start with a capital letter: Sunday.", "rule": "Days start with a capital letter." },
+            { "type": "pick", "skill": "listening", "topic": "days", "prompt": "Listen. Which day do you hear?", "options": ["Thursday", "Tuesday", "Saturday"], "answer": 0, "why": "You heard \"Thursday\".", "say": "Thursday" },
+            { "type": "truefalse", "skill": "reading", "passage": "We go to school from Monday to Saturday. On Sunday there is no school.", "prompt": "There is school on Sunday.", "answer": false, "why": "On Sunday there is no school." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: time (days of the week)"
+        },
+        {
+          "title": "Spell the numbers", "titleTe": "సంఖ్యల స్పెల్లింగ్", "skill": "spelling", "topics": ["numbers 11-20"],
+          "goal": "Today you will spell the numbers from eleven to twenty.", "goalTe": "ఈ రోజు 11 నుండి 20 వరకు సంఖ్యల స్పెల్లింగ్ నేర్చుకుంటారు.",
+          "explain": "Watch these: twelve (not twelv), fourteen (four + teen), fifteen (not fiveteen), eighteen (one t: eigh-teen), twenty. The \"-teen\" numbers: thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen.",
+          "explainTe": "జాగ్రత్త: fifteen (fiveteen కాదు), eighteen (ఒకే t), twelve (చివర e ఉంది), fourteen = four + teen.",
+          "examples": ["fifteen, not fiveteen", "eighteen has one t", "twelve ends in e"],
+          "words": [
+            { "en": "twelve", "te": "పన్నెండు", "example": "t-w-e-l-v-e" },
+            { "en": "fourteen", "te": "పద్నాలుగు", "example": "f-o-u-r-t-e-e-n" },
+            { "en": "fifteen", "te": "పదిహేను", "example": "f-i-f-t-e-e-n" },
+            { "en": "eighteen", "te": "పద్దెనిమిది", "example": "e-i-g-h-t-e-e-n" },
+            { "en": "twenty", "te": "ఇరవై", "example": "t-w-e-n-t-y" }
+          ],
+          "passage": "Twelve, thirteen, fourteen, fifteen.\nSixteen, seventeen, eighteen.\nNineteen, twenty. Well done!",
+          "say": ["twelve", "fifteen", "eighteen", "twenty"],
+          "recap": ["fifteen (not fiveteen)", "eighteen (one t)", "twelve (ends in e)", "fourteen = four + teen"],
+          "exercises": [
+            { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type the number word.", "answers": ["twelve"], "why": "t - w - e - l - v - e.", "say": "twelve", "allowSlip": false },
+            { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type the number word.", "answers": ["fifteen"], "why": "f - i - f - t - e - e - n. Not \"fiveteen\".", "say": "fifteen", "allowSlip": false },
+            { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type the number word.", "answers": ["eighteen"], "why": "e - i - g - h - t - e - e - n. Only one t.", "say": "eighteen", "allowSlip": false },
+            { "type": "pick", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Which is spelt correctly?", "options": ["fiveteen", "fifteen", "fifeteen"], "answer": 1, "why": "fifteen" },
+            { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Type the word for 14.", "answers": ["fourteen"], "why": "four + teen = fourteen.", "allowSlip": false },
+            { "type": "dictation", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type what you hear.", "say": "twenty books", "answers": ["twenty books"], "why": "t - w - e - n - t - y  b - o - o - k - s." }
+          ],
+          "source": "Cambridge English Pre A1 Starters word list: numbers 1-20"
+        },
+        {
+          "title": "Count to twenty", "titleTe": "ఇరవై వరకు లెక్కపెట్టండి", "skill": "fluency", "topics": ["numbers 11-20", "how many"],
+          "goal": "Today you will count to twenty and say how many.", "goalTe": "ఈ రోజు ఇరవై వరకు లెక్కపెట్టి, ఎన్ని ఉన్నాయో చెబుతారు.",
+          "explain": "To ask: \"How many pencils do you have?\" Answer: \"I have twelve pencils.\" Or: \"There are fifteen children.\" Remember to add \"s\": twelve pencils.",
+          "explainTe": "\"How many ...?\" = ఎన్ని? జవాబు: \"I have twelve pencils\" (నా దగ్గర పన్నెండు పెన్సిళ్ళు ఉన్నాయి). ఒకటి కంటే ఎక్కువైతే \"s\" మర్చిపోవద్దు.",
+          "examples": ["How many books are there? There are fourteen books.", "I have sixteen marbles.", "How many days are there in a week? Seven."],
+          "words": [
+            { "en": "how many", "te": "ఎన్ని", "example": "How many pens?" },
+            { "en": "there are", "te": "ఉన్నాయి", "example": "There are twenty chairs." },
+            { "en": "count", "te": "లెక్కపెట్టు", "example": "Count to twenty." }
+          ],
+          "passage": "Teacher: How many children are in the class?\nRavi: There are twenty children.\nTeacher: How many pencils do you have?\nRavi: I have twelve pencils.",
+          "say": ["How many pencils do you have?", "I have twelve pencils.", "There are twenty children."],
+          "recap": ["How many ...?", "I have twelve pencils.", "There are twenty children."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "how many", "prompt": "How many pens do you have?", "options": ["I have eleven pens.", "I have eleven pen.", "Eleven pen I have."], "answer": 0, "why": "More than one: pens. \"I have eleven pens.\"" },
+            { "type": "order", "skill": "grammar", "topic": "how many", "prompt": "Put the words in order.", "words": ["many", "How", "books"], "answers": ["How many books"], "why": "How + many + books?" },
+            { "type": "pick", "skill": "vocabulary", "topic": "numbers 11-20", "prompt": "Count: eighteen, nineteen, ___.", "options": ["seventeen", "twenty", "eleven"], "answer": 1, "why": "18, 19, 20." },
+            { "type": "type", "skill": "grammar", "topic": "how many", "prompt": "Fill the gap: There ___ twenty chairs.", "answers": ["are"], "why": "Many things: there are." },
+            { "type": "pick", "skill": "listening", "topic": "numbers 11-20", "prompt": "Listen. How many children are there?", "options": ["12", "20", "17"], "answer": 2, "why": "You heard \"seventeen\", 17.", "say": "There are seventeen children." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: How many pencils do you have? Ravi: I have twelve pencils.", "prompt": "Ravi has twenty pencils.", "answer": false, "why": "Ravi has twelve pencils." }
+          ],
+          "source": "British Council LearnEnglish Kids: numbers"
+        }
+      ]
+    },
+    {
+      "no": 8, "title": "Classroom words", "titleTe": "తరగతి గది మాటలు",
+      "testOut": [
+        { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. What should you do?", "options": ["stand up", "sit down", "go out"], "answer": 1, "why": "You heard \"Sit down\".", "say": "Sit down, please.", "lesson": "S-F-U8-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "commands", "prompt": "The opposite of \"close\" is ___.", "options": ["open", "raise", "take"], "answer": 0, "why": "Open and close are opposites.", "lesson": "S-F-U8-L2" },
+        { "type": "type", "skill": "spelling", "topic": "commands", "prompt": "Listen and type the word.", "answers": ["open"], "why": "o - p - e - n.", "say": "open", "allowSlip": false, "lesson": "S-F-U8-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You want to drink water. You say:", "options": ["May I drink water, please?", "I drink water."], "answer": 0, "why": "May I ..., please?", "lesson": "S-F-U8-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "The teacher helps you. You say:", "options": ["Sorry.", "Thank you."], "answer": 1, "why": "Thank you.", "lesson": "S-F-U8-L3" },
+        { "type": "order", "skill": "grammar", "topic": "commands", "prompt": "Put the words in order.", "words": ["book", "your", "Open"], "answers": ["Open your book"], "why": "Open + your + book.", "lesson": "S-F-U8-L4" }
+      ],
+      "lessons": [
+        {
+          "title": "Stand up, sit down", "titleTe": "లేచి నిలబడు, కూర్చో", "skill": "listening", "topics": ["commands"],
+          "goal": "Today you will listen to the teacher's words and do them.", "goalTe": "ఈ రోజు టీచర్ చెప్పే మాటలు విని అలాగే చేస్తారు.",
+          "explain": "Stand up. Sit down. Come here. Go back to your seat. Listen. Look at the board. These are commands: they tell you what to do.",
+          "explainTe": "Stand up (లేచి నిలబడు), Sit down (కూర్చో), Come here (ఇక్కడికి రా), Listen (విను), Look at the board (బోర్డు వైపు చూడు).",
+          "examples": ["Stand up, please.", "Look at the board.", "Go back to your seat."],
+          "words": [
+            { "en": "stand up", "te": "లేచి నిలబడు", "example": "Stand up, please." },
+            { "en": "sit down", "te": "కూర్చో", "example": "Sit down, please." },
+            { "en": "come here", "te": "ఇక్కడికి రా", "example": "Ravi, come here." },
+            { "en": "listen", "te": "విను", "example": "Listen to me." },
+            { "en": "look", "te": "చూడు", "example": "Look at the board." },
+            { "en": "board", "te": "బోర్డు", "example": "Look at the board." },
+            { "en": "seat", "te": "సీటు / స్థానం", "example": "Go back to your seat." }
+          ],
+          "passage": "Teacher: Good morning, children. Stand up, please.\nChildren: Good morning, ma'am.\nTeacher: Sit down. Look at the board and listen.",
+          "say": ["Stand up.", "Sit down.", "Look at the board."],
+          "recap": ["Stand up. Sit down.", "Come here. Go back to your seat.", "Listen. Look at the board."],
+          "exercises": [
+            { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. What should you do?", "options": ["sit down", "stand up", "come here"], "answer": 1, "why": "You heard \"Stand up\".", "say": "Stand up, please." },
+            { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. Where should you look?", "options": ["at the door", "at the board", "at your bag"], "answer": 1, "why": "You heard \"Look at the board\".", "say": "Look at the board." },
+            { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. What should Ravi do?", "options": ["come here", "sit down", "go out"], "answer": 0, "why": "You heard \"Ravi, come here\".", "say": "Ravi, come here." },
+            { "type": "dictation", "skill": "listening", "topic": "commands", "prompt": "Listen and type what you hear.", "say": "sit down", "answers": ["sit down"], "why": "You heard \"sit down\"." },
+            { "type": "match", "skill": "vocabulary", "topic": "commands", "prompt": "Match the English with the Telugu.", "pairs": [["stand up", "లేచి నిలబడు"], ["sit down", "కూర్చో"], ["listen", "విను"]], "why": "stand up లేచి నిలబడు, sit down కూర్చో, listen విను." },
+            { "type": "truefalse", "skill": "reading", "passage": "Teacher: Stand up, please. Children: Good morning, ma'am. Teacher: Sit down.", "prompt": "The teacher says \"Come here\".", "answer": false, "why": "The teacher says \"Stand up\" and \"Sit down\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: classroom language"
+        },
+        {
+          "title": "Open and close", "titleTe": "తెరువు, మూయి", "skill": "vocabulary", "topics": ["commands"],
+          "goal": "Today you will learn more classroom words: open, close, take out, put away.", "goalTe": "ఈ రోజు ఇంకొన్ని తరగతి మాటలు: open, close, take out, put away.",
+          "explain": "Open your book. Close the door. Take out your notebook. Put away your pencil. Raise your hand. \"Open\" and \"close\" are opposites.",
+          "explainTe": "Open (తెరువు), close (మూయి), take out (బయటకు తీయి), put away (లోపల పెట్టు), raise your hand (చేయి ఎత్తు).",
+          "examples": ["Open your book to page ten.", "Close the window, please.", "Raise your hand."],
+          "words": [
+            { "en": "open", "te": "తెరువు", "example": "Open your book." },
+            { "en": "close", "te": "మూయి", "example": "Close the door." },
+            { "en": "take out", "te": "బయటకు తీయి", "example": "Take out your pen." },
+            { "en": "put away", "te": "లోపల పెట్టు", "example": "Put away your books." },
+            { "en": "raise your hand", "te": "చేయి ఎత్తు", "example": "Raise your hand to answer." },
+            { "en": "door", "te": "తలుపు", "example": "Close the door." },
+            { "en": "window", "te": "కిటికీ", "example": "Open the window." }
+          ],
+          "passage": "Teacher: Take out your English book.\nOpen it to page twelve.\nRaise your hand if you know the answer.\nNow close your books and put them away.",
+          "say": ["Open your book.", "Close the door.", "Raise your hand."],
+          "recap": ["open and close (opposites)", "take out and put away", "Raise your hand to answer."],
+          "exercises": [
+            { "type": "pick", "skill": "vocabulary", "topic": "commands", "prompt": "The opposite of \"open\" is ___.", "options": ["close", "take", "raise"], "answer": 0, "why": "Open and close are opposites." },
+            { "type": "pick", "skill": "vocabulary", "topic": "commands", "prompt": "You know the answer. You ___ your hand.", "options": ["close", "raise", "put away"], "answer": 1, "why": "We raise our hand to answer." },
+            { "type": "type", "skill": "vocabulary", "topic": "commands", "prompt": "Fill the gap: ___ your book to page ten.", "answers": ["open"], "why": "Open your book to page ten." },
+            { "type": "match", "skill": "vocabulary", "topic": "commands", "prompt": "Match the English with the Telugu.", "pairs": [["open", "తెరువు"], ["close", "మూయి"], ["window", "కిటికీ"]], "why": "open తెరువు, close మూయి, window కిటికీ." },
+            { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. What should you open?", "options": ["the door", "the window", "your bag"], "answer": 1, "why": "You heard \"Open the window\".", "say": "Open the window, please." },
+            { "type": "truefalse", "skill": "reading", "passage": "Take out your English book. Open it to page twelve.", "prompt": "The book is open at page ten.", "answer": false, "why": "The teacher says page twelve." }
+          ],
+          "source": "British Council LearnEnglish Kids: classroom language"
+        },
+        {
+          "title": "Please ...", "titleTe": "దయచేసి ...", "skill": "grammar", "topics": ["please", "may i"],
+          "goal": "Today you will ask politely with \"please\" and \"May I ...?\"", "goalTe": "ఈ రోజు \"please\", \"May I ...?\" తో మర్యాదగా అడగడం నేర్చుకుంటారు.",
+          "explain": "Add \"please\" to be polite: \"Please sit down.\" To ask for something: \"May I come in, ma'am?\" \"May I drink water, please?\" Say \"Thank you\" when you get it and \"Sorry\" when you make a mistake.",
+          "explainTe": "మర్యాదగా అడగడానికి \"please\" (దయచేసి). అనుమతి అడగడానికి \"May I ...?\": \"May I come in, ma'am?\" (లోపలికి రావచ్చా మేడమ్?). దొరికితే \"Thank you\", తప్పు చేస్తే \"Sorry\".",
+          "examples": ["May I come in, sir?", "May I go to the toilet, please?", "Thank you, ma'am."],
+          "words": [
+            { "en": "please", "te": "దయచేసి", "example": "Sit down, please." },
+            { "en": "may I", "te": "నేను ... చేయవచ్చా?", "example": "May I come in?" },
+            { "en": "thank you", "te": "ధన్యవాదాలు", "example": "Thank you, sir." },
+            { "en": "sorry", "te": "క్షమించండి", "example": "Sorry, ma'am." },
+            { "en": "come in", "te": "లోపలికి రా", "example": "May I come in?" },
+            { "en": "go out", "te": "బయటకు వెళ్ళు", "example": "May I go out?" }
+          ],
+          "passage": "Sita: May I come in, ma'am?\nTeacher: Yes, come in, Sita.\nSita: Thank you, ma'am. Sorry, I am late.",
+          "say": ["May I come in, ma'am?", "May I drink water, please?", "Thank you."],
+          "recap": ["Please ... (polite)", "May I ...? (asking)", "Thank you. Sorry."],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You are at the classroom door. You say:", "options": ["I come in.", "May I come in, ma'am?", "Come in me."], "answer": 1, "why": "We ask: \"May I come in, ma'am?\"", "rule": "To ask: May I + do?" },
+            { "type": "order", "skill": "grammar", "topic": "may i", "prompt": "Put the words in order.", "words": ["drink", "May", "water", "I"], "answers": ["May I drink water"], "why": "May + I + drink + water?" },
+            { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "The teacher gives you a book. You say:", "options": ["Sorry.", "Thank you.", "Please."], "answer": 1, "why": "When we get something we say \"Thank you\"." },
+            { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "You are late for class. You say:", "options": ["Sorry, I am late.", "Thank you, I am late."], "answer": 0, "why": "When we make a mistake we say \"Sorry\"." },
+            { "type": "type", "skill": "grammar", "topic": "may i", "prompt": "Fill the gap: ___ I go out, sir?", "answers": ["may"], "why": "May I go out, sir?" },
+            { "type": "truefalse", "skill": "reading", "passage": "Sita: May I come in, ma'am? Teacher: Yes, come in, Sita. Sita: Thank you, ma'am. Sorry, I am late.", "prompt": "Sita is late.", "answer": true, "why": "Sita says \"Sorry, I am late\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: polite language"
+        },
+        {
+          "title": "Give three commands", "titleTe": "మూడు ఆదేశాలు ఇవ్వండి", "skill": "fluency", "topics": ["commands", "please"],
+          "goal": "Today you will be the teacher and give three commands.", "goalTe": "ఈ రోజు మీరే టీచర్. మూడు ఆదేశాలు చెబుతారు.",
+          "explain": "A command starts with the action word: \"Stand up.\" \"Open your book.\" \"Look at the board.\" Add \"please\" at the start or end to be polite: \"Please sit down.\" \"Sit down, please.\"",
+          "explainTe": "ఆదేశం పనితో (action word) మొదలవుతుంది: \"Stand up\", \"Open your book\". మర్యాదగా ఉండటానికి \"please\" చేర్చండి.",
+          "examples": ["Please stand up.", "Open your books, please.", "Look at the board."],
+          "words": [
+            { "en": "command", "te": "ఆదేశం", "example": "Give a command." },
+            { "en": "everyone", "te": "అందరూ", "example": "Everyone, stand up." },
+            { "en": "quiet", "te": "నిశ్శబ్దం", "example": "Be quiet, please." }
+          ],
+          "passage": "Sita is the teacher today.\nSita: Everyone, stand up, please.\nSita: Open your books.\nSita: Look at the board and be quiet, please.",
+          "say": ["Everyone, stand up, please.", "Open your books.", "Be quiet, please."],
+          "recap": ["Start with the action: Stand up. Open your book.", "Add please: Please sit down.", "Everyone = అందరూ"],
+          "exercises": [
+            { "type": "pick", "skill": "grammar", "topic": "commands", "prompt": "Which is a command?", "options": ["Open your book.", "I open my book.", "The book is open."], "answer": 0, "why": "A command starts with the action word: \"Open ...\"." },
+            { "type": "order", "skill": "grammar", "topic": "commands", "prompt": "Put the words in order.", "words": ["the", "Look", "board", "at"], "answers": ["Look at the board"], "why": "Look + at + the + board." },
+            { "type": "order", "skill": "grammar", "topic": "please", "prompt": "Put the words in order.", "words": ["down", "please", "Sit"], "answers": ["Sit down please"], "why": "Sit down, please." },
+            { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "Make it polite: \"Close the door.\"", "options": ["Close the door, please.", "Close the door, sorry.", "Thank you close the door."], "answer": 0, "why": "Add \"please\" to be polite." },
+            { "type": "type", "skill": "vocabulary", "topic": "commands", "prompt": "Fill the gap: Be ___, please. (నిశ్శబ్దం)", "answers": ["quiet"], "why": "Be quiet, please." },
+            { "type": "truefalse", "skill": "reading", "passage": "Sita: Everyone, stand up, please. Sita: Open your books.", "prompt": "Sita asks everyone to sit down.", "answer": false, "why": "Sita says \"stand up\"." }
+          ],
+          "source": "British Council LearnEnglish Kids: classroom language"
+        }
+      ]
+    }
   ]
 }
