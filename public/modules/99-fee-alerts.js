@@ -43,6 +43,20 @@
       return { total, overdue, next, oldest, days, late: Math.round(late * 100) / 100, tier };
     }catch(e){ return null; }
   };
+  // The balance needs EVERYTHING the Fees tab uses: payments, approved discounts, extra fees, late-fee rule and the instalment schedule.
+  // Loading payments alone made a family with a discount see the discount as unpaid money.
+  let feeReady = false;
+  async function loadFeeData(){
+    try{
+      if(typeof ensureDataLoaded !== 'function') return;
+      const jobs = [['payments', typeof loadPaymentsData === 'function' ? loadPaymentsData : null],
+                    ['feeExtras', typeof loadFeeExtras === 'function' ? loadFeeExtras : null],
+                    ['feeSchedule', typeof loadFeeSchedule === 'function' ? loadFeeSchedule : null]];
+      if(jobs.some(j => !j[1])) return;
+      for(const j of jobs) await ensureDataLoaded(j[0], j[1]);
+      feeReady = true;
+    }catch(e){ feeReady = false; }
+  }
   function ago(d){ return d.days > 0 ? d.days + ' day' + (d.days === 1 ? '' : 's') + ' overdue (since ' + dmy(d.oldest) + ')' : 'past its due date'; }
   function goToFees(){
     try{
@@ -79,6 +93,7 @@
       const body = document.getElementById('myProfileBody'); if(!body) return;
       const old = document.getElementById('feeDueBanner'); if(old) old.remove();
       if(typeof myProfileTab !== 'undefined' && myProfileTab === 'fees') return;
+      if(!feeReady) return;
       const s = me(); const d = feeDueSnapshot(s); if(!d) return;
       body.insertBefore(bannerEl(s, d), body.firstChild);
     }catch(e){}
@@ -134,7 +149,8 @@
       if(!isFamily()) return;
       const s = me(); if(!s) return;
       done = true; clearInterval(t);
-      if(typeof ensureDataLoaded === 'function' && typeof loadPaymentsData === 'function') await ensureDataLoaded('payments', loadPaymentsData);
+      await loadFeeData();
+      if(!feeReady) return;   // never guess a balance from half-loaded data
       const d = feeDueSnapshot(s); if(!d) return;
       let key = 'rgv_fee_popup_' + (currentUser.id || '');
       let seen = false; try{ seen = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); }catch(e){}
