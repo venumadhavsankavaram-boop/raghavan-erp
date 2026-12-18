@@ -1,0 +1,2873 @@
+{
+ "S-F-U1-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Good morning, children!"
+    },
+    {
+     "name": "Sita",
+     "look": "girl",
+     "say": "Good morning, teacher!"
+    }
+   ],
+   "caption": "The first bell of the day."
+  },
+  "listen": {
+   "intro": "Sita comes to class in the morning. Listen to how she says hello.",
+   "introTe": "సీత ఉదయం తరగతికి వస్తుంది. ఆమె ఎలా హలో చెబుతుందో వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Good morning, children!"
+    },
+    {
+     "who": "Sita",
+     "text": "Good morning, teacher!"
+    },
+    {
+     "who": "Ravi",
+     "text": "Hello, Sita!"
+    },
+    {
+     "who": "Sita",
+     "text": "Hello, Ravi!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sita say to the teacher?",
+     "options": [
+      "Good morning, teacher!",
+      "Good night, teacher!",
+      "Goodbye, teacher!"
+     ],
+     "answer": 0,
+     "why": "Good morning, teacher!"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who says \"Hello, Sita\"?",
+     "options": [
+      "Sita",
+      "the teacher",
+      "Ravi"
+     ],
+     "answer": 2,
+     "why": "Ravi says hello."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, teacher!\nHello, Ravi!\nGoodbye, Sita!\nSee you tomorrow!",
+   "tips": [
+    "Smile when you say hello.",
+    "Say \"morning\" clearly: MOR-ning."
+   ]
+  },
+  "speak": {
+   "task": "Say good morning to your teacher and hello to two friends. Say goodbye at the end.",
+   "taskTe": "మీ టీచర్‌కు గుడ్ మార్నింగ్, ఇద్దరు స్నేహితులకు హలో చెప్పండి. చివర గుడ్‌బై చెప్పండి.",
+   "hints": [
+    "Good morning, teacher!",
+    "Hello, Anu!",
+    "Goodbye!"
+   ]
+  },
+  "write": {
+   "task": "Copy and complete: Good ______, teacher! Hello, ______! (write a friend's name)",
+   "taskTe": "పూరించండి: Good ______, teacher! Hello, ______!",
+   "hints": [
+    "morning",
+    "Write a friend's name with a capital letter."
+   ],
+   "model": "Good morning, teacher! Hello, Anu!",
+   "minWords": 4
+  }
+ },
+ "S-F-U1-L2": {
+  "picture": {
+   "scene": "playground",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "boy",
+     "say": "My name is Ravi."
+    },
+    {
+     "name": "Meena",
+     "look": "girl",
+     "say": "My name is Meena."
+    }
+   ],
+   "caption": "Two new friends meet at play time."
+  },
+  "listen": {
+   "intro": "Ravi meets a new girl at play time. Listen to their names.",
+   "introTe": "ఆట సమయంలో రవి కొత్త అమ్మాయిని కలుస్తాడు. వారి పేర్లు వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Hello! What is your name?"
+    },
+    {
+     "who": "Meena",
+     "text": "My name is Meena. What is your name?"
+    },
+    {
+     "who": "Ravi",
+     "text": "My name is Ravi."
+    },
+    {
+     "who": "Meena",
+     "text": "Let us play, Ravi!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the girl's name?",
+     "options": [
+      "Anu",
+      "Meena",
+      "Sita"
+     ],
+     "answer": 1,
+     "why": "My name is Meena."
+    },
+    {
+     "type": "pick",
+     "prompt": "What do they do?",
+     "options": [
+      "sleep",
+      "play",
+      "eat"
+     ],
+     "answer": 1,
+     "why": "Let us play!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "What is your name?\nMy name is Ravi.\nMy name is Meena.\nLet us play!",
+   "tips": [
+    "Go up at the end of \"What is your name?\"",
+    "Say your name slowly and clearly."
+   ]
+  },
+  "speak": {
+   "task": "Say your name. Then ask a friend: What is your name?",
+   "taskTe": "మీ పేరు చెప్పండి. తర్వాత స్నేహితుడిని అడగండి: What is your name?",
+   "hints": [
+    "My name is …",
+    "What is your name?"
+   ]
+  },
+  "write": {
+   "task": "Write: My name is ______. (your name)",
+   "taskTe": "రాయండి: My name is ______.",
+   "hints": [
+    "Start your name with a capital letter.",
+    "Put a full stop at the end."
+   ],
+   "model": "My name is Ravi.",
+   "minWords": 4
+  }
+ },
+ "S-F-U1-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "I am a boy."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "I am a girl."
+    }
+   ],
+   "caption": "Children say who they are."
+  },
+  "listen": {
+   "intro": "Kiran and Asha talk about themselves. Listen.",
+   "introTe": "కిరణ్, ఆశ తమ గురించి చెబుతున్నారు. వినండి.",
+   "lines": [
+    {
+     "who": "Kiran",
+     "text": "I am Kiran. I am a boy."
+    },
+    {
+     "who": "Asha",
+     "text": "I am Asha. I am a girl."
+    },
+    {
+     "who": "Kiran",
+     "text": "I am in Class One."
+    },
+    {
+     "who": "Asha",
+     "text": "I am in Class One too!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Who is a boy?",
+     "options": [
+      "both",
+      "Asha",
+      "Kiran"
+     ],
+     "answer": 2,
+     "why": "I am Kiran. I am a boy."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which class are they in?",
+     "options": [
+      "Class Five",
+      "Class Two",
+      "Class One"
+     ],
+     "answer": 2,
+     "why": "I am in Class One."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I am Kiran.\nI am a boy.\nI am Asha.\nI am a girl.\nWe are friends.",
+   "tips": [
+    "Say \"I am\" together: I'm.",
+    "Point to yourself when you say \"I\"."
+   ]
+  },
+  "speak": {
+   "task": "Say three sentences about you: your name, boy or girl, and your class.",
+   "taskTe": "మీ గురించి మూడు వాక్యాలు చెప్పండి: పేరు, అబ్బాయి/అమ్మాయి, తరగతి.",
+   "hints": [
+    "I am …",
+    "I am a boy. / I am a girl.",
+    "I am in Class …"
+   ]
+  },
+  "write": {
+   "task": "Write two sentences: I am ______. I am a ______.",
+   "taskTe": "రెండు వాక్యాలు రాయండి: I am ______. I am a ______.",
+   "hints": [
+    "boy or girl",
+    "Capital I always."
+   ],
+   "model": "I am Asha. I am a girl.",
+   "minWords": 5
+  }
+ },
+ "S-F-U1-L4": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Grandma",
+     "look": "woman",
+     "say": "How old are you?"
+    },
+    {
+     "name": "Anu",
+     "look": "girl",
+     "say": "I am seven!"
+    }
+   ],
+   "caption": "A birthday at home."
+  },
+  "listen": {
+   "intro": "It is Anu's birthday. Listen to her grandmother.",
+   "introTe": "ఈ రోజు అను పుట్టినరోజు. అమ్మమ్మ మాటలు వినండి.",
+   "lines": [
+    {
+     "who": "Grandma",
+     "text": "Happy birthday, Anu! How old are you?"
+    },
+    {
+     "who": "Anu",
+     "text": "I am seven years old."
+    },
+    {
+     "who": "Grandma",
+     "text": "Seven! Count the candles."
+    },
+    {
+     "who": "Anu",
+     "text": "One, two, three, four, five, six, seven!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How old is Anu?",
+     "options": [
+      "seven",
+      "six",
+      "ten"
+     ],
+     "answer": 0,
+     "why": "I am seven years old."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Anu count?",
+     "options": [
+      "books",
+      "candles",
+      "sweets"
+     ],
+     "answer": 1,
+     "why": "Count the candles."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "How old are you?\nI am seven years old.\nOne, two, three, four, five,\nsix, seven, eight, nine, ten!",
+   "tips": [
+    "Count with your fingers.",
+    "Say \"seven\" with a soft v: SEV-en."
+   ]
+  },
+  "speak": {
+   "task": "Count from one to ten. Then say how old you are.",
+   "taskTe": "ఒకటి నుండి పది వరకు లెక్కించి, మీ వయసు చెప్పండి.",
+   "hints": [
+    "One, two, three …",
+    "I am … years old."
+   ]
+  },
+  "write": {
+   "task": "Write: I am ______ years old. Then write the numbers one to five in words.",
+   "taskTe": "రాయండి: I am ______ years old. ఒకటి నుండి ఐదు వరకు పదాలలో రాయండి.",
+   "hints": [
+    "one two three four five"
+   ],
+   "model": "I am seven years old. one two three four five",
+   "minWords": 6
+  }
+ },
+ "S-F-U2-L1": {
+  "picture": {
+   "scene": "playground",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Touch your head!"
+    },
+    {
+     "name": "Raju",
+     "look": "boy",
+     "say": "Head!"
+    }
+   ],
+   "caption": "An action game in the playground."
+  },
+  "listen": {
+   "intro": "The teacher plays an action game. Listen and touch.",
+   "introTe": "టీచర్ ఆట ఆడిస్తున్నారు. విని తాకండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Touch your head!"
+    },
+    {
+     "who": "Teacher",
+     "text": "Touch your nose!"
+    },
+    {
+     "who": "Raju",
+     "text": "I see with my eyes."
+    },
+    {
+     "who": "Teacher",
+     "text": "Good! Clap your hands!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What do we see with?",
+     "options": [
+      "ears",
+      "hands",
+      "eyes"
+     ],
+     "answer": 2,
+     "why": "I see with my eyes."
+    },
+    {
+     "type": "pick",
+     "prompt": "What do they clap?",
+     "options": [
+      "heads",
+      "feet",
+      "hands"
+     ],
+     "answer": 2,
+     "why": "Clap your hands!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Touch your head.\nTouch your nose.\nI see with my eyes.\nI hear with my ears.\nClap your hands!",
+   "tips": [
+    "Do the action as you read.",
+    "Say \"head\" short and quick."
+   ]
+  },
+  "speak": {
+   "task": "Play teacher: give four \"Touch your …\" commands and do them.",
+   "taskTe": "టీచర్‌గా నాలుగు \"Touch your …\" ఆదేశాలు ఇచ్చి చేయండి.",
+   "hints": [
+    "Touch your head.",
+    "Touch your ears.",
+    "Clap your hands."
+   ]
+  },
+  "write": {
+   "task": "Write four body words: head, eyes, ears, hands. Draw one.",
+   "taskTe": "నాలుగు శరీర భాగాల పేర్లు రాయండి.",
+   "hints": [
+    "Copy carefully.",
+    "Draw a face."
+   ],
+   "model": "head eyes ears hands nose",
+   "minWords": 4
+  }
+ },
+ "S-F-U2-L2": {
+  "picture": {
+   "scene": "park",
+   "people": [
+    {
+     "name": "Lata",
+     "look": "girl",
+     "say": "The sky is blue."
+    },
+    {
+     "name": "Babu",
+     "look": "boy",
+     "say": "The leaf is green."
+    }
+   ],
+   "caption": "Colours in the park."
+  },
+  "listen": {
+   "intro": "Lata and Babu look at colours in the park. Listen.",
+   "introTe": "లత, బాబు పార్కులో రంగులు చూస్తున్నారు. వినండి.",
+   "lines": [
+    {
+     "who": "Lata",
+     "text": "Look! The sky is blue."
+    },
+    {
+     "who": "Babu",
+     "text": "The leaf is green."
+    },
+    {
+     "who": "Lata",
+     "text": "The flower is red."
+    },
+    {
+     "who": "Babu",
+     "text": "And the sun is yellow!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What colour is the sky?",
+     "options": [
+      "red",
+      "green",
+      "blue"
+     ],
+     "answer": 2,
+     "why": "The sky is blue."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is yellow?",
+     "options": [
+      "the flower",
+      "the leaf",
+      "the sun"
+     ],
+     "answer": 2,
+     "why": "the sun is yellow"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The sky is blue.\nThe leaf is green.\nThe flower is red.\nThe sun is yellow.\nThe crow is black.",
+   "tips": [
+    "Say each colour word clearly.",
+    "Point to something of that colour."
+   ]
+  },
+  "speak": {
+   "task": "Look around you. Say five things and their colours.",
+   "taskTe": "చుట్టూ చూసి ఐదు వస్తువులు, వాటి రంగులు చెప్పండి.",
+   "hints": [
+    "The door is brown.",
+    "My bag is blue."
+   ]
+  },
+  "write": {
+   "task": "Write three sentences: The sky is ______. The leaf is ______. The sun is ______.",
+   "taskTe": "మూడు వాక్యాలు పూరించండి.",
+   "hints": [
+    "blue, green, yellow"
+   ],
+   "model": "The sky is blue. The leaf is green. The sun is yellow.",
+   "minWords": 9
+  }
+ },
+ "S-F-U2-L3": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "A red apple, please."
+    },
+    {
+     "name": "Vinu",
+     "look": "boy",
+     "say": "I want a yellow banana!"
+    }
+   ],
+   "caption": "Buying fruit at the market."
+  },
+  "listen": {
+   "intro": "Vinu goes to the market with his mother. Listen for colour and fruit.",
+   "introTe": "వినూ అమ్మతో మార్కెట్‌కు వెళ్ళాడు. రంగు, పండు వినండి.",
+   "lines": [
+    {
+     "who": "Mother",
+     "text": "A red apple, please."
+    },
+    {
+     "who": "Vinu",
+     "text": "Amma, I want a yellow banana."
+    },
+    {
+     "who": "Mother",
+     "text": "Okay. And a green mango."
+    },
+    {
+     "who": "Vinu",
+     "text": "I have a blue bag for the fruits!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What colour is the apple?",
+     "options": [
+      "yellow",
+      "green",
+      "red"
+     ],
+     "answer": 2,
+     "why": "A red apple"
+    },
+    {
+     "type": "pick",
+     "prompt": "What colour is Vinu's bag?",
+     "options": [
+      "red",
+      "blue",
+      "black"
+     ],
+     "answer": 1,
+     "why": "I have a blue bag"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "a red apple\na yellow banana\na green mango\nI have a blue bag.",
+   "tips": [
+    "Colour first, then the thing: a red apple.",
+    "Say \"a\" softly."
+   ]
+  },
+  "speak": {
+   "task": "Say four things you have with their colours: I have a … .",
+   "taskTe": "మీ దగ్గర ఉన్న నాలుగు వస్తువులు రంగుతో చెప్పండి.",
+   "hints": [
+    "I have a blue bag.",
+    "I have a red pencil."
+   ]
+  },
+  "write": {
+   "task": "Write two sentences: I have a ______ ______. (colour + thing)",
+   "taskTe": "రెండు వాక్యాలు: I have a ______ ______.",
+   "hints": [
+    "Colour before the thing."
+   ],
+   "model": "I have a red pencil. I have a blue bag.",
+   "minWords": 8
+  }
+ },
+ "S-F-U2-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "How many fingers?"
+    },
+    {
+     "name": "Gopi",
+     "look": "boy",
+     "say": "Ten fingers!"
+    }
+   ],
+   "caption": "Counting in class."
+  },
+  "listen": {
+   "intro": "The children count body parts. Listen for -s at the end.",
+   "introTe": "పిల్లలు శరీర భాగాలు లెక్కిస్తున్నారు. చివర -s వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "How many eyes do you have?"
+    },
+    {
+     "who": "Gopi",
+     "text": "I have two eyes."
+    },
+    {
+     "who": "Teacher",
+     "text": "How many fingers?"
+    },
+    {
+     "who": "Gopi",
+     "text": "I have ten fingers!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many eyes does Gopi have?",
+     "options": [
+      "two",
+      "one",
+      "ten"
+     ],
+     "answer": 0,
+     "why": "I have two eyes."
+    },
+    {
+     "type": "pick",
+     "prompt": "How many fingers?",
+     "options": [
+      "two",
+      "ten",
+      "five"
+     ],
+     "answer": 1,
+     "why": "I have ten fingers!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I have one nose.\nI have two eyes.\nI have two hands.\nI have ten fingers.",
+   "tips": [
+    "One: no -s (one nose). More than one: add -s (two eyes).",
+    "Hiss the -s: eyes, hands."
+   ]
+  },
+  "speak": {
+   "task": "Say four sentences: I have one …, I have two …",
+   "taskTe": "నాలుగు వాక్యాలు: I have one …, I have two …",
+   "hints": [
+    "I have one mouth.",
+    "I have two ears."
+   ]
+  },
+  "write": {
+   "task": "Write: I have one ______. I have two ______. I have ten ______.",
+   "taskTe": "పూరించండి: one ______, two ______, ten ______.",
+   "hints": [
+    "nose, eyes, fingers"
+   ],
+   "model": "I have one nose. I have two eyes. I have ten fingers.",
+   "minWords": 9
+  }
+ },
+ "S-F-U3-L1": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Ramu",
+     "look": "boy",
+     "say": "This is my mother."
+    },
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "Hello!"
+    }
+   ],
+   "caption": "Ramu shows his family photo."
+  },
+  "listen": {
+   "intro": "Ramu shows a family photo to his friend. Listen.",
+   "introTe": "రాము స్నేహితునికి కుటుంబ ఫోటో చూపిస్తున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Ramu",
+     "text": "Look, this is my family."
+    },
+    {
+     "who": "Ramu",
+     "text": "This is my mother. This is my father."
+    },
+    {
+     "who": "Friend",
+     "text": "Who is this?"
+    },
+    {
+     "who": "Ramu",
+     "text": "This is my grandmother."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Whose photo is it?",
+     "options": [
+      "Ramu's friends",
+      "Ramu's school",
+      "Ramu's family"
+     ],
+     "answer": 2,
+     "why": "this is my family"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who is the last person?",
+     "options": [
+      "father",
+      "grandmother",
+      "sister"
+     ],
+     "answer": 1,
+     "why": "This is my grandmother."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "This is my family.\nThis is my mother.\nThis is my father.\nThis is my grandmother.",
+   "tips": [
+    "Say \"this\" with your tongue between your teeth.",
+    "Point to the picture as you read."
+   ]
+  },
+  "speak": {
+   "task": "Talk about your family photo (or draw one): This is my …",
+   "taskTe": "మీ కుటుంబ ఫోటో గురించి చెప్పండి: This is my …",
+   "hints": [
+    "This is my mother.",
+    "This is my brother."
+   ]
+  },
+  "write": {
+   "task": "Draw your family. Write two sentences: This is my ______.",
+   "taskTe": "కుటుంబం బొమ్మ గీసి రెండు వాక్యాలు రాయండి.",
+   "hints": [
+    "mother, father, sister, brother"
+   ],
+   "model": "This is my mother. This is my father.",
+   "minWords": 8
+  }
+ },
+ "S-F-U3-L2": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Priya",
+     "look": "girl",
+     "say": "She is my sister."
+    },
+    {
+     "name": "Ajay",
+     "look": "boy",
+     "say": "He is my brother."
+    }
+   ],
+   "caption": "Two friends talk about brothers and sisters."
+  },
+  "listen": {
+   "intro": "Priya and Ajay talk about their families. Listen for he and she.",
+   "introTe": "ప్రియ, అజయ్ కుటుంబాల గురించి మాట్లాడుతున్నారు. he, she వినండి.",
+   "lines": [
+    {
+     "who": "Priya",
+     "text": "This is Latha. She is my sister."
+    },
+    {
+     "who": "Ajay",
+     "text": "This is Sunil. He is my brother."
+    },
+    {
+     "who": "Priya",
+     "text": "She is six."
+    },
+    {
+     "who": "Ajay",
+     "text": "He is nine!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Who is Latha?",
+     "options": [
+      "Ajay's sister",
+      "Priya's mother",
+      "Priya's sister"
+     ],
+     "answer": 2,
+     "why": "She is my sister."
+    },
+    {
+     "type": "pick",
+     "prompt": "How old is Sunil?",
+     "options": [
+      "nine",
+      "six",
+      "ten"
+     ],
+     "answer": 0,
+     "why": "He is nine!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "He is my brother.\nShe is my sister.\nHe is my father.\nShe is my mother.",
+   "tips": [
+    "he for a boy or man.",
+    "she for a girl or woman."
+   ]
+  },
+  "speak": {
+   "task": "Say two sentences with he and two with she about people at home.",
+   "taskTe": "ఇంట్లో వాళ్ళ గురించి he తో రెండు, she తో రెండు వాక్యాలు చెప్పండి.",
+   "hints": [
+    "He is my grandfather.",
+    "She is my aunt."
+   ]
+  },
+  "write": {
+   "task": "Write: He is my ______. She is my ______.",
+   "taskTe": "రాయండి: He is my ______. She is my ______.",
+   "hints": [
+    "brother, sister, father, mother"
+   ],
+   "model": "He is my brother. She is my sister.",
+   "minWords": 8
+  }
+ },
+ "S-F-U3-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Is this your bag?"
+    },
+    {
+     "name": "Neha",
+     "look": "girl",
+     "say": "Yes, this is my bag."
+    }
+   ],
+   "caption": "Finding a lost bag."
+  },
+  "listen": {
+   "intro": "A bag is on the floor. Listen to the teacher and Neha.",
+   "introTe": "నేలపై ఒక బ్యాగ్ ఉంది. టీచర్, నేహ మాటలు వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Whose bag is this?"
+    },
+    {
+     "who": "Teacher",
+     "text": "Neha, is this your bag?"
+    },
+    {
+     "who": "Neha",
+     "text": "Yes, this is my bag. Thank you!"
+    },
+    {
+     "who": "Teacher",
+     "text": "And is this your bottle?"
+    },
+    {
+     "who": "Neha",
+     "text": "No, that is Kiran's bottle."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Whose bag is it?",
+     "options": [
+      "Neha's",
+      "the teacher's",
+      "Kiran's"
+     ],
+     "answer": 0,
+     "why": "Yes, this is my bag."
+    },
+    {
+     "type": "pick",
+     "prompt": "Whose bottle is it?",
+     "options": [
+      "Kiran's",
+      "Neha's",
+      "the teacher's"
+     ],
+     "answer": 0,
+     "why": "that is Kiran's bottle"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Is this your bag?\nYes, this is my bag.\nIs this your bottle?\nNo, it is Kiran's bottle.",
+   "tips": [
+    "Go up at the end of a yes/no question.",
+    "Say \"Thank you\" with a smile."
+   ]
+  },
+  "speak": {
+   "task": "Point to three things and ask a friend: Is this your …? Answer yes or no.",
+   "taskTe": "మూడు వస్తువులు చూపి స్నేహితుని అడగండి: Is this your …?",
+   "hints": [
+    "Is this your pencil?",
+    "Yes, it is. / No, it is not."
+   ]
+  },
+  "write": {
+   "task": "Write a question and an answer: Is this your ______? Yes, this is my ______.",
+   "taskTe": "ఒక ప్రశ్న, ఒక సమాధానం రాయండి.",
+   "hints": [
+    "Question mark at the end of a question."
+   ],
+   "model": "Is this your pencil? Yes, this is my pencil.",
+   "minWords": 8
+  }
+ },
+ "S-F-U3-L4": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Arun",
+     "look": "boy",
+     "say": "I have one brother."
+    },
+    {
+     "name": "Grandpa",
+     "look": "man",
+     "say": "Tell me more!"
+    }
+   ],
+   "caption": "Arun tells grandfather about his class friend."
+  },
+  "listen": {
+   "intro": "Arun talks about his family. Listen to three sentences.",
+   "introTe": "అరుణ్ తన కుటుంబం గురించి చెబుతున్నాడు. మూడు వాక్యాలు వినండి.",
+   "lines": [
+    {
+     "who": "Grandpa",
+     "text": "Arun, tell me about your family."
+    },
+    {
+     "who": "Arun",
+     "text": "I have one brother and one sister."
+    },
+    {
+     "who": "Arun",
+     "text": "My mother is kind. My father is tall."
+    },
+    {
+     "who": "Grandpa",
+     "text": "And you love your grandpa!"
+    },
+    {
+     "who": "Arun",
+     "text": "Yes, I do!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many brothers does Arun have?",
+     "options": [
+      "two",
+      "none",
+      "one"
+     ],
+     "answer": 2,
+     "why": "I have one brother"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who is tall?",
+     "options": [
+      "his mother",
+      "his father",
+      "his sister"
+     ],
+     "answer": 1,
+     "why": "My father is tall."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I have one brother and one sister.\nMy mother is kind.\nMy father is tall.\nI love my family.",
+   "tips": [
+    "Join with \"and\": one brother and one sister.",
+    "Stress the describing word: KIND, TALL."
+   ]
+  },
+  "speak": {
+   "task": "Say three sentences about your family: who, and one nice word for each.",
+   "taskTe": "మీ కుటుంబం గురించి మూడు వాక్యాలు చెప్పండి.",
+   "hints": [
+    "I have …",
+    "My mother is …",
+    "I love my family."
+   ]
+  },
+  "write": {
+   "task": "Write three sentences about your family.",
+   "taskTe": "మీ కుటుంబం గురించి మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "I have … My mother is … My father is …"
+   ],
+   "model": "I have one sister. My mother is kind. My father is tall.",
+   "minWords": 10
+  }
+ },
+ "S-F-U4-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Sonu",
+     "look": "boy",
+     "say": "This is my bag."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "What is in it?"
+    }
+   ],
+   "caption": "Opening the school bag."
+  },
+  "listen": {
+   "intro": "Sonu opens his school bag. Listen for the school things.",
+   "introTe": "సోను బ్యాగ్ తెరుస్తున్నాడు. బడి వస్తువులు వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Sonu, what is in your bag?"
+    },
+    {
+     "who": "Sonu",
+     "text": "I have a book and a pencil."
+    },
+    {
+     "who": "Sonu",
+     "text": "I have a lunch box too."
+    },
+    {
+     "who": "Teacher",
+     "text": "Where is your water bottle?"
+    },
+    {
+     "who": "Sonu",
+     "text": "Oh no, it is at home!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sonu have?",
+     "options": [
+      "a book and a pencil",
+      "a cup and a plate",
+      "a ball and a bat"
+     ],
+     "answer": 0,
+     "why": "I have a book and a pencil."
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is his water bottle?",
+     "options": [
+      "at home",
+      "in the bag",
+      "on the desk"
+     ],
+     "answer": 0,
+     "why": "it is at home"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "This is my bag.\nI have a book.\nI have a pencil.\nI have a lunch box.",
+   "tips": [
+    "Show each thing as you say it.",
+    "Say \"pencil\" clearly: PEN-sil."
+   ]
+  },
+  "speak": {
+   "task": "Open your bag and say what is in it. Name five things.",
+   "taskTe": "మీ బ్యాగ్ తెరిచి ఐదు వస్తువుల పేర్లు చెప్పండి.",
+   "hints": [
+    "I have a book.",
+    "I have a ruler."
+   ]
+  },
+  "write": {
+   "task": "Write five school things: book, pencil, bag, eraser, ruler.",
+   "taskTe": "ఐదు బడి వస్తువుల పేర్లు రాయండి.",
+   "hints": [
+    "Copy carefully."
+   ],
+   "model": "book pencil bag eraser ruler",
+   "minWords": 5
+  }
+ },
+ "S-F-U4-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Mala",
+     "look": "girl",
+     "say": "I have an eraser."
+    },
+    {
+     "name": "Hari",
+     "look": "boy",
+     "say": "I have a pen."
+    }
+   ],
+   "caption": "Sharing in class."
+  },
+  "listen": {
+   "intro": "Mala and Hari share things. Listen for \"a\" and \"an\".",
+   "introTe": "మాల, హరి వస్తువులు పంచుకుంటున్నారు. a, an వినండి.",
+   "lines": [
+    {
+     "who": "Hari",
+     "text": "I have a pen. Do you have an eraser?"
+    },
+    {
+     "who": "Mala",
+     "text": "Yes, I have an eraser."
+    },
+    {
+     "who": "Hari",
+     "text": "Can I use it, please?"
+    },
+    {
+     "who": "Mala",
+     "text": "Yes. Here you are."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Hari have?",
+     "options": [
+      "a pen",
+      "a book",
+      "an eraser"
+     ],
+     "answer": 0,
+     "why": "I have a pen."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Mala give him?",
+     "options": [
+      "an apple",
+      "a pen",
+      "an eraser"
+     ],
+     "answer": 2,
+     "why": "Yes, I have an eraser."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I have a pen.\nI have an eraser.\nI have an apple.\nI have a book.",
+   "tips": [
+    "\"an\" before a, e, i, o, u sounds: an eraser, an apple.",
+    "\"a\" before other sounds: a pen, a book."
+   ]
+  },
+  "speak": {
+   "task": "Say four things you have: two with \"a\" and two with \"an\".",
+   "taskTe": "\"a\" తో రెండు, \"an\" తో రెండు వస్తువులు చెప్పండి.",
+   "hints": [
+    "I have an orange.",
+    "I have a ball."
+   ]
+  },
+  "write": {
+   "task": "Write a or an: ___ pen, ___ eraser, ___ apple, ___ book. Then write one sentence.",
+   "taskTe": "a లేదా an రాయండి.",
+   "hints": [
+    "an before a, e, i, o, u"
+   ],
+   "model": "a pen, an eraser, an apple, a book. I have an eraser.",
+   "minWords": 6
+  }
+ },
+ "S-F-U4-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Show me the red pen."
+    },
+    {
+     "name": "Divya",
+     "look": "girl",
+     "say": "Here it is!"
+    }
+   ],
+   "caption": "A listening game with school things."
+  },
+  "listen": {
+   "intro": "The teacher plays \"Show me\". Listen carefully and pick.",
+   "introTe": "టీచర్ \"Show me\" ఆట ఆడిస్తున్నారు. జాగ్రత్తగా విని ఎంచుకోండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Show me the red pen."
+    },
+    {
+     "who": "Divya",
+     "text": "Here is the red pen."
+    },
+    {
+     "who": "Teacher",
+     "text": "Show me the small book."
+    },
+    {
+     "who": "Divya",
+     "text": "Here is the small book."
+    },
+    {
+     "who": "Teacher",
+     "text": "Where is your notebook?"
+    },
+    {
+     "who": "Divya",
+     "text": "It is in my bag."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which pen does the teacher want?",
+     "options": [
+      "the red pen",
+      "the blue pen",
+      "the black pen"
+     ],
+     "answer": 0,
+     "why": "Show me the red pen."
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is the notebook?",
+     "options": [
+      "in her bag",
+      "on the desk",
+      "at home"
+     ],
+     "answer": 0,
+     "why": "It is in my bag."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Show me the red pen.\nShow me the small book.\nWhere is your notebook?\nIt is in my bag.",
+   "tips": [
+    "Listen to every word: red, small.",
+    "Say \"Here it is!\" happily."
+   ]
+  },
+  "speak": {
+   "task": "Play \"Show me\" with a family member. Give three commands.",
+   "taskTe": "ఇంట్లో ఎవరితోనైనా \"Show me\" ఆట ఆడండి.",
+   "hints": [
+    "Show me the blue pencil.",
+    "Show me the big book."
+   ]
+  },
+  "write": {
+   "task": "Write two \"Show me\" sentences.",
+   "taskTe": "రెండు \"Show me\" వాక్యాలు రాయండి.",
+   "hints": [
+    "Show me the + colour + thing."
+   ],
+   "model": "Show me the red pen. Show me the big book.",
+   "minWords": 8
+  }
+ },
+ "S-F-U4-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Kavi",
+     "look": "boy",
+     "say": "What is this?"
+    },
+    {
+     "name": "Rani",
+     "look": "girl",
+     "say": "It is a ruler."
+    }
+   ],
+   "caption": "A guessing game."
+  },
+  "listen": {
+   "intro": "Kavi hides things and asks Rani. Listen to the questions.",
+   "introTe": "కవి వస్తువులు దాచి రాణిని అడుగుతున్నాడు. ప్రశ్నలు వినండి.",
+   "lines": [
+    {
+     "who": "Kavi",
+     "text": "What is this?"
+    },
+    {
+     "who": "Rani",
+     "text": "It is a ruler."
+    },
+    {
+     "who": "Kavi",
+     "text": "Yes! And what is this?"
+    },
+    {
+     "who": "Rani",
+     "text": "It is a sharpener."
+    },
+    {
+     "who": "Kavi",
+     "text": "Well done, Rani!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the first thing?",
+     "options": [
+      "a ruler",
+      "a pen",
+      "a book"
+     ],
+     "answer": 0,
+     "why": "It is a ruler."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the second thing?",
+     "options": [
+      "an eraser",
+      "a sharpener",
+      "a bag"
+     ],
+     "answer": 1,
+     "why": "It is a sharpener."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "What is this?\nIt is a ruler.\nWhat is this?\nIt is a sharpener.",
+   "tips": [
+    "\"What is this?\" goes down at the end.",
+    "Say \"It is\" or \"It's\"."
+   ]
+  },
+  "speak": {
+   "task": "Point to four things and ask and answer: What is this? It is a …",
+   "taskTe": "నాలుగు వస్తువులు చూపించి అడగండి, చెప్పండి.",
+   "hints": [
+    "What is this?",
+    "It is a chair."
+   ]
+  },
+  "write": {
+   "task": "Draw two things. Write: What is this? It is a ______.",
+   "taskTe": "రెండు బొమ్మలు గీసి రాయండి.",
+   "hints": [
+    "Question mark, then full stop."
+   ],
+   "model": "What is this? It is a ruler. What is this? It is a bag.",
+   "minWords": 8
+  }
+ },
+ "S-F-U5-L1": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Appu",
+     "look": "boy",
+     "say": "I can see a cow!"
+    },
+    {
+     "name": "Father",
+     "look": "man",
+     "say": "Yes, it is white."
+    }
+   ],
+   "caption": "Walking to school."
+  },
+  "listen": {
+   "intro": "Appu walks to school with his father. Listen for animals.",
+   "introTe": "అప్పు నాన్నతో బడికి నడుస్తున్నాడు. జంతువులు వినండి.",
+   "lines": [
+    {
+     "who": "Appu",
+     "text": "Look, Appa! I can see a cow."
+    },
+    {
+     "who": "Father",
+     "text": "Yes. It is white."
+    },
+    {
+     "who": "Appu",
+     "text": "I can see a dog and a cat."
+    },
+    {
+     "who": "Father",
+     "text": "The dog is brown. The cat is black."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What colour is the cow?",
+     "options": [
+      "white",
+      "black",
+      "brown"
+     ],
+     "answer": 0,
+     "why": "It is white."
+    },
+    {
+     "type": "pick",
+     "prompt": "What colour is the cat?",
+     "options": [
+      "white",
+      "black",
+      "brown"
+     ],
+     "answer": 1,
+     "why": "The cat is black."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I can see a cow.\nIt is white.\nI can see a dog.\nIt is brown.\nThe elephant is big.",
+   "tips": [
+    "Say \"I can see\" smoothly.",
+    "Make your voice big for \"big\"."
+   ]
+  },
+  "speak": {
+   "task": "Name four animals you see near your home with their colours.",
+   "taskTe": "మీ ఇంటి దగ్గర కనిపించే నాలుగు జంతువులు, రంగులు చెప్పండి.",
+   "hints": [
+    "I can see a goat. It is black."
+   ]
+  },
+  "write": {
+   "task": "Write two sentences: I can see a ______. It is ______.",
+   "taskTe": "రెండు వాక్యాలు రాయండి.",
+   "hints": [
+    "animal, then colour"
+   ],
+   "model": "I can see a cow. It is white.",
+   "minWords": 8
+  }
+ },
+ "S-F-U5-L2": {
+  "picture": {
+   "scene": "park",
+   "people": [
+    {
+     "name": "Jaya",
+     "look": "girl",
+     "say": "The parrot is green."
+    },
+    {
+     "name": "Mohan",
+     "look": "boy",
+     "say": "A crow can fly!"
+    }
+   ],
+   "caption": "Birds in the park."
+  },
+  "listen": {
+   "intro": "Jaya and Mohan watch birds. Listen to what birds can do.",
+   "introTe": "జయ, మోహన్ పక్షులను చూస్తున్నారు. పక్షులు ఏమి చేయగలవో వినండి.",
+   "lines": [
+    {
+     "who": "Jaya",
+     "text": "Look at the parrot. The parrot is green."
+    },
+    {
+     "who": "Mohan",
+     "text": "The parrot can talk!"
+    },
+    {
+     "who": "Jaya",
+     "text": "A crow can fly high."
+    },
+    {
+     "who": "Mohan",
+     "text": "A duck can swim."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What colour is the parrot?",
+     "options": [
+      "black",
+      "white",
+      "green"
+     ],
+     "answer": 2,
+     "why": "The parrot is green."
+    },
+    {
+     "type": "pick",
+     "prompt": "What can a duck do?",
+     "options": [
+      "run fast",
+      "talk",
+      "swim"
+     ],
+     "answer": 2,
+     "why": "A duck can swim."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The parrot is green.\nThe parrot can talk.\nA crow can fly.\nA duck can swim.",
+   "tips": [
+    "\"can\" is soft and quick: a crow c'n fly.",
+    "Stress the action: FLY, SWIM."
+   ]
+  },
+  "speak": {
+   "task": "Say three birds and what each can do.",
+   "taskTe": "మూడు పక్షులు, అవి ఏమి చేయగలవో చెప్పండి.",
+   "hints": [
+    "A peacock can dance.",
+    "A hen can walk."
+   ]
+  },
+  "write": {
+   "task": "Write: A crow can ______. A duck can ______.",
+   "taskTe": "పూరించండి: A crow can ______. A duck can ______.",
+   "hints": [
+    "fly, swim"
+   ],
+   "model": "A crow can fly. A duck can swim.",
+   "minWords": 8
+  }
+ },
+ "S-F-U5-L3": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Granny",
+     "look": "woman",
+     "say": "What does the cow say?"
+    },
+    {
+     "name": "Tinku",
+     "look": "boy",
+     "say": "Moo!"
+    }
+   ],
+   "caption": "Animal sounds with grandmother."
+  },
+  "listen": {
+   "intro": "Granny plays a sound game with Tinku. Listen.",
+   "introTe": "అమ్మమ్మ టింకుతో శబ్దాల ఆట ఆడుతోంది. వినండి.",
+   "lines": [
+    {
+     "who": "Granny",
+     "text": "What does the cow say?"
+    },
+    {
+     "who": "Tinku",
+     "text": "The cow says moo."
+    },
+    {
+     "who": "Granny",
+     "text": "What does the dog say?"
+    },
+    {
+     "who": "Tinku",
+     "text": "The dog says woof."
+    },
+    {
+     "who": "Granny",
+     "text": "And the cat says …"
+    },
+    {
+     "who": "Tinku",
+     "text": "Meow!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does the dog say?",
+     "options": [
+      "moo",
+      "woof",
+      "meow"
+     ],
+     "answer": 1,
+     "why": "The dog says woof."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which animal says meow?",
+     "options": [
+      "the cat",
+      "the cow",
+      "the dog"
+     ],
+     "answer": 0,
+     "why": "the cat says … Meow!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The cow says moo.\nThe dog says woof.\nThe cat says meow.\nThe duck says quack.",
+   "tips": [
+    "Make the animal sound!",
+    "Say \"says\" like \"sez\"."
+   ]
+  },
+  "speak": {
+   "task": "Say four animals and their sounds.",
+   "taskTe": "నాలుగు జంతువులు, వాటి శబ్దాలు చెప్పండి.",
+   "hints": [
+    "The goat says maa.",
+    "The hen says cluck."
+   ]
+  },
+  "write": {
+   "task": "Write: The cow says ______. The dog says ______. The cat says ______.",
+   "taskTe": "పూరించండి.",
+   "hints": [
+    "moo, woof, meow"
+   ],
+   "model": "The cow says moo. The dog says woof. The cat says meow.",
+   "minWords": 9
+  }
+ },
+ "S-F-U5-L4": {
+  "picture": {
+   "scene": "park",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Name five animals!"
+    },
+    {
+     "name": "Ali",
+     "look": "boy",
+     "say": "Cow, dog, cat, crow, elephant!"
+    }
+   ],
+   "caption": "An animal walk with the teacher."
+  },
+  "listen": {
+   "intro": "The class goes on an animal walk. Listen to Ali.",
+   "introTe": "తరగతి జంతువుల నడకకు వెళ్ళింది. అలీ మాటలు వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Ali, can you name five animals?"
+    },
+    {
+     "who": "Ali",
+     "text": "I can see a cow. It is white."
+    },
+    {
+     "who": "Ali",
+     "text": "I can see a crow. It is black."
+    },
+    {
+     "who": "Ali",
+     "text": "I can see a dog, a cat and a squirrel!"
+    },
+    {
+     "who": "Teacher",
+     "text": "Excellent, Ali!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What colour is the crow?",
+     "options": [
+      "white",
+      "black",
+      "brown"
+     ],
+     "answer": 1,
+     "why": "It is black."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which small animal does Ali see last?",
+     "options": [
+      "a squirrel",
+      "a rat",
+      "a frog"
+     ],
+     "answer": 0,
+     "why": "a dog, a cat and a squirrel"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I can see a cow. It is white.\nI can see a crow. It is black.\nI can see a dog, a cat and a squirrel.",
+   "tips": [
+    "Use \"and\" before the last one.",
+    "Pause after each sentence."
+   ]
+  },
+  "speak": {
+   "task": "Name five animals in full sentences with a colour for two of them.",
+   "taskTe": "ఐదు జంతువులను పూర్తి వాక్యాలలో చెప్పండి.",
+   "hints": [
+    "I can see a …",
+    "It is …"
+   ]
+  },
+  "write": {
+   "task": "Write three sentences about animals you see.",
+   "taskTe": "మీరు చూసే జంతువుల గురించి మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "I can see a … It is …"
+   ],
+   "model": "I can see a cow. It is white. I can see a crow.",
+   "minWords": 10
+  }
+ },
+ "S-F-U6-L1": {
+  "picture": {
+   "scene": "kitchen",
+   "people": [
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "Eat your rice."
+    },
+    {
+     "name": "Bala",
+     "look": "boy",
+     "say": "I drink milk too!"
+    }
+   ],
+   "caption": "Breakfast at home."
+  },
+  "listen": {
+   "intro": "Bala eats breakfast. Listen for food words.",
+   "introTe": "బాల అల్పాహారం తింటున్నాడు. ఆహార పదాలు వినండి.",
+   "lines": [
+    {
+     "who": "Mother",
+     "text": "Bala, eat your idli."
+    },
+    {
+     "who": "Bala",
+     "text": "I eat idli. I drink milk."
+    },
+    {
+     "who": "Mother",
+     "text": "Do you want an egg?"
+    },
+    {
+     "who": "Bala",
+     "text": "Yes, please!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Bala drink?",
+     "options": [
+      "water",
+      "milk",
+      "juice"
+     ],
+     "answer": 1,
+     "why": "I drink milk."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does his mother offer?",
+     "options": [
+      "a banana",
+      "rice",
+      "an egg"
+     ],
+     "answer": 2,
+     "why": "Do you want an egg?"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I eat idli.\nI eat rice.\nI drink milk.\nI drink water.",
+   "tips": [
+    "eat for food, drink for milk and water.",
+    "Say \"please\" politely."
+   ]
+  },
+  "speak": {
+   "task": "Say what you eat and drink in the morning and at night.",
+   "taskTe": "ఉదయం, రాత్రి మీరు ఏమి తింటారో, తాగుతారో చెప్పండి.",
+   "hints": [
+    "In the morning I eat …",
+    "At night I drink …"
+   ]
+  },
+  "write": {
+   "task": "Write: I eat ______. I drink ______.",
+   "taskTe": "రాయండి: I eat ______. I drink ______.",
+   "hints": [
+    "idli, rice, milk, water"
+   ],
+   "model": "I eat rice. I drink milk.",
+   "minWords": 6
+  }
+ },
+ "S-F-U6-L2": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Fruit seller",
+     "look": "man",
+     "say": "Sweet mangoes!"
+    },
+    {
+     "name": "Kumari",
+     "look": "girl",
+     "say": "I have an apple."
+    }
+   ],
+   "caption": "Fruits at the market."
+  },
+  "listen": {
+   "intro": "Kumari buys fruits. Listen for fruit names.",
+   "introTe": "కుమారి పండ్లు కొంటోంది. పండ్ల పేర్లు వినండి.",
+   "lines": [
+    {
+     "who": "Fruit seller",
+     "text": "Sweet mangoes! Yellow bananas!"
+    },
+    {
+     "who": "Kumari",
+     "text": "Two mangoes, please."
+    },
+    {
+     "who": "Fruit seller",
+     "text": "Here you are. The mango is sweet."
+    },
+    {
+     "who": "Kumari",
+     "text": "Thank you! I have an apple at home."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many mangoes does Kumari buy?",
+     "options": [
+      "two",
+      "one",
+      "five"
+     ],
+     "answer": 0,
+     "why": "Two mangoes, please."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does she have at home?",
+     "options": [
+      "a banana",
+      "grapes",
+      "an apple"
+     ],
+     "answer": 2,
+     "why": "I have an apple at home."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The mango is sweet.\nThe banana is yellow.\nI have an apple.\nTwo mangoes, please.",
+   "tips": [
+    "Say \"mango\" with a strong MAN.",
+    "\"an apple\" joins: a-napple."
+   ]
+  },
+  "speak": {
+   "task": "Name five fruits and say one word about each (sweet, red, yellow, big).",
+   "taskTe": "ఐదు పండ్ల పేర్లు, ఒక్కొక్కదాని గురించి ఒక పదం చెప్పండి.",
+   "hints": [
+    "The mango is sweet.",
+    "The grapes are green."
+   ]
+  },
+  "write": {
+   "task": "Write the names of four fruits and draw your favourite.",
+   "taskTe": "నాలుగు పండ్ల పేర్లు రాసి, ఇష్టమైనది గీయండి.",
+   "hints": [
+    "mango, banana, apple, orange"
+   ],
+   "model": "mango banana apple orange guava",
+   "minWords": 4
+  }
+ },
+ "S-F-U6-L3": {
+  "picture": {
+   "scene": "restaurant",
+   "people": [
+    {
+     "name": "Waiter",
+     "look": "man",
+     "say": "What do you like?"
+    },
+    {
+     "name": "Sana",
+     "look": "girl",
+     "say": "I like dosa!"
+    }
+   ],
+   "caption": "Ordering food with the family."
+  },
+  "listen": {
+   "intro": "Sana is at a hotel with her family. Listen for like and don't like.",
+   "introTe": "సానా కుటుంబంతో హోటల్లో ఉంది. like, don't like వినండి.",
+   "lines": [
+    {
+     "who": "Father",
+     "text": "Sana, what do you like?"
+    },
+    {
+     "who": "Sana",
+     "text": "I like dosa."
+    },
+    {
+     "who": "Father",
+     "text": "Do you like curd rice?"
+    },
+    {
+     "who": "Sana",
+     "text": "No, I don't like curd rice. I like chapati."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sana like?",
+     "options": [
+      "dosa",
+      "curd rice",
+      "eggs"
+     ],
+     "answer": 0,
+     "why": "I like dosa."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Sana not like?",
+     "options": [
+      "chapati",
+      "curd rice",
+      "dosa"
+     ],
+     "answer": 1,
+     "why": "I don't like curd rice."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I like dosa.\nI like chapati.\nI don't like curd rice.\nDo you like mangoes?",
+   "tips": [
+    "Smile for \"I like\", shake your head for \"I don't like\".",
+    "Go up at the end of \"Do you like …?\""
+   ]
+  },
+  "speak": {
+   "task": "Say three foods you like and one you don't like.",
+   "taskTe": "మీకు ఇష్టమైన మూడు, ఇష్టం లేని ఒక ఆహారం చెప్పండి.",
+   "hints": [
+    "I like …",
+    "I don't like …"
+   ]
+  },
+  "write": {
+   "task": "Write: I like ______. I don't like ______.",
+   "taskTe": "రాయండి: I like ______. I don't like ______.",
+   "hints": [
+    "Apostrophe in don't."
+   ],
+   "model": "I like dosa. I don't like curd rice.",
+   "minWords": 6
+  }
+ },
+ "S-F-U6-L4": {
+  "picture": {
+   "scene": "kitchen",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Tell me three things you like."
+    },
+    {
+     "name": "Raja",
+     "look": "boy",
+     "say": "Rice, dal and milk!"
+    }
+   ],
+   "caption": "Talking about favourite food."
+  },
+  "listen": {
+   "intro": "Raja tells the class his favourite food. Listen.",
+   "introTe": "రాజా తనకు ఇష్టమైన ఆహారం గురించి చెబుతున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Raja, what do you like to eat?"
+    },
+    {
+     "who": "Raja",
+     "text": "I like rice and dal. I like milk."
+    },
+    {
+     "who": "Teacher",
+     "text": "What is your favourite fruit?"
+    },
+    {
+     "who": "Raja",
+     "text": "My favourite fruit is the mango!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Raja like to eat?",
+     "options": [
+      "rice and dal",
+      "noodles",
+      "bread and jam"
+     ],
+     "answer": 0,
+     "why": "I like rice and dal."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his favourite fruit?",
+     "options": [
+      "apple",
+      "mango",
+      "banana"
+     ],
+     "answer": 1,
+     "why": "My favourite fruit is the mango!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I like rice and dal.\nI like milk.\nMy favourite fruit is the mango.\nIt is yellow and sweet.",
+   "tips": [
+    "FA-vourite has three beats: FAV-rit.",
+    "Join with \"and\"."
+   ]
+  },
+  "speak": {
+   "task": "Say three foods you like and your favourite fruit, with one word about it.",
+   "taskTe": "మీకు ఇష్టమైన మూడు ఆహారాలు, ఇష్టమైన పండు చెప్పండి.",
+   "hints": [
+    "I like …",
+    "My favourite fruit is …",
+    "It is …"
+   ]
+  },
+  "write": {
+   "task": "Write three sentences about the food you like.",
+   "taskTe": "మీకు ఇష్టమైన ఆహారం గురించి మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "I like … My favourite fruit is … It is …"
+   ],
+   "model": "I like rice and dal. My favourite fruit is the mango. It is sweet.",
+   "minWords": 10
+  }
+ },
+ "S-F-U7-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Let us count to twenty!"
+    },
+    {
+     "name": "Children",
+     "look": "boy",
+     "say": "Eleven, twelve, thirteen…"
+    }
+   ],
+   "caption": "Counting children in class."
+  },
+  "listen": {
+   "intro": "The teacher counts the children. Listen for eleven to twenty.",
+   "introTe": "టీచర్ పిల్లలను లెక్కిస్తున్నారు. పదకొండు నుండి ఇరవై వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "How many children are here today? Let us count."
+    },
+    {
+     "who": "Children",
+     "text": "Eleven, twelve, thirteen, fourteen, fifteen."
+    },
+    {
+     "who": "Children",
+     "text": "Sixteen, seventeen, eighteen, nineteen, twenty!"
+    },
+    {
+     "who": "Teacher",
+     "text": "There are twenty children. Very good!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many children are there?",
+     "options": [
+      "twelve",
+      "twenty",
+      "fifteen"
+     ],
+     "answer": 1,
+     "why": "There are twenty children."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which number comes after fifteen?",
+     "options": [
+      "sixteen",
+      "fifty",
+      "fourteen"
+     ],
+     "answer": 0,
+     "why": "fifteen, sixteen"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "eleven, twelve, thirteen, fourteen, fifteen\nsixteen, seventeen, eighteen, nineteen, twenty\nThere are twenty children.",
+   "tips": [
+    "-teen is long and strong: thir-TEEN, four-TEEN.",
+    "Clap once for each number."
+   ]
+  },
+  "speak": {
+   "task": "Count from eleven to twenty. Then count something in your room.",
+   "taskTe": "పదకొండు నుండి ఇరవై వరకు లెక్కించి, మీ గదిలో ఏదైనా లెక్కించండి.",
+   "hints": [
+    "There are … chairs."
+   ]
+  },
+  "write": {
+   "task": "Write the numbers 11 to 15 in words.",
+   "taskTe": "11 నుండి 15 వరకు పదాలలో రాయండి.",
+   "hints": [
+    "eleven, twelve …"
+   ],
+   "model": "eleven twelve thirteen fourteen fifteen",
+   "minWords": 5
+  }
+ },
+ "S-F-U7-L2": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "Today is Monday."
+    },
+    {
+     "name": "Uma",
+     "look": "girl",
+     "say": "On Sunday I play!"
+    }
+   ],
+   "caption": "Days of the week at home."
+  },
+  "listen": {
+   "intro": "Uma and her mother talk about the week. Listen for the days.",
+   "introTe": "ఉమ, అమ్మ వారం గురించి మాట్లాడుతున్నారు. రోజులు వినండి.",
+   "lines": [
+    {
+     "who": "Mother",
+     "text": "Get up, Uma! Today is Monday."
+    },
+    {
+     "who": "Uma",
+     "text": "Monday is a school day."
+    },
+    {
+     "who": "Mother",
+     "text": "Yes. Saturday is a half day."
+    },
+    {
+     "who": "Uma",
+     "text": "And on Sunday I play!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What day is it today?",
+     "options": [
+      "Monday",
+      "Sunday",
+      "Saturday"
+     ],
+     "answer": 0,
+     "why": "Today is Monday."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Uma do on Sunday?",
+     "options": [
+      "go to school",
+      "sleep all day",
+      "play"
+     ],
+     "answer": 2,
+     "why": "on Sunday I play!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Monday, Tuesday, Wednesday,\nThursday, Friday, Saturday, Sunday.\nToday is Monday.\nOn Sunday I play.",
+   "tips": [
+    "Wednesday sounds like WENZ-day.",
+    "Days start with a capital letter."
+   ]
+  },
+  "speak": {
+   "task": "Say the seven days. Then say what day it is today and what you do on Sunday.",
+   "taskTe": "ఏడు రోజులు చెప్పి, ఈ రోజు ఏ రోజో, ఆదివారం ఏమి చేస్తారో చెప్పండి.",
+   "hints": [
+    "Today is …",
+    "On Sunday I …"
+   ]
+  },
+  "write": {
+   "task": "Write the seven days of the week with capital letters.",
+   "taskTe": "వారంలోని ఏడు రోజులు పెద్ద అక్షరాలతో రాయండి.",
+   "hints": [
+    "Monday, Tuesday …"
+   ],
+   "model": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday",
+   "minWords": 7
+  }
+ },
+ "S-F-U7-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Spell twelve."
+    },
+    {
+     "name": "Lucky",
+     "look": "boy",
+     "say": "T-W-E-L-V-E!"
+    }
+   ],
+   "caption": "A spelling game."
+  },
+  "listen": {
+   "intro": "The class plays a spelling game. Listen to the letters.",
+   "introTe": "తరగతి స్పెల్లింగ్ ఆట ఆడుతోంది. అక్షరాలు వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Lucky, spell twelve."
+    },
+    {
+     "who": "Lucky",
+     "text": "T, W, E, L, V, E. Twelve!"
+    },
+    {
+     "who": "Teacher",
+     "text": "Good! Pinky, spell fifteen."
+    },
+    {
+     "who": "Pinky",
+     "text": "F, I, F, T, E, E, N. Fifteen!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which word does Lucky spell?",
+     "options": [
+      "twelve",
+      "two",
+      "twenty"
+     ],
+     "answer": 0,
+     "why": "T, W, E, L, V, E. Twelve!"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many E's are in fifteen?",
+     "options": [
+      "three",
+      "one",
+      "two"
+     ],
+     "answer": 2,
+     "why": "F, I, F, T, E, E, N"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "twelve: T-W-E-L-V-E\nfifteen: F-I-F-T-E-E-N\neighteen: E-I-G-H-T-E-E-N\ntwenty: T-W-E-N-T-Y",
+   "tips": [
+    "Say each letter name clearly.",
+    "Say the whole word at the end."
+   ]
+  },
+  "speak": {
+   "task": "Spell three numbers aloud: twelve, fifteen, twenty.",
+   "taskTe": "మూడు సంఖ్యలు గట్టిగా స్పెల్ చేయండి.",
+   "hints": [
+    "T-W-E-L-V-E, twelve."
+   ]
+  },
+  "write": {
+   "task": "Write these numbers in words: 12, 15, 18, 20.",
+   "taskTe": "ఈ సంఖ్యలు పదాలలో రాయండి: 12, 15, 18, 20.",
+   "hints": [
+    "Check each letter."
+   ],
+   "model": "twelve fifteen eighteen twenty",
+   "minWords": 4
+  }
+ },
+ "S-F-U7-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "How many pencils?"
+    },
+    {
+     "name": "Bunty",
+     "look": "boy",
+     "say": "I have twelve pencils!"
+    }
+   ],
+   "caption": "Counting things in the classroom."
+  },
+  "listen": {
+   "intro": "Bunty counts his things. Listen for how many.",
+   "introTe": "బంటీ తన వస్తువులు లెక్కిస్తున్నాడు. ఎన్ని అని వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Bunty, how many pencils do you have?"
+    },
+    {
+     "who": "Bunty",
+     "text": "I have twelve pencils."
+    },
+    {
+     "who": "Teacher",
+     "text": "And how many crayons?"
+    },
+    {
+     "who": "Bunty",
+     "text": "I have twenty crayons!"
+    },
+    {
+     "who": "Teacher",
+     "text": "Wow! Please share some."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many pencils does Bunty have?",
+     "options": [
+      "two",
+      "twenty",
+      "twelve"
+     ],
+     "answer": 2,
+     "why": "I have twelve pencils."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does the teacher ask Bunty to do?",
+     "options": [
+      "go home",
+      "count again",
+      "share some"
+     ],
+     "answer": 2,
+     "why": "Please share some."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "How many pencils do you have?\nI have twelve pencils.\nI have twenty crayons.\nPlease share some.",
+   "tips": [
+    "\"How many\" goes down at the end.",
+    "Add -s: pencils, crayons."
+   ]
+  },
+  "speak": {
+   "task": "Count three kinds of things around you and say how many.",
+   "taskTe": "మీ చుట్టూ మూడు రకాల వస్తువులు లెక్కించి ఎన్ని ఉన్నాయో చెప్పండి.",
+   "hints": [
+    "I have … books.",
+    "There are … chairs."
+   ]
+  },
+  "write": {
+   "task": "Write two sentences: I have ______ ______.",
+   "taskTe": "రెండు వాక్యాలు రాయండి: I have ______ ______.",
+   "hints": [
+    "number + things with -s"
+   ],
+   "model": "I have twelve pencils. I have twenty crayons.",
+   "minWords": 8
+  }
+ },
+ "S-F-U8-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Stand up!"
+    },
+    {
+     "name": "Children",
+     "look": "girl",
+     "say": "Good morning, sir!"
+    }
+   ],
+   "caption": "Classroom commands."
+  },
+  "listen": {
+   "intro": "The teacher gives commands. Listen and do.",
+   "introTe": "టీచర్ ఆదేశాలు ఇస్తున్నారు. విని చేయండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Stand up, please."
+    },
+    {
+     "who": "Children",
+     "text": "Good morning, sir!"
+    },
+    {
+     "who": "Teacher",
+     "text": "Good morning. Sit down, please."
+    },
+    {
+     "who": "Teacher",
+     "text": "Be quiet and listen."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does the teacher say first?",
+     "options": [
+      "Stand up, please.",
+      "Go out.",
+      "Sit down, please."
+     ],
+     "answer": 0,
+     "why": "Stand up, please."
+    },
+    {
+     "type": "pick",
+     "prompt": "What should children do at the end?",
+     "options": [
+      "sing",
+      "be quiet and listen",
+      "run"
+     ],
+     "answer": 1,
+     "why": "Be quiet and listen."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Stand up.\nSit down.\nBe quiet.\nListen.\nLook at the board.",
+   "tips": [
+    "Do the action as you say it.",
+    "Commands start with the action word."
+   ]
+  },
+  "speak": {
+   "task": "Say four classroom commands and do them.",
+   "taskTe": "నాలుగు తరగతి ఆదేశాలు చెప్పి చేయండి.",
+   "hints": [
+    "Stand up.",
+    "Look at the board."
+   ]
+  },
+  "write": {
+   "task": "Write three classroom commands.",
+   "taskTe": "మూడు తరగతి ఆదేశాలు రాయండి.",
+   "hints": [
+    "Stand up. Sit down. Be quiet."
+   ],
+   "model": "Stand up. Sit down. Be quiet.",
+   "minWords": 6
+  }
+ },
+ "S-F-U8-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Open your book."
+    },
+    {
+     "name": "Ravi",
+     "look": "boy",
+     "say": "Page five?"
+    }
+   ],
+   "caption": "Starting a lesson."
+  },
+  "listen": {
+   "intro": "The lesson begins. Listen for open, close, take out, put away.",
+   "introTe": "పాఠం మొదలవుతోంది. open, close, take out, put away వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Take out your English book."
+    },
+    {
+     "who": "Teacher",
+     "text": "Open your book at page five."
+    },
+    {
+     "who": "Ravi",
+     "text": "Ma'am, page five?"
+    },
+    {
+     "who": "Teacher",
+     "text": "Yes. Kiran, please close the door."
+    },
+    {
+     "who": "Teacher",
+     "text": "At the end, put away your books."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which book do they take out?",
+     "options": [
+      "maths book",
+      "English book",
+      "story book"
+     ],
+     "answer": 1,
+     "why": "Take out your English book."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Kiran close?",
+     "options": [
+      "his book",
+      "the door",
+      "the window"
+     ],
+     "answer": 1,
+     "why": "please close the door"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Take out your book.\nOpen your book.\nClose the door.\nPut away your books.",
+   "tips": [
+    "Do each action.",
+    "Say \"page five\" clearly."
+   ]
+  },
+  "speak": {
+   "task": "Give four commands with open, close, take out and put away.",
+   "taskTe": "open, close, take out, put away తో నాలుగు ఆదేశాలు ఇవ్వండి.",
+   "hints": [
+    "Open the window.",
+    "Put away your pencils."
+   ]
+  },
+  "write": {
+   "task": "Write: Open your ______. Close the ______.",
+   "taskTe": "పూరించండి.",
+   "hints": [
+    "book, door, window"
+   ],
+   "model": "Open your book. Close the door.",
+   "minWords": 6
+  }
+ },
+ "S-F-U8-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Sunny",
+     "look": "boy",
+     "say": "May I come in, ma'am?"
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Yes, come in."
+    }
+   ],
+   "caption": "Asking politely."
+  },
+  "listen": {
+   "intro": "Sunny is late. Listen to how he asks politely.",
+   "introTe": "సన్నీ ఆలస్యంగా వచ్చాడు. మర్యాదగా ఎలా అడుగుతాడో వినండి.",
+   "lines": [
+    {
+     "who": "Sunny",
+     "text": "May I come in, ma'am?"
+    },
+    {
+     "who": "Teacher",
+     "text": "Yes, come in, Sunny."
+    },
+    {
+     "who": "Sunny",
+     "text": "May I drink water, please?"
+    },
+    {
+     "who": "Teacher",
+     "text": "Yes, you may. Then sit down."
+    },
+    {
+     "who": "Sunny",
+     "text": "Thank you, ma'am."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sunny ask first?",
+     "options": [
+      "May I come in, ma'am?",
+      "Where is my bag?",
+      "Can I go home?"
+     ],
+     "answer": 0,
+     "why": "May I come in, ma'am?"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does he ask next?",
+     "options": [
+      "to go out",
+      "to drink water",
+      "to play"
+     ],
+     "answer": 1,
+     "why": "May I drink water, please?"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "May I come in, ma'am?\nMay I drink water, please?\nYes, you may.\nThank you.",
+   "tips": [
+    "Polite voice: soft and clear.",
+    "Always say please and thank you."
+   ]
+  },
+  "speak": {
+   "task": "Ask three polite questions with \"May I …?\" and say thank you.",
+   "taskTe": "\"May I …?\" తో మూడు మర్యాద ప్రశ్నలు అడిగి ధన్యవాదాలు చెప్పండి.",
+   "hints": [
+    "May I go to the toilet, please?",
+    "May I sharpen my pencil?"
+   ]
+  },
+  "write": {
+   "task": "Write two polite questions with May I … please?",
+   "taskTe": "May I … please? తో రెండు మర్యాద ప్రశ్నలు రాయండి.",
+   "hints": [
+    "Question mark at the end."
+   ],
+   "model": "May I come in, please? May I drink water, please?",
+   "minWords": 8
+  }
+ },
+ "S-F-U8-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Pooja",
+     "look": "girl",
+     "say": "Everyone, stand up, please!"
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Good teacher, Pooja!"
+    }
+   ],
+   "caption": "Pooja is the teacher today."
+  },
+  "listen": {
+   "intro": "Pooja plays teacher for the class. Listen to her commands.",
+   "introTe": "పూజ తరగతికి టీచర్‌గా ఉంది. ఆమె ఆదేశాలు వినండి.",
+   "lines": [
+    {
+     "who": "Pooja",
+     "text": "Everyone, stand up, please."
+    },
+    {
+     "who": "Pooja",
+     "text": "Touch your toes. Now sit down."
+    },
+    {
+     "who": "Pooja",
+     "text": "Open your books at page ten."
+    },
+    {
+     "who": "Teacher",
+     "text": "Very good, Pooja! You are a good teacher."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Pooja say first?",
+     "options": [
+      "Sit down.",
+      "Go home.",
+      "Everyone, stand up, please."
+     ],
+     "answer": 2,
+     "why": "Everyone, stand up, please."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which page do they open?",
+     "options": [
+      "page ten",
+      "page two",
+      "page five"
+     ],
+     "answer": 0,
+     "why": "Open your books at page ten."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Everyone, stand up, please.\nTouch your toes.\nSit down.\nOpen your books at page ten.",
+   "tips": [
+    "Speak loudly and clearly like a teacher.",
+    "Look at everyone."
+   ]
+  },
+  "speak": {
+   "task": "Be the teacher! Give three commands to your family or friends.",
+   "taskTe": "టీచర్‌గా మారి కుటుంబం లేదా స్నేహితులకు మూడు ఆదేశాలు ఇవ్వండి.",
+   "hints": [
+    "Everyone, stand up.",
+    "Clap your hands.",
+    "Sit down, please."
+   ]
+  },
+  "write": {
+   "task": "Write three commands you will give as the teacher.",
+   "taskTe": "టీచర్‌గా మీరు ఇచ్చే మూడు ఆదేశాలు రాయండి.",
+   "hints": [
+    "Start with an action word."
+   ],
+   "model": "Stand up, please. Clap your hands. Sit down.",
+   "minWords": 7
+  }
+ }
+}

@@ -231,7 +231,7 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
     assert.equal((await call(e.routes, 'POST /api/spoken/attempt', { user: U.student, body: { learner: 'S:k1', lessonId: lessonF.id, answers: {} } })).code, 403); }
   // the server marks the answers itself; the browser's own score is ignored
   { const e = boot({ answers: [KID, OPEN], staff: null });
-    const answers = {}; lessonF.exercises.forEach(it => { answers[it.id] = it.type === 'pick' || it.type === 'truefalse' ? it.answer : it.type === 'match' ? it.pairs.map(p => p[1]) : (it.answers || it.accept || [it.answer])[0]; });
+    const answers = {}; S.lessonItems(lessonF).forEach(it => { answers[it.id] = it.type === 'pick' || it.type === 'truefalse' ? it.answer : it.type === 'match' ? it.pairs.map(p => p[1]) : (it.answers || it.accept || [it.answer])[0]; });
     const r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.student, body: { learner: 'S:k1', lessonId: lessonF.id, answers, pct: 5 } });
     assert.equal(r.code, 200, JSON.stringify(r.body)); assert.equal(r.body.card.pct, 100); assert.equal(r.body.card.passed, true);
     assert.ok(e.log.some(q => /INSERT INTO se_attempts/.test(q.text)));
@@ -536,7 +536,7 @@ test('four-part lessons: which parts, their state, writing check, video links an
 test('four-part content: every parts file points at a real lesson, every part is valid, its questions mark right, and finished levels have all four parts', () => {
   const dir = path.join(root, 'addons', 'spoken-english', 'parts');
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
-  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2', 'T-L3'];
+  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2', 'T-L3', 'S-F'];
   // every level as served: pick answers spread over the positions (mixPick), and still marked right
   for (const key of Object.keys(all)) {
     const its = all[key].units.flatMap(u => (u.testOut || []).concat(u.lessons.flatMap(l => S.lessonItems(l)))).filter(it => it.type === 'pick');
