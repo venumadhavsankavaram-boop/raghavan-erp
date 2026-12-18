@@ -236,6 +236,10 @@ test('Principal edits come back to the master course: edits/<level>.json lays wh
   const raw = Object.assign({ key: 'S-F' }, JSON.parse(read('addons/spoken-english/S-F.json'))); const one = JSON.parse(JSON.stringify(S.loadCourseFiles()['S-F'].units[0].lessons[0])); one.title = 'From Raghavan';
   assert.equal(S.prepareCourse(S.applyEdits(raw, { 'S-F-U1-L1': one })).units[0].lessons[0].title, 'From Raghavan', 'works on the raw files too (ids made the same way)');
 });
+test('every Pen It Down model answer is at least as long as the words it asks for', () => {
+  for (const k of S.COURSE_KEYS) { let parts = {}; try { parts = JSON.parse(read('addons/spoken-english/parts/' + k + '.json')); } catch (_) { continue; }
+    for (const [id, p] of Object.entries(parts)) if (p.write && p.write.model && p.write.minWords) assert.ok(p.write.model.trim().split(/\s+/).length >= p.write.minWords, id); }
+});
 let routeFails = 0;
 async function routeTest(name, fn) { try { await fn(); console.log('  ok   ' + name); } catch (e) { routeFails++; console.error(e.stack.split('\n').find(l => l.includes('spoken-english.test')));console.error('  FAIL ' + name + '\n       ' + e.message), e.stack.split('\n').slice(1,3).join(' '); process.exitCode = 1; } }
 await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, students closed, server marking, daily limit, review lock, who sees whom, assignments, content', async () => {
@@ -603,7 +607,7 @@ test('four-part lessons: which parts, their state, writing check, video links an
 test('four-part content: every parts file points at a real lesson, every part is valid, its questions mark right, and finished levels have all four parts', () => {
   const dir = path.join(root, 'addons', 'spoken-english', 'parts');
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
-  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2', 'T-L3', 'S-F', 'S-L1', 'S-L2'];
+  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2', 'T-L3', 'S-F', 'S-L1', 'S-L2', 'S-L3'];
   // every level as served: pick answers spread over the positions (mixPick), and still marked right
   for (const key of Object.keys(all)) {
     const its = all[key].units.flatMap(u => (u.testOut || []).concat(u.lessons.flatMap(l => S.lessonItems(l)))).filter(it => it.type === 'pick');

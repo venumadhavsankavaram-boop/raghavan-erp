@@ -1,0 +1,3326 @@
+{
+ "S-L3-U1-L1": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Kavya",
+     "look": "girl",
+     "say": "Today's thought for the day is..."
+    },
+    {
+     "name": "Principal",
+     "look": "teacher-m"
+    }
+   ],
+   "caption": "Kavya leads the morning assembly."
+  },
+  "listen": {
+   "intro": "Kavya is in charge of the morning assembly. Listen for: thought for the day, news, request, announcement.",
+   "introTe": "కావ్య ఉదయం అసెంబ్లీ నడుపుతోంది. thought for the day, news, request, announcement వినండి.",
+   "lines": [
+    {
+     "who": "Kavya",
+     "text": "Good morning, respected Principal, teachers and dear friends."
+    },
+    {
+     "who": "Kavya",
+     "text": "Today's thought for the day is: \"Small steps every day lead to big results.\""
+    },
+    {
+     "who": "Kavya",
+     "text": "Now for the news. Our school won the district kabaddi final yesterday."
+    },
+    {
+     "who": "Kavya",
+     "text": "An announcement: the library will stay open till five this week."
+    },
+    {
+     "who": "Kavya",
+     "text": "A request: please keep the corridors clean. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What was the thought for the day?",
+     "options": [
+      "Small steps every day lead to big results.",
+      "Hard work is never easy.",
+      "Keep the school clean."
+     ],
+     "answer": 0,
+     "why": "Small steps every day lead to big results."
+    },
+    {
+     "type": "pick",
+     "prompt": "What did the school win?",
+     "options": [
+      "a quiz",
+      "a science fair",
+      "the district kabaddi final"
+     ],
+     "answer": 2,
+     "why": "won the district kabaddi final"
+    },
+    {
+     "type": "pick",
+     "prompt": "What was the request?",
+     "options": [
+      "read more books",
+      "keep the corridors clean",
+      "come early"
+     ],
+     "answer": 1,
+     "why": "please keep the corridors clean"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, respected Principal, teachers and dear friends.\nToday's thought for the day is: small steps every day lead to big results.\nNow for the news. Our school won the district kabaddi final.\nA request: please keep the corridors clean. Thank you.",
+   "tips": [
+    "Look up at the audience after each sentence.",
+    "Slow down for the thought; let it sink in.",
+    "Say \"respected\" clearly: re-SPEC-ted."
+   ]
+  },
+  "speak": {
+   "task": "Open a school assembly: greet everyone, give a thought for the day, one news item and one request.",
+   "taskTe": "అసెంబ్లీ ప్రారంభించండి: అభివాదం, ఆలోచన, ఒక వార్త, ఒక విన్నపం.",
+   "hints": [
+    "Good morning, respected …",
+    "Today's thought for the day is …",
+    "A request: please …"
+   ]
+  },
+  "write": {
+   "task": "Write the opening of a school assembly: greeting, thought for the day, one news item, one announcement and one request.",
+   "taskTe": "అసెంబ్లీ ప్రారంభం రాయండి: అభివాదం, ఆలోచన, వార్త, ప్రకటన, విన్నపం.",
+   "hints": [
+    "Use the five assembly words.",
+    "Keep each part to one or two sentences."
+   ],
+   "model": "Good morning, respected Principal, teachers and dear friends. Today's thought for the day is: \"Be kind, for everyone is fighting a hard battle.\" Now for the news. Our team came first in the inter-school quiz. Here is an announcement: the sports day practice starts on Monday. Finally, a request: please switch off the fans when you leave the classroom. Thank you.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U1-L2": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Rahul",
+     "look": "boy",
+     "say": "Did I get the order right?"
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Greeting first, then the thought."
+    }
+   ],
+   "caption": "Practising before the assembly."
+  },
+  "listen": {
+   "intro": "Rahul practises his speech and the teacher corrects him. Listen for the mistakes she fixes.",
+   "introTe": "రాహుల్ ప్రసంగం సాధన చేస్తున్నాడు; టీచర్ తప్పులు సరిచేస్తున్నారు. వినండి.",
+   "lines": [
+    {
+     "who": "Rahul",
+     "text": "Thought for the day is: honesty is best policy. Good morning everyone."
+    },
+    {
+     "who": "Teacher",
+     "text": "Start with the greeting, Rahul. And say \"the best policy\"."
+    },
+    {
+     "who": "Rahul",
+     "text": "Good morning, everyone. Today's thought for the day is: honesty is the best policy."
+    },
+    {
+     "who": "Teacher",
+     "text": "Better. Now explain it in your own words."
+    },
+    {
+     "who": "Rahul",
+     "text": "It means we should always tell the truth, even when it is difficult."
+    },
+    {
+     "who": "Teacher",
+     "text": "Excellent. Finish with \"Thank you\"."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What should Rahul say first?",
+     "options": [
+      "the thought",
+      "the greeting",
+      "the news"
+     ],
+     "answer": 1,
+     "why": "Start with the greeting"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which word was missing?",
+     "options": [
+      "the",
+      "a",
+      "is"
+     ],
+     "answer": 0,
+     "why": "say \"the best policy\""
+    },
+    {
+     "type": "pick",
+     "prompt": "How should he finish?",
+     "options": [
+      "with \"Thank you\"",
+      "with the news",
+      "with a question"
+     ],
+     "answer": 0,
+     "why": "Finish with \"Thank you\"."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, everyone.\nToday's thought for the day is: honesty is the best policy.\nIt means we should always tell the truth, even when it is difficult.\nThank you.",
+   "tips": [
+    "Greeting, thought, meaning, thank you: four steps.",
+    "Do not say \"is best policy\"; say \"is the best policy\"."
+   ]
+  },
+  "speak": {
+   "task": "Give a four-step mini speech: greeting, a thought, what it means to you, thank you.",
+   "taskTe": "నాలుగు దశల చిన్న ప్రసంగం: అభివాదం, ఆలోచన, అర్థం, ధన్యవాదాలు.",
+   "hints": [
+    "It means …",
+    "For example, …"
+   ]
+  },
+  "write": {
+   "task": "Correct and rewrite this speech in the right order: \"Thank you. Hard work is key of success. Good morning all. It mean we must work every day.\"",
+   "taskTe": "ఈ ప్రసంగాన్ని సరిదిద్ది సరైన క్రమంలో రాయండి.",
+   "hints": [
+    "Greeting first.",
+    "key of -> the key to; It mean -> It means."
+   ],
+   "model": "Good morning, everyone. Today's thought for the day is: hard work is the key to success. It means we must work a little every day, not only before the exams. For example, revising for twenty minutes daily is better than studying all night once. Thank you.",
+   "minWords": 45
+  }
+ },
+ "S-L3-U1-L3": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Divya",
+     "look": "girl",
+     "say": "A seed does not become a tree in one day."
+    }
+   ],
+   "caption": "Divya speaks at the assembly."
+  },
+  "listen": {
+   "intro": "Divya gives a short assembly talk. Listen and find its message.",
+   "introTe": "దివ్య అసెంబ్లీలో చిన్న ప్రసంగం ఇస్తోంది. దాని సందేశం కనుగొనండి.",
+   "lines": [
+    {
+     "who": "Divya",
+     "text": "Good morning, everyone. My thought for today is about patience."
+    },
+    {
+     "who": "Divya",
+     "text": "A farmer plants a seed. He waters it every day, but nothing happens for weeks."
+    },
+    {
+     "who": "Divya",
+     "text": "He does not give up. One day, a small green shoot comes out."
+    },
+    {
+     "who": "Divya",
+     "text": "Years later, it is a tall mango tree. Learning English is like that seed."
+    },
+    {
+     "who": "Divya",
+     "text": "Practise a little every day, and one day you will speak with confidence. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the talk about?",
+     "options": [
+      "mangoes",
+      "farming",
+      "patience"
+     ],
+     "answer": 2,
+     "why": "My thought for today is about patience."
+    },
+    {
+     "type": "truefalse",
+     "prompt": "The seed grew in one week.",
+     "answer": false,
+     "why": "nothing happens for weeks"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is learning English compared to?",
+     "options": [
+      "a farmer",
+      "a seed",
+      "rain"
+     ],
+     "answer": 1,
+     "why": "Learning English is like that seed."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "A farmer plants a seed. He waters it every day, but nothing happens for weeks.\nHe does not give up. One day, a small green shoot comes out.\nYears later, it is a tall mango tree.\nLearning English is like that seed: practise a little every day.",
+   "tips": [
+    "Tell it like a story: pause before \"One day\".",
+    "Stress the message words: practise, every day."
+   ]
+  },
+  "speak": {
+   "task": "Retell Divya's seed story in your own words and say what it teaches.",
+   "taskTe": "విత్తనం కథను మీ మాటల్లో చెప్పి, అది ఏమి నేర్పుతుందో చెప్పండి.",
+   "hints": [
+    "A farmer …",
+    "He did not give up …",
+    "This teaches us …"
+   ]
+  },
+  "write": {
+   "task": "Write the message of the talk and one example from your own life where patience helped you.",
+   "taskTe": "ప్రసంగం సందేశం, మీ జీవితంలో ఓర్పు సహాయపడిన ఉదాహరణ రాయండి.",
+   "hints": [
+    "Message first, then your example."
+   ],
+   "model": "The message of the talk is that good things take time, so we must be patient and keep trying. In Class 7, I could not ride a cycle. I fell many times, but I practised every evening with my brother. After three weeks, I rode to school on my own. Patience and practice helped me.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U1-L4": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Arjun",
+     "look": "boy",
+     "say": "Today I want to talk about time."
+    },
+    {
+     "name": "Students",
+     "look": "girl"
+    }
+   ],
+   "caption": "A one-minute speech."
+  },
+  "listen": {
+   "intro": "Arjun gives a one-minute thought-for-the-day speech. Listen to how he plans it.",
+   "introTe": "అర్జున్ ఒక నిమిషం ప్రసంగం ఇస్తున్నాడు. అతడు ఎలా ప్లాన్ చేశాడో వినండి.",
+   "lines": [
+    {
+     "who": "Arjun",
+     "text": "Good morning, respected teachers and dear friends."
+    },
+    {
+     "who": "Arjun",
+     "text": "Today's thought is: \"Time and tide wait for no man.\""
+    },
+    {
+     "who": "Arjun",
+     "text": "It means time does not stop for anyone. A minute lost is lost forever."
+    },
+    {
+     "who": "Arjun",
+     "text": "For example, if we waste the morning on the phone, we cannot get it back."
+    },
+    {
+     "who": "Arjun",
+     "text": "So let us plan our day and use every hour well. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Arjun's thought?",
+     "options": [
+      "Plan your day.",
+      "Phones are bad.",
+      "Time and tide wait for no man."
+     ],
+     "answer": 2,
+     "why": "Time and tide wait for no man."
+    },
+    {
+     "type": "pick",
+     "prompt": "What example does he give?",
+     "options": [
+      "sleeping late",
+      "wasting the morning on the phone",
+      "missing the bus"
+     ],
+     "answer": 1,
+     "why": "if we waste the morning on the phone"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does he ask us to do?",
+     "options": [
+      "stop using phones",
+      "plan our day",
+      "wake up early"
+     ],
+     "answer": 1,
+     "why": "let us plan our day"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Today's thought is: time and tide wait for no man.\nIt means time does not stop for anyone.\nFor example, if we waste the morning, we cannot get it back.\nSo let us plan our day and use every hour well. Thank you.",
+   "tips": [
+    "Stand straight; hands still.",
+    "Make eye contact with three parts of the audience.",
+    "Smile at \"Thank you\"."
+   ]
+  },
+  "speak": {
+   "task": "Give a one-minute thought-for-the-day speech: greeting, thought, meaning, example, appeal, thank you.",
+   "taskTe": "ఒక నిమిషం ప్రసంగం: అభివాదం, ఆలోచన, అర్థం, ఉదాహరణ, విన్నపం, ధన్యవాదాలు.",
+   "hints": [
+    "It means …",
+    "For example, …",
+    "So let us …"
+   ]
+  },
+  "write": {
+   "task": "Write your own one-minute assembly speech (six to eight sentences) on a thought you choose.",
+   "taskTe": "మీకు నచ్చిన ఆలోచనపై ఒక నిమిషం ప్రసంగం రాయండి.",
+   "hints": [
+    "Use all six steps.",
+    "About 100 words is one minute."
+   ],
+   "model": "Good morning, respected Principal, teachers and dear friends. Today's thought for the day is: \"A healthy mind lives in a healthy body.\" It means that when we exercise and eat well, we also think better. For example, after a morning walk, I find it easier to concentrate in class. Many of us skip breakfast or sit for hours without moving. So let us play for at least thirty minutes every day and eat fresh food. Thank you.",
+   "minWords": 70
+  }
+ },
+ "S-L3-U2-L1": {
+  "picture": {
+   "scene": "lab",
+   "people": [
+    {
+     "name": "Nikhil",
+     "look": "boy",
+     "say": "First, we fill the bottle with water."
+    },
+    {
+     "name": "Visitor",
+     "look": "man"
+    }
+   ],
+   "caption": "At the science fair."
+  },
+  "listen": {
+   "intro": "Nikhil explains his water filter project. Listen for first, then, next, finally, because.",
+   "introTe": "నిఖిల్ నీటి ఫిల్టర్ ప్రాజెక్ట్ వివరిస్తున్నాడు. first, then, next, finally, because వినండి.",
+   "lines": [
+    {
+     "who": "Nikhil",
+     "text": "This is a simple water filter. First, we cut a plastic bottle in half."
+    },
+    {
+     "who": "Nikhil",
+     "text": "Then we put a layer of cotton at the bottom."
+    },
+    {
+     "who": "Nikhil",
+     "text": "Next, we add sand, and then small stones."
+    },
+    {
+     "who": "Nikhil",
+     "text": "Finally, we pour dirty water on top. It comes out cleaner because the layers trap the dirt."
+    },
+    {
+     "who": "Visitor",
+     "text": "Is it safe to drink?"
+    },
+    {
+     "who": "Nikhil",
+     "text": "Not yet. We must boil it too."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What goes at the bottom?",
+     "options": [
+      "sand",
+      "cotton",
+      "stones"
+     ],
+     "answer": 1,
+     "why": "a layer of cotton at the bottom"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does the water come out cleaner?",
+     "options": [
+      "the layers trap the dirt",
+      "it is boiled",
+      "the bottle is new"
+     ],
+     "answer": 0,
+     "why": "because the layers trap the dirt"
+    },
+    {
+     "type": "truefalse",
+     "prompt": "The filtered water is ready to drink.",
+     "answer": false,
+     "why": "Not yet. We must boil it too."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "First, we cut a plastic bottle in half.\nThen we put a layer of cotton at the bottom.\nNext, we add sand and small stones.\nFinally, we pour in dirty water. It comes out cleaner because the layers trap the dirt.",
+   "tips": [
+    "Pause after each sequence word.",
+    "Stress first, then, next, finally."
+   ]
+  },
+  "speak": {
+   "task": "Explain how to make tea (or any simple thing) in five steps using first, then, next, finally and because.",
+   "taskTe": "first, then, next, finally, because తో ఒక పని ఐదు దశల్లో వివరించండి.",
+   "hints": [
+    "First, …",
+    "Then …",
+    "Finally, … because …"
+   ]
+  },
+  "write": {
+   "task": "Write the steps of a simple experiment or recipe in five sentences with sequence words and one \"because\".",
+   "taskTe": "సీక్వెన్స్ పదాలు, ఒక because తో ఐదు వాక్యాల దశలు రాయండి.",
+   "hints": [
+    "One step per sentence."
+   ],
+   "model": "First, we take a glass of water and add two spoons of salt. Then we stir it well until the salt disappears. Next, we put an egg into the glass. Finally, we watch the egg float. It floats because salt water is denser than plain water.",
+   "minWords": 40
+  }
+ },
+ "S-L3-U2-L2": {
+  "picture": {
+   "scene": "lab",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "girl",
+     "say": "The seeds are kept in the dark."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f"
+    }
+   ],
+   "caption": "Explaining an experiment."
+  },
+  "listen": {
+   "intro": "Meena explains her plant experiment. Listen for the passive: is kept, are watered, was measured.",
+   "introTe": "మీనా మొక్కల ప్రయోగం వివరిస్తోంది. is kept, are watered, was measured వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Our project asks: do plants need light to grow?"
+    },
+    {
+     "who": "Meena",
+     "text": "First, two pots are filled with the same soil."
+    },
+    {
+     "who": "Meena",
+     "text": "Then three seeds are planted in each pot."
+    },
+    {
+     "who": "Meena",
+     "text": "One pot is kept in sunlight, and the other is kept in a dark cupboard."
+    },
+    {
+     "who": "Meena",
+     "text": "Both pots are watered every day. After two weeks, the plants were measured."
+    },
+    {
+     "who": "Meena",
+     "text": "The plant in sunlight was green and tall. So plants need light."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where was the second pot kept?",
+     "options": [
+      "in sunlight",
+      "in a dark cupboard",
+      "outside"
+     ],
+     "answer": 1,
+     "why": "the other is kept in a dark cupboard"
+    },
+    {
+     "type": "pick",
+     "prompt": "How often were the pots watered?",
+     "options": [
+      "every day",
+      "once a week",
+      "twice"
+     ],
+     "answer": 0,
+     "why": "Both pots are watered every day."
+    },
+    {
+     "type": "pick",
+     "prompt": "What was the result?",
+     "options": [
+      "both grew the same",
+      "plants need light",
+      "plants need no water"
+     ],
+     "answer": 1,
+     "why": "So plants need light."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "First, two pots are filled with the same soil.\nThen three seeds are planted in each pot.\nOne pot is kept in sunlight, and the other in a dark cupboard.\nAfter two weeks, the plants were measured.",
+   "tips": [
+    "is kept, are planted: say the -ed clearly.",
+    "Pause before the result."
+   ]
+  },
+  "speak": {
+   "task": "Explain an experiment in six sentences: question, steps (use two passives), result.",
+   "taskTe": "ఒక ప్రయోగాన్ని ఆరు వాక్యాల్లో వివరించండి: ప్రశ్న, దశలు, ఫలితం.",
+   "hints": [
+    "Our question is …",
+    "… is kept / are mixed …",
+    "So, …"
+   ]
+  },
+  "write": {
+   "task": "Write a six-sentence explanation of an experiment using sequence words and at least two passive sentences.",
+   "taskTe": "సీక్వెన్స్ పదాలు, రెండు passive వాక్యాలతో ప్రయోగ వివరణ రాయండి.",
+   "hints": [
+    "Question, steps, result.",
+    "is/are + past participle."
+   ],
+   "model": "Our question was: does warm water dissolve sugar faster? First, two glasses are filled with water, one warm and one cold. Then one spoon of sugar is added to each glass. Next, both glasses are stirred ten times. The time is noted with a watch. Finally, we saw that the sugar in warm water dissolved first, so heat makes sugar dissolve faster.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U2-L3": {
+  "picture": {
+   "scene": "lab",
+   "people": [
+    {
+     "name": "Farhan",
+     "look": "boy",
+     "say": "This is a rainwater harvesting model."
+    },
+    {
+     "name": "Judge",
+     "look": "woman",
+     "say": "How does it work?"
+    }
+   ],
+   "caption": "A science fair stall."
+  },
+  "listen": {
+   "intro": "Farhan explains his model to a judge. Listen and answer the questions.",
+   "introTe": "ఫర్హాన్ జడ్జికి తన మోడల్ వివరిస్తున్నాడు. విని జవాబు ఇవ్వండి.",
+   "lines": [
+    {
+     "who": "Judge",
+     "text": "Good afternoon. What is your project?"
+    },
+    {
+     "who": "Farhan",
+     "text": "It is a model of rainwater harvesting for a school building."
+    },
+    {
+     "who": "Judge",
+     "text": "How does it work?"
+    },
+    {
+     "who": "Farhan",
+     "text": "Rain falls on the roof and is collected by pipes. Then it passes through a filter into an underground tank."
+    },
+    {
+     "who": "Judge",
+     "text": "Why is it useful?"
+    },
+    {
+     "who": "Farhan",
+     "text": "Because our village has water shortages every summer. One roof can save thousands of litres."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the model of?",
+     "options": [
+      "a water filter",
+      "a dam",
+      "rainwater harvesting"
+     ],
+     "answer": 2,
+     "why": "a model of rainwater harvesting"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where does the water go after the filter?",
+     "options": [
+      "the river",
+      "the roof",
+      "an underground tank"
+     ],
+     "answer": 2,
+     "why": "into an underground tank"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why is it useful?",
+     "options": [
+      "water shortages every summer",
+      "floods",
+      "to grow rice"
+     ],
+     "answer": 0,
+     "why": "water shortages every summer"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Rain falls on the roof and is collected by pipes.\nThen it passes through a filter into an underground tank.\nThis is useful because our village has water shortages every summer.\nOne roof can save thousands of litres.",
+   "tips": [
+    "Read like a guide: clear and friendly.",
+    "Stress the numbers: THOUsands of LItres."
+   ]
+  },
+  "speak": {
+   "task": "Pretend you are at a science fair. Explain one project: what it is, how it works, why it is useful.",
+   "taskTe": "సైన్స్ ఫెయిర్‌లో ఒక ప్రాజెక్ట్ వివరించండి: ఏమిటి, ఎలా పనిచేస్తుంది, ఎందుకు ఉపయోగం.",
+   "hints": [
+    "This is a model of …",
+    "It works like this: …",
+    "It is useful because …"
+   ]
+  },
+  "write": {
+   "task": "Write the answers Farhan might give if the judge asked: \"How much did it cost?\" and \"What would you improve?\"",
+   "taskTe": "జడ్జి మరో రెండు ప్రశ్నలు అడిగితే ఫర్హాన్ ఇచ్చే జవాబులు రాయండి.",
+   "hints": [
+    "Answer in full sentences.",
+    "Give a reason for each."
+   ],
+   "model": "It cost about three hundred rupees because we used old pipes, a plastic tank and sand from the school ground. If I had more time, I would add a small pump to send the water to the garden. I would also add a meter to show how many litres are saved every month.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U2-L4": {
+  "picture": {
+   "scene": "lab",
+   "people": [
+    {
+     "name": "Lakshmi",
+     "look": "girl",
+     "say": "Let me explain my project."
+    },
+    {
+     "name": "Visitor",
+     "look": "man",
+     "say": "Please go on."
+    }
+   ],
+   "caption": "Explaining to a visitor."
+  },
+  "listen": {
+   "intro": "Lakshmi explains her solar cooker project in six clear sentences. Listen to her plan.",
+   "introTe": "లక్ష్మి సోలార్ కుక్కర్ ప్రాజెక్ట్‌ను ఆరు వాక్యాల్లో వివరిస్తోంది.",
+   "lines": [
+    {
+     "who": "Lakshmi",
+     "text": "Good morning, sir. My project is a solar cooker made from a cardboard box."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "First, the inside of the box is covered with silver foil."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Then a black pot is placed in the middle, because black takes in heat."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Next, the box is covered with glass to keep the heat in."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "In two hours, rice can be cooked without gas or wood."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "It is cheap and it does not cause smoke. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the cooker made from?",
+     "options": [
+      "a steel tin",
+      "clay",
+      "a cardboard box"
+     ],
+     "answer": 2,
+     "why": "made from a cardboard box"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why is the pot black?",
+     "options": [
+      "it is cheap",
+      "black takes in heat",
+      "it looks nice"
+     ],
+     "answer": 1,
+     "why": "because black takes in heat"
+    },
+    {
+     "type": "pick",
+     "prompt": "How long does rice take?",
+     "options": [
+      "two hours",
+      "one day",
+      "twenty minutes"
+     ],
+     "answer": 0,
+     "why": "In two hours"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "My project is a solar cooker made from a cardboard box.\nFirst, the inside is covered with silver foil.\nThen a black pot is placed in the middle, because black takes in heat.\nIt is cheap and it does not cause smoke.",
+   "tips": [
+    "Greet the visitor and smile.",
+    "Point at each part as you speak."
+   ]
+  },
+  "speak": {
+   "task": "Explain a project to a visitor in six sentences: greeting, what it is, three steps, why it matters.",
+   "taskTe": "ఆరు వాక్యాల్లో ప్రాజెక్ట్ వివరించండి.",
+   "hints": [
+    "My project is …",
+    "First, … Then … Next, …",
+    "It is useful because …"
+   ]
+  },
+  "write": {
+   "task": "Write a six-sentence explanation of a project for a school exhibition card.",
+   "taskTe": "పాఠశాల ప్రదర్శన కార్డు కోసం ఆరు వాక్యాల వివరణ రాయండి.",
+   "hints": [
+    "Short, clear sentences."
+   ],
+   "model": "Our project is a smart dustbin that opens by itself. First, a sensor is fixed on the lid. When a hand comes near, the sensor sends a signal to a small motor. Then the motor lifts the lid. Finally, the lid closes after five seconds. It is useful because nobody has to touch a dirty lid, so germs do not spread.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U3-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Sai",
+     "look": "boy",
+     "say": "I think exams are useful."
+    },
+    {
+     "name": "Pooja",
+     "look": "girl",
+     "say": "I disagree."
+    }
+   ],
+   "caption": "A class discussion."
+  },
+  "listen": {
+   "intro": "The class discusses exams. Listen for: I think, in my opinion, I agree, I disagree.",
+   "introTe": "తరగతిలో పరీక్షల గురించి చర్చ. I think, in my opinion, agree, disagree వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Are exams useful? What do you think?"
+    },
+    {
+     "who": "Sai",
+     "text": "I think exams are useful because they make us revise."
+    },
+    {
+     "who": "Pooja",
+     "text": "I disagree. In my opinion, exams cause too much stress."
+    },
+    {
+     "who": "Ravi",
+     "text": "I agree with Pooja, but we need some way to check learning."
+    },
+    {
+     "who": "Sai",
+     "text": "That's a good point. Maybe smaller tests are better."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sai think?",
+     "options": [
+      "no exams",
+      "exams are useful",
+      "exams cause stress"
+     ],
+     "answer": 1,
+     "why": "I think exams are useful"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who disagrees with Sai?",
+     "options": [
+      "Ravi",
+      "the teacher",
+      "Pooja"
+     ],
+     "answer": 2,
+     "why": "I disagree."
+    },
+    {
+     "type": "pick",
+     "prompt": "What do they finally suggest?",
+     "options": [
+      "no tests",
+      "longer exams",
+      "smaller tests"
+     ],
+     "answer": 2,
+     "why": "Maybe smaller tests are better."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I think exams are useful because they make us revise.\nI disagree. In my opinion, exams cause too much stress.\nI agree with Pooja, but we need some way to check learning.\nThat's a good point.",
+   "tips": [
+    "Stress the opinion word: I THINK, I disAGREE.",
+    "Keep a polite tone when you disagree."
+   ]
+  },
+  "speak": {
+   "task": "Give your opinion on \"School should start at 10 a.m.\" and respond to the opposite view politely.",
+   "taskTe": "\"పాఠశాల 10 గంటలకు ప్రారంభం కావాలి\" పై మీ అభిప్రాయం చెప్పండి.",
+   "hints": [
+    "I think … because …",
+    "I see your point, but …",
+    "I agree / I disagree."
+   ]
+  },
+  "write": {
+   "task": "Write a short dialogue (six lines) where two friends give different opinions on a topic and stay polite.",
+   "taskTe": "ఇద్దరు స్నేహితులు భిన్న అభిప్రాయాలు చెప్పే ఆరు వరుసల సంభాషణ రాయండి.",
+   "hints": [
+    "Use four opinion phrases."
+   ],
+   "model": "Anil: I think we should have a school canteen. Bhavya: I disagree. In my opinion, home food is healthier. Anil: That's a good point, but some students come from far away. Bhavya: I agree with that. Maybe the canteen can serve only healthy food. Anil: Yes, I agree. No fried snacks!",
+   "minWords": 45
+  }
+ },
+ "S-L3-U3-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Harika",
+     "look": "girl",
+     "say": "In my opinion, every school needs a library period."
+    }
+   ],
+   "caption": "Building an opinion paragraph."
+  },
+  "listen": {
+   "intro": "Harika reads her opinion paragraph. Listen for its four parts: opinion, reasons, example, conclusion.",
+   "introTe": "హారిక తన అభిప్రాయ పేరా చదువుతోంది. నాలుగు భాగాలు వినండి.",
+   "lines": [
+    {
+     "who": "Harika",
+     "text": "In my opinion, every school needs a library period every week."
+    },
+    {
+     "who": "Harika",
+     "text": "Firstly, reading improves our vocabulary. Secondly, it helps us relax."
+    },
+    {
+     "who": "Harika",
+     "text": "For example, after I started reading short stories, my essays got better."
+    },
+    {
+     "who": "Harika",
+     "text": "To sum up, a weekly library period helps students learn and enjoy books."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Harika's opinion?",
+     "options": [
+      "reading is boring",
+      "books are expensive",
+      "every school needs a library period"
+     ],
+     "answer": 2,
+     "why": "every school needs a library period"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is her example?",
+     "options": [
+      "she won a prize",
+      "she read a novel",
+      "her essays got better"
+     ],
+     "answer": 2,
+     "why": "my essays got better"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which phrase starts the conclusion?",
+     "options": [
+      "Firstly",
+      "For example",
+      "To sum up"
+     ],
+     "answer": 2,
+     "why": "To sum up"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "In my opinion, every school needs a library period every week.\nFirstly, reading improves our vocabulary. Secondly, it helps us relax.\nFor example, after I started reading short stories, my essays got better.\nTo sum up, a weekly library period helps students learn and enjoy books.",
+   "tips": [
+    "Pause after each linking word: Firstly, Secondly, To sum up."
+   ]
+  },
+  "speak": {
+   "task": "Speak an opinion paragraph on \"Students should learn cooking\": opinion, two reasons, example, conclusion.",
+   "taskTe": "\"విద్యార్థులు వంట నేర్చుకోవాలి\" పై అభిప్రాయ పేరా మాట్లాడండి.",
+   "hints": [
+    "In my opinion, …",
+    "Firstly, … Secondly, …",
+    "To sum up, …"
+   ]
+  },
+  "write": {
+   "task": "Write an opinion paragraph (opinion, two reasons, example, conclusion) on \"Every student should play a sport\".",
+   "taskTe": "\"ప్రతి విద్యార్థి ఒక ఆట ఆడాలి\" పై అభిప్రాయ పేరా రాయండి.",
+   "hints": [
+    "Use Firstly, Secondly, For example, To sum up."
+   ],
+   "model": "In my opinion, every student should play at least one sport. Firstly, sport keeps our body fit and strong. Secondly, it teaches teamwork and how to accept defeat. For example, when our volleyball team lost the zonal match, we learnt to practise harder together, and we won the next year. To sum up, sport makes us healthier and better team players.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U3-L3": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Ananya",
+     "look": "girl",
+     "say": "Uniforms make us equal."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "But they stop us from showing who we are."
+    }
+   ],
+   "caption": "Two opinions on uniforms."
+  },
+  "listen": {
+   "intro": "Ananya and Kiran give opposite opinions on school uniforms. Listen and compare their reasons.",
+   "introTe": "అనన్య, కిరణ్ యూనిఫాంపై భిన్న అభిప్రాయాలు చెబుతున్నారు. కారణాలు పోల్చండి.",
+   "lines": [
+    {
+     "who": "Ananya",
+     "text": "I believe uniforms are a good idea. Everyone looks equal, rich or poor."
+    },
+    {
+     "who": "Ananya",
+     "text": "Also, parents do not have to buy many clothes, and mornings are easier."
+    },
+    {
+     "who": "Kiran",
+     "text": "I see her point, but I feel uniforms stop us from showing who we are."
+    },
+    {
+     "who": "Kiran",
+     "text": "Also, in summer the thick cloth is too hot. Maybe a cotton uniform or a free-dress day once a week would be fair."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Ananya's main reason?",
+     "options": [
+      "they are colourful",
+      "everyone looks equal",
+      "uniforms are cheap"
+     ],
+     "answer": 1,
+     "why": "Everyone looks equal"
+    },
+    {
+     "type": "pick",
+     "prompt": "What problem does Kiran mention in summer?",
+     "options": [
+      "the thick cloth is too hot",
+      "they are costly",
+      "colours fade"
+     ],
+     "answer": 0,
+     "why": "the thick cloth is too hot"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Kiran suggest?",
+     "options": [
+      "a new colour",
+      "no uniforms at all",
+      "a cotton uniform or a free-dress day"
+     ],
+     "answer": 2,
+     "why": "a cotton uniform or a free-dress day once a week"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I believe uniforms are a good idea. Everyone looks equal, rich or poor.\nI see her point, but I feel uniforms stop us from showing who we are.\nMaybe a free-dress day once a week would be fair.",
+   "tips": [
+    "Change your voice for each speaker.",
+    "Stress \"I believe\" and \"I feel\"."
+   ]
+  },
+  "speak": {
+   "task": "Say which opinion you agree with more and why. Add one new reason.",
+   "taskTe": "మీరు ఏ అభిప్రాయంతో ఏకీభవిస్తారు, ఎందుకు? ఒక కొత్త కారణం చెప్పండి.",
+   "hints": [
+    "I agree more with … because …",
+    "Another reason is …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph comparing the two opinions and giving your own view.",
+   "taskTe": "రెండు అభిప్రాయాలు పోల్చి, మీ అభిప్రాయం రాయండి.",
+   "hints": [
+    "On one hand … On the other hand …",
+    "In my view, …"
+   ],
+   "model": "On one hand, Ananya believes uniforms make all students look equal and save money for parents. On the other hand, Kiran feels uniforms stop students from showing their personality and are too hot in summer. In my view, uniforms are useful, but schools should choose cotton cloth and allow one free-dress day a month.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U3-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Varun",
+     "look": "boy",
+     "say": "Homework helps me practise."
+    },
+    {
+     "name": "Sana",
+     "look": "girl",
+     "say": "I partly agree."
+    }
+   ],
+   "caption": "My opinion on homework."
+  },
+  "listen": {
+   "intro": "Varun gives his opinion on homework and Sana responds. Listen to how she partly agrees.",
+   "introTe": "వరుణ్ హోంవర్క్‌పై అభిప్రాయం చెబుతాడు; సనా పాక్షికంగా ఏకీభవిస్తుంది.",
+   "lines": [
+    {
+     "who": "Varun",
+     "text": "In my opinion, homework is important because it helps us practise what we learn."
+    },
+    {
+     "who": "Sana",
+     "text": "I partly agree. Some homework is useful, but too much makes us tired."
+    },
+    {
+     "who": "Varun",
+     "text": "How much is too much?"
+    },
+    {
+     "who": "Sana",
+     "text": "More than one hour a day, I think. We also need time to play and help at home."
+    },
+    {
+     "who": "Varun",
+     "text": "Fair enough. Maybe teachers can plan homework together."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why does Varun like homework?",
+     "options": [
+      "it helps us practise",
+      "it is fun",
+      "teachers check it"
+     ],
+     "answer": 0,
+     "why": "it helps us practise what we learn"
+    },
+    {
+     "type": "pick",
+     "prompt": "How much is too much for Sana?",
+     "options": [
+      "two pages",
+      "more than one hour a day",
+      "any homework"
+     ],
+     "answer": 1,
+     "why": "More than one hour a day"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Varun suggest at the end?",
+     "options": [
+      "teachers plan homework together",
+      "weekend homework only",
+      "no homework"
+     ],
+     "answer": 0,
+     "why": "teachers can plan homework together"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "In my opinion, homework is important because it helps us practise.\nI partly agree. Some homework is useful, but too much makes us tired.\nWe also need time to play and help at home.\nFair enough. Maybe teachers can plan homework together.",
+   "tips": [
+    "\"I partly agree\" is polite: say it softly.",
+    "Finish with a solution."
+   ]
+  },
+  "speak": {
+   "task": "Give your opinion on homework in one minute, then respond to a partner who thinks the opposite.",
+   "taskTe": "హోంవర్క్‌పై ఒక నిమిషం అభిప్రాయం చెప్పి, వ్యతిరేక అభిప్రాయానికి స్పందించండి.",
+   "hints": [
+    "In my opinion, …",
+    "I partly agree, but …",
+    "Maybe we could …"
+   ]
+  },
+  "write": {
+   "task": "Write your opinion on homework in a paragraph and end with a suggestion for your school.",
+   "taskTe": "హోంవర్క్‌పై అభిప్రాయం, పాఠశాలకు సూచనతో పేరా రాయండి.",
+   "hints": [
+    "Opinion, reasons, example, suggestion."
+   ],
+   "model": "In my opinion, homework is useful but it should be short. Firstly, a little practice at home helps us remember the lesson. Secondly, long homework leaves no time for sleep, games or family. For example, on days with three subjects of homework, I sleep after eleven and feel tired in class. I suggest that our school sets a limit of one hour a day and that teachers plan it together.",
+   "minWords": 60
+  }
+ },
+ "S-L3-U4-L1": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Moderator",
+     "look": "teacher-f",
+     "say": "The motion is: mobile phones should be allowed in school."
+    }
+   ],
+   "caption": "Getting ready for a debate."
+  },
+  "listen": {
+   "intro": "The teacher explains debate words. Listen for: motion, for, against, advantage, danger, rebuttal.",
+   "introTe": "టీచర్ డిబేట్ పదాలు వివరిస్తున్నారు. motion, for, against, advantage, danger, rebuttal వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Today's motion is: mobile phones should be allowed in school."
+    },
+    {
+     "who": "Teacher",
+     "text": "The team \"for\" the motion will speak about the advantages."
+    },
+    {
+     "who": "Teacher",
+     "text": "The team \"against\" will speak about the dangers."
+    },
+    {
+     "who": "Teacher",
+     "text": "After both sides speak, each team gives a rebuttal: an answer to the other side's points."
+    },
+    {
+     "who": "Teacher",
+     "text": "Remember: respect the other team, and keep to two minutes."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the motion?",
+     "options": [
+      "phones are bad",
+      "mobile phones should be allowed in school",
+      "schools need computers"
+     ],
+     "answer": 1,
+     "why": "mobile phones should be allowed in school"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does the \"against\" team talk about?",
+     "options": [
+      "the advantages",
+      "the price",
+      "the dangers"
+     ],
+     "answer": 2,
+     "why": "will speak about the dangers"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is a rebuttal?",
+     "options": [
+      "a summary",
+      "an answer to the other side's points",
+      "a question to the teacher"
+     ],
+     "answer": 1,
+     "why": "an answer to the other side's points"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Today's motion is: mobile phones should be allowed in school.\nThe team for the motion will speak about the advantages.\nThe team against will speak about the dangers.\nThen each team gives a rebuttal.",
+   "tips": [
+    "MOtion, adVANtage, DANger, reBUTtal: stress shown in capitals."
+   ]
+  },
+  "speak": {
+   "task": "Explain to a younger student what a debate is, using motion, for, against and rebuttal.",
+   "taskTe": "చిన్న విద్యార్థికి డిబేట్ అంటే ఏమిటో వివరించండి.",
+   "hints": [
+    "A debate is …",
+    "One team is for … the other is against …"
+   ]
+  },
+  "write": {
+   "task": "Write two advantages and two dangers of mobile phones in school, each in a full sentence.",
+   "taskTe": "స్కూల్‌లో ఫోన్ల రెండు లాభాలు, రెండు ప్రమాదాలు పూర్తి వాక్యాల్లో రాయండి.",
+   "hints": [
+    "One advantage is … Another danger is …"
+   ],
+   "model": "One advantage is that students can look up new words and facts quickly. Another advantage is that parents can reach their children in an emergency. One danger is that students may play games or chat during class. Another danger is that some students may be bullied online.",
+   "minWords": 40
+  }
+ },
+ "S-L3-U4-L2": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Teja",
+     "look": "boy",
+     "say": "My claim is simple."
+    },
+    {
+     "name": "Coach",
+     "look": "teacher-m",
+     "say": "Now give a reason."
+    }
+   ],
+   "caption": "Building an argument."
+  },
+  "listen": {
+   "intro": "Teja builds a four-line argument with his coach: claim, reason, example, link back.",
+   "introTe": "తేజ కోచ్‌తో నాలుగు వరుసల వాదన తయారు చేస్తున్నాడు: claim, reason, example, link.",
+   "lines": [
+    {
+     "who": "Coach",
+     "text": "Start with your claim."
+    },
+    {
+     "who": "Teja",
+     "text": "Phones should not be allowed in school."
+    },
+    {
+     "who": "Coach",
+     "text": "Good. Now your reason."
+    },
+    {
+     "who": "Teja",
+     "text": "They distract students from learning."
+    },
+    {
+     "who": "Coach",
+     "text": "Give an example."
+    },
+    {
+     "who": "Teja",
+     "text": "A survey in our school found that half the students checked their phones during class."
+    },
+    {
+     "who": "Coach",
+     "text": "Now link back."
+    },
+    {
+     "who": "Teja",
+     "text": "So, to protect our learning, phones should stay at home."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Teja's claim?",
+     "options": [
+      "Surveys are important.",
+      "Phones should not be allowed in school.",
+      "Phones are useful."
+     ],
+     "answer": 1,
+     "why": "Phones should not be allowed in school."
+    },
+    {
+     "type": "pick",
+     "prompt": "What did the survey find?",
+     "options": [
+      "nobody uses phones",
+      "half the students checked phones in class",
+      "phones are cheap"
+     ],
+     "answer": 1,
+     "why": "half the students checked their phones"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the last step called?",
+     "options": [
+      "link back",
+      "reason",
+      "claim"
+     ],
+     "answer": 0,
+     "why": "Now link back."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Phones should not be allowed in school.\nThey distract students from learning.\nA survey found that half the students checked their phones during class.\nSo, to protect our learning, phones should stay at home.",
+   "tips": [
+    "Claim: strong voice. Example: slower, clear numbers. Link: confident."
+   ]
+  },
+  "speak": {
+   "task": "Build a four-line argument for the other side (phones should be allowed).",
+   "taskTe": "వ్యతిరేక పక్షానికి నాలుగు వరుసల వాదన చెప్పండి.",
+   "hints": [
+    "Claim: …",
+    "Reason: …",
+    "Example: …",
+    "So, …"
+   ]
+  },
+  "write": {
+   "task": "Write two four-line arguments, one for and one against a motion of your choice.",
+   "taskTe": "మీకు నచ్చిన అంశంపై అనుకూల, వ్యతిరేక వాదనలు రాయండి.",
+   "hints": [
+    "Label each line if it helps you."
+   ],
+   "model": "For: Students should have a free period every day. Rest helps the brain store what we learn. For example, after a short break, I solve maths problems faster. So, a free period would make our learning better. Against: Students should not have a free period. The school day is already short. For example, many teachers cannot finish the syllabus. So, every period should be used for teaching.",
+   "minWords": 60
+  }
+ },
+ "S-L3-U4-L3": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Riya",
+     "look": "girl",
+     "say": "I stand for the motion."
+    },
+    {
+     "name": "Aakash",
+     "look": "boy",
+     "say": "I stand against it."
+    }
+   ],
+   "caption": "The debate."
+  },
+  "listen": {
+   "intro": "Listen to two short debate speeches. Find each side's main points.",
+   "introTe": "రెండు చిన్న డిబేట్ ప్రసంగాలు వినండి. ప్రతి పక్షం ముఖ్య అంశాలు కనుగొనండి.",
+   "lines": [
+    {
+     "who": "Riya",
+     "text": "Honourable judges and friends, I stand for the motion. Phones are learning tools: dictionaries, maps and videos in one hand."
+    },
+    {
+     "who": "Riya",
+     "text": "With teacher control, phones can make lessons richer. Many schools already use tablets."
+    },
+    {
+     "who": "Aakash",
+     "text": "Honourable judges, I stand against the motion. Phones bring distraction, cheating and cyberbullying."
+    },
+    {
+     "who": "Aakash",
+     "text": "My opponent says teachers can control phones, but one teacher cannot watch forty screens."
+    },
+    {
+     "who": "Aakash",
+     "text": "Let us keep learning focused: no phones in school."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Riya's main point?",
+     "options": [
+      "phones are learning tools",
+      "phones are cheap",
+      "phones are dangerous"
+     ],
+     "answer": 0,
+     "why": "Phones are learning tools"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which danger does Aakash NOT mention?",
+     "options": [
+      "cheating",
+      "eye problems",
+      "cyberbullying"
+     ],
+     "answer": 1,
+     "why": "He mentions distraction, cheating and cyberbullying."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is Aakash's rebuttal?",
+     "options": [
+      "phones break easily",
+      "tablets are expensive",
+      "one teacher cannot watch forty screens"
+     ],
+     "answer": 2,
+     "why": "one teacher cannot watch forty screens"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Honourable judges and friends, I stand for the motion.\nPhones are learning tools: dictionaries, maps and videos in one hand.\nMy opponent says teachers can control phones,\nbut one teacher cannot watch forty screens.",
+   "tips": [
+    "Open formally and slowly.",
+    "Make the rebuttal sharp but polite."
+   ]
+  },
+  "speak": {
+   "task": "Give a rebuttal to Aakash's point about cyberbullying.",
+   "taskTe": "సైబర్ బుల్లీయింగ్‌పై ఆకాష్ వాదనకు ప్రతివాదం చెప్పండి.",
+   "hints": [
+    "My opponent says …, but …",
+    "In fact, …"
+   ]
+  },
+  "write": {
+   "task": "Write a short summary of both sides of the debate and say which side was stronger and why.",
+   "taskTe": "డిబేట్ రెండు పక్షాల సారాంశం, ఏ పక్షం బలంగా ఉందో రాయండి.",
+   "hints": [
+    "Riya argued … Aakash argued …",
+    "I think … was stronger because …"
+   ],
+   "model": "Riya argued that phones are useful learning tools and that teachers can control how they are used. Aakash argued that phones cause distraction, cheating and cyberbullying, and that one teacher cannot watch every screen. I think Aakash was stronger because he answered Riya's point directly and gave a clear practical problem.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U4-L4": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Speaker",
+     "look": "girl",
+     "say": "I strongly believe..."
+    },
+    {
+     "name": "Judges",
+     "look": "teacher-f"
+    }
+   ],
+   "caption": "Speaking in a debate."
+  },
+  "listen": {
+   "intro": "Sneha gives a one-minute speech for the motion. Listen to her structure.",
+   "introTe": "స్నేహ అనుకూలంగా ఒక నిమిషం మాట్లాడుతోంది. నిర్మాణం వినండి.",
+   "lines": [
+    {
+     "who": "Sneha",
+     "text": "Honourable judges, teachers and friends, I strongly support the motion that phones should be allowed in school."
+    },
+    {
+     "who": "Sneha",
+     "text": "My first point: phones help in emergencies. A parent can reach a child at once."
+    },
+    {
+     "who": "Sneha",
+     "text": "My second point: phones are learning tools, if teachers set rules."
+    },
+    {
+     "who": "Sneha",
+     "text": "Some say phones distract us. But a clear rule, phones only in the computer period, solves this."
+    },
+    {
+     "who": "Sneha",
+     "text": "So, with rules, phones help us. I support the motion. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Sneha's first point?",
+     "options": [
+      "phones are fun",
+      "phones help in emergencies",
+      "phones are cheap"
+     ],
+     "answer": 1,
+     "why": "phones help in emergencies"
+    },
+    {
+     "type": "pick",
+     "prompt": "How does she answer the distraction point?",
+     "options": [
+      "phones only in the computer period",
+      "ban games",
+      "parents check phones"
+     ],
+     "answer": 0,
+     "why": "phones only in the computer period"
+    },
+    {
+     "type": "pick",
+     "prompt": "How does she end?",
+     "options": [
+      "Any questions?",
+      "I support the motion. Thank you.",
+      "Goodbye."
+     ],
+     "answer": 1,
+     "why": "I support the motion. Thank you."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Honourable judges, teachers and friends, I strongly support the motion.\nMy first point: phones help in emergencies.\nSome say phones distract us. But a clear rule solves this.\nSo, with rules, phones help us. Thank you.",
+   "tips": [
+    "Use your hands to count: first point, second point.",
+    "Strong voice on \"strongly support\"."
+   ]
+  },
+  "speak": {
+   "task": "Speak for or against the motion for one minute: opening, two points, one rebuttal, closing.",
+   "taskTe": "అనుకూలంగా లేదా వ్యతిరేకంగా ఒక నిమిషం మాట్లాడండి.",
+   "hints": [
+    "I strongly support / oppose …",
+    "My first point …",
+    "Some say … But …"
+   ]
+  },
+  "write": {
+   "task": "Write your one-minute debate speech (opening, two points, one rebuttal, closing).",
+   "taskTe": "మీ ఒక నిమిషం డిబేట్ ప్రసంగం రాయండి.",
+   "hints": [
+    "About 100 words."
+   ],
+   "model": "Honourable judges, teachers and friends, I strongly oppose the motion that mobile phones should be allowed in school. My first point is that phones distract students; even one message can break our concentration. My second point is that phones make cheating in tests easier. Some say phones are useful for learning, but our school already has a computer lab with internet. So, phones are not needed in school. I oppose the motion. Thank you.",
+   "minWords": 70
+  }
+ },
+ "S-L3-U5-L1": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "Grandma",
+     "look": "woman",
+     "say": "Once upon a time..."
+    },
+    {
+     "name": "Chitra",
+     "look": "girl",
+     "say": "And then what happened?"
+    }
+   ],
+   "caption": "Story time."
+  },
+  "listen": {
+   "intro": "Chitra's grandmother tells a short story. Listen for: once, one day, suddenly, finally.",
+   "introTe": "చిత్ర అమ్మమ్మ చిన్న కథ చెబుతోంది. once, one day, suddenly, finally వినండి.",
+   "lines": [
+    {
+     "who": "Grandma",
+     "text": "Once, there was a clever crow who lived near a village."
+    },
+    {
+     "who": "Grandma",
+     "text": "One hot day, she was very thirsty and flew around looking for water."
+    },
+    {
+     "who": "Grandma",
+     "text": "Suddenly, she saw a pot with a little water at the bottom."
+    },
+    {
+     "who": "Grandma",
+     "text": "She dropped pebbles into the pot, one by one."
+    },
+    {
+     "who": "Grandma",
+     "text": "Finally, the water came up, and she drank happily."
+    },
+    {
+     "who": "Chitra",
+     "text": "So, where there is a will, there is a way!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why was the crow flying around?",
+     "options": [
+      "she was hungry",
+      "she was lost",
+      "she was thirsty"
+     ],
+     "answer": 2,
+     "why": "she was very thirsty"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did she drop into the pot?",
+     "options": [
+      "sticks",
+      "leaves",
+      "pebbles"
+     ],
+     "answer": 2,
+     "why": "She dropped pebbles into the pot"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which word shows a surprise?",
+     "options": [
+      "Once",
+      "Finally",
+      "Suddenly"
+     ],
+     "answer": 2,
+     "why": "Suddenly, she saw a pot"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Once, there was a clever crow.\nOne hot day, she was very thirsty.\nSuddenly, she saw a pot with a little water at the bottom.\nShe dropped pebbles into it, and finally the water came up.",
+   "tips": [
+    "Pause before \"Suddenly\" to build interest.",
+    "Read \"finally\" with relief."
+   ]
+  },
+  "speak": {
+   "task": "Retell a short story you know (a fable or folk tale) using once, one day, suddenly and finally.",
+   "taskTe": "once, one day, suddenly, finally తో మీకు తెలిసిన కథ చెప్పండి.",
+   "hints": [
+    "Once, there was …",
+    "One day, …",
+    "Suddenly, …",
+    "Finally, …"
+   ]
+  },
+  "write": {
+   "task": "Write a short fable (six sentences) with the four story words and a moral at the end.",
+   "taskTe": "నాలుగు కథా పదాలు, చివర నీతితో ఆరు వాక్యాల కథ రాయండి.",
+   "hints": [
+    "Use past tense.",
+    "Moral: one sentence."
+   ],
+   "model": "Once, there was a lazy grasshopper and a busy ant. One summer day, the ant was carrying food to its home, but the grasshopper was singing and dancing. Suddenly, winter came and the fields were covered with snow. The grasshopper had nothing to eat. Finally, he went to the ant and asked for help. Moral: work today so that you are safe tomorrow.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U5-L2": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Rohit",
+     "look": "boy",
+     "say": "I was walking home when it started to rain."
+    }
+   ],
+   "caption": "Background and events."
+  },
+  "listen": {
+   "intro": "Rohit tells what happened on his way home. Listen for \"was walking\" (background) and \"started\" (event).",
+   "introTe": "రోహిత్ ఇంటికి వెళ్తుండగా జరిగింది చెబుతున్నాడు. was walking, started వినండి.",
+   "lines": [
+    {
+     "who": "Rohit",
+     "text": "Yesterday, I was walking home from tuition. The sun was setting and birds were flying home."
+    },
+    {
+     "who": "Rohit",
+     "text": "Suddenly, it started to rain heavily."
+    },
+    {
+     "who": "Rohit",
+     "text": "While I was looking for shelter, I saw an old man who was trying to cross the road."
+    },
+    {
+     "who": "Rohit",
+     "text": "I held his umbrella and helped him across."
+    },
+    {
+     "who": "Rohit",
+     "text": "He smiled and thanked me. I reached home wet but happy."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What was Rohit doing when it started to rain?",
+     "options": [
+      "playing",
+      "sitting in class",
+      "walking home"
+     ],
+     "answer": 2,
+     "why": "I was walking home"
+    },
+    {
+     "type": "pick",
+     "prompt": "What was the old man trying to do?",
+     "options": [
+      "cross the road",
+      "catch a bus",
+      "buy an umbrella"
+     ],
+     "answer": 0,
+     "why": "trying to cross the road"
+    },
+    {
+     "type": "pick",
+     "prompt": "How did Rohit feel at the end?",
+     "options": [
+      "wet but happy",
+      "angry",
+      "tired and sad"
+     ],
+     "answer": 0,
+     "why": "wet but happy"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Yesterday, I was walking home from tuition.\nThe sun was setting and birds were flying home.\nSuddenly, it started to rain heavily.\nWhile I was looking for shelter, I saw an old man.",
+   "tips": [
+    "was walking, were flying: smooth and slow (background).",
+    "started, saw: short and sharp (events)."
+   ]
+  },
+  "speak": {
+   "task": "Tell a short true story: two background sentences (was/were + -ing) and three events (past simple).",
+   "taskTe": "నిజ కథ చెప్పండి: రెండు నేపథ్య వాక్యాలు, మూడు సంఘటనలు.",
+   "hints": [
+    "I was … when …",
+    "While I was …, I saw …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph about something that happened to you, using past continuous for background and past simple for events.",
+   "taskTe": "మీకు జరిగిన సంఘటనను past continuous, past simple తో రాయండి.",
+   "hints": [
+    "At least two \"was/were + -ing\" and three past simple verbs."
+   ],
+   "model": "Last Sunday, I was helping my mother in the kitchen. The radio was playing old songs and my sister was drawing at the table. Suddenly, the lights went off. While we were looking for a torch, we heard a loud knock at the door. It was our neighbour with candles. We laughed and had dinner by candlelight.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U5-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "This story is called \"The honest boy\"."
+    },
+    {
+     "name": "Students",
+     "look": "boy"
+    }
+   ],
+   "caption": "The honest boy."
+  },
+  "listen": {
+   "intro": "Listen to a story. Find the beginning, the problem and the ending.",
+   "introTe": "కథ వినండి. ప్రారంభం, సమస్య, ముగింపు కనుగొనండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Hari sold vegetables with his mother in a busy market."
+    },
+    {
+     "who": "Teacher",
+     "text": "One evening, a customer paid with a five-hundred-rupee note and left in a hurry without his change."
+    },
+    {
+     "who": "Teacher",
+     "text": "Hari ran after him through the crowd, but the man disappeared."
+    },
+    {
+     "who": "Teacher",
+     "text": "The next day, Hari waited at the same spot. When the man came, Hari gave him his change."
+    },
+    {
+     "who": "Teacher",
+     "text": "The man was so pleased that he became their regular customer, and he told everyone about the honest boy."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What was the problem?",
+     "options": [
+      "a customer left without his change",
+      "the vegetables were bad",
+      "Hari was lost"
+     ],
+     "answer": 0,
+     "why": "left in a hurry without his change"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did Hari do the next day?",
+     "options": [
+      "waited at the same spot",
+      "told the police",
+      "kept the money"
+     ],
+     "answer": 0,
+     "why": "Hari waited at the same spot"
+    },
+    {
+     "type": "pick",
+     "prompt": "How does the story end?",
+     "options": [
+      "the shop closed",
+      "the man became a regular customer",
+      "Hari got a prize"
+     ],
+     "answer": 1,
+     "why": "he became their regular customer"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "One evening, a customer paid with a five-hundred-rupee note and left without his change.\nHari ran after him, but the man disappeared.\nThe next day, Hari waited at the same spot and gave him his change.\nThe man became their regular customer.",
+   "tips": [
+    "Build tension in the middle.",
+    "Read the ending warmly."
+   ]
+  },
+  "speak": {
+   "task": "Retell \"The honest boy\" in your own words: beginning, problem, ending, and the lesson.",
+   "taskTe": "\"నిజాయితీ బాలుడు\" కథను మీ మాటల్లో చెప్పండి.",
+   "hints": [
+    "At the beginning, …",
+    "The problem was …",
+    "In the end, …"
+   ]
+  },
+  "write": {
+   "task": "Write the story from the customer's point of view (\"I was in a hurry...\").",
+   "taskTe": "కస్టమర్ దృష్టిలో కథ రాయండి.",
+   "hints": [
+    "First person: I, me, my.",
+    "Keep the three parts."
+   ],
+   "model": "I was in a hurry to catch my bus, so I bought some tomatoes, gave the boy a five-hundred-rupee note and ran. I did not wait for my change. The next day, when I came back to the market, the boy was waiting for me. He gave me my change with a smile. I was amazed by his honesty, and now I buy all my vegetables from his shop.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U5-L4": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "Neha",
+     "look": "girl",
+     "say": "Let me tell you about the day I got lost."
+    },
+    {
+     "name": "Friends",
+     "look": "boy"
+    }
+   ],
+   "caption": "A story in one minute."
+  },
+  "listen": {
+   "intro": "Neha tells a true story in one minute. Listen to how she uses time words and feelings.",
+   "introTe": "నేహ ఒక నిమిషంలో నిజ కథ చెబుతోంది. సమయ పదాలు, భావాలు వినండి.",
+   "lines": [
+    {
+     "who": "Neha",
+     "text": "When I was eight, my family went to the Tirupati temple."
+    },
+    {
+     "who": "Neha",
+     "text": "There were thousands of people. I was holding my father's hand, but suddenly I let go."
+    },
+    {
+     "who": "Neha",
+     "text": "I looked around and I could not see anyone from my family. I was terrified."
+    },
+    {
+     "who": "Neha",
+     "text": "A kind security guard saw me crying and took me to the help desk. They made an announcement."
+    },
+    {
+     "who": "Neha",
+     "text": "Ten minutes later, my parents came running. Since then, I always remember our meeting point!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where did Neha get lost?",
+     "options": [
+      "at school",
+      "at the Tirupati temple",
+      "at a market"
+     ],
+     "answer": 1,
+     "why": "went to the Tirupati temple"
+    },
+    {
+     "type": "pick",
+     "prompt": "How did she feel?",
+     "options": [
+      "bored",
+      "terrified",
+      "happy"
+     ],
+     "answer": 1,
+     "why": "I was terrified."
+    },
+    {
+     "type": "pick",
+     "prompt": "Who helped her?",
+     "options": [
+      "a security guard",
+      "her brother",
+      "a shopkeeper"
+     ],
+     "answer": 0,
+     "why": "A kind security guard"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "When I was eight, my family went to the Tirupati temple.\nI was holding my father's hand, but suddenly I let go.\nI looked around and I could not see anyone. I was terrified.\nTen minutes later, my parents came running.",
+   "tips": [
+    "Show feeling: worried voice at \"terrified\", relief at the end."
+   ]
+  },
+  "speak": {
+   "task": "Tell a true or made-up story in one minute: when, where, what happened, how you felt, how it ended.",
+   "taskTe": "ఒక నిమిషంలో కథ చెప్పండి: ఎప్పుడు, ఎక్కడ, ఏమి జరిగింది, ఎలా అనిపించింది, ముగింపు.",
+   "hints": [
+    "When I was …",
+    "Suddenly, …",
+    "I felt …",
+    "In the end, …"
+   ]
+  },
+  "write": {
+   "task": "Write your one-minute story (about 100 words) with a clear beginning, problem and ending.",
+   "taskTe": "మీ ఒక నిమిషం కథ (సుమారు 100 పదాలు) రాయండి.",
+   "hints": [
+    "Use past simple and past continuous.",
+    "Include one feeling word."
+   ],
+   "model": "Last year, I was going to my exam centre by auto when the auto broke down on the highway. It was already nine o'clock and the exam started at nine thirty. I was very worried. Suddenly, a teacher from my school stopped her scooter and asked what happened. She dropped me at the centre just in time. I wrote my exam calmly and passed with good marks. Since then, I always leave home early.",
+   "minWords": 70
+  }
+ },
+ "S-L3-U6-L1": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Principal",
+     "look": "teacher-m",
+     "say": "What are your strengths?"
+    },
+    {
+     "name": "Akhil",
+     "look": "boy",
+     "say": "I am a good listener."
+    }
+   ],
+   "caption": "An interview for school captain."
+  },
+  "listen": {
+   "intro": "Akhil practises interview words. Listen for: strengths, weakness, hobbies, achievements, future plans.",
+   "introTe": "అఖిల్ ఇంటర్వ్యూ పదాలు సాధన చేస్తున్నాడు. strengths, weakness, hobbies, achievements, future plans వినండి.",
+   "lines": [
+    {
+     "who": "Principal",
+     "text": "Akhil, what are your strengths?"
+    },
+    {
+     "who": "Akhil",
+     "text": "I am a good listener and I am always on time."
+    },
+    {
+     "who": "Principal",
+     "text": "And a weakness?"
+    },
+    {
+     "who": "Akhil",
+     "text": "I sometimes take on too much work, so I am learning to plan better."
+    },
+    {
+     "who": "Principal",
+     "text": "What are your hobbies and achievements?"
+    },
+    {
+     "who": "Akhil",
+     "text": "I enjoy chess. I won the district under-15 chess tournament last year. In future, I plan to become an engineer."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What are Akhil's strengths?",
+     "options": [
+      "a good listener and on time",
+      "tall and strong",
+      "good at singing"
+     ],
+     "answer": 0,
+     "why": "I am a good listener and I am always on time."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his weakness?",
+     "options": [
+      "he is late",
+      "he is shy",
+      "he takes on too much work"
+     ],
+     "answer": 2,
+     "why": "I sometimes take on too much work"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did he win?",
+     "options": [
+      "a quiz",
+      "a race",
+      "the district under-15 chess tournament"
+     ],
+     "answer": 2,
+     "why": "won the district under-15 chess tournament"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I am a good listener and I am always on time.\nI sometimes take on too much work, so I am learning to plan better.\nI enjoy chess. I won the district under-15 chess tournament.\nIn future, I plan to become an engineer.",
+   "tips": [
+    "Sit straight, smile, and speak at a calm speed.",
+    "A weakness + how you are improving."
+   ]
+  },
+  "speak": {
+   "task": "Answer: What are your strengths? What is one weakness? What are your hobbies? What do you want to be?",
+   "taskTe": "మీ బలాలు, బలహీనత, అభిరుచులు, భవిష్యత్ ప్రణాళికలు చెప్పండి.",
+   "hints": [
+    "My strengths are …",
+    "One weakness is …, so I am …",
+    "In future, I plan to …"
+   ]
+  },
+  "write": {
+   "task": "Write full answers to four interview questions about yourself.",
+   "taskTe": "మీ గురించి నాలుగు ఇంటర్వ్యూ ప్రశ్నలకు పూర్తి జవాబులు రాయండి.",
+   "hints": [
+    "One or two sentences each."
+   ],
+   "model": "My strengths are that I am hardworking and I work well in a team. One weakness is that I get nervous on stage, so I am joining the debate club to build confidence. My hobbies are reading science magazines and playing cricket. I came second in the state science quiz last year. In future, I plan to become a doctor and work in a village hospital.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U6-L2": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Coach",
+     "look": "teacher-f",
+     "say": "Use full answers, not one word."
+    },
+    {
+     "name": "Bhanu",
+     "look": "boy"
+    }
+   ],
+   "caption": "Better interview answers."
+  },
+  "listen": {
+   "intro": "A teacher helps Bhanu improve his answers. Listen to the corrections.",
+   "introTe": "టీచర్ భాను జవాబులు మెరుగుపరుస్తున్నారు. సవరణలు వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Why do you want to be the sports captain?"
+    },
+    {
+     "who": "Bhanu",
+     "text": "Because sports."
+    },
+    {
+     "who": "Teacher",
+     "text": "Use a full answer, Bhanu."
+    },
+    {
+     "who": "Bhanu",
+     "text": "I want to be the sports captain because I love sports and I want to help juniors practise."
+    },
+    {
+     "who": "Teacher",
+     "text": "Good. And don't say \"I am having two brothers\". Say \"I have two brothers\"."
+    },
+    {
+     "who": "Bhanu",
+     "text": "I have two brothers, and they taught me to play football."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What was wrong with Bhanu's first answer?",
+     "options": [
+      "it was rude",
+      "it was not a full answer",
+      "it was too long"
+     ],
+     "answer": 1,
+     "why": "Use a full answer"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the correct sentence?",
+     "options": [
+      "I having two brothers.",
+      "I am having two brothers.",
+      "I have two brothers."
+     ],
+     "answer": 2,
+     "why": "Say \"I have two brothers\"."
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does Bhanu want to be captain?",
+     "options": [
+      "to win a prize",
+      "to help juniors practise",
+      "to miss classes"
+     ],
+     "answer": 1,
+     "why": "I want to help juniors practise"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I want to be the sports captain because I love sports and I want to help juniors practise.\nI have two brothers, and they taught me to play football.\nI am from Guntur. I study in Class 10.",
+   "tips": [
+    "Do not say \"I am having\" for things you own.",
+    "Do not say \"myself Bhanu\"; say \"I am Bhanu\"."
+   ]
+  },
+  "speak": {
+   "task": "Answer three interview questions in full sentences and avoid \"myself …\", \"I am having …\" and one-word answers.",
+   "taskTe": "పూర్తి వాక్యాల్లో మూడు ప్రశ్నలకు జవాబు చెప్పండి.",
+   "hints": [
+    "I am … (not \"myself …\")",
+    "I have … (not \"I am having …\")"
+   ]
+  },
+  "write": {
+   "task": "Correct these answers and rewrite them: \"Myself Ravi. I am having one sister. I am studying 10th. Hobbies cricket.\"",
+   "taskTe": "ఈ జవాబులు సరిచేసి మళ్ళీ రాయండి.",
+   "hints": [
+    "Four corrected sentences, then add one more."
+   ],
+   "model": "I am Ravi. I have one sister. I study in Class 10. My hobby is playing cricket, and I play for our school team every Saturday.",
+   "minWords": 25
+  }
+ },
+ "S-L3-U6-L3": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Panel",
+     "look": "teacher-f",
+     "say": "Tell us about yourself."
+    },
+    {
+     "name": "Keerthi",
+     "look": "girl",
+     "say": "Good morning, madam."
+    }
+   ],
+   "caption": "An interview for school leader."
+  },
+  "listen": {
+   "intro": "Keerthi is interviewed for the post of school pupil leader. Listen and answer.",
+   "introTe": "కీర్తి స్కూల్ పీపుల్ లీడర్ పదవికి ఇంటర్వ్యూ. విని జవాబు ఇవ్వండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Good morning, Keerthi. Please tell us about yourself."
+    },
+    {
+     "who": "Keerthi",
+     "text": "Good morning, madam. I am Keerthi from Class 10 B. I have been the class monitor for two years."
+    },
+    {
+     "who": "Teacher",
+     "text": "Why should we choose you?"
+    },
+    {
+     "who": "Keerthi",
+     "text": "Because I listen to everyone, and I solve problems calmly. Last year I started a reading corner in our class."
+    },
+    {
+     "who": "Teacher",
+     "text": "What will you do if two groups are fighting?"
+    },
+    {
+     "who": "Keerthi",
+     "text": "I will listen to both sides, find what they agree on, and ask a teacher if needed."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How long has Keerthi been class monitor?",
+     "options": [
+      "two years",
+      "one year",
+      "three years"
+     ],
+     "answer": 0,
+     "why": "for two years"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did she start last year?",
+     "options": [
+      "a sports club",
+      "a reading corner",
+      "a garden"
+     ],
+     "answer": 1,
+     "why": "I started a reading corner"
+    },
+    {
+     "type": "pick",
+     "prompt": "What will she do if two groups fight?",
+     "options": [
+      "ignore it",
+      "listen to both sides",
+      "punish them"
+     ],
+     "answer": 1,
+     "why": "I will listen to both sides"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, madam. I am Keerthi from Class 10 B.\nI have been the class monitor for two years.\nI listen to everyone, and I solve problems calmly.\nLast year I started a reading corner in our class.",
+   "tips": [
+    "\"I have been\" for something that continues till now.",
+    "Answer the question first, then give an example."
+   ]
+  },
+  "speak": {
+   "task": "Answer: \"Why should we choose you?\" with a reason and an example.",
+   "taskTe": "\"మిమ్మల్ని ఎందుకు ఎంచుకోవాలి?\" కి కారణం, ఉదాహరణతో జవాబు చెప్పండి.",
+   "hints": [
+    "You should choose me because …",
+    "For example, last year I …"
+   ]
+  },
+  "write": {
+   "task": "Write Keerthi's answer to one more question: \"What will you change in our school?\"",
+   "taskTe": "\"మన పాఠశాలలో ఏమి మారుస్తారు?\" కి కీర్తి జవాబు రాయండి.",
+   "hints": [
+    "Two ideas, with how you will do them."
+   ],
+   "model": "If I become the pupil leader, I will make two changes. First, I will start a buddy system where senior students help juniors with their homework once a week. Second, I will form a green team to keep our campus clean and plant trees. I will discuss both ideas with the teachers before we start.",
+   "minWords": 50
+  }
+ },
+ "S-L3-U6-L4": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Interviewer",
+     "look": "man",
+     "say": "Tell me about yourself."
+    },
+    {
+     "name": "Sandeep",
+     "look": "boy"
+    }
+   ],
+   "caption": "\"Tell me about yourself\"."
+  },
+  "listen": {
+   "intro": "Sandeep answers \"Tell me about yourself\" in one minute. Listen to his order: who, studies, strengths, achievement, goal.",
+   "introTe": "సందీప్ \"మీ గురించి చెప్పండి\" కి ఒక నిమిషంలో జవాబు ఇస్తున్నాడు.",
+   "lines": [
+    {
+     "who": "Sandeep",
+     "text": "Good morning, sir. I am Sandeep, and I study in Class 10 at Zilla Parishad High School, Nalgonda."
+    },
+    {
+     "who": "Sandeep",
+     "text": "My favourite subjects are maths and science."
+    },
+    {
+     "who": "Sandeep",
+     "text": "I am patient and I enjoy solving problems. I also help my father in our shop after school."
+    },
+    {
+     "who": "Sandeep",
+     "text": "Last year, my team won second prize in the district science exhibition."
+    },
+    {
+     "who": "Sandeep",
+     "text": "My goal is to study computer science and build apps for farmers. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Sandeep do after school?",
+     "options": [
+      "goes to tuition",
+      "helps his father in the shop",
+      "plays cricket"
+     ],
+     "answer": 1,
+     "why": "I also help my father in our shop"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did his team win?",
+     "options": [
+      "first prize in a quiz",
+      "a sports cup",
+      "second prize in the science exhibition"
+     ],
+     "answer": 2,
+     "why": "won second prize in the district science exhibition"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his goal?",
+     "options": [
+      "open a shop",
+      "become a teacher",
+      "build apps for farmers"
+     ],
+     "answer": 2,
+     "why": "build apps for farmers"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, sir. I am Sandeep, and I study in Class 10.\nMy favourite subjects are maths and science.\nI am patient and I enjoy solving problems.\nMy goal is to study computer science and build apps for farmers.",
+   "tips": [
+    "Who, studies, strengths, achievement, goal: five parts.",
+    "End with \"Thank you\" and a smile."
+   ]
+  },
+  "speak": {
+   "task": "Answer \"Tell me about yourself\" in one minute with the five parts.",
+   "taskTe": "\"మీ గురించి చెప్పండి\" కి ఐదు భాగాలతో ఒక నిమిషం జవాబు చెప్పండి.",
+   "hints": [
+    "I am … and I study …",
+    "I am good at …",
+    "Last year, I …",
+    "My goal is …"
+   ]
+  },
+  "write": {
+   "task": "Write your own \"Tell me about yourself\" answer (about 100 words).",
+   "taskTe": "మీ \"నా గురించి\" జవాబు (సుమారు 100 పదాలు) రాయండి.",
+   "hints": [
+    "Five parts, full sentences."
+   ],
+   "model": "Good morning. I am Pranavi, and I study in Class 9 at Government High School, Ongole. My favourite subjects are English and social studies. I am a confident speaker and I like working with people. I am the secretary of our school's eco club, and last year we planted two hundred trees in our village. In my free time, I read newspapers and write short articles. My goal is to become a journalist and report on issues that matter to villages. Thank you.",
+   "minWords": 75
+  }
+ },
+ "S-L3-U7-L1": {
+  "picture": {
+   "scene": "park",
+   "people": [
+    {
+     "name": "Ecoclub",
+     "look": "girl",
+     "say": "Plastic chokes our drains."
+    },
+    {
+     "name": "Friend",
+     "look": "boy",
+     "say": "Let's plant more trees."
+    }
+   ],
+   "caption": "Eco club meeting."
+  },
+  "listen": {
+   "intro": "The eco club talks about the environment. Listen for: pollution, waste, save water, plant trees, recycle.",
+   "introTe": "ఎకో క్లబ్ పర్యావరణం గురించి మాట్లాడుతోంది. pollution, waste, save water, plant trees, recycle వినండి.",
+   "lines": [
+    {
+     "who": "Leader",
+     "text": "Our town has three big problems: air pollution, plastic waste and water shortage."
+    },
+    {
+     "who": "Member",
+     "text": "We can recycle paper and plastic instead of burning them."
+    },
+    {
+     "who": "Member",
+     "text": "We can save water by closing taps and fixing leaks."
+    },
+    {
+     "who": "Leader",
+     "text": "And let's plant trees along the school road. Trees clean the air and give shade."
+    },
+    {
+     "who": "Member",
+     "text": "Let's start this Saturday!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What are the three problems?",
+     "options": [
+      "air pollution, plastic waste, water shortage",
+      "floods, heat, noise",
+      "traffic, dust, crime"
+     ],
+     "answer": 0,
+     "why": "air pollution, plastic waste and water shortage"
+    },
+    {
+     "type": "pick",
+     "prompt": "What should we do instead of burning plastic?",
+     "options": [
+      "bury it",
+      "recycle it",
+      "throw it in the river"
+     ],
+     "answer": 1,
+     "why": "recycle paper and plastic instead of burning them"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why plant trees?",
+     "options": [
+      "they look nice",
+      "they clean the air and give shade",
+      "they give fruit only"
+     ],
+     "answer": 1,
+     "why": "Trees clean the air and give shade."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Our town has three big problems: air pollution, plastic waste and water shortage.\nWe can recycle paper and plastic instead of burning them.\nWe can save water by closing taps and fixing leaks.\nTrees clean the air and give shade.",
+   "tips": [
+    "polLUtion, REcycle, SHORTage: stress in capitals."
+   ]
+  },
+  "speak": {
+   "task": "Name one environmental problem in your area and suggest two things students can do.",
+   "taskTe": "మీ ప్రాంతంలోని ఒక పర్యావరణ సమస్య, విద్యార్థులు చేయగల రెండు పనులు చెప్పండి.",
+   "hints": [
+    "One problem in our area is …",
+    "We can …",
+    "We should stop …"
+   ]
+  },
+  "write": {
+   "task": "Write five sentences about how your family can help the environment, using the unit words.",
+   "taskTe": "మీ కుటుంబం పర్యావరణానికి ఎలా సహాయపడగలదో ఐదు వాక్యాలు రాయండి.",
+   "hints": [
+    "Use can and should."
+   ],
+   "model": "My family can help the environment in many ways. We can carry cloth bags to the market instead of plastic covers. We should close the tap while brushing our teeth to save water. We can separate wet and dry waste so that it can be recycled. We should plant a tree on every birthday in our family.",
+   "minWords": 45
+  }
+ },
+ "S-L3-U7-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Swapna",
+     "look": "girl",
+     "say": "Every drop counts!"
+    }
+   ],
+   "caption": "Writing an appeal."
+  },
+  "listen": {
+   "intro": "Swapna reads her appeal for the school notice board. Listen for persuasive language: we must, let us, imagine, every drop counts.",
+   "introTe": "స్వప్న నోటీసు బోర్డు కోసం విన్నపం చదువుతోంది. ఒప్పించే పదాలు వినండి.",
+   "lines": [
+    {
+     "who": "Swapna",
+     "text": "Dear friends, imagine a summer with no water in our taps."
+    },
+    {
+     "who": "Swapna",
+     "text": "This can happen if we keep wasting water. Every day, leaking taps in our school waste hundreds of litres."
+    },
+    {
+     "who": "Swapna",
+     "text": "We must act now. Close every tap after use and report leaks to the office."
+    },
+    {
+     "who": "Swapna",
+     "text": "Let us use a mug, not a running tap, to wash our hands and plates."
+    },
+    {
+     "who": "Swapna",
+     "text": "Remember: every drop counts. Save water, save life."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Swapna ask us to imagine?",
+     "options": [
+      "a flood",
+      "a summer with no water",
+      "a new tap"
+     ],
+     "answer": 1,
+     "why": "imagine a summer with no water"
+    },
+    {
+     "type": "pick",
+     "prompt": "What should we report to the office?",
+     "options": [
+      "broken desks",
+      "late buses",
+      "leaks"
+     ],
+     "answer": 2,
+     "why": "report leaks to the office"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which line is her slogan?",
+     "options": [
+      "Dear friends.",
+      "Save water, save life.",
+      "We must act now."
+     ],
+     "answer": 1,
+     "why": "Save water, save life."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Dear friends, imagine a summer with no water in our taps.\nWe must act now. Close every tap after use.\nLet us use a mug, not a running tap.\nRemember: every drop counts. Save water, save life.",
+   "tips": [
+    "Read the appeal with energy.",
+    "Slow down for the slogan."
+   ]
+  },
+  "speak": {
+   "task": "Make a short spoken appeal about plastic: imagine…, we must…, let us…, and a slogan.",
+   "taskTe": "ప్లాస్టిక్‌పై చిన్న విన్నపం చెప్పండి: imagine, we must, let us, నినాదం.",
+   "hints": [
+    "Imagine …",
+    "We must …",
+    "Let us …",
+    "Slogan: …"
+   ]
+  },
+  "write": {
+   "task": "Write a short appeal (six to eight sentences) for the school notice board on a problem you choose, with a slogan.",
+   "taskTe": "నోటీసు బోర్డు కోసం నినాదంతో చిన్న విన్నపం రాయండి.",
+   "hints": [
+    "Start with \"Dear friends\".",
+    "End with a slogan."
+   ],
+   "model": "Dear friends, imagine our school ground covered with plastic covers and bottles. Sadly, after every function, this is what we see. Plastic does not rot; it stays in the soil for hundreds of years and harms animals. We must stop using single-use plastic. Let us bring steel bottles and tiffin boxes from home. Let us put every wrapper in the dry-waste bin. Together, we can keep our campus green. Say no to plastic, say yes to a clean school!",
+   "minWords": 65
+  }
+ },
+ "S-L3-U7-L3": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Reporter",
+     "look": "woman",
+     "say": "The whole village came together."
+    },
+    {
+     "name": "Sarpanch",
+     "look": "man"
+    }
+   ],
+   "caption": "A clean village."
+  },
+  "listen": {
+   "intro": "Listen to a news report about a village that cleaned itself. Answer the questions.",
+   "introTe": "తనను తాను శుభ్రం చేసుకున్న గ్రామం గురించి వార్తా నివేదిక వినండి.",
+   "lines": [
+    {
+     "who": "Reporter",
+     "text": "Good evening. I am reporting from Ramapuram, a village that won the district clean village award this year."
+    },
+    {
+     "who": "Reporter",
+     "text": "Two years ago, garbage was everywhere and many children fell ill."
+    },
+    {
+     "who": "Sarpanch",
+     "text": "Students went from house to house and taught families to separate wet and dry waste."
+    },
+    {
+     "who": "Reporter",
+     "text": "Now, wet waste becomes compost for the fields, and dry waste is sold for recycling."
+    },
+    {
+     "who": "Reporter",
+     "text": "Cases of fever have fallen by half. Ramapuram shows that when a community works together, change is possible."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What did Ramapuram win?",
+     "options": [
+      "the district clean village award",
+      "a new school",
+      "a sports cup"
+     ],
+     "answer": 0,
+     "why": "won the district clean village award"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who taught families to separate waste?",
+     "options": [
+      "the police",
+      "doctors",
+      "students"
+     ],
+     "answer": 2,
+     "why": "Students went from house to house"
+    },
+    {
+     "type": "pick",
+     "prompt": "What happened to fever cases?",
+     "options": [
+      "fell by half",
+      "stayed the same",
+      "went up"
+     ],
+     "answer": 0,
+     "why": "Cases of fever have fallen by half."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Two years ago, garbage was everywhere and many children fell ill.\nStudents taught families to separate wet and dry waste.\nNow, wet waste becomes compost for the fields.\nCases of fever have fallen by half.",
+   "tips": [
+    "Read like a news reader: clear, steady, serious."
+   ]
+  },
+  "speak": {
+   "task": "Report one good thing that happened in your village or school, like a news reader.",
+   "taskTe": "మీ ఊరిలో లేదా పాఠశాలలో జరిగిన మంచి విషయాన్ని వార్తలాగా చెప్పండి.",
+   "hints": [
+    "I am reporting from …",
+    "Two years ago, …",
+    "Now, …"
+   ]
+  },
+  "write": {
+   "task": "Write a short news report (headline + five sentences) about a community project.",
+   "taskTe": "ఒక సమాజ ప్రాజెక్ట్‌పై శీర్షిక + ఐదు వాక్యాల వార్త రాయండి.",
+   "hints": [
+    "Headline in a few words.",
+    "Who, what, when, where, result."
+   ],
+   "model": "Students Repair Village Library. Last month, twenty students of ZPHS Kondapur repaired the old village library. They painted the walls, fixed the shelves and collected four hundred books from families. The sarpanch opened the library on Sunday. Now, more than fifty children visit it every evening. The students plan to start a reading club for adults too.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U7-L4": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Gowtham",
+     "look": "boy",
+     "say": "Friends, water is life."
+    },
+    {
+     "name": "Students",
+     "look": "girl"
+    }
+   ],
+   "caption": "An appeal at the assembly."
+  },
+  "listen": {
+   "intro": "Gowtham makes a one-minute appeal at the assembly. Listen to his structure: hook, problem, action, slogan.",
+   "introTe": "గౌతమ్ అసెంబ్లీలో ఒక నిమిషం విన్నపం చేస్తున్నాడు.",
+   "lines": [
+    {
+     "who": "Gowtham",
+     "text": "Good morning, everyone. Did you know that one dripping tap wastes about twenty litres of water a day?"
+    },
+    {
+     "who": "Gowtham",
+     "text": "In our district, many villages get tanker water only twice a week in summer."
+    },
+    {
+     "who": "Gowtham",
+     "text": "We can help. Close taps tightly, use a bucket instead of a hose, and reuse water from washing vegetables for plants."
+    },
+    {
+     "who": "Gowtham",
+     "text": "At home, ask your family to fix leaking taps."
+    },
+    {
+     "who": "Gowtham",
+     "text": "Remember: water saved is water made. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How much water does a dripping tap waste in a day?",
+     "options": [
+      "about twenty litres",
+      "two hundred litres",
+      "two litres"
+     ],
+     "answer": 0,
+     "why": "about twenty litres"
+    },
+    {
+     "type": "pick",
+     "prompt": "What can we reuse for plants?",
+     "options": [
+      "soap water",
+      "rainwater only",
+      "water from washing vegetables"
+     ],
+     "answer": 2,
+     "why": "reuse water from washing vegetables for plants"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his slogan?",
+     "options": [
+      "Every drop counts.",
+      "Water saved is water made.",
+      "Plant trees."
+     ],
+     "answer": 1,
+     "why": "water saved is water made"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Did you know that one dripping tap wastes about twenty litres of water a day?\nWe can help. Close taps tightly and use a bucket instead of a hose.\nAsk your family to fix leaking taps.\nRemember: water saved is water made. Thank you.",
+   "tips": [
+    "Start with a question to catch attention.",
+    "Count the actions on your fingers."
+   ]
+  },
+  "speak": {
+   "task": "Make a one-minute spoken appeal at assembly to save water: hook question, problem, three actions, slogan.",
+   "taskTe": "నీటి పొదుపుపై ఒక నిమిషం విన్నపం చెప్పండి.",
+   "hints": [
+    "Did you know …?",
+    "We can help by …",
+    "Remember: …"
+   ]
+  },
+  "write": {
+   "task": "Write your one-minute appeal (about 100 words) on saving water or electricity.",
+   "taskTe": "నీరు లేదా విద్యుత్ ఆదాపై ఒక నిమిషం విన్నపం రాయండి.",
+   "hints": [
+    "Hook, problem, three actions, slogan."
+   ],
+   "model": "Good morning, friends. Did you know that our school's electricity bill last month was more than twenty thousand rupees? Much of this is wasted when fans and lights run in empty classrooms. Power stations burn coal, which pollutes the air we breathe. We can change this. Switch off fans and lights when you leave a room. Use daylight by opening the windows. Make one student in each class the \"power monitor\". Remember: save power today for a brighter tomorrow. Thank you.",
+   "minWords": 70
+  }
+ },
+ "S-L3-U8-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Presenter",
+     "look": "girl",
+     "say": "Today I am going to talk about..."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-m"
+    }
+   ],
+   "caption": "Presentation language."
+  },
+  "listen": {
+   "intro": "The teacher shares phrases for a class presentation. Listen for: introduce, firstly, for example, to conclude.",
+   "introTe": "టీచర్ ప్రెజెంటేషన్ పదబంధాలు చెబుతున్నారు. వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Start by introducing your topic: \"Today I am going to talk about...\""
+    },
+    {
+     "who": "Teacher",
+     "text": "Then say how many points you have: \"I will cover three points.\""
+    },
+    {
+     "who": "Teacher",
+     "text": "Move between points with \"Firstly\", \"Moving on to my second point\" and \"Finally\"."
+    },
+    {
+     "who": "Teacher",
+     "text": "Give examples: \"For example...\" or \"Let me give you an example.\""
+    },
+    {
+     "who": "Teacher",
+     "text": "End with \"To conclude...\" and \"Thank you. Any questions?\""
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How do you introduce the topic?",
+     "options": [
+      "Today I am going to talk about...",
+      "For example...",
+      "Thank you."
+     ],
+     "answer": 0,
+     "why": "Today I am going to talk about..."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which phrase moves to the next point?",
+     "options": [
+      "To conclude",
+      "Any questions?",
+      "Moving on to my second point"
+     ],
+     "answer": 2,
+     "why": "Moving on to my second point"
+    },
+    {
+     "type": "pick",
+     "prompt": "How do you end?",
+     "options": [
+      "To conclude... Thank you. Any questions?",
+      "Let me give you an example.",
+      "Firstly..."
+     ],
+     "answer": 0,
+     "why": "End with \"To conclude...\""
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Today I am going to talk about healthy food.\nI will cover three points.\nFirstly, … Moving on to my second point, …\nTo conclude, … Thank you. Any questions?",
+   "tips": [
+    "Pause after each signpost phrase.",
+    "Look up at the audience at \"Any questions?\""
+   ]
+  },
+  "speak": {
+   "task": "Introduce any topic and list your three points using the presentation phrases (30 seconds).",
+   "taskTe": "ఏదైనా అంశాన్ని పరిచయం చేసి మూడు అంశాలు చెప్పండి.",
+   "hints": [
+    "Today I am going to talk about …",
+    "I will cover three points: …"
+   ]
+  },
+  "write": {
+   "task": "Write the opening and closing of a presentation on a topic you like.",
+   "taskTe": "మీకు నచ్చిన అంశంపై ప్రెజెంటేషన్ ప్రారంభం, ముగింపు రాయండి.",
+   "hints": [
+    "Opening: topic + three points.",
+    "Closing: To conclude + thank you."
+   ],
+   "model": "Good morning, everyone. Today I am going to talk about the importance of sleep for students. I will cover three points: how much sleep we need, what happens when we sleep less, and how to sleep better. To conclude, eight to nine hours of sleep helps us learn, stay healthy and feel happy. Thank you for listening. Any questions?",
+   "minWords": 50
+  }
+ },
+ "S-L3-U8-L2": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "Vamsi",
+     "look": "boy",
+     "say": "My topic is cyber safety."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Show me your outline."
+    }
+   ],
+   "caption": "Planning a talk."
+  },
+  "listen": {
+   "intro": "Vamsi plans his talk with his teacher. Listen to his outline: introduction, three points, conclusion.",
+   "introTe": "వంశీ టీచర్‌తో ప్రసంగం ప్లాన్ చేస్తున్నాడు. రూపురేఖ వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "What is your topic, Vamsi?"
+    },
+    {
+     "who": "Vamsi",
+     "text": "Cyber safety for students. I will start with a story about a friend who was cheated online."
+    },
+    {
+     "who": "Teacher",
+     "text": "Good hook. Your three points?"
+    },
+    {
+     "who": "Vamsi",
+     "text": "One: strong passwords. Two: never share personal details. Three: tell an adult if something feels wrong."
+    },
+    {
+     "who": "Teacher",
+     "text": "And the conclusion?"
+    },
+    {
+     "who": "Vamsi",
+     "text": "I will repeat the three points and end with \"Think before you click\"."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How will Vamsi start?",
+     "options": [
+      "with a question",
+      "with a joke",
+      "with a story about a friend"
+     ],
+     "answer": 2,
+     "why": "I will start with a story"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his second point?",
+     "options": [
+      "tell an adult",
+      "never share personal details",
+      "strong passwords"
+     ],
+     "answer": 1,
+     "why": "Two: never share personal details."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his closing line?",
+     "options": [
+      "Think before you click.",
+      "Thank you.",
+      "Stay safe."
+     ],
+     "answer": 0,
+     "why": "end with \"Think before you click\""
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "My topic is cyber safety for students.\nFirstly, use strong passwords.\nSecondly, never share personal details online.\nFinally, tell an adult if something feels wrong. Think before you click.",
+   "tips": [
+    "Read the outline like a plan: clear numbers."
+   ]
+  },
+  "speak": {
+   "task": "Plan a talk aloud: your topic, your hook, three points and a closing line.",
+   "taskTe": "ఒక ప్రసంగం ప్లాన్ చెప్పండి: అంశం, ఆకర్షణ, మూడు అంశాలు, ముగింపు.",
+   "hints": [
+    "My topic is …",
+    "I will start with …",
+    "My three points are …"
+   ]
+  },
+  "write": {
+   "task": "Write an outline for a two-minute talk: hook, three points with one example each, conclusion.",
+   "taskTe": "రెండు నిమిషాల ప్రసంగ రూపురేఖ రాయండి.",
+   "hints": [
+    "Notes are fine, but each point needs an example."
+   ],
+   "model": "Topic: Why we should eat millets. Hook: My grandfather is eighty-five and still walks five kilometres; he has eaten ragi every day of his life. Point 1: Millets are healthy; for example, ragi has a lot of calcium. Point 2: Millets need little water; for example, jowar grows even in dry areas. Point 3: Millets support our farmers. Conclusion: Let us add one millet dish to our meals every day.",
+   "minWords": 60
+  }
+ },
+ "S-L3-U8-L3": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Tejaswini",
+     "look": "girl",
+     "say": "Millets are the food of the future."
+    }
+   ],
+   "caption": "A presentation on millets."
+  },
+  "listen": {
+   "intro": "Tejaswini gives a short presentation. Listen and follow its structure.",
+   "introTe": "తేజస్విని చిన్న ప్రెజెంటేషన్ ఇస్తోంది. దాని నిర్మాణం గమనించండి.",
+   "lines": [
+    {
+     "who": "Tejaswini",
+     "text": "Good morning. Today I am going to talk about millets, the food of the future. I will cover three points."
+    },
+    {
+     "who": "Tejaswini",
+     "text": "Firstly, millets are healthy. Ragi is rich in calcium, and jowar is full of fibre."
+    },
+    {
+     "who": "Tejaswini",
+     "text": "Moving on to my second point, millets need much less water than rice, so they are good for dry areas like ours."
+    },
+    {
+     "who": "Tejaswini",
+     "text": "Finally, when we buy millets, we support small farmers."
+    },
+    {
+     "who": "Tejaswini",
+     "text": "To conclude, millets are good for our health, our water and our farmers. Thank you. Any questions?"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which millet is rich in calcium?",
+     "options": [
+      "ragi",
+      "jowar",
+      "rice"
+     ],
+     "answer": 0,
+     "why": "Ragi is rich in calcium"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why are millets good for dry areas?",
+     "options": [
+      "they grow fast",
+      "they need less water",
+      "they are cheap"
+     ],
+     "answer": 1,
+     "why": "millets need much less water than rice"
+    },
+    {
+     "type": "pick",
+     "prompt": "Whom do millets support?",
+     "options": [
+      "small farmers",
+      "shopkeepers",
+      "big companies"
+     ],
+     "answer": 0,
+     "why": "we support small farmers"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Today I am going to talk about millets, the food of the future.\nFirstly, millets are healthy. Ragi is rich in calcium.\nMoving on to my second point, millets need much less water than rice.\nTo conclude, millets are good for our health, our water and our farmers.",
+   "tips": [
+    "Signpost words loud and clear.",
+    "Pause between points."
+   ]
+  },
+  "speak": {
+   "task": "Give the same presentation in your own words in one minute.",
+   "taskTe": "అదే ప్రెజెంటేషన్‌ను మీ మాటల్లో ఒక నిమిషం చెప్పండి.",
+   "hints": [
+    "Today I am going to talk about …",
+    "Firstly, … Moving on …",
+    "To conclude, …"
+   ]
+  },
+  "write": {
+   "task": "Write three questions the audience might ask Tejaswini, and her answers.",
+   "taskTe": "ప్రేక్షకులు అడిగే మూడు ప్రశ్నలు, తేజస్విని జవాబులు రాయండి.",
+   "hints": [
+    "Questions with what, why, how."
+   ],
+   "model": "Question: How can we cook millets at home? Answer: We can make ragi malt, jowar rotis or millet upma; they are easy to cook. Question: Are millets expensive? Answer: No, many millets cost less than good rice, especially in local markets. Question: Why did people stop eating millets? Answer: Rice and wheat became cheaper and more common, but now people are returning to millets for health.",
+   "minWords": 55
+  }
+ },
+ "S-L3-U8-L4": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Speaker",
+     "look": "boy",
+     "say": "Today I am going to talk about..."
+    },
+    {
+     "name": "Audience",
+     "look": "girl"
+    }
+   ],
+   "caption": "A two-minute talk."
+  },
+  "listen": {
+   "intro": "Prakash gives a two-minute talk on road safety. Listen to all its parts.",
+   "introTe": "ప్రకాష్ రోడ్డు భద్రతపై రెండు నిమిషాల ప్రసంగం ఇస్తున్నాడు.",
+   "lines": [
+    {
+     "who": "Prakash",
+     "text": "Good morning, everyone. Last month, a boy from our town was hurt because he crossed the road while using his phone. Today I am going to talk about road safety."
+    },
+    {
+     "who": "Prakash",
+     "text": "Firstly, always use the zebra crossing and look both ways."
+    },
+    {
+     "who": "Prakash",
+     "text": "Secondly, wear a helmet on a two-wheeler, even for short distances. Most head injuries happen close to home."
+    },
+    {
+     "who": "Prakash",
+     "text": "Finally, never use a phone while walking on the road or crossing it."
+    },
+    {
+     "who": "Prakash",
+     "text": "To conclude: look, listen, and then cross. Your life is precious. Thank you. Any questions?"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why was the boy hurt?",
+     "options": [
+      "he crossed while using his phone",
+      "he was riding fast",
+      "a bus broke down"
+     ],
+     "answer": 0,
+     "why": "he crossed the road while using his phone"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where do most head injuries happen?",
+     "options": [
+      "close to home",
+      "in cities",
+      "on highways"
+     ],
+     "answer": 0,
+     "why": "Most head injuries happen close to home."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his closing advice?",
+     "options": [
+      "drive slowly",
+      "walk in groups",
+      "look, listen, and then cross"
+     ],
+     "answer": 2,
+     "why": "look, listen, and then cross"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Today I am going to talk about road safety.\nFirstly, always use the zebra crossing and look both ways.\nSecondly, wear a helmet on a two-wheeler, even for short distances.\nTo conclude: look, listen, and then cross. Your life is precious.",
+   "tips": [
+    "Start with the true story, slowly.",
+    "End strongly on \"Your life is precious\"."
+   ]
+  },
+  "speak": {
+   "task": "Give a two-minute talk on a topic you choose: hook, introduction, three points with examples, conclusion, questions.",
+   "taskTe": "మీకు నచ్చిన అంశంపై రెండు నిమిషాల ప్రసంగం ఇవ్వండి.",
+   "hints": [
+    "Start with a story or a fact.",
+    "Firstly … Secondly … Finally …",
+    "To conclude, …"
+   ]
+  },
+  "write": {
+   "task": "Write your two-minute talk in full (about 200 words).",
+   "taskTe": "మీ రెండు నిమిషాల ప్రసంగాన్ని పూర్తిగా (సుమారు 200 పదాలు) రాయండి.",
+   "hints": [
+    "Use every presentation phrase from this unit."
+   ],
+   "model": "Good morning, everyone. Every year, millions of birds die because of plastic and pollution, but today I want to talk about how we can help the birds around us. I will cover three points. Firstly, birds need water, especially in summer. For example, a simple clay bowl of water on a terrace can save many sparrows. Moving on to my second point, birds need food and shelter. We can plant fruit trees like guava and neem, and we can hang small wooden nest boxes. Finally, we must stop harming birds. Kite strings made with glass, called manja, cut the wings of hundreds of birds during Sankranti. We should use plain cotton strings instead. To conclude, water, trees and safe festivals can bring the birds back to our towns. If each of us keeps one water bowl this summer, our school alone can help hundreds of birds. Thank you for listening. Are there any questions?",
+   "minWords": 120
+  }
+ }
+}
