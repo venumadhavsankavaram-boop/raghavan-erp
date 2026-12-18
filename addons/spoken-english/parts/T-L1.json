@@ -523,7 +523,7 @@
     "Check with a dictionary (the mark ' comes before the stressed part)."
    ],
    "model": "eduCAtion, examiNAtion, multipliCAtion, inforMAtion, conDItion, deCIsion, geOgraphy, hisTORic, phoTOgrapher, PHOtograph, eLECtric, elecTRIcity, scienTIfic",
-   "minWords": 25
+   "minWords": 10
   }
  },
  "T-L1-U2-L2": {
@@ -928,7 +928,7 @@
     "Read them aloud with a beat."
    ],
    "model": "OPEN your BOOKS. LOOK at the PICture. WHO can SEE the BIRD? WRITE the DATE. WORK with a PARTner. SHOW me your HANDS. FINISH by TEN. WELL DONE, EVeryone.",
-   "minWords": 30
+   "minWords": 25
   }
  },
  "T-L1-U3-L2": {
@@ -1243,7 +1243,7 @@
     "Sign it at the bottom."
    ],
    "model": "NOTICE (15 January)\nScience Fair\nOur school will hold a Science Fair on Friday, 30 January, from 10 a.m. to 1 p.m. in the main hall. Students of Classes 6 to 9 may show their models in groups of three. Please give your names to your science teacher by 20 January. Parents are welcome.\nThe Principal",
-   "minWords": 60
+   "minWords": 55
   }
  },
  "T-L1-U4-L1": {
@@ -1347,7 +1347,7 @@
     "Use first, then, after that, finally."
    ],
    "model": "Yesterday I reached school at 8.30 and checked the attendance. In the first period I started a new lesson on fractions. I explained it with pictures and the children enjoyed it. After lunch I helped Class 6 with their project. Then I called two parents about homework. Finally I cleaned the lab and locked it.",
-   "minWords": 60
+   "minWords": 55
   }
  },
  "T-L1-U4-L2": {
@@ -1456,7 +1456,7 @@
     "Underline nothing: just check each verb."
    ],
    "model": "On Tuesday I taught Class 6 a lesson on simple machines. First I brought a pulley and a lever to class. The children saw how they work. Then they drew pictures and wrote two examples from home. Most of them understood quickly. Three students made a lever with a ruler and a pencil.",
-   "minWords": 60
+   "minWords": 50
   }
  },
  "T-L1-U4-L3": {
@@ -2199,7 +2199,7 @@
     "Use in the + room."
    ],
    "model": "Class 7 A, Monday. First period: English in the classroom. Second period: maths. Third period: science in the lab. Fourth period: Telugu. Lunch. Fifth period: social studies. Sixth period: computer science in the computer room. Seventh period: library hour in the library. Eighth period: games on the playground.",
-   "minWords": 50
+   "minWords": 45
   }
  },
  "T-L1-U6-L2": {
@@ -2303,7 +2303,7 @@
     "Be warm and honest."
    ],
    "model": "Dear Class 7 A, I am really proud of you. Before the exams I was a little worried because many of you were nervous. But you worked hard, and the results are excellent. I was surprised and happy to see your English marks. Let us keep reading every day. Well done! Your class teacher, Meena",
-   "minWords": 60
+   "minWords": 55
   }
  },
  "T-L1-U6-L3": {
@@ -2515,7 +2515,7 @@
     "Check each one in a dictionary."
    ],
    "model": "necessary (one collar, two sleeves), separate (a rat inside), because (Big Elephants Can Always Understand Small Elephants), Wednesday (Wed-nes-day), government (govern + ment), environment, temperature, February, library, definitely (has \"finite\" in it), science, believe, receive, address, beginning.",
-   "minWords": 40
+   "minWords": 35
   }
  },
  "T-L1-U7-L1": {
@@ -2623,7 +2623,7 @@
     "Who, what, when, where."
    ],
    "model": "Class 8 Wins Quiz\nOur Class 8 team won the district science quiz on Tuesday. Four students, Asha, Kiran, Ravi and Sita, answered forty questions in Vijayawada. They beat twelve other schools. The Principal will give them their prize at Monday's assembly. Well done, team!",
-   "minWords": 60
+   "minWords": 45
   }
  },
  "T-L1-U7-L2": {
@@ -2942,7 +2942,7 @@
     "Use linking words."
    ],
    "model": "I think homework is necessary, but it should be short. First, homework helps children remember what they learned in class. If they practise for twenty minutes at home, they forget less. Second, it teaches them to work on their own. For example, in my Class 6, children who finish their reading homework every day speak more confidently in class. However, too much homework makes children tired. So, in my opinion, every child should get short, useful homework every day, and some days with no homework at all.",
-   "minWords": 90
+   "minWords": 85
   }
  },
  "T-L1-U8-L1": {

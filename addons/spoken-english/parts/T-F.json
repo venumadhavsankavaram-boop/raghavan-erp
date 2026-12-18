@@ -600,7 +600,7 @@
     "Say them aloud to check."
    ],
    "model": "TEAcher, STUdent, PENcil, LESson, beGIN, rePEAT, comPLETE, exPLAIN",
-   "minWords": 15
+   "minWords": 5
   }
  },
  "T-F-U2-L3": {
@@ -1333,7 +1333,7 @@
     "Check every verb."
    ],
    "model": "Mrs Rao is our Principal. She checks the timetable every morning. Ravi teaches maths. He coaches the cricket team. Meena teaches English. She runs the library club.",
-   "minWords": 30
+   "minWords": 25
   }
  },
  "T-F-U4-L2": {
@@ -1545,7 +1545,7 @@
     "Give one reason."
    ],
    "model": "Madam, my class is working on the science project now. The children are making models in groups. Two boys are painting the volcano. We are finishing it for Friday.",
-   "minWords": 30
+   "minWords": 25
   }
  },
  "T-F-U4-L4": {
@@ -2822,7 +2822,7 @@
     "Keep each sentence short."
    ],
    "model": "Good morning, everyone. Please sit down. Take out your science notebooks. Today we are going to learn about the water cycle. Look at this picture. What can you see?",
-   "minWords": 30
+   "minWords": 25
   }
  },
  "T-F-U7-L4": {
