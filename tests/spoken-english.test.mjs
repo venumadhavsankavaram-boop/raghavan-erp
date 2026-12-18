@@ -14,6 +14,12 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('settings: every default Venu approved is a per-school setting, kept within sane limits', () => {
   const d = S.normalizeSettings({});
   assert.equal(d.studentsOpen, false, 'teachers go first'); assert.equal(d.dailyMinutes, 20); assert.equal(d.dailyLimitOn, false);
+  assert.deepEqual(d.partNames, { listen: '', read: '', speak: '', write: '' }, 'built-in part names unless the school sets its own');
+  assert.equal(S.normalizeSettings({ partNames: { listen: '  Ears Open  ', write: 'x'.repeat(50), bad: 'no' } }).partNames.listen, 'Ears Open');
+  assert.equal(S.normalizeSettings({ partNames: { write: 'x'.repeat(50) } }).partNames.write.length, 30);
+  assert.equal(S.LEVEL_NAMES.F, 'Starter'); assert.equal(S.levelNamesFor(d).en.L3, 'Leader');
+  assert.equal(S.levelNamesFor(S.normalizeSettings({ levelNames: { L1: 'Silver' } })).en.L1, 'Silver', 'a school can name its own levels');
+  assert.equal(S.PART_NAMES.listen.en, 'Tune In', 'our own part names, not another programme\'s');
   assert.equal(d.retentionDays, 60); assert.equal(d.leaderboard, false); assert.equal(d.labPeriodsPerWeek, 1); assert.equal(d.onlyReviewed, true);
   const s = S.normalizeSettings({ retentionDays: 2, dailyMinutes: 999, leaderboard: true, minScore: { F: 10, L1: 85 }, englishTeacherIds: ['7', '7', ''], termStart: 'soon', slotPeriod: 'Period 1 '.repeat(20) });
   assert.equal(s.retentionDays, 60); assert.equal(s.dailyMinutes, 20); assert.equal(s.leaderboard, true);
@@ -182,12 +188,12 @@ const call = async (routes, key, { user, params = {}, query = {}, body = {} }) =
 };
 const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 'u-p', role: 'Principal', name: 'Principal' }, teacher: { id: 'u-t', role: 'Teacher', name: 'Teacher' },
   student: { id: 'u-s', role: 'Student', name: 'Kid' }, parent: { id: 'u-par', role: 'Parent', name: 'Parent' }, imp: { id: 'u-a', role: 'Admin', name: 'Venu', impersonatedBy: 'x' } };
-function boot({ on = true, override, answers = [], kids = [{ id: 'k1', name: 'Kid' }], scope, staff = { id: 's1' }, teachersOpen = true } = {}) {
+function boot({ on = true, override, answers = [], kids = [{ id: 'k1', name: 'Kid' }], scope, staff = { id: 's1' }, teachersOpen = true, courses } = {}) {
   const log = [];
   answers = answers.concat([[/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen }) }]]]);
   const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); const hit = answers.find(([re]) => re.test(text)); const v = hit ? hit[1] : []; return typeof v === 'function' ? v(vals) : v; };
   const { app, routes } = makeApp(); const audits = [];
-  S.installRoutes(app, { sql, addonOn: () => on, crypto, log() {}, today: () => '2026-12-14', myStudents: async () => kids, getRoleOverride: async () => override,
+  S.installRoutes(app, { courses, sql, addonOn: () => on, crypto, log() {}, today: () => '2026-12-14', myStudents: async () => kids, getRoleOverride: async () => override,
     getMyStaffRow: async () => staff, auditNote: async (...a) => { audits.push(a); }, teacherScope: async () => scope || { classTeacherOf: null, subjectSections: [] } });
   return { routes, log, audits };
 }
@@ -498,11 +504,124 @@ await routeTest('routes: Teacher Growth link only for teachers who take the cour
     assert.equal(r.body.movedUpPct, null, 'no percentage from 2 children'); assert.equal(r.body.confirmedLevels.L1, 1); assert.ok(/Not enough results/.test(r.body.note)); }
 });
 
+test('four-part lessons: which parts, their state, writing check, video links and lesson checks', () => {
+  const l = { title: 'x', listen: { lines: [{ who: 'A', text: 'Hi.' }], items: [{ type: 'pick', prompt: 'q', options: ['a', 'b'], answer: 0 }] }, readAloud: { text: 'Read this.' }, speak: { task: 'Talk.' }, write: { task: 'Write.' }, exercises: [{ type: 'truefalse', prompt: 'p', answer: true }] };
+  assert.deepEqual(S.lessonParts(l), ['listen', 'read', 'speak', 'write']); assert.deepEqual(S.lessonParts({ title: 'old' }), []);
+  assert.equal(S.lessonItems(l).length, 2, 'listen questions and practice are marked together');
+  assert.deepEqual(S.parsePartRef(S.partRef('T-F-U1-L1', 'speak')), { lessonId: 'T-F-U1-L1', part: 'speak' }); assert.equal(S.parsePartRef('T-F-U1'), null, 'a unit note is not a part');
+  let st = S.lessonPartState(l, {}); assert.equal(st.all, 'todo'); assert.equal(st.listen, 'todo');
+  st = S.lessonPartState(l, { listenDone: true, voice: { read: { status: 'marked' }, speak: { status: 'waiting' } }, writing: { status: 'approved' } });
+  assert.equal(st.listen, 'approved'); assert.equal(st.read, 'approved'); assert.equal(st.speak, 'waiting'); assert.equal(st.write, 'approved'); assert.equal(st.all, 'waiting');
+  assert.equal(S.lessonPartState(l, { listenDone: true, voice: { read: { status: 'marked' }, speak: { status: 'returned' } }, writing: { status: 'approved' } }).all, 'returned');
+  assert.equal(S.lessonPartState(l, { listenDone: true, voice: { read: { status: 'marked' }, speak: { status: 'marked' } }, writing: { status: 'approved' } }).all, 'approved');
+  assert.equal(S.lessonPartState(l, { listenDone: true, readAloudReview: false }).read, 'approved', 'practice-only Read Out counts once the lesson is done');
+  assert.equal(S.wordCount("I don't like it, really."), 5);
+  assert.equal(S.checkWriting('Too short.', 5).ok, false); assert.equal(S.checkWriting('one two three four five six', 5).ok, true); assert.equal(S.checkWriting('తెలుగు లో రాసిన వాక్యం ఇది ఐదు పదాలు a b c d e', 5).ok, false, 'English only');
+  assert.equal(S.videoEmbed('https://youtu.be/abcDEF12345').src, 'https://www.youtube-nocookie.com/embed/abcDEF12345');
+  assert.equal(S.videoEmbed('https://www.youtube.com/watch?v=abcDEF12345').kind, 'youtube'); assert.equal(S.videoEmbed('https://school.in/v/intro.mp4').kind, 'file');
+  assert.equal(S.videoEmbed('http://youtu.be/abcDEF12345'), null, 'https only'); assert.equal(S.videoEmbed('javascript:alert(1)'), null); assert.equal(S.videoEmbed('https://evil.example/page'), null); assert.equal(S.videoEmbed('https://youtu.be/<script>'), null);
+  assert.ok(S.validateLesson(l).ok); assert.ok(S.validateLesson(Object.assign({}, l, { speak: { task: '' } })).error); assert.ok(S.validateLesson(Object.assign({}, l, { listen: { lines: [] } })).error);
+  assert.ok(S.validateLesson(Object.assign({}, l, { listen: { lines: [{ who: 'A', text: 'x' }], items: [{ type: 'pick', options: ['a'], answer: 0 }] } })).error, 'listen questions are checked');
+  assert.ok(S.validateLesson(Object.assign({}, l, { video: 'http://x.com/a.mp4' })).error); assert.ok(S.validateLesson(Object.assign({}, l, { picture: { scene: 'Bad Scene!' } })).error);
+  const pc = S.prepareCourse({ key: 'T-F', units: [{ lessons: [l] }] }); const pl = pc.units[0].lessons[0];
+  assert.equal(pl.listen.items[0].id, 'T-F-U1-L1-K1'); assert.equal(pl.exercises[0].id, 'T-F-U1-L1-1', 'practice ids unchanged');
+  const pub = S.publicLesson(pl); assert.deepEqual(pub.parts, ['listen', 'read', 'speak', 'write']); assert.equal(pub.listen.items[0].answer, undefined, 'no answers'); assert.equal(pub.write.task, 'Write.');
+  const st0 = S.normalizeSettings({}); assert.equal(st0.fourParts, true); assert.equal(st0.readAloudReview, true); assert.equal(st0.approvalBeforeNext, false); assert.deepEqual(st0.writeMinWords, { T: 40, S: 15 }); assert.equal(st0.introVideo, '');
+  assert.equal(S.normalizeSettings({ introVideo: 'https://evil.example/x' }).introVideo, '', 'only a real video link is kept');
+});
+
+test('four-part content: every parts file points at a real lesson, every part is valid, its questions mark right, and finished levels have all four parts', () => {
+  const dir = path.join(root, 'addons', 'spoken-english', 'parts');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
+  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2'];
+  // every level as served: pick answers spread over the positions (mixPick), and still marked right
+  for (const key of Object.keys(all)) {
+    const its = all[key].units.flatMap(u => (u.testOut || []).concat(u.lessons.flatMap(l => S.lessonItems(l)))).filter(it => it.type === 'pick');
+    if (its.length < 10) continue;
+    const most = Math.max(...[0, 1, 2, 3].map(n => its.filter(it => it.answer === n).length));
+    assert.ok(most / its.length <= 0.6, key + ': the right answer is not usually in the same place');
+  }
+  const once = S.mixPick({ id: 'x-1', type: 'pick', options: ['a', 'b', 'c'], answer: 0 }); assert.equal(once.options[once.answer], 'a', 'mixing keeps the right answer');
+  assert.deepEqual(S.mixPick(JSON.parse(JSON.stringify(once))).options, once.options, 'mixed only once');
+  for (const f of files) {
+    const key = f.replace('.json', ''); assert.ok(all[key], 'parts file for a real level: ' + f);
+    const parts = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); const ids = new Set(all[key].units.flatMap(u => u.lessons.map(l => l.id)));
+    for (const id of Object.keys(parts)) assert.ok(ids.has(id), 'no such lesson: ' + id);
+    // the right answer must not always sit in the same place (learners would learn the position, not the English)
+    const pos = Object.values(parts).flatMap(p => ((p.listen || {}).items || []).filter(it => it.type === 'pick').map(it => it.answer));
+    if (pos.length >= 10) { const most = Math.max(...[0, 1, 2, 3].map(n => pos.filter(x => x === n).length)); assert.ok(most / pos.length <= 0.6, f + ': right answers are mixed across positions'); }
+  }
+  for (const key of Object.keys(all)) for (const u of all[key].units) for (const l of u.lessons) {
+    if (!S.lessonParts(l).length) { assert.ok(!DONE.includes(key), 'all four parts written for ' + l.id); continue; }
+    assert.equal(S.validateParts(l), null, l.id);
+    if (DONE.includes(key)) assert.deepEqual(S.lessonParts(l), ['listen', 'read', 'speak', 'write'], l.id);
+    for (const it of l.listen.items || []) assert.ok(S.markItem(it, it.answer).correct, 'answer key marks right: ' + it.id);
+    assert.ok(['classroom', 'staffroom', 'office', 'home', 'kitchen', 'market', 'street', 'park', 'library', 'clinic', 'phone', 'assembly', 'meeting', 'lab', 'festival', 'station', 'restaurant', 'playground'].includes(l.picture.scene), 'a scene the pictures know: ' + l.id);
+  }
+});
+
+await routeTest('routes: four-part lessons - Read Out and Talk Time recordings, Pen It Down answers, mentor checks, approval before the next lesson', async () => {
+  const parts = { listen: { lines: [{ who: 'Ravi', text: 'Good morning.' }, { who: 'Asha', text: 'Good morning, Ravi.' }], items: [{ type: 'pick', prompt: 'Who speaks first?', options: ['Ravi', 'Asha'], answer: 0 }] },
+    readAloud: { text: 'Good morning, everyone.' }, speak: { task: 'Greet your class.' }, write: { task: 'Write a greeting.', minWords: 5 }, picture: { scene: 'classroom' } };
+  const base = S.loadCourseFiles(); const courses = JSON.parse(JSON.stringify(base));
+  const L1 = courses['T-F'].units[0].lessons[0], L2 = courses['T-F'].units[0].lessons[1]; Object.assign(L1, parts); for (const k of ['picture', 'listen', 'readAloud', 'speak', 'write']) delete L2[k];   // lesson 2 stays an older, one-part lesson
+  courses['T-F'] = S.prepareCourse(courses['T-F']);
+  const audio = Buffer.alloc(3000, 5).toString('base64');
+  const T_OPEN = [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, onlyReviewed: false }) }]];
+  const T_WAIT = [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, onlyReviewed: false, approvalBeforeNext: true }) }]];
+  // the lesson carries its parts (no answers) and the questions are marked with the practice
+  { const e = boot({ courses, answers: [STAFF, T_OPEN] });
+    const r = await call(e.routes, 'GET /api/spoken/lesson/:id', { user: U.teacher, params: { id: L1.id } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.deepEqual(r.body.lesson.parts, ['listen', 'read', 'speak', 'write']); assert.equal(r.body.lesson.listen.items[0].answer, undefined); assert.equal(r.body.lesson.picture.scene, 'classroom');
+    const ck = await call(e.routes, 'POST /api/spoken/check', { user: U.teacher, body: { itemId: L1.id + '-K1', answer: courses['T-F'].units[0].lessons[0].listen.items[0].answer } }); assert.equal(ck.body.result.correct, true, 'a Tune In question is checked like any other'); }
+  // a teacher records Read Out (5 s is enough) and Talk Time; filed under the lesson part, logged
+  { const e = boot({ courses, answers: [STAFF, T_OPEN] });
+    const r = await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'read', seconds: 8, mime: 'audio/webm', audio } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    const ins = e.log.find(q => /INSERT INTO se_voice \(/.test(q.text)); assert.ok(ins.vals.includes(L1.id + '#read')); assert.ok(ins.vals.includes('waiting')); assert.ok(String(ins.vals.find(v => /^Read Out:/.test(String(v))) || '').length > 0);
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'speak', seconds: 8, mime: 'audio/webm', audio } })).code, 400, 'Talk Time needs the usual length');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L2.id, part: 'speak', seconds: 30, mime: 'audio/webm', audio } })).code, 400, 'a lesson without that part');
+    assert.equal((await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'speak', seconds: 30, mime: 'audio/webm', audio } })).code, 200); }
+  // Read Out as practice only: saved as done, nobody else is asked to listen
+  { const e = boot({ courses, answers: [STAFF, [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, onlyReviewed: false, readAloudReview: false }) }]]] });
+    await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'read', seconds: 8, mime: 'audio/webm', audio } });
+    assert.ok(e.log.find(q => /INSERT INTO se_voice \(/.test(q.text)).vals.includes('marked')); }
+  // Pen It Down: too short refused, a good answer saved, one at a time, "Log in as" cannot send
+  { const e = boot({ courses, answers: [STAFF, T_OPEN] });
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, text: 'Hello all.' } })).code, 400);
+    const r = await call(e.routes, 'POST /api/spoken/writing', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, text: 'Good morning, dear students. Welcome back.' } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.ok(e.log.some(q => /INSERT INTO se_writing/.test(q.text)));
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing', { user: U.imp, body: { learner: 'T:s1', lessonId: L1.id, text: 'Good morning, dear students. Welcome back.' } })).code, 403);
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing', { user: U.teacher, body: { learner: 'T:s1', lessonId: L2.id, text: 'Good morning, dear students. Welcome back.' } })).code, 400, 'no Pen It Down part'); }
+  { const e = boot({ courses, answers: [STAFF, T_OPEN, [/FROM se_writing WHERE learner_id = \? AND lesson_id = \? ORDER BY/, [{ id: 'swr_1', status: 'waiting' }]]] });
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, text: 'Good morning, dear students. Welcome back.' } })).code, 400, 'already with the mentor'); }
+  // the mentor: the Principal approves or sends back with a comment; nobody checks their own; the queue shows it
+  const W = (extra) => [/FROM se_writing WHERE id/, [Object.assign({ id: 'swr_1', learner_id: 'T:s1', lesson_id: L1.id, course: 'T-F', task: 'Write a greeting.', body: 'Good morning all of you.', words: 5, status: 'waiting', created_at: '2026-12-14 10:00:00' }, extra || {})]];
+  { const e = boot({ courses, answers: [STAFF, T_OPEN, W()], staff: { id: 'p1' } });
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing/:id/mark', { user: U.principal, params: { id: 'swr_1' }, body: { approve: false, comment: '' } })).code, 400, 'sending back needs a comment');
+    const r = await call(e.routes, 'POST /api/spoken/writing/:id/mark', { user: U.principal, params: { id: 'swr_1' }, body: { approve: true, comment: 'Well written.' } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.ok(e.log.some(q => /UPDATE se_writing SET status/.test(q.text) && q.vals.includes('approved'))); }
+  { const e = boot({ courses, answers: [STAFF, T_OPEN, W()], staff: { id: 's1' } });
+    assert.equal((await call(e.routes, 'POST /api/spoken/writing/:id/mark', { user: U.teacher, params: { id: 'swr_1' }, body: { approve: true } })).code, 403, 'a teacher never checks their own writing'); }
+  { const e = boot({ courses, answers: [STAFF, T_OPEN, [/FROM se_writing WHERE status = 'waiting'/, W()[1]]], staff: { id: 'p1' } });
+    const q = await call(e.routes, 'GET /api/spoken/writing/queue', { user: U.principal }); assert.equal(q.code, 200); assert.equal(q.body.rows.length, 1); assert.equal(q.body.rows[0].learner.key, 'T:s1'); }
+  // the learner sees each part's state and the comment
+  { const e = boot({ courses, answers: [STAFF, T_OPEN, [/FROM se_progress WHERE learner_id = \? AND lesson_id/, [{ completed: 1 }]],
+      [/FROM se_voice WHERE learner_id = \? AND unit_id LIKE/, [{ id: 'svn_r', unit_id: L1.id + '#read', status: 'marked' }, { id: 'svn_s', unit_id: L1.id + '#speak', status: 'returned', comment: 'Slower, please.' }]],
+      [/FROM se_writing WHERE learner_id = \? ORDER BY/, [{ id: 'swr_1', lesson_id: L1.id, status: 'approved', words: 6 }]], W({ status: 'approved' })] });
+    const r = await call(e.routes, 'GET /api/spoken/lesson/:id/parts', { user: U.teacher, params: { id: L1.id }, query: { learner: 'T:s1' } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.deepEqual(r.body.state, { listen: 'approved', read: 'approved', speak: 'returned', write: 'approved', all: 'returned' }); assert.equal(r.body.speak.comment, 'Slower, please.'); assert.equal(r.body.minWords, 5); }
+  // approval before the next lesson (school setting): lesson 2 waits until every part of lesson 1 is approved
+  { const e = boot({ courses, answers: [STAFF, T_WAIT, [/FROM se_progress WHERE learner_id = \? AND lesson_id/, [{ completed: 1 }]], [/FROM se_voice WHERE learner_id = \? AND unit_id LIKE/, [{ id: 'svn_r', unit_id: L1.id + '#read', status: 'waiting' }]]] });
+    const r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.teacher, body: { learner: 'T:s1', lessonId: L2.id, answers: {} } }); assert.equal(r.code, 409); assert.equal(r.body.code, 'WAIT_APPROVAL'); }
+  { const e = boot({ courses, answers: [STAFF, T_OPEN] });
+    const r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.teacher, body: { learner: 'T:s1', lessonId: L2.id, answers: {} } }); assert.notEqual(r.code, 409, 'off by default: nobody waits'); }
+});
+
 test('wiring: server, menu, permissions, view switching, teacher portal and the screen file', () => {
   const server = read('server.js');
   assert.ok(/import \* as spokenAddon from '\.\/addons\/spoken-english\.js'/.test(server));
   assert.ok(/spokenAddon\.ADDON\]/.test(server) || /spokenAddon\.ADDON,/.test(server)); assert.ok(/spokenAddon\.installRoutes\(app/.test(server));
-  assert.deepEqual(S.ADDON.scripts, ['95-spoken-english-ui.js']); assert.equal(S.ADDON.id, 'spoken'); assert.equal(S.ADDON.moduleKey, 'spoken_english');
+  assert.deepEqual(S.ADDON.scripts, ['95-spoken-english-ui.js', '96-spoken-english-media.js']); assert.equal(S.ADDON.id, 'spoken'); assert.equal(S.ADDON.moduleKey, 'spoken_english');
   const html = read('public/index.html');
   assert.ok(html.includes('id="navSpoken"')); assert.ok(html.includes('id="view-spoken"')); assert.ok(html.includes('src="modules/95-spoken-english-ui.js"'));
   assert.ok(read('public/modules/00-core-ui-shell.js').includes("spoken:'academics'"));
@@ -514,6 +633,10 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   assert.ok(read('public/modules/52-teacher-portal.js').includes("'addonSpoken'")); assert.ok(read('public/modules/52-teacher-portal.js').includes('window.seVisible()'), 'teacher tile hidden until open');
   assert.ok(perm.includes('window.seVisible()'), 'menu hidden until open'); assert.ok(vs.includes('window.seVisible()'));
   const ui = read('public/modules/95-spoken-english-ui.js'); new Function(ui);
+  const media = read('public/modules/96-spoken-english-media.js'); new Function(media);
+  assert.ok(html.includes('src="modules/96-spoken-english-media.js"')); assert.ok(html.indexOf('96-spoken-english-media.js') > html.indexOf('95-spoken-english-ui.js'), 'the media file loads after the screens');
+  assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(media), 'pictures and guides are drawn here: no outside services'); assert.ok(media.includes('/api/spoken/writing') && media.includes("part: R.part"), 'parts send to the server');
+  assert.ok(ui.includes('SE._h') && ui.includes('SEM.partStep') && ui.includes('SEM.writingQueue'), 'the screens use the media file');
   assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/extra FROM staff[^`]*ORDER BY/.test(read('addons/spoken-english.js')), 'never sort staff rows (with their photo) in MySQL'); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(ui.includes('SE.report') && ui.includes('window.seAdmissionsCard'), 'parent report and admissions page'); assert.ok(read('public/modules/94b-admissions-retention-ui.js').includes('window.seAdmissionsCard')); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
 });
 

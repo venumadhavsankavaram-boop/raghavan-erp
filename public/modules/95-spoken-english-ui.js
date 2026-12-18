@@ -164,7 +164,7 @@
     if(c.learn && S.cfg.myKeys.length) r.push(['learn', parent ? t('myChild') : t('myCourse')]);
     if((c.seeOwn || c.seeChild) && S.cfg.myKeys.length) r.push(['progress', parent ? t('myProgress').replace('My', 'Child\'s') : t('myProgress')]);
     if(c.seeClass || c.seeAll) r.push(['class', t('cls')]);
-    if(c.markVoice && S.cfg.settings.voiceOn) r.push(['voice', tt('Voice notes', 'వాయిస్ నోట్స్')]);
+    if(c.markVoice && (S.cfg.settings.voiceOn || S.cfg.settings.fourParts)) r.push(['voice', S.cfg.settings.fourParts ? tt('Mentor checks', 'మెంటర్ తనిఖీలు') : tt('Voice notes', 'వాయిస్ నోట్స్')]);
     if(c.assign || c.compulsory) r.push(['asg', t('asg')]);
     if(c.seeAll) r.push(['school', t('school')]);
     if(c.editContent || c.reviewContent || c.seeAll) r.push(['content', t('content')]);
@@ -192,7 +192,7 @@
     }catch(e){ $('seBody').innerHTML = `<div class="se-note">${esc(e.message)}</div>`; }
   }
   const SE = window.SE = {
-    close: id => { if(id === 'seRec') recCleanup(); closeOv(id); },
+    close: id => { if(id === 'seRec') recCleanup(); if(id === 'seLesson' && window.SEM){ SEM.cleanup(); SEM.stopDlg(); } closeOv(id); },
     tab: k => { S.tab = k; paint(); },
     lang: () => { S.te = !S.te; try{ localStorage.setItem('portalLang', S.te ? 'te' : 'en'); }catch(e){} paint(); },
     say: (btn, slow) => speak(btn.getAttribute('data-say'), !!slow),
@@ -219,6 +219,7 @@
       ${tg.dailyDone ? `<span class="se-tag green" style="font-size:.85rem;padding:5px 12px">✔ ${esc(t('doneToday'))}</span>` : ''}</div>
       <div class="se-kpis">${kpi(tg.lessonsThisWeek + ' / ' + tg.lessonsPerWeek, t('thisWeek'), '', tg.lessonsThisWeek >= tg.lessonsPerWeek ? 'good' : '')}${kpi(tg.termPoints + ' / ' + tg.termPointsTarget, t('termPoints'))}${kpi(tg.unitsDone + ' / ' + tg.unitsPerTerm, t('units'))}${kpi(st.streak, tt('weeks in a row', 'వరుస వారాలు'))}</div>
       <div class="se-hint">${esc(tt(`Daily plan: about ${tg.dailyMinutes} minutes.`, `రోజువారీ ప్రణాళిక: సుమారు ${tg.dailyMinutes} నిమిషాలు.`))}${tg.dailyLimitOn ? esc(tt(` The school allows up to ${tg.maxLessonsPerDay} lessons a day.`, ` పాఠశాల రోజుకు ${tg.maxLessonsPerDay} పాఠాల వరకు అనుమతిస్తుంది.`)) : ''}</div></div>`;
+    if(S.cfg.settings.introVideo && window.SEM && S.cfg.introVideo) h += `<div class="se-card"><h4>🎬 ${esc(tt('Welcome', 'స్వాగతం'))}</h4>${SEM.videoHtml(S.cfg.introVideo)}</div>`;
     if(!L.placement && st.canLearn) h += `<div class="se-banner"><div><b>🧭 ${esc(t('placement'))}</b><div class="se-hint" style="margin:2px 0 0">${esc(t('placementSub'))}</div></div><button class="se-btn pri" onclick="SE.placement()">${esc(t('takeTest'))}</button></div>`;
     if(st.levelSkipOffered) h += `<div class="se-note">🚀 ${esc(t('levelSkip'))}</div>`;
     if(st.released) h += voiceCard(st);
@@ -242,7 +243,7 @@
     const co = (await courses()).find(c => c.key === st.learner.course); if(!co){ box.textContent = ''; return; }
     box.innerHTML = co.units.map(u => `<div style="margin:8px 0"><b>${esc(tt('Unit', 'యూనిట్'))} ${u.no}: ${esc(tt(u.title, u.titleTe))}</b>${st.units[u.id] && st.units[u.id].status === 'mastered' ? ` <span class="se-tag green">✔ ${esc(tt('mastered on the unit check', 'యూనిట్ పరీక్షలో పాస్'))}</span>` : ''}
       ${u.hasCheck && st.canLearn && st.released && !(st.units[u.id] && st.units[u.id].status === 'mastered') ? ` <button class="se-btn se-sm" onclick="SE.open('testout','${esc(u.id)}')">${esc(t('skip'))}</button>` : ''}
-      <div>${u.lessons.map(l => { const p = st.progress[l.id]; return `<div class="se-step" style="padding:6px 10px;margin:4px 0"><span>${l.no}. ${esc(tt(l.title, l.titleTe))} ${p ? (p.completed ? `<span class="se-tag green">✔ ${p.bestPct}%</span>` : `<span class="se-tag gold">${p.bestPct}%</span>`) : ''}${l.ready ? '' : ` <span class="se-tag">${esc(tt('coming soon', 'త్వరలో'))}</span>`}</span>
+      <div>${u.lessons.map(l => { const p = st.progress[l.id]; return `<div class="se-step" style="padding:6px 10px;margin:4px 0"><span>${l.no}. ${esc(tt(l.title, l.titleTe))} ${p ? (p.completed ? `<span class="se-tag green">✔ ${p.bestPct}%</span>` : `<span class="se-tag gold">${p.bestPct}%</span>`) : ''}${l.ready ? '' : ` <span class="se-tag">${esc(tt('coming soon', 'త్వరలో'))}</span>`}${window.SEM && st.parts && st.parts[l.id] ? SEM.partBadges(st.parts[l.id]) : ''}</span>
         ${l.ready && st.canLearn && st.released ? `<button class="se-btn se-sm" onclick="SE.open('lesson','${esc(l.id)}')">${p ? esc(t('tryAgain')) : esc(t('start'))}</button>` : ''}</div>`; }).join('')}</div></div>`).join('');
   }
   SE.open = (kind, id) => {
@@ -296,55 +297,98 @@
   }
 
   /* ======================= lesson player ======================= */
-  const P = { lesson: null, step: 0, idx: 0, answers: {}, results: {}, preview: false, started: 0, checked: false };
+  const P = { lesson: null, step: 0, idx: 0, answers: {}, results: {}, preview: false, started: 0, checked: false, keys: [] };
   async function lessonPlayer(id, preview){
     let d; try{ d = await get('/api/spoken/lesson/' + enc(id)); }catch(e){ toast(e.message); return; }
     Object.assign(P, { lesson: d.lesson, unit: d.unit, step: 0, idx: 0, answers: {}, results: {}, preview: !!preview, started: Date.now(), checked: false });
+    P.keys = stepKeys(d.lesson);
     drawPlayer();
   }
-  const STEPS = () => [t('goal'), t('words'), t('read'), t('practise'), t('say')];
+  /* A four-part lesson: Learn, Tune In, Read Out, Talk Time, Pen It Down, Practise, Finish. An older lesson keeps its five steps. */
+  const fourOn = (l) => !!(window.SEM && S.cfg && S.cfg.settings.fourParts && l.parts && l.parts.length);
+  function stepKeys(l){
+    if(!fourOn(l)) return ['goal', 'words', 'read', 'practise', 'say'];
+    const k = ['learn'];
+    const kidsOff = S.cfg.settings.partsForStudents === false && String(l.course || '').startsWith('S-');
+    if(l.parts.includes('listen')) k.push('listen');
+    if(l.parts.includes('read') && !kidsOff) k.push('readAloud');
+    if(l.parts.includes('speak') && !kidsOff) k.push('speak');
+    if(l.parts.includes('write') && !kidsOff) k.push('write');
+    if(l.exercises.length) k.push('practise');
+    k.push('say');
+    return k;
+  }
+  const STEP_NAMES = { goal: () => t('goal'), words: () => t('words'), read: () => t('read'), practise: () => t('practise'), say: () => t('say'), learn: () => tt('Learn', 'నేర్చుకోండి'),
+    listen: () => '🎧 ' + pnm('listen'), readAloud: () => '📖 ' + pnm('read'), speak: () => '🗣️ ' + pnm('speak'), write: () => '✍️ ' + pnm('write') };
+  const pnm = p => window.SEM ? SEM.pn(p) : p;
+  const curKey = () => P.keys[P.step];
+  /** The marked questions of the step on screen (Tune In questions or the practice). */
+  const stepItems = () => curKey() === 'listen' ? ((P.lesson.listen && P.lesson.listen.items) || []) : curKey() === 'practise' ? P.lesson.exercises : [];
   function drawPlayer(){
-    const l = P.lesson; const st = STEPS();
+    const l = P.lesson; const key = curKey();
     let h = `<div class="se-hint" style="margin:0">${esc(tt('Unit', 'యూనిట్'))} ${P.unit.no} · ${esc(tt(P.unit.title, P.unit.titleTe))}${P.preview ? ' · <b>Preview (nothing is saved)</b>' : ''}</div>
-      <h3 style="margin:4px 0 8px">${esc(tt(l.title, l.titleTe))}</h3><div class="se-steps">${st.map((_, i) => `<i class="${i <= P.step ? 'on' : ''}"></i>`).join('')}</div><h4 style="margin:0 0 6px">${esc(st[P.step] || '')}</h4>`;
+      <h3 style="margin:4px 0 8px">${esc(tt(l.title, l.titleTe))}</h3><div class="se-steps">${P.keys.map((_, i) => `<i class="${i <= P.step ? 'on' : ''}"></i>`).join('')}</div><h4 style="margin:0 0 6px">${esc(STEP_NAMES[key] ? STEP_NAMES[key]() : '')}</h4>`;
     const te = S.te || (S.cfg && S.cfg.settings.teluguHints);
-    if(P.step === 0){
+    const items = stepItems();
+    if(key === 'goal' || key === 'learn'){
+      if(key === 'learn' && window.SEM) h += SEM.picture(l.picture) + SEM.videoHtml(l.video);
       h += `<p style="font-size:1.05rem"><b>${esc(l.goal)}</b>${te && l.goalTe ? `<br><span class="se-te">${esc(l.goalTe)}</span>` : ''}</p>
         <p>${esc(l.explain)}</p>${te && l.explainTe ? `<p class="se-te">${esc(l.explainTe)}</p>` : ''}
         ${l.examples.length ? `<ul>${l.examples.map(x => `<li>${esc(x)} ${sayBtns(x)}</li>`).join('')}</ul>` : ''}`;
-    } else if(P.step === 1){
+      if(key === 'learn' && l.words.length) h += `<h4>${esc(t('words'))}</h4><table class="se-table"><tbody>${l.words.map(w => `<tr><td><b>${esc(w.en)}</b> ${sayBtns(w.en)}</td><td class="se-te">${esc(w.te || '')}</td><td>${esc(w.example || '')}</td></tr>`).join('')}</tbody></table>`;
+      if(key === 'learn') h += `<div class="se-card" style="margin-top:10px"><b>${esc(tt('In this lesson', 'ఈ పాఠంలో'))}</b><div class="sem-parts" style="margin-top:6px">${l.parts.map(p => `<span class="sem-pt">${SEM.PT_ICON[p]} ${esc(tt(SEM.PT_NAME[p][0], SEM.PT_NAME[p][1]))}</span>`).join('')}</div></div>`;
+    } else if(key === 'words'){
       h += l.words.length ? `<table class="se-table"><tbody>${l.words.map(w => `<tr><td><b>${esc(w.en)}</b> ${sayBtns(w.en)}</td><td class="se-te">${esc(w.te || '')}</td><td>${esc(w.example || '')}</td></tr>`).join('')}</tbody></table>` : `<p class="se-hint">${esc(t('empty'))}</p>`;
-    } else if(P.step === 2){
+    } else if(key === 'read'){
       const words = new Map(l.words.map(w => [String(w.en).toLowerCase(), w.te]));
       h += l.passage ? `<p class="se-hint">${esc(tt('Tap a word to hear it. Tap again for the Telugu meaning.', 'పదాన్ని వినడానికి తాకండి. తెలుగు అర్థం కోసం మళ్ళీ తాకండి.'))} ${sayBtns(l.passage.replace(/\n/g, ' '))}</p>
         <div class="se-passage">${l.passage.split(/(\s+)/).map(tok => /\S/.test(tok) ? `<span class="se-word" data-w="${esc(tok.replace(/[^A-Za-z']/g, ''))}" data-te="${esc(words.get(tok.replace(/[^A-Za-z']/g, '').toLowerCase()) || '')}" onclick="SE.word(this)">${esc(tok)}</span>` : esc(tok)).join('')}</div><div id="seWordTe" class="se-te"></div>` : `<p class="se-hint">${esc(t('empty'))}</p>`;
-    } else if(P.step === 3){
-      const it = l.exercises[P.idx];
-      h += `<div class="se-hint">${P.idx + 1} / ${l.exercises.length}</div>` + itemHtml(it) + `<div id="seFb"></div>`;
-    } else if(P.step === 4){
+    } else if(key === 'listen'){
+      h += `<div class="se-card">${SEM.dialogueHtml(l.listen)}</div>`;
+      h += items.length ? `<div class="se-hint">${esc(tt('Question', 'ప్రశ్న'))} ${P.idx + 1} / ${items.length}</div>` + itemHtml(items[P.idx]) + `<div id="seFb"></div>` : '';
+    } else if(key === 'practise'){
+      h += `<div class="se-hint">${P.idx + 1} / ${items.length}</div>` + itemHtml(items[P.idx]) + `<div id="seFb"></div>`;
+    } else if(key === 'readAloud' || key === 'speak' || key === 'write'){
+      h += `<div id="sePartWrap"></div>`;
+    } else if(key === 'say'){
       h += `<p class="se-hint">${esc(t('repeat'))}</p>${(l.say.length ? l.say : l.examples).map(x => `<div class="se-step"><b>${esc(x)}</b>${sayBtns(x)}</div>`).join('')}
         <div class="se-card" style="margin-top:12px"><h4>📝 ${esc(t('recap'))}</h4><ul>${l.recap.map((x, i) => `<li>${esc(x)}${te && l.recapTe[i] ? `<br><span class="se-te">${esc(l.recapTe[i])}</span>` : ''}</li>`).join('')}</ul></div>`;
     }
+    const qStep = items.length > 0;
     h += `<div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px">
       <button class="se-btn" onclick="SE.pBack()" ${P.step === 0 && P.idx === 0 ? 'disabled' : ''}>← ${esc(tt('Back', 'వెనుకకు'))}</button>
-      ${P.step === 3 ? (P.checked ? `<button class="se-btn pri" onclick="SE.pNext()">${esc(t('nextQ'))} →</button>` : `<button class="se-btn pri" onclick="SE.pCheck()">${esc(t('check'))}</button>`)
-        : P.step === 4 ? `<button class="se-btn pri" onclick="SE.pFinish()">${esc(t('finish'))} ✔</button>` : `<button class="se-btn pri" onclick="SE.pNext()">${esc(t('nextQ'))} →</button>`}</div>`;
+      ${qStep ? (P.checked ? `<button class="se-btn pri" onclick="SE.pNext()">${esc(t('nextQ'))} →</button>` : `<button class="se-btn pri" onclick="SE.pCheck()">${esc(t('check'))}</button>`)
+        : key === 'say' ? `<button class="se-btn pri" onclick="SE.pFinish()">${esc(t('finish'))} ✔</button>` : `<button class="se-btn pri" onclick="SE.pNext()">${esc(t('nextQ'))} →</button>`}</div>`;
+    if(window.SEM) SEM.cleanup();
     overlay(h, 'seLesson');
+    if(key === 'readAloud' || key === 'speak' || key === 'write'){
+      const part = key === 'readAloud' ? 'read' : key;
+      Promise.resolve(SEM.partStep(part)).then(x => { const w = $('sePartWrap'); if(w){ w.innerHTML = x; } });
+    }
   }
   SE.word = el => {
     const w = el.getAttribute('data-w'); const te = el.getAttribute('data-te');
     if(el.dataset.tapped === '1' && te){ $('seWordTe').textContent = w + ' = ' + te; el.dataset.tapped = '0'; }
     else { speak(w); el.dataset.tapped = '1'; }
   };
-  SE.pBack = () => { if(P.step === 3 && P.idx > 0){ P.idx--; P.checked = !!P.results[P.lesson.exercises[P.idx].id]; } else if(P.step > 0) P.step--; drawPlayer(); if(P.step === 3 && P.checked) showFb(); };
+  SE.pBack = () => {
+    const items = stepItems();
+    if(items.length && P.idx > 0){ P.idx--; P.checked = !!P.results[items[P.idx].id]; }
+    else if(P.step > 0){ P.step--; const its = stepItems(); P.idx = its.length ? its.length - 1 : 0; P.checked = its.length ? !!P.results[its[P.idx].id] : false; }
+    if(window.SEM) SEM.stopDlg();
+    drawPlayer(); if(stepItems().length && P.checked){ restore(stepItems()[P.idx]); showFb(); }
+  };
   SE.pNext = () => {
-    if(P.step === 3){ if(P.idx < P.lesson.exercises.length - 1){ P.idx++; P.checked = false; drawPlayer(); return; } }
-    if(P.step === 2 && !P.lesson.exercises.length){ P.step = 4; drawPlayer(); return; }
-    P.step = Math.min(4, P.step + 1); P.checked = false; drawPlayer();
+    const items = stepItems();
+    if(items.length && P.idx < items.length - 1){ P.idx++; P.checked = !!P.results[items[P.idx].id]; drawPlayer(); if(P.checked){ restore(items[P.idx]); showFb(); } return; }
+    if(curKey() === 'read' && !P.lesson.exercises.length){ P.step = P.keys.indexOf('say'); P.idx = 0; drawPlayer(); return; }
+    if(window.SEM) SEM.stopDlg();
+    P.step = Math.min(P.keys.length - 1, P.step + 1); P.idx = 0; const its = stepItems(); P.checked = its.length ? !!P.results[its[0].id] : false; drawPlayer();
+    if(its.length && P.checked){ restore(its[0]); showFb(); }
   };
   SE.pCheck = async () => {
     if(!hasAnswer()){ toast(tt('Please answer first.', 'దయచేసి ముందుగా సమాధానం ఇవ్వండి.')); return; }
-    const it = P.lesson.exercises[P.idx];
+    const it = stepItems()[P.idx];
     P.answers[it.id] = Q.ans;
     try{ const r = (await post('/api/spoken/check', { itemId: it.id, answer: Q.ans })).result; P.results[it.id] = r; P.checked = true; drawPlayer(); restore(it); showFb(); }
     catch(e){ toast(e.message); }
@@ -356,8 +400,9 @@
     else if(it.type === 'order'){ (a || []).forEach(w => { const i = it.words.findIndex((x, k) => x === w && !Q.order.includes(k)); if(i >= 0) SE.orderAdd(i); }); }
     else { const s = $('seTyped'); if(s){ s.value = a || ''; Q.ans = a; } }
   }
-  function showFb(){ const it = P.lesson.exercises[P.idx]; const r = P.results[it.id]; const fb = $('seFb'); if(fb && r) fb.innerHTML = feedbackHtml(r); }
+  function showFb(){ const it = stepItems()[P.idx]; if(!it) return; const r = P.results[it.id]; const fb = $('seFb'); if(fb && r) fb.innerHTML = feedbackHtml(r); }
   SE.pFinish = async () => {
+    if(window.SEM) SEM.cleanup();
     if(P.preview){ closeOv('seLesson'); toast('Preview finished. Nothing was saved.'); return; }
     if(!S.cur){ closeOv('seLesson'); return; }
     try{
@@ -709,6 +754,17 @@
         <label>Who may mark teachers' voice notes (as well as the Principal and Admin)<select id="seS_assess" multiple size="5" ${canSet ? '' : 'disabled'}>${staff.map(x => `<option value="${esc(x.key.slice(2))}" ${(s.voiceAssessorIds || []).includes(x.key.slice(2)) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
         <p class="se-hint">Who can listen: the learner (for a child, the family login), the child's English teacher, the Principal and the Admin. Every listen is logged. The scores and comments stay after a recording is deleted.</p>
         <b style="font-size:.82rem">Marking rubric</b>${rubricEditor(canSet)}</div></div>
+      <div class="se-card"><h4>🎧📖🗣️✍️ Four-part lessons</h4><div class="se-f">${chk('fourParts', 'Lessons in four parts', 'Tune In, Read Out, Talk Time and Pen It Down, each with pictures and a how-to guide. Talk Time and Pen It Down go to the mentor (the English teacher; for teachers, the Principal or the people named above).')}
+        ${chk('readAloudReview', 'Read Out also goes to the mentor', 'Off: the learner records, listens back and compares with the model reading; nobody else hears it.')}
+        ${chk('partsForStudents', 'Students do Talk Time and Pen It Down too', 'Children still need a parent\'s consent before any recording.')}
+        ${chk('approvalBeforeNext', 'Wait for approval before the next lesson', 'Off (recommended): learners keep going while the mentor checks. On: the next lesson opens only after every part of the last one is approved.')}
+        <div class="se-grid2"><label>Pen It Down: fewest words for teachers<input type="number" id="seS_wmT" min="1" max="400" value="${s.writeMinWords ? s.writeMinWords.T : 40}" ${canSet ? '' : 'disabled'}></label><label>Pen It Down: fewest words for students<input type="number" id="seS_wmS" min="1" max="400" value="${s.writeMinWords ? s.writeMinWords.S : 15}" ${canSet ? '' : 'disabled'}></label></div>
+        <b style="font-size:.82rem">Names of the four levels (leave empty for Starter, Explorer, Achiever, Leader)</b>
+        <div class="se-grid2">${['F', 'L1', 'L2', 'L3'].map(k => `<label>${{ F: 'Starter', L1: 'Explorer', L2: 'Achiever', L3: 'Leader' }[k]}<input id="seS_ln_${k}" maxlength="30" value="${esc((s.levelNames || {})[k] || '')}" ${canSet ? '' : 'disabled'}></label>`).join('')}</div>
+        <b style="font-size:.82rem">Names of the four parts (leave empty for the built-in names)</b>
+        <div class="se-grid2">${['listen', 'read', 'speak', 'write'].map(k => `<label>${{ listen: '🎧 Tune In', read: '📖 Read Out', speak: '🗣️ Talk Time', write: '✍️ Pen It Down' }[k]}<input id="seS_pn_${k}" maxlength="30" value="${esc((s.partNames || {})[k] || '')}" ${canSet ? '' : 'disabled'}></label>`).join('')}</div>
+        <label>School's welcome video (optional: a YouTube link or an https link to an .mp4 file)<input id="seS_introVideo" maxlength="300" value="${esc(s.introVideo || '')}" placeholder="YouTube or .mp4 link" ${canSet ? '' : 'disabled'}></label>
+        <p class="se-hint">A video for one lesson goes in that lesson (Content → Edit → "video"). Pictures and the how-to animations are built in and work on slow internet.</p></div></div>
       <div class="se-card"><h4>📈 Teacher Growth and reports</h4><div class="se-f">${chk('growthOn', 'Add Spoken English to Teacher Growth', 'For teachers who take the course: their own progress and their English classes\' progress. It is counted only when it RAISES the teacher\'s score, so it can never lower anyone. Teachers who skip Spoken English get no line at all. Nothing shows until the teachers\' course is open.')}
         <div class="se-grid2">${num('growthWeight', 'Its weight in Teacher Growth', 1, 50)}${num('reportMinStudents', 'Admissions figures: children needed before a percentage shows', 5, 500)}</div></div></div>
       <div class="se-card"><h4>Class leaderboard</h4><div class="se-f">${chk('leaderboard', 'Allow a class leaderboard', 'Off by default: each child is compared only with their own start.')}</div></div>
@@ -731,6 +787,11 @@
     ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders', 'teachingStaffOnly'].forEach(k => { b[k] = $('seS_' + k).checked; });
     b.voiceOn = $('seS_voiceOn').checked; b.rubric = readRubric(); b.growthOn = $('seS_growthOn').checked;
     ['growthWeight', 'reportMinStudents'].forEach(k => { b[k] = Number($('seS_' + k).value); });
+    ['fourParts', 'readAloudReview', 'partsForStudents', 'approvalBeforeNext'].forEach(k => { if($('seS_' + k)) b[k] = $('seS_' + k).checked; });
+    if($('seS_wmT')) b.writeMinWords = { T: Number($('seS_wmT').value), S: Number($('seS_wmS').value) };
+    if($('seS_ln_F')) b.levelNames = Object.fromEntries(['F', 'L1', 'L2', 'L3'].map(k => [k, $('seS_ln_' + k).value.trim()]));
+    if($('seS_pn_listen')) b.partNames = Object.fromEntries(['listen', 'read', 'speak', 'write'].map(k => [k, $('seS_pn_' + k).value.trim()]));
+    if($('seS_introVideo')) b.introVideo = $('seS_introVideo').value;
     b.voiceAssessorIds = Array.from(($('seS_assess') || { selectedOptions: [] }).selectedOptions).map(o => o.value);
     ['voicePerWeek', 'voiceMinSeconds', 'voiceMaxSeconds', 'voiceLevelUpCount', 'voiceLevelUpAvg', 'spotCheckPerMonth'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['dailyMinutes', 'maxLessonsPerDay', 'retentionDays', 'slotMinutesPerDay', 'labPeriodsPerWeek', 'unitsPerTerm', 'testOutPct', 'levelSkipAfter', 'reviewHoursPerWeek'].forEach(k => { b[k] = Number($('seS_' + k).value); });
@@ -943,9 +1004,10 @@
     h += spot ? `<p class="se-hint">Listen again to a few notes marked by others this month and check the marks are fair. ${d.spotLeft} left this month (Settings → Voice notes).</p>`
       : `<p class="se-hint">Oldest first. Listen, then give 1 to 4 on each skill. The rubric words show beside every score.</p>`;
     h += d.rows.length ? `<div class="se-card">${d.rows.map(n => `<div class="se-step"><div><b>${esc(n.learner.name)}</b> ${n.learner.className ? `<span class="se-tag">${esc(n.learner.className + ' ' + n.learner.section)}</span>` : `<span class="se-tag">${esc(n.learner.track === 'teacher' ? 'Teacher' : '')}</span>`}
-        <small>${esc(dmy(n.at.slice(0, 10)))} · ${n.seconds} s · ${esc(n.prompt)}${spot ? ` · marked ${n.avg} / 4 by ${esc(n.markedBy)}` : ''}${n.retryOf ? ' · second try' : ''}</small></div>
+        <small>${n.part ? `<b>${n.part === 'read' ? '📖 ' + esc(pnm('read')) : '🗣️ ' + esc(pnm('speak'))}</b> · ` : ''}${esc(dmy(n.at.slice(0, 10)))} · ${n.seconds} s · ${esc(String(n.prompt).slice(0, 140))}${spot ? ` · marked ${n.avg} / 4 by ${esc(n.markedBy)}` : ''}${n.retryOf ? ' · second try' : ''}</small></div>
         <button class="se-btn pri" onclick="SE.markVoice('${esc(n.id)}',${spot ? 'true' : 'false'})">${spot ? 'Check' : 'Mark'}</button></div>`).join('')}</div>`
-      : `<div class="se-note">${esc(spot ? 'Nothing to spot-check right now.' : 'No voice notes are waiting. Well done!')}</div>`;
+      : `<div class="se-note">${esc(spot ? 'Nothing to spot-check right now.' : 'No recordings are waiting. Well done!')}</div>`;
+    if(!spot && window.SEM && S.cfg.settings.fourParts) h += await SEM.writingQueue();
     body.innerHTML = h;
   }
   SE.voiceSpot = on => { S.voiceSpot = !!on; paint(); };
@@ -1021,7 +1083,7 @@
       <h2>The four levels · నాలుగు స్థాయిలు</h2><table><thead><tr><th>Level</th><th>What your child can do</th></tr></thead><tbody>${lv.map(k => `<tr><td><b>${esc(d.levelNames[k])}</b><br><span class="hint">${esc(d.cefr[k])} on the international (CEFR) scale</span></td><td>${esc(d.canDo[k].en)}<br><span class="te">${esc(d.canDo[k].te)}</span></td></tr>`).join('')}</tbody></table>
       <h2>How it works</h2><ul><li>A short placement test finds each child's level in nine skills, so they study only what they still need.</li><li>Lessons of about 20 minutes: listen, read, practise and speak. Every answer is marked at once, with the reason.</li>
         <li>Once a week the child records a short voice note. The English teacher listens and marks it on a clear rubric (with parent consent).</li><li>Parents get a one-page report with the level, growth and the next goal.</li><li>Teachers take their own spoken-English course first.</li></ul>
-      ${sample.length ? `<h2>Sample lessons (Level 1)</h2><ul>${sample.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${sample.length ? `<h2>Sample lessons (${esc(S.cfg.levelNames.L1)})</h2><ul>${sample.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${d.ready ? `<h2>Our results so far</h2><div class="kp"><div><b>${d.placed}</b>children placed on a level</div><div><b>${d.lessons}</b>lessons completed</div><div><b>${d.movedUpPct == null ? d.movedUp : d.movedUpPct + '%'}</b>moved up a level this year</div><div><b>${d.teachers.practising}</b>teachers practising</div></div><p class="hint">${esc(d.note)}</p>` : ''}`;
     printPage('Spoken English at our school', h);
   };
@@ -1082,6 +1144,8 @@
   }
   setInterval(applyVisible, 1500);
   window.seRecheckVisible = () => { visKey = ''; return applyVisible(); };
+  /* helpers for the pictures-and-parts screen file (96-spoken-english-media.js) */
+  SE._h = { get, post, esc, toast, tt, t, overlay, closeOv, speak, sayBtns, repaint: () => paint(), get S(){ return S; }, get P(){ return P; } };
   wrapPortal(); watchRoles();
   window.addEventListener('load', () => { wrapPortal(); });
   try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}

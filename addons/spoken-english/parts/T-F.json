@@ -1,0 +1,3352 @@
+{
+ "T-F-U1-L1": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Is the tea hot?"
+    },
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Yes, the cup is hot!"
+    }
+   ],
+   "caption": "Ravi and Meena have tea in the staffroom."
+  },
+  "listen": {
+   "intro": "Ravi and Meena talk in the staffroom before the bell. Listen for the short vowels: cat, bed, sit, hot, cup.",
+   "introTe": "బెల్ ముందు స్టాఫ్‌రూమ్‌లో రవి, మీనా మాట్లాడుకుంటున్నారు. హ్రస్వ అచ్చుల కోసం వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Good morning, Meena. Is the tea hot?"
+    },
+    {
+     "who": "Meena",
+     "text": "Yes, it is. Sit down and have a cup."
+    },
+    {
+     "who": "Ravi",
+     "text": "Thank you. My bag is on the desk."
+    },
+    {
+     "who": "Meena",
+     "text": "Did you see the cat on the mat outside?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes! It sat in the sun."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is Ravi's bag?",
+     "options": [
+      "on the bed",
+      "on the desk",
+      "in the bus"
+     ],
+     "answer": 1,
+     "why": "Ravi says: My bag is on the desk."
+    },
+    {
+     "type": "pick",
+     "prompt": "Where was the cat?",
+     "options": [
+      "on the cup",
+      "on the bed",
+      "on the mat"
+     ],
+     "answer": 2,
+     "why": "Meena says: the cat on the mat."
+    },
+    {
+     "type": "truefalse",
+     "prompt": "The tea is hot.",
+     "answer": true,
+     "why": "Meena says: Yes, it is."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The cat sat on the mat.\nThe pen is in the bag.\nSit on the bed and drink the hot milk.\nThe bus stops at the hut.",
+   "tips": [
+    "Keep each vowel short: cat, not \"catu\".",
+    "Do not add a sound at the end of a word."
+   ]
+  },
+  "speak": {
+   "task": "Say five short sentences about things in your classroom. Use one short vowel word in each sentence (cat, bed, sit, hot, cup or similar).",
+   "taskTe": "మీ తరగతిలోని వస్తువుల గురించి ఐదు చిన్న వాక్యాలు చెప్పండి. ప్రతి వాక్యంలో ఒక హ్రస్వ అచ్చు పదం వాడండి.",
+   "hints": [
+    "The pen is red.",
+    "The bag is on the desk.",
+    "The cup is hot."
+   ]
+  },
+  "write": {
+   "task": "Write five short sentences. Each sentence must have one word with a short vowel. Underline nothing; just write clearly.",
+   "taskTe": "ఐదు చిన్న వాక్యాలు రాయండి. ప్రతి వాక్యంలో ఒక హ్రస్వ అచ్చు పదం ఉండాలి.",
+   "hints": [
+    "Use words like bag, pen, sit, hot, cup.",
+    "Start with a capital letter and end with a full stop."
+   ],
+   "model": "The bag is on the desk. The pen is red. Sit on the mat. The milk is hot. The bus is big.",
+   "minWords": 20
+  }
+ },
+ "T-F-U1-L2": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "We visit the village every week."
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "Very good! The view is lovely."
+    }
+   ],
+   "caption": "Anil and Lakshmi wait for the bus."
+  },
+  "listen": {
+   "intro": "Anil and Lakshmi talk at the bus stop. Listen for V (top teeth on the lip) and W (round lips).",
+   "introTe": "బస్ స్టాప్‌లో అనిల్, లక్ష్మి మాట్లాడుకుంటున్నారు. V, W శబ్దాలు వినండి.",
+   "lines": [
+    {
+     "who": "Lakshmi",
+     "text": "Where are you going this weekend, Anil?"
+    },
+    {
+     "who": "Anil",
+     "text": "We visit the village every week. My wife likes the view."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "What is the weather like there?"
+    },
+    {
+     "who": "Anil",
+     "text": "It is very warm in the day and windy in the evening."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Wonderful. Have a very good visit!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How often does Anil visit the village?",
+     "options": [
+      "every week",
+      "every day",
+      "every year"
+     ],
+     "answer": 0,
+     "why": "We visit the village every week."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the weather like in the evening?",
+     "options": [
+      "windy",
+      "wet",
+      "very cold"
+     ],
+     "answer": 0,
+     "why": "windy in the evening"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who likes the view?",
+     "options": [
+      "Lakshmi",
+      "the driver",
+      "Anil's wife"
+     ],
+     "answer": 2,
+     "why": "My wife likes the view."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "We visit the village every week.\nThe van is very wide.\nWill you wait for the vegetable vendor?\nWe were very worried about the weather.",
+   "tips": [
+    "V: touch your top teeth to your lower lip.",
+    "W: make your lips round, like a small O. Teeth do not touch."
+   ]
+  },
+  "speak": {
+   "task": "Talk about your village or town for about 30 seconds. Use at least four words with V and four words with W.",
+   "taskTe": "మీ గ్రామం లేదా పట్టణం గురించి 30 సెకన్లు మాట్లాడండి. V, W పదాలు కనీసం నాలుగు చొప్పున వాడండి.",
+   "hints": [
+    "My village is very green.",
+    "We have a well and a river.",
+    "In winter the wind is cold."
+   ]
+  },
+  "write": {
+   "task": "Write five sentences about a visit you made. Use V words (visit, very, village) and W words (we, went, weather).",
+   "taskTe": "మీరు చేసిన ఒక ప్రయాణం గురించి ఐదు వాక్యాలు రాయండి. V, W పదాలు వాడండి.",
+   "hints": [
+    "Where did you go?",
+    "What was the weather like?",
+    "What did you see?"
+   ],
+   "model": "Last week we went to my village. The weather was very warm. We visited my uncle. We walked by the river. It was a wonderful visit.",
+   "minWords": 25
+  }
+ },
+ "T-F-U1-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Think, then answer."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "I think it is three!"
+    }
+   ],
+   "caption": "Meena asks the class a question."
+  },
+  "listen": {
+   "intro": "Meena teaches a maths class. Listen for TH (tongue between the teeth) in think, three, thank, this.",
+   "introTe": "మీనా లెక్కల తరగతి చెబుతున్నారు. TH శబ్దం వినండి: think, three, thank.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "What is thirty minus twenty-seven? Think, then answer."
+    },
+    {
+     "who": "Kiran",
+     "text": "I think it is three, madam."
+    },
+    {
+     "who": "Meena",
+     "text": "That is right. Thank you, Kiran."
+    },
+    {
+     "who": "Asha",
+     "text": "Madam, is this the last question?"
+    },
+    {
+     "who": "Meena",
+     "text": "No, there are three more. Then we finish this chapter."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the answer?",
+     "options": [
+      "three",
+      "tree",
+      "thirteen"
+     ],
+     "answer": 0,
+     "why": "I think it is three."
+    },
+    {
+     "type": "pick",
+     "prompt": "How many more questions are there?",
+     "options": [
+      "two",
+      "thirty",
+      "three"
+     ],
+     "answer": 2,
+     "why": "there are three more"
+    },
+    {
+     "type": "truefalse",
+     "prompt": "Meena thanks Kiran.",
+     "answer": true,
+     "why": "Thank you, Kiran."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Thank you for the three thick books.\nI think this is the right answer.\nThey thought the theatre was on Thursday.\nBoth of them are thirty-three.",
+   "tips": [
+    "TH: put the tip of your tongue lightly between your teeth and blow.",
+    "three is not \"tree\"; thank is not \"tank\"."
+   ]
+  },
+  "speak": {
+   "task": "Thank three people at your school for something. Say who they are and what they did. Use thank, think and this.",
+   "taskTe": "మీ పాఠశాలలో ముగ్గురికి ఏదో ఒకదానికి ధన్యవాదాలు చెప్పండి. thank, think, this వాడండి.",
+   "hints": [
+    "Thank you, sir, for the new books.",
+    "I think this is very helpful.",
+    "Thank you for the timetable."
+   ]
+  },
+  "write": {
+   "task": "Write a short thank-you note to a colleague. Use at least five words with TH.",
+   "taskTe": "ఒక సహోద్యోగికి చిన్న ధన్యవాద లేఖ రాయండి. TH ఉన్న పదాలు కనీసం ఐదు వాడండి.",
+   "hints": [
+    "Begin: Dear ...,",
+    "Say what they did and why it helped.",
+    "End: Thank you, (your name)"
+   ],
+   "model": "Dear Meena, thank you for taking my class on Thursday. I think the children enjoyed the maths game. This was very kind of you. Thanks again, Ravi",
+   "minWords": 25
+  }
+ },
+ "T-F-U1-L4": {
+  "picture": {
+   "scene": "assembly",
+   "people": [
+    {
+     "name": "Mrs Rao",
+     "look": "teacher-f",
+     "say": "Speak English at school."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "Yes, madam!"
+    }
+   ],
+   "caption": "The Principal speaks at the morning assembly."
+  },
+  "listen": {
+   "intro": "The Principal speaks at the morning assembly. Listen: school, station, student. There is no \"i\" sound before them.",
+   "introTe": "ప్రిన్సిపాల్ అసెంబ్లీలో మాట్లాడుతున్నారు. school, station, student ముందు \"ఇ\" శబ్దం లేదు.",
+   "lines": [
+    {
+     "who": "Mrs Rao",
+     "text": "Good morning, students. From Monday, every student will speak English at school."
+    },
+    {
+     "who": "Mrs Rao",
+     "text": "Please speak slowly and clearly. It is fine to make small mistakes."
+    },
+    {
+     "who": "Asha",
+     "text": "Madam, can we speak English on the school bus too?"
+    },
+    {
+     "who": "Mrs Rao",
+     "text": "Yes, of course. Speak at the bus stop and at the station too!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When does the new rule start?",
+     "options": [
+      "Monday",
+      "next month",
+      "Sunday"
+     ],
+     "answer": 0,
+     "why": "From Monday"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does the Principal say about mistakes?",
+     "options": [
+      "Mistakes get a fine.",
+      "Small mistakes are fine.",
+      "No mistakes at all."
+     ],
+     "answer": 1,
+     "why": "It is fine to make small mistakes."
+    },
+    {
+     "type": "truefalse",
+     "prompt": "Students may speak English on the bus.",
+     "answer": true,
+     "why": "Yes, of course."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Every student must speak English at school.\nThe school bus stops at the station.\nStart slowly, and speak with a smile.\nThe sports star spoke at our school.",
+   "tips": [
+    "school, not \"iskool\"; station, not \"istation\".",
+    "Start straight with the S sound."
+   ]
+  },
+  "speak": {
+   "task": "Give a short morning-assembly message (30 to 40 seconds) asking students to speak English at school. Use school, student, speak and start.",
+   "taskTe": "విద్యార్థులు పాఠశాలలో ఇంగ్లీష్ మాట్లాడాలని కోరుతూ చిన్న అసెంబ్లీ సందేశం ఇవ్వండి.",
+   "hints": [
+    "Good morning, students.",
+    "Let us start speaking English at school.",
+    "Small mistakes are fine."
+   ]
+  },
+  "write": {
+   "task": "Write a short notice for the school board: \"Speak English at school\". Give three simple rules.",
+   "taskTe": "\"పాఠశాలలో ఇంగ్లీష్ మాట్లాడండి\" అని నోటీసు బోర్డు కోసం మూడు నియమాలతో రాయండి.",
+   "hints": [
+    "Start with a title.",
+    "Write three rules, one per line.",
+    "End with the date and who wrote it."
+   ],
+   "model": "Speak English at School\n1. Speak English in the classroom and on the school bus.\n2. Speak slowly and clearly.\n3. Help a friend who is starting.\nThe Principal, 5 January",
+   "minWords": 25
+  }
+ },
+ "T-F-U2-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "ba-NA-na: three beats!"
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "ed-u-CA-tion: four!"
+    }
+   ],
+   "caption": "Ravi claps the syllables with the class."
+  },
+  "listen": {
+   "intro": "Ravi claps the beats in words. Count the syllables with him.",
+   "introTe": "రవి పదాల్లోని అక్షరాలను చప్పట్లతో లెక్కిస్తున్నారు. ఆయనతో పాటు లెక్కించండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Let us clap. Pen. One beat."
+    },
+    {
+     "who": "Ravi",
+     "text": "Pen-cil. Two beats."
+    },
+    {
+     "who": "Asha",
+     "text": "Ba-na-na. Three beats!"
+    },
+    {
+     "who": "Ravi",
+     "text": "Good. Now ed-u-ca-tion."
+    },
+    {
+     "who": "Asha",
+     "text": "Four beats, sir."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many beats in \"pencil\"?",
+     "options": [
+      "three",
+      "two",
+      "one"
+     ],
+     "answer": 1,
+     "why": "pen-cil"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many beats in \"education\"?",
+     "options": [
+      "three",
+      "five",
+      "four"
+     ],
+     "answer": 2,
+     "why": "ed-u-ca-tion"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which word has three beats?",
+     "options": [
+      "pencil",
+      "banana",
+      "pen"
+     ],
+     "answer": 1,
+     "why": "ba-na-na"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Pen. Pencil. Banana. Education.\nWe use a pencil in the examination.\nMy favourite subject is mathematics.",
+   "tips": [
+    "Clap once for each beat as you read.",
+    "Do not add a beat: \"school\" is one beat, not two."
+   ]
+  },
+  "speak": {
+   "task": "Choose six words from your subject. Say each word, say how many beats it has, and use it in a sentence.",
+   "taskTe": "మీ సబ్జెక్టు నుండి ఆరు పదాలు ఎంచుకోండి. ప్రతి పదం, దానిలోని అక్షరాల సంఖ్య చెప్పి, వాక్యంలో వాడండి.",
+   "hints": [
+    "Science has two beats: sci-ence.",
+    "Geography has four beats: ge-og-ra-phy."
+   ]
+  },
+  "write": {
+   "task": "Write ten words from your subject. Next to each, write the number of beats, like this: pen-cil (2).",
+   "taskTe": "మీ సబ్జెక్టు నుండి పది పదాలు, ప్రతి దాని పక్కన అక్షరాల సంఖ్య రాయండి.",
+   "hints": [
+    "Split each word with hyphens.",
+    "Say it aloud as you write."
+   ],
+   "model": "ad-di-tion (3), frac-tion (2), num-ber (2), mul-ti-ply (3), di-vide (2), tri-an-gle (3), cir-cle (2), an-swer (2), ques-tion (2), cal-cu-la-tor (4)",
+   "minWords": 20
+  }
+ },
+ "T-F-U2-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Let's beGIN."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "REpeat? No: rePEAT!"
+    }
+   ],
+   "caption": "Meena practises stress with the class."
+  },
+  "listen": {
+   "intro": "Meena gives instructions. Listen for which part of each word is strong.",
+   "introTe": "మీనా సూచనలు ఇస్తున్నారు. ప్రతి పదంలో ఏ భాగం బలంగా ఉందో వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Good morning. Let's begin."
+    },
+    {
+     "who": "Meena",
+     "text": "Please repeat after me: TEAcher, STUdent, beGIN."
+    },
+    {
+     "who": "Kiran",
+     "text": "TEAcher, STUdent, beGIN."
+    },
+    {
+     "who": "Meena",
+     "text": "Very good. Now open your books and complete the exercise."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which part is strong in \"begin\"?",
+     "options": [
+      "BE",
+      "both the same",
+      "GIN"
+     ],
+     "answer": 2,
+     "why": "beGIN"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which part is strong in \"teacher\"?",
+     "options": [
+      "TEA",
+      "CHER",
+      "both the same"
+     ],
+     "answer": 0,
+     "why": "TEAcher"
+    },
+    {
+     "type": "truefalse",
+     "prompt": "Meena asks the children to repeat after her.",
+     "answer": true,
+     "why": "Please repeat after me."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Let's begin. Please repeat after me.\nOpen your books and complete the exercise.\nThe teacher will collect the homework.",
+   "tips": [
+    "Most two-beat nouns are strong at the start: TEAcher, PENcil.",
+    "Many two-beat verbs are strong at the end: beGIN, rePEAT."
+   ]
+  },
+  "speak": {
+   "task": "Give six classroom instructions. Make the strong part of each word clear (beGIN, rePEAT, comPLETE, colLECT).",
+   "taskTe": "ఆరు తరగతి సూచనలు ఇవ్వండి. ప్రతి పదంలో బలమైన భాగం స్పష్టంగా ఉండాలి.",
+   "hints": [
+    "Please beGIN now.",
+    "ComPLETE the table.",
+    "ColLECT the books."
+   ]
+  },
+  "write": {
+   "task": "Write eight two-beat words you use in class. Write the strong part in capitals, like TEAcher or beGIN.",
+   "taskTe": "తరగతిలో వాడే ఎనిమిది రెండు-అక్షర పదాలు రాసి, బలమైన భాగాన్ని పెద్ద అక్షరాలతో రాయండి.",
+   "hints": [
+    "Mix nouns and verbs.",
+    "Say them aloud to check."
+   ],
+   "model": "TEAcher, STUdent, PENcil, LESson, beGIN, rePEAT, comPLETE, exPLAIN",
+   "minWords": 15
+  }
+ },
+ "T-F-U2-L3": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Thirteen or thirty?"
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "ThirTEEN: one-three."
+    }
+   ],
+   "caption": "Ravi checks numbers with the office."
+  },
+  "listen": {
+   "intro": "Ravi checks numbers with Lakshmi in the office. Listen carefully: thirTEEN or THIRty?",
+   "introTe": "రవి ఆఫీసులో లక్ష్మితో సంఖ్యలు సరిచూస్తున్నారు. thirTEEN లేదా THIRty జాగ్రత్తగా వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "How many students in Class 5 B?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Thirty. Three-zero."
+    },
+    {
+     "who": "Ravi",
+     "text": "And how many are absent today?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Thirteen. One-three. Many have fever."
+    },
+    {
+     "who": "Ravi",
+     "text": "Thirteen? I will tell the Principal."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many students are in Class 5 B?",
+     "options": [
+      "33",
+      "13",
+      "30"
+     ],
+     "answer": 2,
+     "why": "Thirty. Three-zero."
+    },
+    {
+     "type": "pick",
+     "prompt": "How many are absent?",
+     "options": [
+      "30",
+      "3",
+      "13"
+     ],
+     "answer": 2,
+     "why": "Thirteen. One-three."
+    },
+    {
+     "type": "pick",
+     "prompt": "Why are they absent?",
+     "options": [
+      "fever",
+      "a festival",
+      "rain"
+     ],
+     "answer": 0,
+     "why": "Many have fever."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Thirteen girls and fifteen boys are present.\nThirty students wrote the test.\nThe fourteenth of August is a Friday.\nShe got forty out of fifty marks.",
+   "tips": [
+    "-TEEN numbers are strong at the end: thirTEEN.",
+    "-TY numbers are strong at the start: THIRty."
+   ]
+  },
+  "speak": {
+   "task": "Report your class numbers: how many students, how many present, absent, and marks in the last test. Use at least three -teen and three -ty numbers.",
+   "taskTe": "మీ తరగతి సంఖ్యలు చెప్పండి: మొత్తం, హాజరు, గైర్హాజరు, చివరి పరీక్ష మార్కులు.",
+   "hints": [
+    "There are forty students in my class.",
+    "Fourteen students scored above eighty."
+   ]
+  },
+  "write": {
+   "task": "Write a short attendance report for your class for one day. Write every number in words.",
+   "taskTe": "ఒక రోజు మీ తరగతి హాజరు నివేదిక రాయండి. ప్రతి సంఖ్యను పదాలలో రాయండి.",
+   "hints": [
+    "Total, present, absent.",
+    "One reason for absence, if known."
+   ],
+   "model": "Class 6 A, Monday. Total: forty students. Present: thirty-seven. Absent: three. Two students have fever and one is at a wedding.",
+   "minWords": 20
+  }
+ },
+ "T-F-U2-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "The test is on MONday."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "Monday, not Tuesday!"
+    }
+   ],
+   "caption": "Meena gives a reminder about the test."
+  },
+  "listen": {
+   "intro": "Meena reminds the class about a test. Listen: she makes the key word strong.",
+   "introTe": "మీనా పరీక్ష గురించి గుర్తు చేస్తున్నారు. ముఖ్యమైన పదాన్ని బలంగా చెబుతున్నారు, వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Listen, everyone. The test is on MONDAY, not Tuesday."
+    },
+    {
+     "who": "Asha",
+     "text": "Madam, is it on chapter four?"
+    },
+    {
+     "who": "Meena",
+     "text": "No. It is on chapter FIVE."
+    },
+    {
+     "who": "Asha",
+     "text": "Do we need a pen or a pencil?"
+    },
+    {
+     "who": "Meena",
+     "text": "Bring a PEN, please."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When is the test?",
+     "options": [
+      "Friday",
+      "Tuesday",
+      "Monday"
+     ],
+     "answer": 2,
+     "why": "on MONDAY, not Tuesday"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which chapter?",
+     "options": [
+      "six",
+      "five",
+      "four"
+     ],
+     "answer": 1,
+     "why": "chapter FIVE"
+    },
+    {
+     "type": "pick",
+     "prompt": "What must students bring?",
+     "options": [
+      "a pen",
+      "a book",
+      "a pencil"
+     ],
+     "answer": 0,
+     "why": "Bring a PEN"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The test is on Monday, not Tuesday.\nOpen your English book, not your maths book.\nWrite your NAME at the top of the page.\nThe bus leaves at EIGHT today.",
+   "tips": [
+    "Make the most important word longer and a little louder.",
+    "Keep the small words (the, is, on) light."
+   ]
+  },
+  "speak": {
+   "task": "Give three reminders to your class. In each one, stress the most important word. Add a correction, like \"Monday, not Tuesday\".",
+   "taskTe": "మీ తరగతికి మూడు గుర్తుచేతలు ఇవ్వండి. ప్రతి దానిలో ముఖ్య పదాన్ని బలంగా చెప్పండి.",
+   "hints": [
+    "The homework is due on Friday.",
+    "Bring your ATLAS, not your notebook."
+   ]
+  },
+  "write": {
+   "task": "Write a short reminder note for parents about a test or event. Underline nothing; write the key word in capitals.",
+   "taskTe": "పరీక్ష లేదా కార్యక్రమం గురించి తల్లిదండ్రులకు చిన్న గుర్తుచేత రాయండి. ముఖ్య పదం పెద్ద అక్షరాలలో.",
+   "hints": [
+    "What, when, what to bring.",
+    "Keep it short and polite."
+   ],
+   "model": "Dear Parents, the English test is on MONDAY, 12 January. It is on chapter FIVE. Please send your child with a blue PEN. Thank you, Meena (Class Teacher, 6 A)",
+   "minWords": 25
+  }
+ },
+ "T-F-U3-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "What is your name?"
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "My name is Kiran."
+    }
+   ],
+   "caption": "Ravi meets a new student."
+  },
+  "listen": {
+   "intro": "Ravi meets a new student. Listen: Wh- questions and statements go DOWN at the end.",
+   "introTe": "రవి కొత్త విద్యార్థిని కలుస్తున్నారు. Wh- ప్రశ్నలు, వాక్యాలు చివర కిందికి వెళ్తాయి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Hello. What is your name?"
+    },
+    {
+     "who": "Kiran",
+     "text": "My name is Kiran."
+    },
+    {
+     "who": "Ravi",
+     "text": "Where are you from, Kiran?"
+    },
+    {
+     "who": "Kiran",
+     "text": "I am from Guntur."
+    },
+    {
+     "who": "Ravi",
+     "text": "Which class are you in?"
+    },
+    {
+     "who": "Kiran",
+     "text": "I am in Class 6 B."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is Kiran from?",
+     "options": [
+      "Vizag",
+      "Guntur",
+      "Nellore"
+     ],
+     "answer": 1,
+     "why": "I am from Guntur."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which class is Kiran in?",
+     "options": [
+      "5 B",
+      "6 A",
+      "6 B"
+     ],
+     "answer": 2,
+     "why": "Class 6 B"
+    },
+    {
+     "type": "pick",
+     "prompt": "At the end of \"What is your name?\" the voice goes…",
+     "options": [
+      "up",
+      "down",
+      "flat"
+     ],
+     "answer": 1,
+     "why": "Wh- questions fall."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "What is your name? My name is Anil.\nWhere do you live? I live near the temple.\nWhen does school start? It starts at nine.\nWho is your class teacher? It is Mrs Rao.",
+   "tips": [
+    "Wh- questions (what, where, when, who) go down at the end.",
+    "Statements also go down: it sounds sure and finished."
+   ]
+  },
+  "speak": {
+   "task": "Introduce yourself by asking and answering five Wh- questions aloud (What is your name? Where do you live? ...). Let your voice fall at the end.",
+   "taskTe": "ఐదు Wh- ప్రశ్నలు అడిగి మీరే జవాబు చెబుతూ మిమ్మల్ని పరిచయం చేసుకోండి.",
+   "hints": [
+    "What is my name? My name is …",
+    "Where do I work? I work at …"
+   ]
+  },
+  "write": {
+   "task": "Write five Wh- questions you can ask a new student, with a sample answer for each.",
+   "taskTe": "కొత్త విద్యార్థిని అడగగల ఐదు Wh- ప్రశ్నలు, ప్రతి దానికి నమూనా జవాబుతో రాయండి.",
+   "hints": [
+    "Use what, where, when, which, who.",
+    "Put a question mark at the end of each question."
+   ],
+   "model": "What is your name? My name is Asha.\nWhere do you live? I live in Ongole.\nWhich class are you in? I am in Class 4.\nWho is your best friend? Sita is my best friend.\nWhat is your favourite subject? I like science.",
+   "minWords": 25
+  }
+ },
+ "T-F-U3-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Are you ready?"
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "Yes, we are!"
+    }
+   ],
+   "caption": "Meena checks the class is ready."
+  },
+  "listen": {
+   "intro": "Meena checks the class. Listen: yes/no questions go UP at the end.",
+   "introTe": "మీనా తరగతిని చూస్తున్నారు. అవును/కాదు ప్రశ్నలు చివర పైకి వెళ్తాయి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Are you ready?"
+    },
+    {
+     "who": "Asha",
+     "text": "Yes, madam."
+    },
+    {
+     "who": "Meena",
+     "text": "Can you see the board?"
+    },
+    {
+     "who": "Kiran",
+     "text": "No, madam. The light is in my eyes."
+    },
+    {
+     "who": "Meena",
+     "text": "Is it better now?"
+    },
+    {
+     "who": "Kiran",
+     "text": "Yes, thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why can Kiran not see the board?",
+     "options": [
+      "He has no glasses.",
+      "The light is in his eyes.",
+      "The board is dirty."
+     ],
+     "answer": 1,
+     "why": "The light is in my eyes."
+    },
+    {
+     "type": "truefalse",
+     "prompt": "\"Are you ready?\" goes up at the end.",
+     "answer": true,
+     "why": "Yes/no questions rise."
+    },
+    {
+     "type": "pick",
+     "prompt": "Is it better at the end?",
+     "options": [
+      "we do not know",
+      "no",
+      "yes"
+     ],
+     "answer": 2,
+     "why": "Yes, thank you."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Are you ready? Can you see the board?\nIs this your book? Do you have a pencil?\nShall we start? Is everyone here?",
+   "tips": [
+    "Yes/no questions start with is, are, can, do, shall.",
+    "Let your voice go up on the last strong word: READ-y?"
+   ]
+  },
+  "speak": {
+   "task": "Ask your class eight yes/no questions to start a lesson (Are you ready? Do you have your notebooks?). Let your voice rise.",
+   "taskTe": "పాఠం మొదలుపెట్టడానికి ఎనిమిది అవును/కాదు ప్రశ్నలు అడగండి. గొంతు పైకి వెళ్లాలి.",
+   "hints": [
+    "Is everyone here?",
+    "Can you hear me at the back?"
+   ]
+  },
+  "write": {
+   "task": "Write eight yes/no questions for the start of a lesson.",
+   "taskTe": "పాఠం మొదట్లో అడిగే ఎనిమిది అవును/కాదు ప్రశ్నలు రాయండి.",
+   "hints": [
+    "Begin with Is, Are, Can, Do, Have.",
+    "End each one with a question mark."
+   ],
+   "model": "Are you ready? Is everyone here? Can you see the board? Do you have your notebooks? Have you finished the homework? Can you hear me? Shall we begin? Is the fan on?",
+   "minWords": 30
+  }
+ },
+ "T-F-U3-L3": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Could you open the window, please?"
+    },
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Of course!"
+    }
+   ],
+   "caption": "Ravi asks Meena politely."
+  },
+  "listen": {
+   "intro": "Listen to two ways of asking. A friendly tone goes up and down gently.",
+   "introTe": "అడిగే రెండు విధానాలు వినండి. స్నేహపూర్వక స్వరం మెల్లగా పైకీ కిందికీ వెళ్తుంది.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Meena, could you open the window, please? It is very hot."
+    },
+    {
+     "who": "Meena",
+     "text": "Of course. Is that better?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, much better. Thank you."
+    },
+    {
+     "who": "Meena",
+     "text": "You are welcome. Would you like some water?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, please. That is very kind."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why does Ravi want the window open?",
+     "options": [
+      "It is dark.",
+      "It is noisy.",
+      "It is very hot."
+     ],
+     "answer": 2,
+     "why": "It is very hot."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Meena offer?",
+     "options": [
+      "water",
+      "a chair",
+      "tea"
+     ],
+     "answer": 0,
+     "why": "Would you like some water?"
+    },
+    {
+     "type": "truefalse",
+     "prompt": "Ravi says thank you.",
+     "answer": true,
+     "why": "Thank you."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Could you open the window, please?\nWould you like some water?\nThank you. That is very kind of you.\nExcuse me, may I come in?",
+   "tips": [
+    "Polite requests: could you, would you, may I, please.",
+    "Smile as you speak: the tone sounds warmer."
+   ]
+  },
+  "speak": {
+   "task": "Make five polite requests you might use with colleagues or students. Say them warmly, then say a thank-you.",
+   "taskTe": "సహోద్యోగులు లేదా విద్యార్థులతో వాడే ఐదు మర్యాదపూర్వక అభ్యర్థనలు చెప్పండి.",
+   "hints": [
+    "Could you pass the register, please?",
+    "Would you close the door, please?"
+   ]
+  },
+  "write": {
+   "task": "Change these short orders into polite requests: \"Close the door.\" \"Give me the chalk.\" \"Sit down.\" \"Be quiet.\" \"Come here.\"",
+   "taskTe": "ఈ ఆజ్ఞలను మర్యాదపూర్వక అభ్యర్థనలుగా మార్చి రాయండి.",
+   "hints": [
+    "Use Could you … please? or Would you … please?",
+    "Add a reason if it helps."
+   ],
+   "model": "Could you close the door, please? Would you give me the chalk, please? Please sit down. Could we have some quiet, please? Could you come here for a minute, please?",
+   "minWords": 25
+  }
+ },
+ "T-F-U3-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "What is seven plus five?"
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "Is it twelve?"
+    }
+   ],
+   "caption": "Questions and answers in a maths class."
+  },
+  "listen": {
+   "intro": "Ravi asks questions in class. Listen to how the voice goes down for Wh- questions and up for yes/no questions.",
+   "introTe": "రవి తరగతిలో ప్రశ్నలు అడుగుతున్నారు. గొంతు ఎప్పుడు పైకి, ఎప్పుడు కిందికి వెళ్తుందో వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "What is seven plus five?"
+    },
+    {
+     "who": "Asha",
+     "text": "Is it twelve?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, it is. Well done. Who can tell me nine plus six?"
+    },
+    {
+     "who": "Kiran",
+     "text": "Fifteen!"
+    },
+    {
+     "who": "Ravi",
+     "text": "Right. Do you all agree?"
+    },
+    {
+     "who": "Asha",
+     "text": "Yes, sir."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is seven plus five?",
+     "options": [
+      "twelve",
+      "eleven",
+      "thirteen"
+     ],
+     "answer": 0,
+     "why": "Yes, it is."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Kiran say?",
+     "options": [
+      "fourteen",
+      "sixteen",
+      "fifteen"
+     ],
+     "answer": 2,
+     "why": "Fifteen!"
+    },
+    {
+     "type": "pick",
+     "prompt": "\"Do you all agree?\" ends…",
+     "options": [
+      "up",
+      "flat",
+      "down"
+     ],
+     "answer": 0,
+     "why": "a yes/no question"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "What is seven plus five? Is it twelve?\nWho can answer? Do you all agree?\nWhy is that right? Can you explain?",
+   "tips": [
+    "Mix Wh- questions (down) and yes/no questions (up).",
+    "Pause after a question and wait for answers."
+   ]
+  },
+  "speak": {
+   "task": "Teach a two-minute question-and-answer round on your subject. Ask at least three Wh- questions and three yes/no questions.",
+   "taskTe": "మీ సబ్జెక్టు మీద రెండు నిమిషాల ప్రశ్నోత్తరాల రౌండ్ చేయండి.",
+   "hints": [
+    "What is the capital of Andhra Pradesh?",
+    "Is it Amaravati?",
+    "Do you agree?"
+   ]
+  },
+  "write": {
+   "task": "Write a short question-and-answer dialogue (six lines) between you and a student about your subject.",
+   "taskTe": "మీ సబ్జెక్టు గురించి మీకు, ఒక విద్యార్థికి మధ్య ఆరు పంక్తుల సంభాషణ రాయండి.",
+   "hints": [
+    "Teacher: … ?",
+    "Student: …",
+    "Mix both kinds of question."
+   ],
+   "model": "Teacher: What do plants need to grow?\nStudent: Water and sunlight.\nTeacher: Is that all?\nStudent: No, they need air and soil too.\nTeacher: Do you all agree?\nStudent: Yes, sir.",
+   "minWords": 30
+  }
+ },
+ "T-F-U4-L1": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "I teach Class 4."
+    },
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "She teaches English!"
+    }
+   ],
+   "caption": "A new teacher meets the staff."
+  },
+  "listen": {
+   "intro": "A new teacher, Anil, meets Meena. Listen for teach and teaches.",
+   "introTe": "కొత్త టీచర్ అనిల్, మీనాను కలుస్తున్నారు. teach, teaches వినండి.",
+   "lines": [
+    {
+     "who": "Anil",
+     "text": "Hello, I am Anil. I teach science."
+    },
+    {
+     "who": "Meena",
+     "text": "Welcome, Anil. I teach English in Class 4."
+    },
+    {
+     "who": "Anil",
+     "text": "Who teaches maths in Class 4?"
+    },
+    {
+     "who": "Meena",
+     "text": "Mr Ravi teaches maths. He also coaches the cricket team."
+    },
+    {
+     "who": "Anil",
+     "text": "Great. I play cricket too!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Anil teach?",
+     "options": [
+      "maths",
+      "English",
+      "science"
+     ],
+     "answer": 2,
+     "why": "I teach science."
+    },
+    {
+     "type": "pick",
+     "prompt": "Who teaches maths in Class 4?",
+     "options": [
+      "Anil",
+      "Meena",
+      "Mr Ravi"
+     ],
+     "answer": 2,
+     "why": "Mr Ravi teaches maths."
+    },
+    {
+     "type": "pick",
+     "prompt": "Choose the right sentence.",
+     "options": [
+      "He coaches the team.",
+      "He coach the team.",
+      "He coachs the team."
+     ],
+     "answer": 0,
+     "why": "he/she/it: add -es after ch."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I teach English. She teaches maths.\nRavi coaches the cricket team.\nThe bell rings at nine. The children go to the hall.\nMy colleague watches the gate at lunch.",
+   "tips": [
+    "he, she, it: add -s or -es: teaches, watches, goes.",
+    "I, you, we, they: no -s: I teach, they go."
+   ]
+  },
+  "speak": {
+   "task": "Talk about your school day for 40 seconds: what you do and what two colleagues do. Use I teach … and He/She teaches …",
+   "taskTe": "మీ పాఠశాల రోజు గురించి 40 సెకన్లు మాట్లాడండి: మీరు ఏమి చేస్తారు, ఇద్దరు సహోద్యోగులు ఏమి చేస్తారు.",
+   "hints": [
+    "I teach Class 7 science.",
+    "Mrs Rao checks the registers.",
+    "Ravi takes the bus duty."
+   ]
+  },
+  "write": {
+   "task": "Write six sentences about the staff at your school: who teaches what and one more thing each person does.",
+   "taskTe": "మీ పాఠశాల సిబ్బంది గురించి ఆరు వాక్యాలు రాయండి.",
+   "hints": [
+    "Use he/she + -s.",
+    "Check every verb."
+   ],
+   "model": "Mrs Rao is our Principal. She checks the timetable every morning. Ravi teaches maths. He coaches the cricket team. Meena teaches English. She runs the library club.",
+   "minWords": 30
+  }
+ },
+ "T-F-U4-L2": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "Do you teach maths?"
+    },
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "No, I don't."
+    }
+   ],
+   "caption": "Anil asks Meena questions."
+  },
+  "listen": {
+   "intro": "Anil asks Meena about her work. Listen for do and does in questions and negatives.",
+   "introTe": "అనిల్ మీనాను పని గురించి అడుగుతున్నారు. do, does వినండి.",
+   "lines": [
+    {
+     "who": "Anil",
+     "text": "Do you teach maths, Meena?"
+    },
+    {
+     "who": "Meena",
+     "text": "No, I don't. I teach English."
+    },
+    {
+     "who": "Anil",
+     "text": "Does Ravi teach in the afternoon?"
+    },
+    {
+     "who": "Meena",
+     "text": "No, he doesn't. He teaches in the morning."
+    },
+    {
+     "who": "Anil",
+     "text": "Do the children like the library?"
+    },
+    {
+     "who": "Meena",
+     "text": "Yes, they do. They love it."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Does Meena teach maths?",
+     "options": [
+      "No, she don't.",
+      "No, she doesn't.",
+      "Yes, she does."
+     ],
+     "answer": 1,
+     "why": "No, I don't."
+    },
+    {
+     "type": "pick",
+     "prompt": "When does Ravi teach?",
+     "options": [
+      "at night",
+      "in the afternoon",
+      "in the morning"
+     ],
+     "answer": 2,
+     "why": "He teaches in the morning."
+    },
+    {
+     "type": "pick",
+     "prompt": "Choose the right question.",
+     "options": [
+      "Does he teach maths?",
+      "Does he teaches maths?",
+      "Do he teach maths?"
+     ],
+     "answer": 0,
+     "why": "does + teach (no -es)"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Do you teach maths? No, I don't.\nDoes she teach English? Yes, she does.\nHe doesn't take the bus. He walks.\nDo the children like stories? Yes, they do.",
+   "tips": [
+    "After does or doesn't, the verb has no -s: Does he teach? He doesn't teach.",
+    "Short answers: Yes, I do. No, she doesn't."
+   ]
+  },
+  "speak": {
+   "task": "Interview yourself: ask and answer six do/does questions about your work and a colleague's work.",
+   "taskTe": "మీ పని, ఒక సహోద్యోగి పని గురించి do/does ప్రశ్నలు ఆరు అడిగి జవాబు చెప్పండి.",
+   "hints": [
+    "Do I teach on Saturday? Yes, I do.",
+    "Does Ravi like cricket? Yes, he does."
+   ]
+  },
+  "write": {
+   "task": "Write six questions with do or does for a short staff survey, with a short answer for each.",
+   "taskTe": "సిబ్బంది సర్వే కోసం do లేదా does తో ఆరు ప్రశ్నలు, చిన్న జవాబులతో రాయండి.",
+   "hints": [
+    "Mix do and does.",
+    "Use short answers."
+   ],
+   "model": "Do you come to school by bus? No, I don't.\nDoes your class have a library hour? Yes, it does.\nDo the children read every day? Yes, they do.\nDoes the Principal visit your class? Yes, she does.\nDo you use the projector? No, I don't.\nDoes Ravi teach Class 10? No, he doesn't.",
+   "minWords": 35
+  }
+ },
+ "T-F-U4-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "The children are writing."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "I am drawing a map."
+    }
+   ],
+   "caption": "Ravi describes his class right now."
+  },
+  "listen": {
+   "intro": "The Principal calls Ravi. Listen as he says what is happening now.",
+   "introTe": "ప్రిన్సిపాల్ రవికి ఫోన్ చేశారు. ఇప్పుడు ఏమి జరుగుతోందో ఆయన చెబుతున్నారు, వినండి.",
+   "lines": [
+    {
+     "who": "Mrs Rao",
+     "text": "Hello Ravi, are you teaching now?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, madam. I am teaching Class 6."
+    },
+    {
+     "who": "Mrs Rao",
+     "text": "What are the children doing?"
+    },
+    {
+     "who": "Ravi",
+     "text": "They are writing a test. Two students are drawing a map."
+    },
+    {
+     "who": "Mrs Rao",
+     "text": "Fine. I am sending the new books to your room."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which class is Ravi teaching?",
+     "options": [
+      "Class 7",
+      "Class 5",
+      "Class 6"
+     ],
+     "answer": 2,
+     "why": "I am teaching Class 6."
+    },
+    {
+     "type": "pick",
+     "prompt": "What are two students doing?",
+     "options": [
+      "drawing a map",
+      "reading",
+      "playing"
+     ],
+     "answer": 0,
+     "why": "Two students are drawing a map."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is Mrs Rao sending?",
+     "options": [
+      "a teacher",
+      "new books",
+      "a letter"
+     ],
+     "answer": 1,
+     "why": "I am sending the new books."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I am teaching Class 6 now.\nThe children are writing a test.\nTwo students are drawing a map.\nIt is raining, so we are staying inside.",
+   "tips": [
+    "am / is / are + -ing for now: I am teaching.",
+    "Do not forget am, is or are."
+   ]
+  },
+  "speak": {
+   "task": "Describe what is happening in your school right now (or in a picture of your class) in eight sentences. Use am/is/are + -ing.",
+   "taskTe": "ఇప్పుడు మీ పాఠశాలలో ఏమి జరుగుతోందో ఎనిమిది వాక్యాలలో చెప్పండి.",
+   "hints": [
+    "The bell is ringing.",
+    "Children are playing in the ground."
+   ]
+  },
+  "write": {
+   "task": "Write a short message to the Principal saying what your class is doing now and why.",
+   "taskTe": "మీ తరగతి ఇప్పుడు ఏమి చేస్తోందో, ఎందుకో ప్రిన్సిపాల్‌కు చిన్న సందేశం రాయండి.",
+   "hints": [
+    "Use am/is/are + -ing.",
+    "Give one reason."
+   ],
+   "model": "Madam, my class is working on the science project now. The children are making models in groups. Two boys are painting the volcano. We are finishing it for Friday.",
+   "minWords": 30
+  }
+ },
+ "T-F-U4-L4": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Usually I teach Class 4."
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "And today?"
+    }
+   ],
+   "caption": "Meena talks about her day at home."
+  },
+  "listen": {
+   "intro": "At home, Meena tells her sister about a different day. Listen for \"usually\" and \"today\".",
+   "introTe": "ఇంట్లో మీనా తన చెల్లికి ఒక భిన్నమైన రోజు గురించి చెబుతున్నారు.",
+   "lines": [
+    {
+     "who": "Lakshmi",
+     "text": "Do you teach Class 4 every day?"
+    },
+    {
+     "who": "Meena",
+     "text": "Usually, yes. I teach Class 4 every morning."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "And this week?"
+    },
+    {
+     "who": "Meena",
+     "text": "This week I am teaching Class 5. Their teacher is on leave."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Are you enjoying it?"
+    },
+    {
+     "who": "Meena",
+     "text": "Yes, they are asking lots of good questions."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which class does Meena usually teach?",
+     "options": [
+      "Class 6",
+      "Class 5",
+      "Class 4"
+     ],
+     "answer": 2,
+     "why": "I teach Class 4 every morning."
+    },
+    {
+     "type": "pick",
+     "prompt": "Why is she teaching Class 5 this week?",
+     "options": [
+      "Their teacher is on leave.",
+      "It is exam week.",
+      "Class 4 is closed."
+     ],
+     "answer": 0,
+     "why": "Their teacher is on leave."
+    },
+    {
+     "type": "pick",
+     "prompt": "Choose the right sentence for now.",
+     "options": [
+      "This week I am teaching Class 5.",
+      "This week I teaching Class 5.",
+      "This week I teach Class 5 every day always."
+     ],
+     "answer": 0,
+     "why": "for now: am + -ing"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I usually teach Class 4, but today I am teaching Class 5.\nShe normally walks to school; this week she is taking the bus.\nWe always start with a prayer. Today we are starting with a song.",
+   "tips": [
+    "usually, every day, always: present simple.",
+    "now, today, this week: present continuous."
+   ]
+  },
+  "speak": {
+   "task": "Compare a normal school day with today. Say four things you usually do and four things you are doing differently today.",
+   "taskTe": "సాధారణ రోజుకీ, ఈ రోజుకీ తేడా చెప్పండి: నాలుగు సాధారణ పనులు, నాలుగు భిన్నమైనవి.",
+   "hints": [
+    "Usually I reach school at 8.30, but today I am late.",
+    "Every Monday we have assembly; today we are having sports."
+   ]
+  },
+  "write": {
+   "task": "Write a short paragraph: \"My usual day and this week\".",
+   "taskTe": "\"నా సాధారణ రోజు, ఈ వారం\" అనే చిన్న పేరా రాయండి.",
+   "hints": [
+    "Two parts: usually …, this week …",
+    "Check am/is/are + -ing."
+   ],
+   "model": "Usually I teach English to Class 4 and I take the library hour on Fridays. This week I am teaching Class 5 because Mrs Devi is on leave. I am also helping with the sports day practice. I am enjoying the change.",
+   "minWords": 35
+  }
+ },
+ "T-F-U5-L1": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "My students read stories every day."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "I like this book!"
+    }
+   ],
+   "caption": "Meena in the library with her class."
+  },
+  "listen": {
+   "intro": "Meena tells the librarian about her class. Listen to the order: who, does, what.",
+   "introTe": "మీనా లైబ్రేరియన్‌కు తన తరగతి గురించి చెబుతున్నారు. క్రమం వినండి: ఎవరు, చేస్తారు, ఏమి.",
+   "lines": [
+    {
+     "who": "Librarian",
+     "text": "Good afternoon. How can I help?"
+    },
+    {
+     "who": "Meena",
+     "text": "My students read stories every day. They need new books."
+    },
+    {
+     "who": "Librarian",
+     "text": "Which class do you teach?"
+    },
+    {
+     "who": "Meena",
+     "text": "I teach Class 5. The children like animal stories."
+    },
+    {
+     "who": "Librarian",
+     "text": "I have ten new books for them."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What do Meena's students do every day?",
+     "options": [
+      "read stories",
+      "play games",
+      "write letters"
+     ],
+     "answer": 0,
+     "why": "My students read stories every day."
+    },
+    {
+     "type": "pick",
+     "prompt": "What stories do the children like?",
+     "options": [
+      "sports stories",
+      "animal stories",
+      "ghost stories"
+     ],
+     "answer": 1,
+     "why": "animal stories"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which sentence is in the right order?",
+     "options": [
+      "The children like animal stories.",
+      "Animal stories the children like do.",
+      "Like the children animal stories."
+     ],
+     "answer": 0,
+     "why": "who + does + what"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I teach English.\nMy students read stories every day.\nThe librarian gives us new books every month.\nThe children like animal stories.",
+   "tips": [
+    "English order: who + does + what (+ where/when).",
+    "Keep it simple: one idea in each sentence."
+   ]
+  },
+  "speak": {
+   "task": "Speak for 40 seconds about your class using only simple sentences: who does what, where and when.",
+   "taskTe": "మీ తరగతి గురించి సాధారణ వాక్యాలతో 40 సెకన్లు మాట్లాడండి.",
+   "hints": [
+    "My class has thirty-five students.",
+    "We read in the library on Friday."
+   ]
+  },
+  "write": {
+   "task": "Put these words in order and write the sentences: (stories / the children / like) (every day / I / English / teach) (the board / Ravi / cleans).",
+   "taskTe": "పదాలను సరైన క్రమంలో పెట్టి వాక్యాలు రాయండి. తర్వాత మీ సొంత వాక్యాలు మూడు రాయండి.",
+   "hints": [
+    "Then write three sentences of your own.",
+    "who + does + what"
+   ],
+   "model": "The children like stories. I teach English every day. Ravi cleans the board. My class reads in the library on Friday. We play kho-kho after lunch. The Principal visits our class on Monday.",
+   "minWords": 25
+  }
+ },
+ "T-F-U5-L2": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "Where is Class 4?"
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "On the first floor."
+    }
+   ],
+   "caption": "A new teacher asks at the office."
+  },
+  "listen": {
+   "intro": "Anil is new. He asks Lakshmi in the office some questions. Listen to how he makes questions.",
+   "introTe": "అనిల్ కొత్తగా వచ్చారు. ఆఫీసులో లక్ష్మిని ప్రశ్నలు అడుగుతున్నారు.",
+   "lines": [
+    {
+     "who": "Anil",
+     "text": "Excuse me. Where is Class 4?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "It is on the first floor, next to the library."
+    },
+    {
+     "who": "Anil",
+     "text": "When does school finish?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "At four o'clock. On Saturday it finishes at one."
+    },
+    {
+     "who": "Anil",
+     "text": "Who keeps the keys to the lab?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Mr Ravi keeps them."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is Class 4?",
+     "options": [
+      "in the library",
+      "on the first floor",
+      "on the ground floor"
+     ],
+     "answer": 1,
+     "why": "on the first floor"
+    },
+    {
+     "type": "pick",
+     "prompt": "When does school finish on Saturday?",
+     "options": [
+      "at one",
+      "at four",
+      "at twelve"
+     ],
+     "answer": 0,
+     "why": "On Saturday it finishes at one."
+    },
+    {
+     "type": "pick",
+     "prompt": "Who keeps the lab keys?",
+     "options": [
+      "Lakshmi",
+      "Anil",
+      "Mr Ravi"
+     ],
+     "answer": 2,
+     "why": "Mr Ravi keeps them."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Where is Class 4? When does school finish?\nWho keeps the keys? How many students are there?\nWhat time is lunch? Which room is the lab?",
+   "tips": [
+    "Question word + do/does/is + who + verb: When does school finish?",
+    "With is/are: Where is the lab?"
+   ]
+  },
+  "speak": {
+   "task": "You are new at a school. Ask eight questions to find out about the school (rooms, times, people). Use different question words.",
+   "taskTe": "మీరు ఒక పాఠశాలకు కొత్తగా వచ్చారు. పాఠశాల గురించి తెలుసుకోవడానికి ఎనిమిది ప్రశ్నలు అడగండి.",
+   "hints": [
+    "Where is the staffroom?",
+    "What time does the bus leave?"
+   ]
+  },
+  "write": {
+   "task": "Write eight questions a new teacher might ask on the first day, using what, where, when, who, which, how many, how and why.",
+   "taskTe": "మొదటి రోజు కొత్త టీచర్ అడిగే ఎనిమిది ప్రశ్నలు రాయండి.",
+   "hints": [
+    "One question word each.",
+    "Check do/does/is."
+   ],
+   "model": "Where is the staffroom? When does the first period start? Who is the class teacher of 6 B? Which room is the computer lab? How many students are in Class 4? What time is lunch? How do I get the register? Why is the gate closed at 9.15?",
+   "minWords": 35
+  }
+ },
+ "T-F-U5-L3": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "An apple and a banana, please."
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "Here you are!"
+    }
+   ],
+   "caption": "Ravi buys fruit for a class activity."
+  },
+  "listen": {
+   "intro": "Ravi buys fruit for a class activity. Listen for a and an.",
+   "introTe": "రవి తరగతి కార్యక్రమం కోసం పండ్లు కొంటున్నారు. a, an వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Good morning. I need an apple, an orange and a banana, please."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Here you are. Anything else?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, an umbrella! Do you sell umbrellas?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Sorry, no. There is a shop next door."
+    },
+    {
+     "who": "Ravi",
+     "text": "Thank you. How much is it?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Forty rupees."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Ravi buy?",
+     "options": [
+      "two bananas",
+      "an umbrella",
+      "an apple, an orange and a banana"
+     ],
+     "answer": 2,
+     "why": "an apple, an orange and a banana"
+    },
+    {
+     "type": "pick",
+     "prompt": "Choose the right words.",
+     "options": [
+      "a umbrella",
+      "an umbrella",
+      "umbrella an"
+     ],
+     "answer": 1,
+     "why": "umbrella starts with a vowel sound"
+    },
+    {
+     "type": "pick",
+     "prompt": "How much is it?",
+     "options": [
+      "fourteen rupees",
+      "forty rupees",
+      "four hundred rupees"
+     ],
+     "answer": 1,
+     "why": "Forty rupees."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I need an apple, an orange and a banana.\nShe is an English teacher. He is a science teacher.\nIt took an hour to make a model.\nAn MLA visited our school on a Monday.",
+   "tips": [
+    "an before a vowel SOUND: an apple, an hour, an MLA.",
+    "a before a consonant SOUND: a banana, a university, a uniform."
+   ]
+  },
+  "speak": {
+   "task": "Describe your classroom or your bag: say ten things in it, each with a or an.",
+   "taskTe": "మీ తరగతి గది లేదా సంచి గురించి a లేదా an తో పది వస్తువులు చెప్పండి.",
+   "hints": [
+    "There is a fan and an old clock.",
+    "I have an eraser and a ruler."
+   ]
+  },
+  "write": {
+   "task": "Write a shopping list for a science activity with ten items. Write a or an before each.",
+   "taskTe": "సైన్స్ కార్యక్రమం కోసం పది వస్తువుల జాబితా a లేదా an తో రాయండి.",
+   "hints": [
+    "Think of the first SOUND.",
+    "Check: an hour, a uniform."
+   ],
+   "model": "a lemon, an egg, a candle, an onion, a glass, an iron nail, a magnet, an empty bottle, a torch, an elastic band",
+   "minWords": 20
+  }
+ },
+ "T-F-U5-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "The classroom is on the second floor."
+    },
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "I teach maths."
+    }
+   ],
+   "caption": "Meena shows Anil around."
+  },
+  "listen": {
+   "intro": "Meena shows Anil around the school. Listen for \"the\" and when there is no article.",
+   "introTe": "మీనా అనిల్‌కు పాఠశాలను చూపిస్తున్నారు. \"the\" ఎక్కడ ఉందో, ఎక్కడ లేదో వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "This is the staffroom. The library is next door."
+    },
+    {
+     "who": "Anil",
+     "text": "Where is the maths lab?"
+    },
+    {
+     "who": "Meena",
+     "text": "It is on the second floor. Do you teach maths?"
+    },
+    {
+     "who": "Anil",
+     "text": "Yes, I teach maths and science."
+    },
+    {
+     "who": "Meena",
+     "text": "Good. The children love science."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is the library?",
+     "options": [
+      "next to the staffroom",
+      "near the gate",
+      "on the second floor"
+     ],
+     "answer": 0,
+     "why": "The library is next door."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Anil teach?",
+     "options": [
+      "Telugu",
+      "maths and science",
+      "English"
+     ],
+     "answer": 1,
+     "why": "I teach maths and science."
+    },
+    {
+     "type": "pick",
+     "prompt": "Choose the right sentence.",
+     "options": [
+      "I teach the maths.",
+      "I teach a maths.",
+      "I teach maths."
+     ],
+     "answer": 2,
+     "why": "no article with subjects"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I teach maths. The maths lab is on the second floor.\nChildren love science. The science fair is in March.\nWe go to school by bus. The bus is late today.",
+   "tips": [
+    "the = a thing we both know: the staffroom, the bus (our bus).",
+    "No article for subjects, games and general ideas: maths, cricket, children love stories."
+   ]
+  },
+  "speak": {
+   "task": "Give a one-minute tour of your school, using the for places everyone knows (the gate, the office) and no article for subjects and games.",
+   "taskTe": "మీ పాఠశాల గురించి ఒక నిమిషం పర్యటన చెప్పండి.",
+   "hints": [
+    "This is the main gate.",
+    "We play cricket on the ground."
+   ]
+  },
+  "write": {
+   "task": "Write a short welcome note for a new teacher describing five places in your school.",
+   "taskTe": "కొత్త టీచర్ కోసం మీ పాఠశాలలోని ఐదు ప్రదేశాలను వివరిస్తూ స్వాగత నోట్ రాయండి.",
+   "hints": [
+    "Use the with places.",
+    "Say what happens there."
+   ],
+   "model": "Welcome to our school! The office is near the gate. The staffroom is on the first floor, next to the library. The science lab is on the second floor. The children play cricket and kabaddi on the ground behind the school.",
+   "minWords": 35
+  }
+ },
+ "T-F-U6-L1": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Please bring the attendance register."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "Yes, sir."
+    }
+   ],
+   "caption": "Ravi asks a monitor for things."
+  },
+  "listen": {
+   "intro": "Ravi asks the class monitor for things. Listen for the names of classroom things.",
+   "introTe": "రవి క్లాస్ మానిటర్‌ను వస్తువులు అడుగుతున్నారు. తరగతి వస్తువుల పేర్లు వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Kiran, please bring the attendance register from the office."
+    },
+    {
+     "who": "Kiran",
+     "text": "Yes, sir. Anything else?"
+    },
+    {
+     "who": "Ravi",
+     "text": "A box of chalk and the duster too."
+    },
+    {
+     "who": "Kiran",
+     "text": "The duster is under the table, sir."
+    },
+    {
+     "who": "Ravi",
+     "text": "Thank you. Please switch on the fan as well."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is the register?",
+     "options": [
+      "on the table",
+      "in the bag",
+      "in the office"
+     ],
+     "answer": 2,
+     "why": "from the office"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is the duster?",
+     "options": [
+      "in the cupboard",
+      "on the board",
+      "under the table"
+     ],
+     "answer": 2,
+     "why": "under the table"
+    },
+    {
+     "type": "pick",
+     "prompt": "What must Kiran switch on?",
+     "options": [
+      "the light",
+      "the fan",
+      "the projector"
+     ],
+     "answer": 1,
+     "why": "switch on the fan"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Please bring the attendance register.\nGive me a piece of chalk and the duster.\nPut the charts in the cupboard.\nSwitch off the fan and the lights before you leave.",
+   "tips": [
+    "a piece of chalk (not \"a chalk\").",
+    "register, duster, cupboard, notice board: stress the first part."
+   ]
+  },
+  "speak": {
+   "task": "Name ten things in your classroom and say where each one is (on, under, next to, in).",
+   "taskTe": "మీ తరగతి గదిలోని పది వస్తువుల పేర్లు, అవి ఎక్కడ ఉన్నాయో చెప్పండి.",
+   "hints": [
+    "The register is on the table.",
+    "The charts are in the cupboard."
+   ]
+  },
+  "write": {
+   "task": "Write a list of instructions for the class monitor for the end of the day (six instructions).",
+   "taskTe": "రోజు చివర క్లాస్ మానిటర్ కోసం ఆరు సూచనలు రాయండి.",
+   "hints": [
+    "Start each with a verb: Put, Close, Switch off …",
+    "Use classroom words."
+   ],
+   "model": "Collect the notebooks and put them on my table. Clean the board with the duster. Put the charts in the cupboard. Close the windows. Switch off the fans and lights. Lock the door and give the key to the office.",
+   "minWords": 30
+  }
+ },
+ "T-F-U6-L2": {
+  "picture": {
+   "scene": "office",
+   "people": [
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "Two thousand five hundred rupees."
+    },
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "For four hundred students?"
+    }
+   ],
+   "caption": "Talking about fees and numbers in the office."
+  },
+  "listen": {
+   "intro": "Lakshmi and Ravi talk about the trip money. Listen for the big numbers.",
+   "introTe": "లక్ష్మి, రవి విహారయాత్ర డబ్బు గురించి మాట్లాడుకుంటున్నారు. పెద్ద సంఖ్యలు వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "How many students are going on the trip?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Four hundred and twenty students."
+    },
+    {
+     "who": "Ravi",
+     "text": "And how much is the bus?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Twelve thousand five hundred rupees for each bus."
+    },
+    {
+     "who": "Ravi",
+     "text": "We need five buses, so that is sixty-two thousand five hundred."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many students are going?",
+     "options": [
+      "420",
+      "402",
+      "240"
+     ],
+     "answer": 0,
+     "why": "four hundred and twenty"
+    },
+    {
+     "type": "pick",
+     "prompt": "How much is one bus?",
+     "options": [
+      "1,250 rupees",
+      "12,500 rupees",
+      "125,000 rupees"
+     ],
+     "answer": 1,
+     "why": "twelve thousand five hundred"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many buses?",
+     "options": [
+      "five",
+      "six",
+      "four"
+     ],
+     "answer": 0,
+     "why": "We need five buses"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "There are four hundred and twenty students.\nThe bus costs twelve thousand five hundred rupees.\nOne lakh is a hundred thousand.\nThe library has two thousand three hundred books.",
+   "tips": [
+    "Say \"and\" before the last part: four hundred AND twenty.",
+    "In India: one lakh = 100,000; ten lakh = one million."
+   ]
+  },
+  "speak": {
+   "task": "Give a short report on your school in numbers: students, teachers, books, fees or the cost of an event. Use at least five big numbers.",
+   "taskTe": "మీ పాఠశాల గురించి సంఖ్యలలో చిన్న నివేదిక చెప్పండి. కనీసం ఐదు పెద్ద సంఖ్యలు వాడండి.",
+   "hints": [
+    "Our school has one thousand two hundred students.",
+    "The annual day cost eighty-five thousand rupees."
+   ]
+  },
+  "write": {
+   "task": "Write these numbers in words: 115, 360, 1,450, 12,500, 1,00,000. Then write two sentences with big numbers about your school.",
+   "taskTe": "ఈ సంఖ్యలను పదాలలో రాసి, మీ పాఠశాల గురించి రెండు వాక్యాలు రాయండి.",
+   "hints": [
+    "Use \"and\" correctly.",
+    "Use hyphens: twenty-five."
+   ],
+   "model": "one hundred and fifteen; three hundred and sixty; one thousand four hundred and fifty; twelve thousand five hundred; one lakh (one hundred thousand). Our school has six hundred and forty students. The library has three thousand books.",
+   "minWords": 30
+  }
+ },
+ "T-F-U6-L3": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "The fifteenth of August."
+    },
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Independence Day!"
+    }
+   ],
+   "caption": "Planning the school calendar."
+  },
+  "listen": {
+   "intro": "Meena and Ravi plan the school calendar. Listen for days, months and dates.",
+   "introTe": "మీనా, రవి పాఠశాల క్యాలెండర్ ప్రణాళిక చేస్తున్నారు. రోజులు, నెలలు, తేదీలు వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Independence Day is on the fifteenth of August. It is a Friday this year."
+    },
+    {
+     "who": "Ravi",
+     "text": "And Gandhi Jayanti is on the second of October."
+    },
+    {
+     "who": "Meena",
+     "text": "Sports day is on the twenty-third of January."
+    },
+    {
+     "who": "Ravi",
+     "text": "The exams start on the third of March, on a Monday."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When is Independence Day?",
+     "options": [
+      "15 August",
+      "2 October",
+      "26 January"
+     ],
+     "answer": 0,
+     "why": "the fifteenth of August"
+    },
+    {
+     "type": "pick",
+     "prompt": "When is sports day?",
+     "options": [
+      "23 January",
+      "3 March",
+      "13 January"
+     ],
+     "answer": 0,
+     "why": "the twenty-third of January"
+    },
+    {
+     "type": "pick",
+     "prompt": "On which day do the exams start?",
+     "options": [
+      "Wednesday",
+      "Monday",
+      "Friday"
+     ],
+     "answer": 1,
+     "why": "on a Monday"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Independence Day is on the fifteenth of August.\nGandhi Jayanti is on the second of October.\nThe exams start on Monday, the third of March.\nMy birthday is on the twenty-first of June.",
+   "tips": [
+    "Say dates with \"the … of\": the fifteenth of August.",
+    "first, second, third, fourth … twenty-first, twenty-second."
+   ]
+  },
+  "speak": {
+   "task": "Tell a colleague the dates of five events in your school year: festivals, exams, sports day, parents' meeting.",
+   "taskTe": "మీ పాఠశాల సంవత్సరంలోని ఐదు కార్యక్రమాల తేదీలు చెప్పండి.",
+   "hints": [
+    "The parents' meeting is on the tenth of July.",
+    "Sankranti holidays start on the twelfth of January."
+   ]
+  },
+  "write": {
+   "task": "Write the school calendar for one month: at least five events with the day and date.",
+   "taskTe": "ఒక నెల పాఠశాల క్యాలెండర్ రాయండి: కనీసం ఐదు కార్యక్రమాలు రోజు, తేదీతో.",
+   "hints": [
+    "Monday, 3 March: …",
+    "Write the dates in words once."
+   ],
+   "model": "March\nMonday, 3 March: Exams begin.\nFriday, 7 March: Science day.\nSaturday, 8 March: Women's Day assembly.\nFriday, 14 March: Holi holiday.\nMonday, 31 March: Results day (the thirty-first of March).",
+   "minWords": 25
+  }
+ },
+ "T-F-U6-L4": {
+  "picture": {
+   "scene": "station",
+   "people": [
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "What time is the train?"
+    },
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "At a quarter to ten."
+    }
+   ],
+   "caption": "Anil asks about the time."
+  },
+  "listen": {
+   "intro": "Anil is taking students to a science fair. Listen for times.",
+   "introTe": "అనిల్ విద్యార్థులను సైన్స్ ఫెయిర్‌కు తీసుకెళ్తున్నారు. సమయాలు వినండి.",
+   "lines": [
+    {
+     "who": "Anil",
+     "text": "Excuse me, what time is the train to Vijayawada?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "At a quarter to ten."
+    },
+    {
+     "who": "Anil",
+     "text": "And what time does it reach?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "At half past twelve."
+    },
+    {
+     "who": "Anil",
+     "text": "So we have two hours and forty-five minutes on the train."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What time is the train?",
+     "options": [
+      "9.45",
+      "10.45",
+      "10.15"
+     ],
+     "answer": 0,
+     "why": "a quarter to ten"
+    },
+    {
+     "type": "pick",
+     "prompt": "When does it reach Vijayawada?",
+     "options": [
+      "12.30",
+      "12.15",
+      "2.30"
+     ],
+     "answer": 0,
+     "why": "half past twelve"
+    },
+    {
+     "type": "pick",
+     "prompt": "How long is the journey?",
+     "options": [
+      "2 hours 45 minutes",
+      "2 hours 15 minutes",
+      "3 hours 15 minutes"
+     ],
+     "answer": 0,
+     "why": "two hours and forty-five minutes"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "School starts at a quarter to nine.\nLunch is at half past twelve.\nThe last bell rings at ten past four.\nThe train leaves at nine forty-five.",
+   "tips": [
+    "quarter past = 15 minutes after; quarter to = 15 minutes before.",
+    "You can also say the numbers: nine forty-five."
+   ]
+  },
+  "speak": {
+   "task": "Describe your school timetable for one day with times: when it starts, each period, lunch and the end.",
+   "taskTe": "ఒక రోజు మీ పాఠశాల టైమ్‌టేబుల్ సమయాలతో చెప్పండి.",
+   "hints": [
+    "Assembly is at a quarter to nine.",
+    "The second period starts at ten o'clock."
+   ]
+  },
+  "write": {
+   "task": "Write your daily school timetable with times in words and numbers.",
+   "taskTe": "మీ రోజువారీ పాఠశాల టైమ్‌టేబుల్ సమయాలతో రాయండి.",
+   "hints": [
+    "8.45 (a quarter to nine): Assembly",
+    "Use at least three ways to say the time."
+   ],
+   "model": "8.45 (a quarter to nine): Assembly\n9.00 (nine o'clock): Period 1, English\n9.45 (nine forty-five): Period 2, Maths\n12.30 (half past twelve): Lunch\n4.10 (ten past four): School ends",
+   "minWords": 25
+  }
+ },
+ "T-F-U7-L1": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "The bus leaves at seven fifteen."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "How much is it?"
+    }
+   ],
+   "caption": "Ravi gives trip details."
+  },
+  "listen": {
+   "intro": "Ravi gives the class details of a trip. Listen and note the numbers and times.",
+   "introTe": "రవి విహారయాత్ర వివరాలు ఇస్తున్నారు. సంఖ్యలు, సమయాలు గుర్తుపెట్టుకోండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Listen carefully. The trip is on Saturday the eighteenth."
+    },
+    {
+     "who": "Ravi",
+     "text": "The bus leaves at seven fifteen in the morning, from the school gate."
+    },
+    {
+     "who": "Asha",
+     "text": "How much does it cost, sir?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Four hundred rupees, with lunch. We come back at six thirty."
+    },
+    {
+     "who": "Asha",
+     "text": "What should we bring?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Two bottles of water and a cap."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When does the bus leave?",
+     "options": [
+      "6.30",
+      "7.50",
+      "7.15"
+     ],
+     "answer": 2,
+     "why": "seven fifteen"
+    },
+    {
+     "type": "pick",
+     "prompt": "How much is the trip?",
+     "options": [
+      "40 rupees",
+      "1,400 rupees",
+      "400 rupees"
+     ],
+     "answer": 2,
+     "why": "Four hundred rupees, with lunch"
+    },
+    {
+     "type": "pick",
+     "prompt": "When do they come back?",
+     "options": [
+      "6.30",
+      "7.15",
+      "6.13"
+     ],
+     "answer": 0,
+     "why": "six thirty"
+    },
+    {
+     "type": "pick",
+     "prompt": "What date is the trip?",
+     "options": [
+      "8th",
+      "28th",
+      "18th"
+     ],
+     "answer": 2,
+     "why": "Saturday the eighteenth"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The trip is on Saturday the eighteenth.\nThe bus leaves at seven fifteen from the school gate.\nIt costs four hundred rupees, with lunch.\nBring two bottles of water and a cap.",
+   "tips": [
+    "Slow down on numbers and say them clearly.",
+    "Repeat the most important number once."
+   ]
+  },
+  "speak": {
+   "task": "Give your students the details of an event: date, time, place, cost and what to bring. Repeat the key numbers.",
+   "taskTe": "విద్యార్థులకు ఒక కార్యక్రమం వివరాలు చెప్పండి: తేదీ, సమయం, స్థలం, ఖర్చు, తీసుకురావాల్సినవి.",
+   "hints": [
+    "The annual day is on the twentieth of December.",
+    "Please come at five thirty."
+   ]
+  },
+  "write": {
+   "task": "Write a notice for parents about a school trip with the date, times, cost and what to bring.",
+   "taskTe": "విహారయాత్ర గురించి తల్లిదండ్రుల కోసం తేదీ, సమయం, ఖర్చు, వస్తువులతో నోటీసు రాయండి.",
+   "hints": [
+    "Use clear headings or lines.",
+    "Write numbers carefully."
+   ],
+   "model": "School Trip to the Science Centre\nDate: Saturday, 18 January\nBus leaves: 7.15 a.m. from the school gate\nReturn: 6.30 p.m.\nCost: Rs 400 (with lunch)\nBring: two bottles of water, a cap and a notebook.",
+   "minWords": 25
+  }
+ },
+ "T-F-U7-L2": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "How do you spell that?"
+    },
+    {
+     "name": "Anil",
+     "look": "man",
+     "say": "K-O-N-D-A-P-A-L-L-I"
+    }
+   ],
+   "caption": "Lakshmi takes a message on the phone."
+  },
+  "listen": {
+   "intro": "Lakshmi takes a parent's message on the phone. Listen for names and places, and how she checks the spelling.",
+   "introTe": "లక్ష్మి ఫోన్‌లో ఒక తల్లి/తండ్రి సందేశం తీసుకుంటున్నారు. పేర్లు, ప్రదేశాలు, స్పెల్లింగ్ వినండి.",
+   "lines": [
+    {
+     "who": "Anil",
+     "text": "Hello, this is Anil Kumar. My son is in Class 7."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Good morning, sir. What is your son's name?"
+    },
+    {
+     "who": "Anil",
+     "text": "Sai Teja. We live in Kondapalli."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "How do you spell Kondapalli?"
+    },
+    {
+     "who": "Anil",
+     "text": "K-O-N-D-A-P-A-L-L-I."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Thank you. I will tell his class teacher."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the son's name?",
+     "options": [
+      "Anil Kumar",
+      "Sai Teja",
+      "Kiran"
+     ],
+     "answer": 1,
+     "why": "Sai Teja"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where do they live?",
+     "options": [
+      "Kakinada",
+      "Kondapur",
+      "Kondapalli"
+     ],
+     "answer": 2,
+     "why": "K-O-N-D-A-P-A-L-L-I"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which class is the boy in?",
+     "options": [
+      "Class 8",
+      "Class 6",
+      "Class 7"
+     ],
+     "answer": 2,
+     "why": "My son is in Class 7."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "How do you spell that, please?\nCould you say it again, slowly?\nSo that is K-O-N-D-A-P-A-L-L-I. Is that right?\nMy name is Lakshmi: L-A-K-S-H-M-I.",
+   "tips": [
+    "Say the letters clearly: A (ay), E (ee), I (eye), R (ar).",
+    "Check back: \"So that is …. Is that right?\""
+   ]
+  },
+  "speak": {
+   "task": "Spell your full name, your school's name and your town aloud. Then spell three hard words from your subject.",
+   "taskTe": "మీ పూర్తి పేరు, పాఠశాల పేరు, ఊరు పేరు అక్షరాలుగా చెప్పండి.",
+   "hints": [
+    "My name is … That is …",
+    "Photosynthesis: P-H-O-T-O …"
+   ]
+  },
+  "write": {
+   "task": "Write a phone message for a colleague: who called, the child's name and class, the place, and the message.",
+   "taskTe": "సహోద్యోగి కోసం ఫోన్ సందేశం రాయండి: ఎవరు చేశారు, పిల్లవాని పేరు, తరగతి, ఊరు, సందేశం.",
+   "hints": [
+    "Message for: …",
+    "From: …",
+    "Message: …"
+   ],
+   "model": "Message for: Mrs Rao (Class 7 teacher)\nFrom: Mr Anil Kumar, father of Sai Teja (7 B)\nPlace: Kondapalli\nMessage: Sai Teja has fever today and will be absent. He will come back on Thursday.",
+   "minWords": 25
+  }
+ },
+ "T-F-U7-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Good morning, children."
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "Good morning, madam!"
+    }
+   ],
+   "caption": "Shadowing: say it with the speaker."
+  },
+  "listen": {
+   "intro": "Listen to a teacher starting a class. Then play it again and speak along with her: that is shadowing.",
+   "introTe": "తరగతి ప్రారంభిస్తున్న టీచర్‌ను వినండి. మళ్ళీ వింటూ ఆమెతో పాటు చెప్పండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Good morning, children."
+    },
+    {
+     "who": "Meena",
+     "text": "Take out your notebooks, please."
+    },
+    {
+     "who": "Meena",
+     "text": "Write today's date at the top of the page."
+    },
+    {
+     "who": "Meena",
+     "text": "We are going to read a story about a clever crow."
+    },
+    {
+     "who": "Meena",
+     "text": "Are you ready? Let's begin."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What must the children take out?",
+     "options": [
+      "their notebooks",
+      "their textbooks",
+      "their pencils"
+     ],
+     "answer": 0,
+     "why": "Take out your notebooks"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the story about?",
+     "options": [
+      "a lazy lion",
+      "a clever crow",
+      "a kind king"
+     ],
+     "answer": 1,
+     "why": "a clever crow"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where do they write the date?",
+     "options": [
+      "at the end",
+      "at the top of the page",
+      "on the board"
+     ],
+     "answer": 1,
+     "why": "at the top of the page"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, children.\nTake out your notebooks, please.\nWrite today's date at the top of the page.\nWe are going to read a story about a clever crow.\nAre you ready? Let's begin.",
+   "tips": [
+    "Shadowing: speak at the same time as the model, like an echo.",
+    "Copy the pauses and the tune, not just the words."
+   ]
+  },
+  "speak": {
+   "task": "Record the opening of your lesson (about 40 seconds), speaking as smoothly as the model. Do not stop to correct small slips.",
+   "taskTe": "మీ పాఠం ప్రారంభాన్ని 40 సెకన్లు సాఫీగా మాట్లాడుతూ రికార్డ్ చేయండి.",
+   "hints": [
+    "Good morning, everyone.",
+    "Today we are going to …",
+    "Open your books at page …"
+   ]
+  },
+  "write": {
+   "task": "Write the first six sentences you say when you start a lesson.",
+   "taskTe": "పాఠం ప్రారంభంలో మీరు చెప్పే మొదటి ఆరు వాక్యాలు రాయండి.",
+   "hints": [
+    "Greeting, instruction, topic, question.",
+    "Keep each sentence short."
+   ],
+   "model": "Good morning, everyone. Please sit down. Take out your science notebooks. Today we are going to learn about the water cycle. Look at this picture. What can you see?",
+   "minWords": 30
+  }
+ },
+ "T-F-U7-L4": {
+  "picture": {
+   "scene": "meeting",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "My name is Ravi. I teach maths."
+    },
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Welcome, Ravi!"
+    }
+   ],
+   "caption": "Introductions at a teachers' meeting."
+  },
+  "listen": {
+   "intro": "At a training meeting, a teacher introduces himself in thirty seconds. Listen to what he includes.",
+   "introTe": "శిక్షణ సమావేశంలో ఒక టీచర్ 30 సెకన్లలో తనను పరిచయం చేసుకుంటున్నారు.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Good morning, everyone. My name is Ravi Teja."
+    },
+    {
+     "who": "Ravi",
+     "text": "I teach maths at Sri Vidya School in Ongole."
+    },
+    {
+     "who": "Ravi",
+     "text": "I have been a teacher for eight years."
+    },
+    {
+     "who": "Ravi",
+     "text": "In my free time I play cricket and read about science."
+    },
+    {
+     "who": "Ravi",
+     "text": "I want to speak English more confidently in my class. Thank you."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where does Ravi teach?",
+     "options": [
+      "Guntur",
+      "Ongole",
+      "Nellore"
+     ],
+     "answer": 1,
+     "why": "at Sri Vidya School in Ongole"
+    },
+    {
+     "type": "pick",
+     "prompt": "How long has he been a teacher?",
+     "options": [
+      "eight years",
+      "three years",
+      "eighteen years"
+     ],
+     "answer": 0,
+     "why": "for eight years"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is his goal?",
+     "options": [
+      "to play cricket",
+      "to speak English more confidently",
+      "to teach science"
+     ],
+     "answer": 1,
+     "why": "I want to speak English more confidently."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning, everyone. My name is Ravi Teja.\nI teach maths at Sri Vidya School in Ongole.\nI have been a teacher for eight years.\nIn my free time I play cricket.\nI want to speak English more confidently. Thank you.",
+   "tips": [
+    "Five parts: greeting, name, work, free time, goal.",
+    "Look up and smile at the end."
+   ]
+  },
+  "speak": {
+   "task": "Introduce yourself in 30 to 45 seconds: name, school and subject, years of teaching, free time and one goal for your English.",
+   "taskTe": "మిమ్మల్ని 30 నుండి 45 సెకన్లలో పరిచయం చేసుకోండి: పేరు, పాఠశాల, సబ్జెక్టు, అనుభవం, ఖాళీ సమయం, లక్ష్యం.",
+   "hints": [
+    "My name is …",
+    "I teach … at …",
+    "My goal is …"
+   ]
+  },
+  "write": {
+   "task": "Write your 30-second introduction (five or six sentences).",
+   "taskTe": "మీ 30 సెకన్ల పరిచయం రాయండి (ఐదు లేదా ఆరు వాక్యాలు).",
+   "hints": [
+    "Use the five parts.",
+    "Read it aloud to check the time."
+   ],
+   "model": "Good morning. My name is Meena Kumari. I teach English and social studies at Sri Vidya School. I have been teaching for twelve years. I love gardening and Telugu films. My goal is to speak English in every class. Thank you.",
+   "minWords": 35
+  }
+ },
+ "T-F-U8-L1": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Good morning. How are you?"
+    },
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "I'm fine, thank you. And you?"
+    }
+   ],
+   "caption": "Teachers greet each other at the gate."
+  },
+  "listen": {
+   "intro": "Three short greetings at the school gate. Listen for the questions and the answers.",
+   "introTe": "పాఠశాల గేటు వద్ద మూడు చిన్న పలకరింపులు. ప్రశ్నలు, జవాబులు వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Good morning, Ravi. How are you?"
+    },
+    {
+     "who": "Ravi",
+     "text": "I'm fine, thank you. And you?"
+    },
+    {
+     "who": "Meena",
+     "text": "Very well, thanks. How was your weekend?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Good. I visited my parents. See you at lunch!"
+    },
+    {
+     "who": "Mrs Rao",
+     "text": "Good morning, both of you. Have a good day."
+    },
+    {
+     "who": "Meena",
+     "text": "Thank you, madam. You too."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What did Ravi do at the weekend?",
+     "options": [
+      "visited his parents",
+      "played cricket",
+      "watched a film"
+     ],
+     "answer": 0,
+     "why": "I visited my parents."
+    },
+    {
+     "type": "pick",
+     "prompt": "When will Ravi see Meena again?",
+     "options": [
+      "after school",
+      "at lunch",
+      "tomorrow"
+     ],
+     "answer": 1,
+     "why": "See you at lunch!"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Meena say to the Principal?",
+     "options": [
+      "Thank you, madam. You too.",
+      "I am fine.",
+      "Bye."
+     ],
+     "answer": 0,
+     "why": "Thank you, madam. You too."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning. How are you?\nI'm fine, thank you. And you?\nHow was your weekend? It was lovely.\nSee you at lunch. Have a good day!",
+   "tips": [
+    "Answer and ask back: \"Fine, thanks. And you?\"",
+    "Use a warm, rising-falling tone."
+   ]
+  },
+  "speak": {
+   "task": "Greet four people at school (a colleague, the Principal, a parent, a student) with a short exchange for each.",
+   "taskTe": "నలుగురిని పలకరించండి: సహోద్యోగి, ప్రిన్సిపాల్, తల్లి/తండ్రి, విద్యార్థి.",
+   "hints": [
+    "Good morning, Mrs Rao.",
+    "Hello, Mr Rao. How is Sai doing?"
+   ]
+  },
+  "write": {
+   "task": "Write two short greeting dialogues (four lines each): one with a colleague and one with a parent.",
+   "taskTe": "రెండు చిన్న పలకరింపు సంభాషణలు రాయండి: ఒకటి సహోద్యోగితో, ఒకటి తల్లి/తండ్రితో.",
+   "hints": [
+    "Greeting, question, answer, goodbye.",
+    "Be polite with parents."
+   ],
+   "model": "Me: Good morning, Anil. How are you?\nAnil: Fine, thanks. And you?\nMe: Very well. How was the trip?\nAnil: Wonderful. See you later!\n\nMe: Good evening, Mrs Reddy. How are you?\nParent: I am fine, thank you. How is Asha in class?\nMe: She is doing very well.\nParent: Thank you, madam.",
+   "minWords": 35
+  }
+ },
+ "T-F-U8-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Open your books at page ten."
+    },
+    {
+     "name": "Kiran",
+     "look": "boy",
+     "say": "Page ten, sir?"
+    }
+   ],
+   "caption": "Ravi gives simple instructions."
+  },
+  "listen": {
+   "intro": "Ravi gives a group activity. Listen to the instructions and their order.",
+   "introTe": "రవి గుంపు కార్యక్రమం ఇస్తున్నారు. సూచనలు, వాటి క్రమం వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Sit down, please. Open your books at page ten."
+    },
+    {
+     "who": "Ravi",
+     "text": "Work in groups of four. Read the questions first."
+    },
+    {
+     "who": "Kiran",
+     "text": "Can we use a dictionary, sir?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, you can. You have ten minutes. Then one person from each group will answer."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which page?",
+     "options": [
+      "page ten",
+      "page two",
+      "page twelve"
+     ],
+     "answer": 0,
+     "why": "page ten"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many in each group?",
+     "options": [
+      "two",
+      "five",
+      "four"
+     ],
+     "answer": 2,
+     "why": "groups of four"
+    },
+    {
+     "type": "pick",
+     "prompt": "How long do they have?",
+     "options": [
+      "five minutes",
+      "twenty minutes",
+      "ten minutes"
+     ],
+     "answer": 2,
+     "why": "You have ten minutes."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Sit down, please. Open your books at page ten.\nWork in groups of four.\nRead the questions first, then write the answers.\nYou have ten minutes. Put up your hand if you need help.",
+   "tips": [
+    "Short, clear steps; use first, then, after that.",
+    "Check: \"Is that clear? What do you do first?\""
+   ]
+  },
+  "speak": {
+   "task": "Give the instructions for a group activity in your subject: groups, task, time, and what happens at the end. Then check that students understood.",
+   "taskTe": "మీ సబ్జెక్టులో గుంపు కార్యక్రమానికి సూచనలు ఇవ్వండి, పిల్లలకు అర్థమైందో చూడండి.",
+   "hints": [
+    "First, make groups of four.",
+    "Then …",
+    "Is that clear?"
+   ]
+  },
+  "write": {
+   "task": "Write the steps of a class activity as numbered instructions (six steps).",
+   "taskTe": "ఒక తరగతి కార్యక్రమం దశలను సంఖ్యలతో ఆరు సూచనలుగా రాయండి.",
+   "hints": [
+    "Start each step with a verb.",
+    "Add a time limit."
+   ],
+   "model": "1. Make groups of four.\n2. Choose a leader and a writer.\n3. Read the story on page 22.\n4. Answer questions 1 to 5 together.\n5. You have fifteen minutes.\n6. The leader reads your answers to the class.",
+   "minWords": 25
+  }
+ },
+ "T-F-U8-L3": {
+  "picture": {
+   "scene": "staffroom",
+   "people": [
+    {
+     "name": "Meena",
+     "look": "teacher-f",
+     "say": "Could you take my class for ten minutes?"
+    },
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "Of course!"
+    }
+   ],
+   "caption": "Meena asks a colleague for help."
+  },
+  "listen": {
+   "intro": "Meena needs help from Ravi. Listen to how she asks politely and how he agrees.",
+   "introTe": "మీనాకు రవి సహాయం కావాలి. ఆమె మర్యాదగా ఎలా అడుగుతున్నారో, ఆయన ఎలా ఒప్పుకుంటున్నారో వినండి.",
+   "lines": [
+    {
+     "who": "Meena",
+     "text": "Ravi, could you take my class for ten minutes, please? A parent is waiting in the office."
+    },
+    {
+     "who": "Ravi",
+     "text": "Of course. Which class is it?"
+    },
+    {
+     "who": "Meena",
+     "text": "Class 6 A. They are reading chapter three."
+    },
+    {
+     "who": "Ravi",
+     "text": "No problem. May I borrow your marker?"
+    },
+    {
+     "who": "Meena",
+     "text": "Sure, here you are. Thank you so much."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why does Meena need help?",
+     "options": [
+      "She has a meeting.",
+      "A parent is waiting.",
+      "She is ill."
+     ],
+     "answer": 1,
+     "why": "A parent is waiting in the office."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is Class 6 A reading?",
+     "options": [
+      "chapter three",
+      "a poem",
+      "chapter six"
+     ],
+     "answer": 0,
+     "why": "chapter three"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Ravi borrow?",
+     "options": [
+      "a pen",
+      "a marker",
+      "a book"
+     ],
+     "answer": 1,
+     "why": "May I borrow your marker?"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Could you take my class for ten minutes, please?\nMay I borrow your marker?\nWould you mind checking these papers?\nOf course. No problem. Sure, here you are.",
+   "tips": [
+    "Ask: Could you …? May I …? Would you mind …ing?",
+    "Give a reason: it makes the request softer."
+   ]
+  },
+  "speak": {
+   "task": "Make four polite requests to colleagues, each with a reason, and give a polite yes and a polite no.",
+   "taskTe": "సహోద్యోగులకు కారణంతో నాలుగు మర్యాదపూర్వక అభ్యర్థనలు చేయండి.",
+   "hints": [
+    "Could you lend me your laptop? Mine is not working.",
+    "I'm sorry, I can't. I have a class now."
+   ]
+  },
+  "write": {
+   "task": "Write a short WhatsApp message to a colleague asking for help with something at school. Be polite and give a reason.",
+   "taskTe": "పాఠశాలలో ఒక సహాయం కోసం సహోద్యోగికి మర్యాదపూర్వక WhatsApp సందేశం రాయండి.",
+   "hints": [
+    "Greeting, request, reason, thanks.",
+    "Keep it short."
+   ],
+   "model": "Hi Anil, could you please take my 7 B class in the fifth period tomorrow? I have to go to the DEO office for a meeting. They are doing exercise 4 on page 30. Thank you so much! Meena",
+   "minWords": 30
+  }
+ },
+ "T-F-U8-L4": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Lakshmi",
+     "look": "woman",
+     "say": "Hello, this is Lakshmi."
+    },
+    {
+     "name": "Ravi",
+     "look": "teacher-m",
+     "say": "May I speak to Mr Rao, please?"
+    }
+   ],
+   "caption": "A phone call to the school office."
+  },
+  "listen": {
+   "intro": "Ravi phones another school. Listen to how he starts the call, asks for a person and leaves a message.",
+   "introTe": "రవి వేరే పాఠశాలకు ఫోన్ చేస్తున్నారు. కాల్ ఎలా మొదలుపెడతారో, సందేశం ఎలా వదులుతారో వినండి.",
+   "lines": [
+    {
+     "who": "Lakshmi",
+     "text": "Good morning, Sri Vidya School. Lakshmi speaking."
+    },
+    {
+     "who": "Ravi",
+     "text": "Hello, this is Ravi from Model School. May I speak to Mr Rao, please?"
+    },
+    {
+     "who": "Lakshmi",
+     "text": "I'm sorry, he is in a class. Can I take a message?"
+    },
+    {
+     "who": "Ravi",
+     "text": "Yes, please. The quiz is on Friday at ten. Please ask him to call me back."
+    },
+    {
+     "who": "Lakshmi",
+     "text": "Friday at ten. I will tell him. Thank you for calling."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Who does Ravi want to speak to?",
+     "options": [
+      "Lakshmi",
+      "Mr Rao",
+      "the Principal"
+     ],
+     "answer": 1,
+     "why": "May I speak to Mr Rao, please?"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why can Mr Rao not come to the phone?",
+     "options": [
+      "He is on leave.",
+      "He is at lunch.",
+      "He is in a class."
+     ],
+     "answer": 2,
+     "why": "he is in a class"
+    },
+    {
+     "type": "pick",
+     "prompt": "When is the quiz?",
+     "options": [
+      "Thursday at ten",
+      "Friday at two",
+      "Friday at ten"
+     ],
+     "answer": 2,
+     "why": "The quiz is on Friday at ten."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning. This is Ravi from Model School.\nMay I speak to Mr Rao, please?\nCould you take a message?\nPlease ask him to call me back on this number.\nThank you for your help. Goodbye.",
+   "tips": [
+    "On the phone: \"This is Ravi\" (not \"I am Ravi\").",
+    "Spell names and repeat numbers to check."
+   ]
+  },
+  "speak": {
+   "task": "Act out a phone call: you call a parent about their child. Say who you are, why you are calling, and agree a time to meet.",
+   "taskTe": "ఒక విద్యార్థి తల్లి/తండ్రికి ఫోన్ చేసినట్టు మాట్లాడండి: మీరెవరు, ఎందుకు, కలిసే సమయం.",
+   "hints": [
+    "Good evening. This is … from …",
+    "I am calling about …",
+    "Could you come on …?"
+   ]
+  },
+  "write": {
+   "task": "Write the phone call you made to a parent as a short dialogue (eight lines).",
+   "taskTe": "తల్లి/తండ్రితో మీ ఫోన్ సంభాషణను ఎనిమిది పంక్తులలో రాయండి.",
+   "hints": [
+    "Me: …",
+    "Parent: …",
+    "End politely."
+   ],
+   "model": "Me: Good evening. This is Meena, Kiran's class teacher.\nParent: Good evening, madam.\nMe: I am calling about Kiran's homework.\nParent: Is there a problem?\nMe: He has not finished it for three days.\nParent: I am sorry. I will check every evening.\nMe: Thank you. Could you come on Saturday at eleven?\nParent: Yes, I will come. Thank you.",
+   "minWords": 40
+  }
+ }
+}
