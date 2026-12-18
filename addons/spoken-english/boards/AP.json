@@ -1,0 +1,44 @@
+{
+ "key": "AP",
+ "name": "Andhra Pradesh State Board",
+ "nameTe": "ఆంధ్రప్రదేశ్ రాష్ట్ర బోర్డు",
+ "books": "Andhra Pradesh has moved its school English to NCERT-based books and syllabi, so the CBSE level links also fit AP schools. Classes 1 to 10 follow the state SCERT textbook list for the year.",
+ "exam": "Formative assessments include oral work (conversations, descriptions, talks). Class 10 follows the board's exam pattern; speaking practice in the Leader level supports the oral and project parts.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greet and introduce yourself",
+    "Name and describe things you see",
+    "Join in rhymes, actions and simple dialogues"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Talk about your routine, home and school",
+    "Describe a picture in three or four sentences",
+    "Retell a short story",
+    "Ask and answer simple questions"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Hold a short conversation on a familiar topic",
+    "Describe an event or a place",
+    "Make polite requests and give directions",
+    "Read aloud with correct pauses"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Give a short speech or talk",
+    "Express and justify an opinion",
+    "Take part in an interview or discussion",
+    "Present a project to the class"
+   ]
+  }
+ }
+}

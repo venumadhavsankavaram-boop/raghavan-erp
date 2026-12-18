@@ -91,7 +91,7 @@ export const DEFAULT_MATRIX = {
 export const DEFAULT_SETTINGS = {
   studentsOpen: false,          // teachers go first: students start only when the school opens the student course
   teachersOpen: false,          // hidden from teachers too until the school opens it (Venu: nobody but Admin/Principal sees it until the course is complete and tested)
-  onlyReviewed: true,           // learners see only levels the Principal has marked Reviewed
+  onlyReviewed: true,           // RAGHAVAN: true (the reviewing school). on: the Principal approves each lesson and learners see a level once it is Reviewed (Raghavan reviews; other schools get finished content, Venu 18 Dec 2026)
   dailyMinutes: 20,             // the daily plan: about 20 minutes, then "done for today"
   dailyLimitOn: false,          // no hard limit by default; the school can switch one on
   maxLessonsPerDay: 3,          // used only when dailyLimitOn is on
@@ -335,6 +335,39 @@ export function validateParts(l) {
 }
 /** Every marked question of a lesson: the Tune In questions first, then the practice. */
 export const lessonItems = (l) => [...((l && l.listen && Array.isArray(l.listen.items)) ? l.listen.items : []), ...((l && l.exercises) || [])];
+/** The right answer of a question as plain words, for the Principal's summary sheet. */
+export function answerText(it) {
+  if (!it) return '';
+  if (it.type === 'pick') return String((it.options || [])[it.answer] ?? '');
+  if (it.type === 'truefalse') return it.answer ? 'True' : 'False';
+  if (it.type === 'match') return (it.pairs || []).map(p => p[0] + ' = ' + p[1]).join('; ');
+  return String((it.answers || [])[0] ?? '');
+}
+/** Lessons the Principal should open before marking a level Reviewed: the first, two from the middle and the last, plus unit 1's check. */
+export function reviewSample(course) {
+  const all = []; (course && course.units || []).forEach(u => (u.lessons || []).forEach(l => { if (l.ready !== false && (l.title || l.goal)) all.push({ id: l.id, unit: u.no, no: l.no, title: l.title }); }));
+  if (!all.length) return { lessons: [], check: null };
+  const picks = [...new Set([0, Math.floor(all.length / 3), Math.floor(2 * all.length / 3), all.length - 1])].map(i => all[i]);
+  const u1 = (course.units || [])[0];
+  return { lessons: picks, check: u1 && (u1.testOut || []).length ? { unit: u1.no, title: u1.title, n: u1.testOut.length } : null };
+}
+/** A short sheet of a whole level: every lesson's aim, key sentences and quiz answers, and each unit check's answers. */
+export function levelSummary(course) {
+  const q = it => ({ q: String(it.prompt || '') + (it.say && it.type !== 'dictation' && it.type !== 'type' ? ' (hears: ' + it.say + ')' : ''), a: answerText(it) });
+  return {
+    key: course.key, title: course.title, cefr: course.level || '',
+    units: (course.units || []).map(u => ({
+      no: u.no, title: u.title,
+      lessons: (u.lessons || []).filter(l => l.ready !== false && (l.title || l.goal)).map(l => ({
+        id: l.id, no: l.no, title: l.title, skill: l.skill || '', goal: l.goal || '',
+        say: (l.say || []).slice(0, 4),
+        parts: { read: !!l.readAloud, speak: l.speak ? String(l.speak.task || '') : '', write: l.write ? String(l.write.task || '') : '' },
+        answers: lessonItems(l).map(q),
+      })),
+      check: (u.testOut || []).map(q),
+    })),
+  };
+}
 
 /** Is this a recording we accept? Base64 text, an audio type, and a sensible size. */
 export function checkAudio(b64, mime, maxBytes) {
@@ -462,7 +495,7 @@ export function prepareCourse(c) {
 export function loadCourseFiles(dir) {
   const out = {};
   for (const k of COURSE_KEYS) {
-    try { out[k] = prepareCourse(mergeParts(Object.assign({ key: k }, JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, k + '.json'), 'utf8'))), readParts(dir, k))); }
+    try { out[k] = prepareCourse(applyEdits(mergeParts(Object.assign({ key: k }, JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, k + '.json'), 'utf8'))), readParts(dir, k)), readEdits(dir, k))); }
     catch (_) { out[k] = prepareCourse({ key: k, title: k, units: [] }); }
   }
   return out;
@@ -470,10 +503,31 @@ export function loadCourseFiles(dir) {
 /** The four-part material of a level lives beside it in parts/<key>.json, keyed by lesson id ("T-F-U1-L1"). */
 /** Board links (CBSE, AP, Telangana ...): which classes and speaking goals each student level supports. Our own words; no textbook text. */
 export function loadBoards(dir) {
-  try { const b = JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'boards.json'), 'utf8')); return b && b.boards ? b : { boards: {} }; }
-  catch (_) { return { boards: {} }; }
+  // Each board is its own pack, boards/<KEY>.json. The vendor project keeps every pack; a school's ERP is built with only its own board.
+  const out = { boards: {} };
+  const bdir = path.join(dir || CONTENT_DIR, 'boards');
+  let files = []; try { files = fs.readdirSync(bdir).filter(f => /^[A-Z0-9_-]{2,12}\.json$/.test(f)).sort(); } catch (_) {}
+  const order = ['CBSE', 'AP', 'TS'];
+  files.sort((a, b) => ((order.indexOf(a.slice(0, -5)) + 1 || 99) - (order.indexOf(b.slice(0, -5)) + 1 || 99)) || a.localeCompare(b));
+  for (const f of files) {
+    try { const b = JSON.parse(fs.readFileSync(path.join(bdir, f), 'utf8')); const k = f.slice(0, -5); if (b && b.name && b.levels) { const { key, ...rest } = b; out.boards[k] = rest; } } catch (_) {}
+  }
+  return out;
 }
 export const BOARDS = loadBoards();
+/** Lessons the Principal finished on Raghavan, brought back for every school (edits/<key>.json, keyed by lesson id; whole lessons). */
+export function readEdits(dir, k) {
+  try { return JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'edits', k + '.json'), 'utf8')); } catch (_) { return {}; }
+}
+export function applyEdits(course, edits) {
+  if (!edits || typeof edits !== 'object') return course;
+  (course.units || []).forEach((u, ui) => (u.lessons || []).forEach((l, i) => {
+    const id = l.id || `${course.key}-U${u.no || ui + 1}-L${l.no || i + 1}`;
+    const e = edits[id]; if (!e || typeof e !== 'object' || validateLesson(e).error) return;
+    const body = JSON.parse(JSON.stringify(e)); body.id = id; if (l.no != null) body.no = l.no; else delete body.no; u.lessons[i] = body;
+  }));
+  return course;
+}
 export function readParts(dir, k) {
   try { return JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'parts', k + '.json'), 'utf8')); } catch (_) { return {}; }
 }
@@ -896,6 +950,7 @@ export function installRoutes(app, d) {
     await sql`CREATE TABLE IF NOT EXISTS se_changes (id VARCHAR(40) PRIMARY KEY, learner_id VARCHAR(200), what VARCHAR(40) NOT NULL, ref VARCHAR(80), before_v TEXT, after_v TEXT, reason TEXT,
       by_name VARCHAR(200), by_role VARCHAR(60), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sec_l (learner_id))`;
     await sql`CREATE TABLE IF NOT EXISTS se_content (lesson_id VARCHAR(80) PRIMARY KEY, course VARCHAR(8) NOT NULL, body MEDIUMTEXT NOT NULL, updated_by VARCHAR(200), updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
+    await sql`CREATE TABLE IF NOT EXISTS se_lesson_ok (lesson_id VARCHAR(80) PRIMARY KEY, course VARCHAR(8) NOT NULL, by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     await sql`CREATE TABLE IF NOT EXISTS se_reviews (id VARCHAR(40) PRIMARY KEY, course VARCHAR(8) NOT NULL, note TEXT, by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`;
     // voice notes. Consent rows are only ever added (the newest row for a child decides), so the history is never lost.
     await sql`CREATE TABLE IF NOT EXISTS se_consent (id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, status VARCHAR(12) NOT NULL, parent_name VARCHAR(200), relation VARCHAR(40),
@@ -948,6 +1003,8 @@ export function installRoutes(app, d) {
     }
     const reviews = await sql`SELECT course, note, by_name, at FROM se_reviews ORDER BY at`;
     const reviewed = {}; reviews.forEach(r => { reviewed[r.course] = { by: r.by_name, at: r.at, note: r.note || '' }; });
+    // Each lesson's own Approved mark (Venu, 18 Dec 2026): who approved it and when. Editing a lesson takes the mark off.
+    const approved = {}; (await sql`SELECT lesson_id, by_name, at FROM se_lesson_ok`).forEach(r => { approved[r.lesson_id] = { by: r.by_name, at: r.at }; });
     const editedAt = {}; edits.forEach(e => { if (!editedAt[e.course] || String(e.updated_at) > editedAt[e.course]) editedAt[e.course] = String(e.updated_at || ''); });
     const lessonIx = new Map(), itemIx = new Map(), unitIx = new Map();
     for (const c of Object.values(courses)) for (const u of c.units || []) {
@@ -956,7 +1013,13 @@ export function installRoutes(app, d) {
       for (const l of u.lessons || []) { lessonIx.set(l.id, { l, u, c }); lessonItems(l).forEach(it => itemIx.set(it.id, it)); }
     }
     (placement.items || []).forEach(it => itemIx.set(it.id, it));
-    cache = { courses, reviewed, lessonIx, itemIx, unitIx };
+    // A level whose written lessons are all approved counts as Reviewed, as if the whole-level button was pressed.
+    for (const k of COURSE_KEYS) {
+      if (reviewed[k] || !courses[k]) continue;
+      const ls = []; (courses[k].units || []).forEach(u => (u.lessons || []).forEach(l => { if (l.ready !== false) ls.push(l.id); }));
+      if (ls.length && ls.every(id => approved[id])) { const last = ls.map(id => approved[id]).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0]; reviewed[k] = { by: last.by, at: last.at, note: 'Every lesson approved' }; }
+    }
+    cache = { courses, reviewed, approved, lessonIx, itemIx, unitIx };
     return cache;
   }
   const isReleased = (ct, set, key) => !set.onlyReviewed || !!ct.reviewed[key];
@@ -1228,12 +1291,14 @@ export function installRoutes(app, d) {
     try {
       const c = await ctx(req, res); if (!c) return;
       const ct = await content();
+      const showOk = c.settings.onlyReviewed && (c.caps.editContent || c.caps.reviewContent || c.caps.seeAll);
       const list = COURSE_KEYS.map(k => {
         const co = ct.courses[k];
+        let readyN = 0, okN = 0; (co.units || []).forEach(u => (u.lessons || []).forEach(l => { if (l.ready !== false) { readyN++; if (ct.approved[l.id]) okN++; } }));
         return { key: k, title: co.title || k, titleTe: co.titleTe || '', track: k[0] === 'T' ? 'teacher' : 'student', level: k.slice(2), cefr: CEFR[k[0] === 'T' ? 'teacher' : 'student'][k.slice(2)],
-          reviewed: ct.reviewed[k] || null, released: isReleased(ct, c.settings, k),
+          reviewed: ct.reviewed[k] || null, released: isReleased(ct, c.settings, k), ...(showOk ? { readyN, approvedN: okN } : {}),
           units: (co.units || []).map(u => ({ id: u.id, no: u.no, title: u.title, titleTe: u.titleTe || '', hasCheck: (u.testOut || []).length > 0,
-            lessons: (u.lessons || []).map(l => ({ id: l.id, no: l.no, title: l.title, titleTe: l.titleTe || '', skill: l.skill || '', topics: l.topics || [], ready: l.ready !== false, source: l.source || '' })) })) };
+            lessons: (u.lessons || []).map(l => ({ id: l.id, no: l.no, title: l.title, titleTe: l.titleTe || '', skill: l.skill || '', topics: l.topics || [], ready: l.ready !== false, source: l.source || '', ...(showOk ? { approved: ct.approved[l.id] || null } : {}) })) })) };
       });
       return res.json({ courses: list });
     } catch (e) { return fail(res, e, 'courses'); }
@@ -1556,7 +1621,7 @@ export function installRoutes(app, d) {
       const v = validateAssignment(req.body, todayStr());
       if (v.error) return res.status(400).json({ error: v.error });
       const o = v.ok; const ct = await content();
-      for (const id of o.lessonIds) { const h = ct.lessonIx.get(id); if (!h || h.l.ready === false) return res.status(400).json({ error: `Lesson ${id} is not ready yet.` }); if (o.compulsory && !ct.reviewed[h.c.key]) return res.status(400).json({ error: 'A compulsory module can use only content the Principal has marked Reviewed.' }); }
+      for (const id of o.lessonIds) { const h = ct.lessonIx.get(id); if (!h || h.l.ready === false) return res.status(400).json({ error: `Lesson ${id} is not ready yet.` }); if (o.compulsory && c.settings.onlyReviewed && !ct.reviewed[h.c.key]) return res.status(400).json({ error: 'A compulsory module can use only content the Principal has marked Reviewed.' }); }
       if (o.target.kind === 'teachers') { if (!c.caps.compulsory) return deny(res, 'Only the Principal or Admin can set compulsory modules for teachers.'); }
       else {
         if (!c.caps.assign) return deny(res, 'You cannot give assignments.');
@@ -1708,6 +1773,8 @@ export function installRoutes(app, d) {
       const before = JSON.stringify(hit.l);
       await sql`INSERT INTO se_content (lesson_id, course, body, updated_by) VALUES (${hit.l.id}, ${hit.c.key}, ${JSON.stringify(body)}, ${who(req)}) ON DUPLICATE KEY UPDATE body = VALUES(body), updated_by = VALUES(updated_by), updated_at = NOW()`;
       await addChange(null, 'content', hit.l.id, before, null, note, req, c.role);
+      // an edited lesson goes back to Draft until it is approved again
+      if (ct.approved[hit.l.id]) { await sql`DELETE FROM se_lesson_ok WHERE lesson_id = ${hit.l.id}`; await addChange(null, 'approve', hit.l.id, 'Approved', 'Draft', 'Edited after approval', req, c.role); }
       cache = null;
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'content save'); }
@@ -1719,6 +1786,11 @@ export function installRoutes(app, d) {
       if (!c.caps.reviewContent) return deny(res, 'Only the Principal can mark a level Reviewed.');
       const k = String(req.params.course); if (!COURSE_KEYS.includes(k)) return res.status(404).json({ error: 'Not found.' });
       const note = clean((req.body || {}).note, MAX.reason);
+      const ct = await content(); let n = 0;
+      for (const u of ct.courses[k].units || []) for (const l of u.lessons || []) {
+        if (l.ready === false || ct.approved[l.id]) continue;
+        await sql`INSERT INTO se_lesson_ok (lesson_id, course, by_name) VALUES (${l.id}, ${k}, ${who(req)}) ON DUPLICATE KEY UPDATE by_name = VALUES(by_name), at = NOW()`; n++;
+      }
       await sql`INSERT INTO se_reviews (id, course, note, by_name) VALUES (${'ser_' + rnd(8)}, ${k}, ${note || 'Reviewed against the checklist'}, ${who(req)})`;
       await addChange(null, 'review', k, null, 'Reviewed', note || 'Reviewed against the checklist', req, c.role);
       await auditNote(req.authUser.name, c.role, 'POST', 'spoken-english-review', k, 'Level marked Reviewed', req.ip);
@@ -1726,11 +1798,50 @@ export function installRoutes(app, d) {
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'review'); }
   });
+  /* The Principal's summary sheet of one level (answers included, so editors and the Admin only) and the lessons to sample. */
+  app.get('/api/spoken/content/summary/:course', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.editContent && !c.caps.reviewContent && !c.caps.seeAll) return deny(res);
+      const k = String(req.params.course); if (!COURSE_KEYS.includes(k)) return res.status(404).json({ error: 'Not found.' });
+      const ct = await content(); const co = ct.courses[k];
+      const sum = levelSummary(co); sum.units.forEach(u => u.lessons.forEach(l => { l.approved = ct.approved[l.id] || null; }));
+      return res.json({ summary: sum, sample: reviewSample(co), reviewed: ct.reviewed[k] || null });
+    } catch (e) { return fail(res, e, 'content summary'); }
+  });
+  /* One lesson's Approved mark: on (POST) or back to Draft (DELETE). Principal (reviewContent) only; logged. */
+  for (const on of [true, false]) app[on ? 'post' : 'delete']('/api/spoken/content/approve/:id', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!noImpersonation(req, res)) return;
+      if (!c.caps.reviewContent) return deny(res, 'Only the Principal can approve lessons.');
+      const ct = await content(); const hit = ct.lessonIx.get(String(req.params.id));
+      if (!hit) return res.status(404).json({ error: 'Lesson not found.' });
+      if (on && hit.l.ready === false) return res.status(400).json({ error: 'This lesson is not written yet.' });
+      if (on) await sql`INSERT INTO se_lesson_ok (lesson_id, course, by_name) VALUES (${hit.l.id}, ${hit.c.key}, ${who(req)}) ON DUPLICATE KEY UPDATE by_name = VALUES(by_name), at = NOW()`;
+      else await sql`DELETE FROM se_lesson_ok WHERE lesson_id = ${hit.l.id}`;
+      await addChange(null, 'approve', hit.l.id, on ? 'Draft' : 'Approved', on ? 'Approved' : 'Draft', clean((req.body || {}).note, MAX.reason) || (on ? 'Lesson approved' : 'Back to draft'), req, c.role);
+      cache = null;
+      return res.json({ ok: true, approved: on });
+    } catch (e) { return fail(res, e, 'approve'); }
+  });
+  /* Every lesson this school changed, whole, to bring back into the master course (tools/apply-spoken-edits.mjs). */
+  app.get('/api/spoken/content/edits', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      if (!c.caps.editContent && !c.caps.seeAll) return deny(res);
+      const ct = await content(); const rows = await sql`SELECT lesson_id, course, updated_by, updated_at FROM se_content`;
+      const lessons = {};
+      for (const r of rows) { const hit = ct.lessonIx.get(r.lesson_id); if (!hit) continue; const b = JSON.parse(JSON.stringify(hit.l)); delete b.unitId; delete b.course; (b.exercises || []).forEach(it => { delete it.lesson; }); if (b.listen && Array.isArray(b.listen.items)) b.listen.items.forEach(it => { delete it.lesson; });
+        lessons[r.lesson_id] = { course: r.course, by: r.updated_by, at: r.updated_at, approved: ct.approved[r.lesson_id] || null, lesson: b }; }
+      return res.json({ kind: 'spoken-english-edits', version: 1, at: new Date().toISOString(), lessons, approved: ct.approved });
+    } catch (e) { return fail(res, e, 'content edits'); }
+  });
   app.get('/api/spoken/content/log', async (req, res) => {
     try {
       const c = await ctx(req, res); if (!c) return;
       if (!c.caps.editContent && !c.caps.reviewContent && !c.caps.seeAll) return deny(res);
-      const rows = await sql`SELECT what, ref, reason, by_name, at FROM se_changes WHERE what IN ('content', 'review') ORDER BY at DESC LIMIT 100`;
+      const rows = await sql`SELECT what, ref, reason, by_name, at FROM se_changes WHERE what IN ('content', 'review', 'approve') ORDER BY at DESC LIMIT 100`;
       return res.json({ log: rows.map(x => ({ what: x.what, ref: x.ref, reason: x.reason, by: x.by_name, at: x.at })) });
     } catch (e) { return fail(res, e, 'content log'); }
   });

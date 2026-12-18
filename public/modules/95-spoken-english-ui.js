@@ -697,37 +697,112 @@
   async function paintContent(){
     const body = $('seBody'); const c = caps();
     S.courses = null; const cs = await courses();
-    body.innerHTML = `<p class="se-hint">Lessons are drafted by Claude, checked against trusted sources (British Council, Cambridge, Oxford, CEFR), then fine-tuned and marked <b>Reviewed</b> by the Principal, one level at a time. ${S.cfg.settings.onlyReviewed ? 'Learners see a level only after it is marked Reviewed (Settings).' : ''}</p>
+    body.innerHTML = `<p class="se-hint">Lessons are drafted by Claude, checked against trusted sources (British Council, Cambridge, Oxford, CEFR), then fine-tuned and approved by the Principal. ${S.cfg.settings.onlyReviewed ? 'Approve each lesson (or a whole level at once); learners see a level once all its lessons are approved.' : 'This school uses the finished, approved course: no approval step (Settings).'} Use 🖨 Summary sheet to scan a whole level on paper.</p>
       ${cs.map(co => { const ready = co.units.reduce((s, u) => s + u.lessons.filter(l => l.ready).length, 0), all = co.units.reduce((s, u) => s + u.lessons.length, 0);
-        return `<div class="se-card"><div class="se-head"><div><b>${esc(co.title)}</b> <span class="se-tag">${esc(co.cefr)}</span> ${co.reviewed ? `<span class="se-tag green">✔ Reviewed by ${esc(co.reviewed.by)} on ${esc(dmy(String(co.reviewed.at).slice(0, 10)))}</span>` : '<span class="se-tag gold">Not reviewed yet</span>'}
-          <div class="se-hint" style="margin:2px 0 0">${ready} of ${all} lessons written</div></div>
-          <span>${c.reviewContent && ready ? `<button class="se-btn se-sm navy" onclick="SE.review('${co.key}')">Mark Reviewed</button>` : ''} <button class="se-btn se-sm" onclick="this.closest('.se-card').querySelector('.se-units').hidden^=1">Lessons ▾</button></span></div>
+        return `<div class="se-card"><div class="se-head"><div><b>${esc(co.title)}</b> <span class="se-tag">${esc(co.cefr)}</span> ${!S.cfg.settings.onlyReviewed ? '' : co.reviewed ? `<span class="se-tag green">✔ Reviewed by ${esc(co.reviewed.by)} on ${esc(dmy(String(co.reviewed.at).slice(0, 10)))}</span>` : '<span class="se-tag gold">Not reviewed yet</span>'}
+          <div class="se-hint" style="margin:2px 0 0">${ready} of ${all} lessons written${co.readyN != null ? ` · <b>${co.approvedN} of ${co.readyN} approved</b>` : ''}</div></div>
+          <span>${c.reviewContent && ready && S.cfg.settings.onlyReviewed ? `<button class="se-btn se-sm navy" onclick="SE.review('${co.key}')">${co.reviewed ? 'Review again' : 'Quick review'}</button>` : ''} ${ready ? `<button class="se-btn se-sm" onclick="SE.summary('${co.key}')">🖨 Summary sheet</button>` : ''} <button class="se-btn se-sm" onclick="this.closest('.se-card').querySelector('.se-units').hidden^=1">Lessons ▾</button></span></div>
           <div class="se-units" hidden>${co.units.map(u => `<div style="margin:8px 0"><b>Unit ${u.no}: ${esc(u.title)}</b>${u.hasCheck ? ' <span class="se-tag">unit check</span>' : ''}${u.lessons.map(l => `<div class="se-step" style="padding:6px 10px;margin:3px 0"><span>${l.no}. ${esc(l.title)} <small>${esc(l.skill)}${l.source ? ' · source: ' + esc(l.source) : ''}</small>${l.ready ? '' : ' <span class="se-tag">outline</span>'}</span>
-            <span>${l.ready ? `<button class="se-btn se-sm" onclick="SE.preview('${esc(l.id)}')">Preview</button>` : ''} ${c.editContent ? `<button class="se-btn se-sm" onclick="SE.edit('${esc(l.id)}')">Edit</button>` : ''}</span></div>`).join('')}</div>`).join('')}</div></div>`; }).join('')}
-      <div class="se-card"><h4>Change log</h4><div id="seLog" class="se-hint">…</div></div>`;
-    try{ const lg = (await get('/api/spoken/content/log')).log; $('seLog').innerHTML = lg.length ? lg.map(x => `<div>${esc(dmy(String(x.at).slice(0, 10)))} · ${esc(x.by)} · ${esc(x.what === 'review' ? 'Reviewed ' + x.ref : 'Edited ' + x.ref)}: ${esc(x.reason || '')}</div>`).join('') : esc(t('empty')); }catch(e){}
+            <span>${l.ready && S.cfg.settings.onlyReviewed ? okTag(l) : ''} ${l.ready ? `<button class="se-btn se-sm" onclick="SE.preview('${esc(l.id)}')">Preview</button>` : ''} ${l.ready && c.reviewContent && S.cfg.settings.onlyReviewed ? (l.approved ? `<button class="se-btn se-sm" onclick="SE.approve('${esc(l.id)}', false)">Back to draft</button>` : `<button class="se-btn se-sm navy" onclick="SE.approve('${esc(l.id)}', true)">Approve</button>`) : ''} ${c.editContent ? `<button class="se-btn se-sm" onclick="SE.edit('${esc(l.id)}')">Edit</button>` : ''}</span></div>`).join('')}</div>`).join('')}</div></div>`; }).join('')}
+      <div class="se-card"><h4>Change log</h4>${c.seeAll || c.editContent ? `<p class="se-hint">Lessons changed here can be brought back into the master course for every school: <button class="se-btn se-sm" onclick="SE.exportEdits()">⬇ Download changed lessons</button></p>` : ''}<div id="seLog" class="se-hint">…</div></div>`;
+    try{ const lg = (await get('/api/spoken/content/log')).log; $('seLog').innerHTML = lg.length ? lg.map(x => `<div>${esc(dmy(String(x.at).slice(0, 10)))} · ${esc(x.by)} · ${esc(x.what === 'review' ? 'Reviewed ' + x.ref : x.what === 'approve' ? 'Approval ' + x.ref : 'Edited ' + x.ref)}: ${esc(x.reason || '')}</div>`).join('') : esc(t('empty')); }catch(e){}
   }
   SE.preview = id => lessonPlayer(id, true);
-  SE.review = key => {
-    overlay(`<h3>Mark ${esc(key)} as Reviewed</h3><p class="se-hint">Tick each point after checking the level.</p>${CHECKLIST.map((x, i) => `<label style="display:flex;gap:8px;margin:6px 0"><input type="checkbox" class="seCk"> ${esc(x)}</label>`).join('')}
-      <div class="se-f"><label>Note (optional)<input id="seRvN" maxlength="400"></label></div><button class="se-btn navy" onclick="SE.reviewSave('${esc(key)}')">Mark Reviewed</button>`, 'seRv');
+  const okTag = l => l.approved ? `<span class="se-tag green" title="Approved by ${esc(l.approved.by || '')}">✔ Approved ${esc(dmy(String(l.approved.at).slice(0, 10)))}</span>` : '<span class="se-tag gold">Draft</span>';
+  /** One lesson's own Approved mark (or back to Draft). The open level stays open after the list repaints. */
+  SE.approve = async (id, on) => {
+    const open = Array.from(document.querySelectorAll('.se-units')).map(x => !x.hidden);
+    try{ if(on) await post('/api/spoken/content/approve/' + enc(id), {}); else await api('/api/spoken/content/approve/' + enc(id), { method: 'DELETE', body: '{}' }); toast(on ? 'Lesson approved.' : 'Lesson is back to Draft.'); }catch(e){ toast(e.message); return; }
+    await paintContent(); document.querySelectorAll('.se-units').forEach((x, i) => { if(open[i]) x.hidden = false; });
+  };
+  /* Quick review: the Principal opens 4 sample lessons and unit 1's check, scans the summary sheet, then approves the whole level at once. */
+  SE.review = async key => {
+    let d; try{ d = await get('/api/spoken/content/summary/' + enc(key)); }catch(e){ toast(e.message); return; }
+    const sm = d.sample || { lessons: [] };
+    overlay(`<h3>Quick review: ${esc(d.summary.title)}</h3><p class="se-hint">No need to read every lesson. Every lesson of a level follows the same pattern, so a good sample shows the whole level.</p>
+      <ol style="margin:6px 0 10px 18px;padding:0"><li><b>Open these ${sm.lessons.length} sample lessons</b> (about 10 minutes each):${sm.lessons.map(l => `<div class="se-step" style="padding:5px 10px;margin:3px 0"><span>Unit ${l.unit}, lesson ${l.no}: ${esc(l.title)}</span><button class="se-btn se-sm" onclick="SE.preview('${esc(l.id)}')">Preview</button></div>`).join('')}</li>
+      ${sm.check ? `<li><b>Look at the Unit ${sm.check.unit} check</b> (${sm.check.n} questions) on the summary sheet.</li>` : ''}
+      <li><b>Scan the summary sheet</b> (every lesson's aim, key sentences and answers, about 20 minutes): <button class="se-btn se-sm" onclick="SE.summary('${esc(key)}')">🖨 Open summary sheet</button></li>
+      <li><b>Approve</b>: either press Approve beside each lesson in the list, or tick the points below to approve every lesson of this level that is still Draft (${approvedLine(d.summary)}). Each lesson then shows its own ✔ Approved mark. A lesson edited later goes back to Draft.</li></ol>${CHECKLIST.map((x, i) => `<label style="display:flex;gap:8px;margin:6px 0"><input type="checkbox" class="seCk"> ${esc(x)}</label>`).join('')}
+      <div class="se-f"><label>Note (optional)<input id="seRvN" maxlength="400"></label></div><button class="se-btn navy" onclick="SE.reviewSave('${esc(key)}')">Approve every Draft lesson of this level</button>`, 'seRv');
+  };
+  /** The printable summary sheet of a level, for the Principal: aims, key sentences, the four parts' tasks and every answer. */
+  const approvedLine = m => { let a = 0, n = 0; m.units.forEach(u => u.lessons.forEach(l => { n++; if(l.approved) a++; })); return a + ' of ' + n + ' approved now'; };
+  SE.summary = async key => {
+    let d; try{ d = await get('/api/spoken/content/summary/' + enc(key)); }catch(e){ toast(e.message); return; }
+    const m = d.summary;
+    const qa = list => list.length ? `<ol class="qa">${list.map(x => `<li>${esc(x.q)} <b>→ ${esc(x.a)}</b></li>`).join('')}</ol>` : '';
+    const h = `<style>.u{break-inside:avoid-page}.l{border-top:1px solid #e3def0;padding:4px 0;break-inside:avoid}.l h3{font-size:.95rem;margin:2px 0}.qa{margin:2px 0 2px 18px;padding:0;font-size:.82em;columns:2;column-gap:18px}.qa li{break-inside:avoid}.say{font-style:italic}.pt{font-size:.82em;color:#4a4360}</style>
+      <h1>${esc(m.title)} · summary sheet</h1><div class="hint">${m.units.reduce((s, u) => s + u.lessons.length, 0)} lessons in ${m.units.length} units · ${esc(approvedLine(m))} · Tick ✔ or mark ✗ beside anything to change, then edit only those lessons.</div>
+      ${m.units.map(u => `<div class="u"><h2>Unit ${u.no}: ${esc(u.title)}</h2>${u.lessons.map(l => `<div class="l"><h3>${l.approved ? '✔' : '☐'} ${l.no}. ${esc(l.title)} <span class="hint">${esc(l.skill)} · ${l.approved ? 'Approved' : 'Draft'}</span></h3>
+        <div>${esc(l.goal)}</div>${l.say.length ? `<div class="say">Key sentences: ${l.say.map(esc).join(' · ')}</div>` : ''}
+        ${l.parts.speak || l.parts.write ? `<div class="pt">${l.parts.speak ? '<b>' + esc(pnm('speak')) + ':</b> ' + esc(l.parts.speak) + ' ' : ''}${l.parts.write ? '<b>' + esc(pnm('write')) + ':</b> ' + esc(l.parts.write) : ''}</div>` : ''}
+        ${qa(l.answers)}</div>`).join('')}${u.check.length ? `<div class="l"><h3>Unit ${u.no} check: answers</h3>${qa(u.check)}</div>` : ''}</div>`).join('')}`;
+    printPage(m.title + ' summary', h);
   };
   SE.reviewSave = async key => {
     if(Array.from(document.querySelectorAll('.seCk')).some(x => !x.checked)){ toast('Please tick every point of the checklist first.'); return; }
     try{ await post('/api/spoken/content/review/' + enc(key), { note: $('seRvN').value }); closeOv('seRv'); toast('Marked Reviewed.'); paint(); }catch(e){ toast(e.message); }
   };
+  /* Lesson editor for the Principal: a plain form for every part (lesson, picture, Tune In, Read Out, Talk Time, Pen It Down, video).
+     An empty part can be filled in to add it; clearing a part's main box removes it. Questions stay in a checked box; the full JSON is still there. */
+  const EDL = {};
+  const lines = v => (Array.isArray(v) ? v : []).join('\n');
+  const unlines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
   SE.edit = async id => {
     let d; try{ d = await get('/api/spoken/content/lesson/' + enc(id)); }catch(e){ toast(e.message); return; }
-    overlay(`<h3>Edit lesson ${esc(id)}</h3><p class="se-hint">The lesson is plain text in JSON form. Change the words between the quotes. For a pick question, "answer" is the number of the right option, counting from 0. Press Check before Save.</p>
-      <textarea id="seEd" rows="22" style="width:100%;font-family:ui-monospace,monospace;font-size:.8rem;border:1px solid var(--border);border-radius:8px;padding:8px">${esc(JSON.stringify(d.lesson, null, 2))}</textarea>
+    const L = d.lesson; EDL.orig = L; EDL.id = id;
+    const pic = L.picture || {}, lis = L.listen || {}, ra = L.readAloud || {}, sp = L.speak || {}, wr = L.write || {};
+    const f = (k, label, v, rows) => rows ? `<label>${esc(label)}<textarea id="seE_${k}" rows="${rows}" style="width:100%">${esc(v || '')}</textarea></label>` : `<label>${esc(label)}<input id="seE_${k}" value="${esc(v || '')}"></label>`;
+    const sec = (title, inner, open) => `<details class="se-card" ${open ? 'open' : ''} style="padding:8px 12px;margin:8px 0"><summary style="font-weight:700;cursor:pointer">${title}</summary><div class="se-f" style="flex-direction:column;align-items:stretch">${inner}</div></details>`;
+    const has = (o, k) => o && o[k] ? ' ✔' : ' <span class="se-tag gold">empty: fill in to add</span>';
+    const scenes = (window.SEM && SEM.SCENE_NAMES) || [];
+    overlay(`<h3>Edit lesson ${esc(id)}</h3><p class="se-hint">Change any words, or fill in an empty part to add it. One item per line where it says so. Press Save; the server checks everything${S.cfg.settings.onlyReviewed ? ', and an approved lesson goes back to Draft' : ''}.</p>
+      ${sec('Lesson', f('title', 'Title', L.title) + f('titleTe', 'Title in Telugu', L.titleTe) + f('goal', 'Today\'s goal', L.goal, 2) + f('goalTe', 'Goal in Telugu', L.goalTe, 2) + f('explain', 'Explanation', L.explain, 4) + f('explainTe', 'Explanation in Telugu', L.explainTe, 3) + f('examples', 'Examples (one per line)', lines(L.examples), 3) + f('passage', 'Reading passage', L.passage, 3) + f('say', 'Sentences to say aloud (one per line)', lines(L.say), 3) + f('recap', 'Recap points (one per line)', lines(L.recap), 3), true)}
+      ${sec('🖼️ Picture' + has(L, 'picture'), `<label>Scene<select id="seE_scene"><option value="">(no picture)</option>${scenes.map(x => `<option ${x === pic.scene ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` + f('caption', 'Caption', pic.caption) + f('people', 'People (one per line: Name | look | what they say). Looks: man, woman, boy, girl, teacher-m, teacher-f', (pic.people || []).map(x => [x.name, x.look, x.say].join(' | ')).join('\n'), 3))}
+      ${sec('🎧 ' + esc(pnm('listen')) + has(L, 'listen'), f('lisIntro', 'Introduction', lis.intro, 2) + f('lisIntroTe', 'Introduction in Telugu', lis.introTe, 2) + f('lisLines', 'Dialogue (one line each: Who: words)', (lis.lines || []).map(x => (x.who ? x.who + ': ' : '') + x.text).join('\n'), 5))}
+      ${sec('📖 ' + esc(pnm('read')) + has(L, 'readAloud'), f('raText', 'Text to read out', ra.text, 4) + f('raTips', 'Tips (one per line)', lines(ra.tips), 3))}
+      ${sec('🗣️ ' + esc(pnm('speak')) + has(L, 'speak'), f('spTask', 'Task', sp.task, 3) + f('spTaskTe', 'Task in Telugu', sp.taskTe, 2) + f('spHints', 'Hints (one per line)', lines(sp.hints), 3))}
+      ${sec('✍️ ' + esc(pnm('write')) + has(L, 'write'), f('wrTask', 'Task', wr.task, 3) + f('wrTaskTe', 'Task in Telugu', wr.taskTe, 2) + f('wrHints', 'Hints (one per line)', lines(wr.hints), 3) + f('wrModel', 'Model answer', wr.model, 4) + f('wrMin', 'Fewest words', wr.minWords == null ? '' : String(wr.minWords)))}
+      ${sec('🎬 Video' + has(L, 'video'), f('video', 'YouTube link or https link to an .mp4 (leave empty for none)', L.video || ''))}
+      ${sec('❓ Questions (practice and ' + esc(pnm('listen')) + ')', `<p class="se-hint">For a pick question, "answer" is the number of the right option, counting from 0. Add a question by copying one and changing it.</p>` + f('qs', 'Practice questions', JSON.stringify(L.exercises || [], null, 1), 10) + f('lisQs', esc(pnm('listen')) + ' questions', JSON.stringify(lis.items || [], null, 1), 6) + f('words', 'Word list', JSON.stringify(L.words || [], null, 1), 5))}
       <div class="se-f"><label>What did you change? (kept in the log)<input id="seEdN" maxlength="400"></label></div><div id="seEdMsg"></div>
       <button class="se-btn" onclick="SE.editCheck()">Check</button> <button class="se-btn navy" onclick="SE.editSave('${esc(id)}')">Save</button>
       ${d.log.length ? `<div class="se-hint" style="margin-top:10px">${d.log.map(x => esc(dmy(String(x.at).slice(0, 10)) + ' · ' + x.by + ': ' + x.reason)).join('<br>')}</div>` : ''}`, 'seEdit');
   };
-  SE.editCheck = () => { try{ JSON.parse($('seEd').value); $('seEdMsg').innerHTML = '<div class="se-fb ok">✔ The text is valid. The server checks every question again when you save.</div>'; }catch(e){ $('seEdMsg').innerHTML = `<div class="se-fb no">✖ ${esc(e.message)}</div>`; } };
+  /** The form back into one lesson object. Throws with a plain message when a box is not right. */
+  function editCollect(){
+    const v = k => { const el = $('seE_' + k); return el ? el.value.trim() : ''; };
+    const js = (k, label) => { try{ const x = JSON.parse(v(k) || '[]'); if(!Array.isArray(x)) throw 0; return x; }catch(e){ throw new Error(label + ': the list is not written correctly (check the commas and quotes).'); } };
+    const L = JSON.parse(JSON.stringify(EDL.orig));
+    const put1 = (o, k, val) => { if(val === '' || (Array.isArray(val) && !val.length)) delete o[k]; else o[k] = val; };
+    put1(L, 'title', v('title')); put1(L, 'titleTe', v('titleTe')); put1(L, 'goal', v('goal')); put1(L, 'goalTe', v('goalTe'));
+    put1(L, 'explain', v('explain')); put1(L, 'explainTe', v('explainTe')); put1(L, 'examples', unlines(v('examples'))); put1(L, 'passage', v('passage'));
+    put1(L, 'say', unlines(v('say'))); put1(L, 'recap', unlines(v('recap')));
+    L.exercises = js('qs', 'Practice questions'); put1(L, 'words', js('words', 'Word list'));
+    const people = unlines(v('people')).map(x => { const [name, look, say] = x.split('|').map(y => (y || '').trim()); return { name, look: look || undefined, say: say || undefined }; });
+    if(v('scene')) L.picture = Object.assign({}, L.picture || {}, { scene: v('scene'), caption: v('caption'), people }); else delete L.picture;
+    const dl = unlines(v('lisLines')).map(x => { const m = x.match(/^([^:]{1,30}):\s*(.+)$/); return m ? { who: m[1].trim(), text: m[2].trim() } : { text: x }; });
+    const lq = js('lisQs', pnm('listen') + ' questions');
+    if(dl.length) { L.listen = Object.assign({}, L.listen || {}, { lines: dl, items: lq }); put1(L.listen, 'intro', v('lisIntro')); put1(L.listen, 'introTe', v('lisIntroTe')); }
+    else if(lq.length) throw new Error(pnm('listen') + ': write the dialogue lines for its questions.'); else delete L.listen;
+    if(v('raText')) { L.readAloud = Object.assign({}, L.readAloud || {}, { text: v('raText') }); put1(L.readAloud, 'tips', unlines(v('raTips'))); } else delete L.readAloud;
+    if(v('spTask')) { L.speak = Object.assign({}, L.speak || {}, { task: v('spTask') }); put1(L.speak, 'taskTe', v('spTaskTe')); put1(L.speak, 'hints', unlines(v('spHints'))); } else delete L.speak;
+    if(v('wrTask')) { L.write = Object.assign({}, L.write || {}, { task: v('wrTask') }); put1(L.write, 'taskTe', v('wrTaskTe')); put1(L.write, 'hints', unlines(v('wrHints'))); put1(L.write, 'model', v('wrModel'));
+      const mw = parseInt(v('wrMin'), 10); if(mw > 0) L.write.minWords = mw; else delete L.write.minWords; } else delete L.write;
+    put1(L, 'video', v('video'));
+    return L;
+  }
+  SE.editCheck = () => { try{ editCollect(); $('seEdMsg').innerHTML = '<div class="se-fb ok">✔ The form is filled in correctly. The server checks every question again when you save.</div>'; }catch(e){ $('seEdMsg').innerHTML = `<div class="se-fb no">✖ ${esc(e.message)}</div>`; } };
   SE.editSave = async id => {
-    let lesson; try{ lesson = JSON.parse($('seEd').value); }catch(e){ $('seEdMsg').innerHTML = `<div class="se-fb no">✖ ${esc(e.message)}</div>`; return; }
+    let lesson; try{ lesson = editCollect(); }catch(e){ $('seEdMsg').innerHTML = `<div class="se-fb no">✖ ${esc(e.message)}</div>`; return; }
     try{ await put('/api/spoken/content/lesson/' + enc(id), { lesson, note: $('seEdN').value }); closeOv('seEdit'); toast('Saved.'); paint(); }catch(e){ $('seEdMsg').innerHTML = `<div class="se-fb no">✖ ${esc(e.message)}</div>`; }
+  };
+  /** Admin: download every lesson this school changed, to bring the Principal's work back into the master course (tools/apply-spoken-edits.mjs). */
+  SE.exportEdits = async () => {
+    let d; try{ d = await get('/api/spoken/content/edits'); }catch(e){ toast(e.message); return; }
+    const blob = new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'spoken-english-edits-' + todayIso() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   };
 
   /* ======================= Settings and the permission matrix ======================= */
@@ -746,7 +821,7 @@
     const num = (k, label, lo, hi) => `<label>${esc(label)}<input type="number" id="seS_${k}" min="${lo}" max="${hi}" value="${s[k]}" ${canSet ? '' : 'disabled'}></label>`;
     let staff = []; try{ const tr = await get('/api/spoken/teachers'); staff = tr.rows.concat((tr.skippedTeachers || []).map(x => ({ key: 'T:' + x.staffId, name: x.name }))); }catch(e){}
     body.innerHTML = `<p class="se-hint">Every setting here belongs to this school only, so each school can choose its own.</p>
-      <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Off: teachers do not see Spoken English at all (only Admin and Principal do). Switch on when the course is complete and checked. Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Off: students and parents do not see Spoken English at all. Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Learners see only levels marked Reviewed', 'Recommended: the Principal checks each level first.')}</div></div>
+      <div class="se-card"><h4>Opening the course</h4><div class="se-f">${chk('teachersOpen', 'Teachers\' course open', 'Off: teachers do not see Spoken English at all (only Admin and Principal do). Switch on when the course is complete and checked. Teachers go first.')}${chk('studentsOpen', 'Student course open', 'Off: students and parents do not see Spoken English at all. Switch on after the teachers have started (the plan: next term).')}${chk('onlyReviewed', 'Principal approves each lesson', 'On: every lesson shows Draft or Approved, and learners see a level once all its lessons are approved. Off: the content is treated as finished (no approval step).')}</div></div>
       <div class="se-card"><h4>Daily practice</h4><div class="se-f"><div class="se-grid2">${num('dailyMinutes', 'Daily plan (minutes)', 5, 120)}${num('maxLessonsPerDay', 'Most lessons a day (when the limit is on)', 1, 20)}</div>${chk('dailyLimitOn', 'Hard daily limit', 'Off: after the daily plan the app says "done for today" but the child may practise more. On: no more lessons after the number above.')}</div></div>
       <div class="se-card"><h4>🎙️ Voice notes</h4><div class="se-f">${chk('voiceOn', 'Voice notes on', 'Learners record a short spoken answer once a week and the teacher marks it on the rubric. Children can record only after a parent gives consent (always needed).')}
         <div class="se-grid2">${num('retentionDays', 'Keep recordings for (days), then delete the sound', 7, 365)}${num('voicePerWeek', 'Voice notes a week (target)', 0, 7)}</div>

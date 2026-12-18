@@ -1,0 +1,44 @@
+{
+ "key": "TS",
+ "name": "Telangana State Board",
+ "nameTe": "తెలంగాణ రాష్ట్ర బోర్డు",
+ "books": "Telangana schools use the state SCERT English readers for Classes 1 to 10. Their lessons build towards oral 'discourses' such as conversations, descriptions, narratives and speeches.",
+ "exam": "Formative assessments value oral discourses (conversation, description, narrative, speech) and project work. The Talk Time part of every lesson is one such oral discourse.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Short conversations: greetings and names",
+    "Describe a picture with single sentences",
+    "Rhymes and action songs"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Conversation between two characters",
+    "Description of a person, place or picture",
+    "Short narrative: what happened",
+    "Simple messages and notices read aloud"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Conversations and role plays",
+    "Narratives and descriptions with details",
+    "Short speeches for school events",
+    "Notes from listening"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches and debates",
+    "Interviews",
+    "Narratives and descriptions with feelings and opinions",
+    "Presenting project findings"
+   ]
+  }
+ }
+}

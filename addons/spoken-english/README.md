@@ -17,7 +17,17 @@ Principal marks it **Reviewed** (Spoken English → Content → Mark Reviewed). 
 2. Pick the course and the lesson. Press **Preview** to see it as a learner does.
 3. Press **Edit**, change the text, press **Check**, then **Save** with a short note of what you changed.
    Your saved version replaces the file's version for this school only. Every change is in the change log.
-4. When a whole level is right, press **Mark Reviewed** and tick the 7-point checklist.
+4. Approving (only when Settings → "Principal approves each lesson" is on; Raghavan has it on, other schools get the finished course):
+   press **Approve** beside each lesson, or **Quick review** to open 4 sample lessons and approve every Draft lesson of the level at once.
+   Each lesson shows **Draft** or **✔ Approved** (who and when). A lesson edited after approval goes back to Draft.
+   A level opens to learners once all its lessons are approved.
+5. **🖨 Summary sheet** prints a whole level: every lesson's aim, key sentences, tasks and all answers, to scan in about 20 minutes.
+
+## Boards
+
+Each board is its own pack in `boards/<KEY>.json` (CBSE, AP, TS ...). The vendor project keeps every pack. When a school's ERP is
+built in the Website Builder, tick "Spoken English add-on" and the school's board(s): only those packs go into that school's ERP.
+A school that does not take the add-on gets no course files at all.
 
 ## What a lesson holds
 

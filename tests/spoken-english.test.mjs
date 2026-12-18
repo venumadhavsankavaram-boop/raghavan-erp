@@ -23,7 +23,7 @@ test('settings: every default Venu approved is a per-school setting, kept within
   assert.equal(S.LEVEL_NAMES.F, 'Starter'); assert.equal(S.levelNamesFor(d).en.L3, 'Leader');
   assert.equal(S.levelNamesFor(S.normalizeSettings({ levelNames: { L1: 'Silver' } })).en.L1, 'Silver', 'a school can name its own levels');
   assert.equal(S.PART_NAMES.listen.en, 'Tune In', 'our own part names, not another programme\'s');
-  assert.equal(d.retentionDays, 60); assert.equal(d.leaderboard, false); assert.equal(d.labPeriodsPerWeek, 1); assert.equal(d.onlyReviewed, true);
+  assert.equal(d.retentionDays, 60); assert.equal(d.leaderboard, false); assert.equal(d.labPeriodsPerWeek, 1); assert.equal(d.onlyReviewed, true, 'Raghavan is the reviewing school: the Principal approves each lesson');
   const s = S.normalizeSettings({ retentionDays: 2, dailyMinutes: 999, leaderboard: true, minScore: { F: 10, L1: 85 }, englishTeacherIds: ['7', '7', ''], termStart: 'soon', slotPeriod: 'Period 1 '.repeat(20) });
   assert.equal(s.retentionDays, 60); assert.equal(s.dailyMinutes, 20); assert.equal(s.leaderboard, true);
   assert.equal(s.minScore.F, 60); assert.equal(s.minScore.L1, 85); assert.deepEqual(s.englishTeacherIds, ['7']); assert.equal(s.termStart, ''); assert.ok(s.slotPeriod.length <= 60);
@@ -182,7 +182,7 @@ test('weekly streak and level-up check', () => {
 });
 
 /* ---------- routes (scripted stand-in for the database) ---------- */
-function makeApp() { const routes = {}; const app = {}; ['get', 'post', 'put'].forEach(v => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; }); return { app, routes }; }
+function makeApp() { const routes = {}; const app = {}; ['get', 'post', 'put', 'delete'].forEach(v => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; }); return { app, routes }; }
 const call = async (routes, key, { user, params = {}, query = {}, body = {} }) => {
   const [verb, p] = key.split(' ');
   const h = routes[key] || routes[Object.keys(routes).find(k => k.split(' ')[0] === verb && new RegExp('^' + k.split(' ')[1].replace(/:\w+/g, '[^/]+') + '$').test(p))];
@@ -193,7 +193,7 @@ const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 
   student: { id: 'u-s', role: 'Student', name: 'Kid' }, parent: { id: 'u-par', role: 'Parent', name: 'Parent' }, imp: { id: 'u-a', role: 'Admin', name: 'Venu', impersonatedBy: 'x' } };
 function boot({ on = true, override, answers = [], kids = [{ id: 'k1', name: 'Kid' }], scope, staff = { id: 's1' }, teachersOpen = true, courses } = {}) {
   const log = [];
-  answers = answers.concat([[/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen }) }]]]);
+  answers = answers.concat([[/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen, onlyReviewed: true }) }]]]);
   const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); const hit = answers.find(([re]) => re.test(text)); const v = hit ? hit[1] : []; return typeof v === 'function' ? v(vals) : v; };
   const { app, routes } = makeApp(); const audits = [];
   S.installRoutes(app, { courses, sql, addonOn: () => on, crypto, log() {}, today: () => '2026-12-14', myStudents: async () => kids, getRoleOverride: async () => override,
@@ -205,6 +205,37 @@ const STAFF = [/FROM staff WHERE id/, [{ id: 's1', first_name: 'Rani', last_name
 const OPEN = [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ studentsOpen: true, onlyReviewed: false }) }]];
 const lessonF = S.loadCourseFiles()['S-F'].units[0].lessons[0];
 
+test('board packs: one file per board, a school ERP may hold only its own', () => {
+  const fs2 = fs, path2 = path;
+  const tmp = fs2.mkdtempSync(path2.join(root, '.tmp-seb-')); fs2.mkdirSync(path2.join(tmp, 'boards'));
+  fs2.copyFileSync(path2.join(root, 'addons/spoken-english/boards/AP.json'), path2.join(tmp, 'boards', 'AP.json'));
+  const only = S.loadBoards(tmp); assert.deepEqual(Object.keys(only.boards), ['AP']);
+  assert.deepEqual(S.loadBoards(path2.join(tmp, 'none')).boards, {}, 'no packs: no boards, the ERP still starts');
+  fs2.rmSync(tmp, { recursive: true, force: true });
+  assert.ok(!fs2.existsSync(path2.join(root, 'addons/spoken-english/boards.json')), 'the old single file is gone');
+});
+test('Principal review: answer words, summary sheet, sample lessons', () => {
+  assert.equal(S.answerText({ type: 'pick', options: ['a', 'b'], answer: 1 }), 'b');
+  assert.equal(S.answerText({ type: 'truefalse', answer: false }), 'False');
+  assert.equal(S.answerText({ type: 'match', pairs: [['x', 'y']] }), 'x = y');
+  assert.equal(S.answerText({ type: 'order', answers: ['I am here'] }), 'I am here');
+  const cs = S.loadCourseFiles();
+  for (const k of S.COURSE_KEYS) {
+    const m = S.levelSummary(cs[k]); const n = m.units.reduce((s, u) => s + u.lessons.length, 0); assert.ok(n >= 20, k);
+    m.units.forEach(u => u.lessons.forEach(l => { assert.ok(l.title && l.answers.length, l.id); l.answers.forEach(a => assert.ok(a.a !== '', l.id + ' ' + a.q)); }));
+    const sm = S.reviewSample(cs[k]); assert.ok(sm.lessons.length >= 3 && sm.lessons.length <= 4, k); assert.ok(sm.check, k);
+  }
+});
+test('Principal edits come back to the master course: edits/<level>.json lays whole lessons over the files', () => {
+  const c = JSON.parse(JSON.stringify(S.loadCourseFiles()['T-F'])); const l = c.units[0].lessons[0];
+  const e = JSON.parse(JSON.stringify(l)); e.title = 'Edited title'; delete e.write;
+  S.applyEdits(c, { [l.id]: e, 'T-F-U1-L2': { title: '' } });
+  assert.equal(c.units[0].lessons[0].title, 'Edited title'); assert.ok(!c.units[0].lessons[0].write, 'a part the Principal removed stays removed');
+  assert.equal(c.units[0].lessons[0].no, l.no); assert.ok(c.units[0].lessons[1].title, 'an edit that fails the checks is ignored');
+  assert.ok(read('tools/apply-spoken-edits.mjs').includes('approved'), 'only approved lessons come back unless --all');
+  const raw = Object.assign({ key: 'S-F' }, JSON.parse(read('addons/spoken-english/S-F.json'))); const one = JSON.parse(JSON.stringify(S.loadCourseFiles()['S-F'].units[0].lessons[0])); one.title = 'From Raghavan';
+  assert.equal(S.prepareCourse(S.applyEdits(raw, { 'S-F-U1-L1': one })).units[0].lessons[0].title, 'From Raghavan', 'works on the raw files too (ids made the same way)');
+});
 let routeFails = 0;
 async function routeTest(name, fn) { try { await fn(); console.log('  ok   ' + name); } catch (e) { routeFails++; console.error(e.stack.split('\n').find(l => l.includes('spoken-english.test')));console.error('  FAIL ' + name + '\n       ' + e.message), e.stack.split('\n').slice(1,3).join(' '); process.exitCode = 1; } }
 await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, students closed, server marking, daily limit, review lock, who sees whom, assignments, content', async () => {
@@ -243,7 +274,7 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
     const r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.student, body: { learner: 'S:k1', lessonId: lessonF.id, answers: {} } });
     assert.equal(r.code, 429); assert.equal(r.body.code, 'DAILY_LIMIT'); }
   // levels stay locked until the Principal marks them Reviewed
-  { const e = boot({ answers: [KID, [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ studentsOpen: true }) }]]], staff: null });
+  { const e = boot({ answers: [KID, [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ studentsOpen: true, onlyReviewed: true }) }]]], staff: null });
     assert.equal((await call(e.routes, 'GET /api/spoken/lesson/x', { user: U.student, params: { id: lessonF.id } })).code, 403);
     assert.equal((await call(e.routes, 'GET /api/spoken/lesson/x', { user: U.admin, params: { id: lessonF.id } })).code, 200, 'the Admin can preview'); }
   // lesson sent to the browser has no answers
@@ -284,6 +315,42 @@ await routeTest('routes: add-on off, sign-in, matrix, settings, Log in as, stude
 });
 
 /* ---------- wiring ---------- */
+await routeTest('routes: each lesson has its own Approved mark; approving all lessons reviews the level; an edit puts a lesson back to Draft', async () => {
+  const id = lessonF.id;
+  { const e = boot(); assert.equal((await call(e.routes, 'POST /api/spoken/content/approve/x', { user: U.teacher, params: { id } })).code, 403, 'only the Principal approves');
+    assert.equal((await call(e.routes, 'POST /api/spoken/content/approve/x', { user: U.imp, params: { id } })).code, 403, 'not during Log in as');
+    const r = await call(e.routes, 'POST /api/spoken/content/approve/x', { user: U.principal, params: { id } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.ok(e.log.some(q => /INSERT INTO se_lesson_ok/.test(q.text) && q.vals[0] === id), 'saved'); assert.ok(e.log.some(q => /INSERT INTO se_changes/.test(q.text) && q.vals.includes('approve')), 'logged');
+    const d = await call(e.routes, 'DELETE /api/spoken/content/approve/x', { user: U.principal, params: { id } }); assert.equal(d.code, 200); assert.ok(e.log.some(q => /DELETE FROM se_lesson_ok/.test(q.text)));
+    assert.equal((await call(e.routes, 'POST /api/spoken/content/approve/x', { user: U.principal, params: { id: 'nope' } })).code, 404); }
+  // the list shows each lesson's mark and the count to the Principal, never to a student
+  { const all = []; S.loadCourseFiles()['S-F'].units.forEach(u => u.lessons.forEach(l => { if (l.ready !== false) all.push(l.id); }));
+    const ok = [/FROM se_lesson_ok/, all.map(x => ({ lesson_id: x, by_name: 'Principal', at: '2026-12-18 10:00:00' }))];
+    const e = boot({ answers: [ok] }); const r = await call(e.routes, 'GET /api/spoken/courses', { user: U.principal });
+    const sf = r.body.courses.find(c => c.key === 'S-F'); assert.equal(sf.approvedN, sf.readyN); assert.ok(sf.units[0].lessons[0].approved);
+    assert.ok(sf.reviewed && /Every lesson approved/.test(sf.reviewed.note), 'all lessons approved = the level counts as Reviewed');
+    assert.ok(!r.body.courses.find(c => c.key === 'T-F').reviewed, 'other levels are not');
+    const k = boot({ answers: [ok, KID, OPEN], staff: null }); const kr = await call(k.routes, 'GET /api/spoken/courses', { user: U.student });
+    if (kr.code === 200) assert.ok(kr.body.courses.every(c => c.approvedN == null), 'learners do not see approval details'); }
+  // a school without the approval step (demo, new schools) sees no Draft/Approved marks and nothing is locked
+  { const e = boot({ answers: [OPEN] }); const r = await call(e.routes, 'GET /api/spoken/courses', { user: U.principal });
+    assert.ok(r.body.courses.every(c => c.approvedN == null && c.released), 'finished content, no approval step'); }
+  // the whole-level button approves every Draft lesson one by one
+  { const e = boot(); const r = await call(e.routes, 'POST /api/spoken/content/review/x', { user: U.principal, params: { course: 'S-F' }, body: {} }); assert.equal(r.code, 200);
+    assert.ok(e.log.filter(q => /INSERT INTO se_lesson_ok/.test(q.text)).length >= 20, 'every lesson gets its own mark'); }
+  // editing an approved lesson takes its mark off
+  { const e = boot({ answers: [[/FROM se_lesson_ok/, [{ lesson_id: id, by_name: 'Principal', at: '2026-12-18' }]]] });
+    const lesson = JSON.parse(JSON.stringify(lessonF)); lesson.title = lesson.title + ' (edited)';
+    const r = await call(e.routes, 'PUT /api/spoken/content/lesson/x', { user: U.principal, params: { id }, body: { lesson, note: 'fixed a word' } });
+    assert.equal(r.code, 200, JSON.stringify(r.body)); assert.ok(e.log.some(q => /DELETE FROM se_lesson_ok/.test(q.text) && q.vals[0] === id), 'back to Draft'); }
+  // the changed lessons can be downloaded by the Admin, not by a teacher
+  { const e = boot({ answers: [[/SELECT lesson_id, course, updated_by, updated_at FROM se_content/, [{ lesson_id: id, course: 'S-F', updated_by: 'Principal', updated_at: '2026-12-18' }]]] });
+    const r = await call(e.routes, 'GET /api/spoken/content/edits', { user: U.admin }); assert.equal(r.code, 200); assert.equal(r.body.kind, 'spoken-english-edits'); assert.ok(r.body.lessons[id].lesson.title);
+    assert.equal((await call(e.routes, 'GET /api/spoken/content/edits', { user: U.teacher })).code, 403); }
+  // the summary sheet has answers, so learners cannot open it
+  { const e = boot({ answers: [KID], staff: null }); assert.equal((await call(e.routes, 'GET /api/spoken/content/summary/x', { user: U.student, params: { course: 'S-F' } })).code, 403);
+    const p = boot(); const r = await call(p.routes, 'GET /api/spoken/content/summary/x', { user: U.principal, params: { course: 'S-F' } }); assert.equal(r.code, 200); assert.ok(r.body.sample.lessons.length >= 3); }
+});
 await routeTest('routes: skipped teachers are not shown, counted or given work; Admin and Principal open every lesson', async () => {
   const TEL = { classTeacherOf: null, subjectSections: [{ subject: 'Telugu', className: '5th Class', section: 'A' }] };
   { const e = boot({ scope: TEL, answers: [[/SELECT designation, department FROM staff/, [{ designation: 'Teacher' }]]] });

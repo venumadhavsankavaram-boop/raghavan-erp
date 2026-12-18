@@ -1,0 +1,44 @@
+{
+ "key": "CBSE",
+ "name": "CBSE (NCERT books)",
+ "nameTe": "సీబీఎస్ఈ (ఎన్‌సీఈఆర్‌టీ పుస్తకాలు)",
+ "books": "Classes 1 to 8 use the NCERT English books (the newer series for the early and middle classes). Classes 9 and 10 use the NCERT readers set for those classes.",
+ "exam": "Classes 9 and 10 have an internal Assessment of Speaking and Listening (ASL): a short talk, a conversation and a listening task. The Leader level practises all three.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greet, name things around you and answer simple questions",
+    "Listen to short rhymes and stories and point or act",
+    "Say short sentences about yourself, family and school"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Talk about your day, family, food and festivals in short connected sentences",
+    "Ask and answer questions in pairs",
+    "Retell a short story in your own words",
+    "Read a short passage aloud with expression"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Describe places, past events and plans",
+    "Give directions and make polite requests",
+    "Take part in a role play or conversation",
+    "Listen to a talk and note the main points"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speak for one to two minutes on a topic (ASL-style)",
+    "Give and defend an opinion in a discussion or debate",
+    "Present a project or a short speech",
+    "Listen and answer questions on a talk or interview"
+   ]
+  }
+ }
+}
