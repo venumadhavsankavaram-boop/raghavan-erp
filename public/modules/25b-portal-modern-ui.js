@@ -153,12 +153,12 @@ function pmRenderHomework(body, s){
   const row = (h, tone) => {
     const st = pmStaffById(h.staffId); const sub = subFor(h.id);
     const stat = sub ? (sub.status === 'reviewed' ? pmPill('ok', 'Reviewed', 'check') : sub.status === 'resubmit' ? pmPill('bad', 'Resubmit', 'alert') : pmPill('ok', 'Submitted', 'check')) : '';
-    const more = h.description || (h.attachments || []).length || st || !sub || sub.status === 'resubmit';
-    return `<details class="pm-hr"><summary><span class="pm-subj" style="--h:${pmHue(h.subject)}">${pmEsc(h.subject)}</span><span class="pm-hr-t">${pmEsc(h.title)}</span>${stat}<span class="pm-hr-c" aria-hidden="true">&rsaquo;</span></summary>
+    const more = h.description || (h.attachments || []).length || st || !sub || sub.status === 'resubmit' || (typeof hwParentButtons === 'function' && hwParentButtons(h, sub));
+    return `<details class="pm-hr"><summary><span class="pm-subj" style="--h:${pmHue(h.subject)}">${pmEsc(h.subject)}</span><span class="pm-hr-t">${pmEsc(h.title)}</span>${stat}${typeof hwPillHtml === 'function' ? hwPillHtml(h.id) : ''}<span class="pm-hr-c" aria-hidden="true">&rsaquo;</span></summary>
       ${more ? `<div class="pm-hr-b">${h.description ? `<p class="pm-hw-d">${pmEsc(h.description)}</p>` : ''}
       ${(h.attachments || []).length ? `<div class="pm-files">${pmFiles(h.attachments)}</div>` : ''}
       <div class="pm-hw-f"><span class="pm-by">${st ? pmAvatar(pmStaffName(st), st.photo, 24) + 'Assigned by ' + pmEsc(pmStaffName(st)) : ''}${h.assignedDate ? ' · ' + pmEsc(h.assignedDate) : ''}</span>
-        ${sub && sub.status !== 'resubmit' ? '' : `<button type="button" class="pm-btn pm-btn-pri" onclick="pmSubmitFor('${pmJs(h.id)}')">${pmIcon('upload', 14)}${sub ? 'Resubmit' : 'Submit this'}</button>`}</div></div>` : ''}
+        ${typeof hwParentButtons === 'function' ? hwParentButtons(h, sub) : (sub && sub.status !== 'resubmit' ? '' : `<button type="button" class="pm-btn pm-btn-pri" onclick="pmSubmitFor('${pmJs(h.id)}')">${pmIcon('upload', 14)}${sub ? 'Resubmit' : 'Submit this'}</button>`)}</div></div>` : ''}
     </details>`;
   };
   const sumPill = (n, txt, tone) => n ? `<span class="pm-sum pm-b-${tone}"><b>${n}</b>${txt}</span>` : '';

@@ -119,6 +119,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
       .sort((a,b) => (b.dueDate||'').localeCompare(a.dueDate||''));
     body.innerHTML = `
       ${syFilterBarHtml()}
+      <div id="hwSummaryBanner" class="hwm-banner"></div>
       ${canEdit ? `<button class="btn btn-primary btn-sm" style="margin-bottom:16px;" ${!syClass?'disabled title="Pick a class first"':''} onclick="openHomeworkModal()">+ Assign Homework</button>` : ''}
       ${rows.length ? `
       <div class="table-wrap">
@@ -131,13 +132,14 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
             <td>${h.title}${(h.attachments||[]).map(a => `<br><a href="${a.dataUrl}" target="_blank" rel="noopener" class="pill" style="text-decoration:none; font-size:0.68rem;">📎 ${a.name}</a>`).join('')}</td>
             <td>${h.assignedDate||'—'}</td>
             <td>${h.dueDate ? `<span style="${overdue?'color:var(--magenta); font-weight:600;':''}">${h.dueDate}${overdue?' (overdue)':''}</span>` : '—'}</td>
-            <td><button class="btn-edit-text" onclick="openHomeworkRoster('${h.id}')">Roster</button></td>
+            <td style="white-space:nowrap;"><button class="btn-edit-text" data-hwmark="${h.id}" onclick="openHomeworkMarks('${h.id}')">✔ Mark</button> · <button class="btn-edit-text" onclick="openHomeworkRoster('${h.id}')">Roster</button></td>
             ${canEdit ? `<td style="white-space:nowrap;"><button class="btn-edit-text" onclick="openHomeworkModal('${h.id}')">Edit</button> · <button class="btn-danger-text" onclick="deleteHomework('${h.id}')">Delete</button></td>` : ''}
           </tr>`;
         }).join('')}
         </tbody></table>
       </div>` : `<div class="empty-state"><b>No homework assigned yet</b>${syClass ? 'Assign the first item for '+syClass+'.' : 'Pick a class above, then assign homework — or leave it on All Classes to see everything at once.'}</div>`}
     `;
+    if(typeof hwAfterRender === 'function') hwAfterRender(body);
   }
   let hwEditId = '';
   function openHomeworkModal(id){
@@ -161,6 +163,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
     document.getElementById('hwDueDate').value = h ? (h.dueDate||'') : '';
     hwAttachments = h && Array.isArray(h.attachments) ? h.attachments.map(a => ({ name:a.name, dataUrl:a.dataUrl, size:0 })) : [];
     renderHwAttachmentPreview();
+    if(typeof hwSetOptions === 'function') hwSetOptions(h);
     document.getElementById('homeworkModalOverlay').classList.add('open');
   }
   function closeHomeworkModal(){ document.getElementById('homeworkModalOverlay').classList.remove('open'); }
@@ -232,6 +235,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
       dueDate: document.getElementById('hwDueDate').value,
       staffId: document.getElementById('hwStaff').value,
       attachments: hwAttachments.map(a => ({ name:a.name, dataUrl:a.dataUrl })),
+      ...(typeof hwReadOptions === 'function' ? hwReadOptions() : {}),
       updatedAt: new Date().toISOString(),
     };
     if(hwEditId){

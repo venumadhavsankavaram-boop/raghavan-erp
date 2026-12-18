@@ -34,6 +34,7 @@ import * as appraisalAddon from './addons/teacher-appraisal.js';
 import * as retentionAddon from './addons/admissions-retention.js';
 import * as spokenAddon from './addons/spoken-english.js';
 import * as helperAddon from './addons/helper-app.js';
+import * as hwMarks from './homework-marks.js';
 // Optional add-ons (not part of any standard module): each one is a single file in ./addons/ and is switched on per school by the SVM EdTech Admin.
 const ADDONS = [scoutsAddon.ADDON, followupAddon.ADDON, biometricAddon.ADDON, appraisalAddon.ADDON, retentionAddon.ADDON, helperAddon.ADDON, spokenAddon.ADDON];
 const addonForKv = (key) => ADDONS.find(a => a.kvKeys.includes(key));
@@ -735,6 +736,8 @@ async function ensureSchema() {
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME
   )`;
   await createIndexIfMissing('idx_homework_items_created_at', 'homework_items', 'created_at');
+  // Daily homework marking + the two per-homework switches (see homework-marks.js).
+  await hwMarks.ensureSchema(sql, addColumnIfMissing);
   // The generic key/value table backs every module that doesn't need its own
   // dedicated table with real columns — Inventory, Timetable, Library, Transport,
   // Hostel, Accounting, Fee/Exam sub-settings, Report Template signatures, Class
@@ -9016,6 +9019,7 @@ function shapeHomeworkItem(r) {
     id: r.id, className: r.class_name, section: r.section || '', subject: r.subject, title: r.title,
     description: r.description || '', assignedDate: r.assigned_date || '', dueDate: r.due_date || '',
     staffId: r.staff_id || '', attachments: r.attachments || [],
+    allowFinished: !(r.allow_finished != null && !Number(r.allow_finished)), allowSubmit: !!Number(r.allow_submit || 0),
     createdAt: r.created_at, updatedAt: r.updated_at,
   };
 }
@@ -9040,9 +9044,10 @@ async function handleHomeworkItems(req, res) {
       : [];
     if (req.method === 'POST') {
       await sql`
-        INSERT INTO homework_items (id, class_name, section, subject, title, description, assigned_date, due_date, staff_id, attachments)
+        INSERT INTO homework_items (id, class_name, section, subject, title, description, assigned_date, due_date, staff_id, attachments, allow_finished, allow_submit)
         VALUES (${b.id}, ${b.className || ''}, ${b.section || ''}, ${b.subject || ''}, ${b.title || ''}, ${b.description || ''},
-                ${b.assignedDate || null}, ${b.dueDate || null}, ${b.staffId || null}, ${JSON.stringify(attachments)}::jsonb)
+                ${b.assignedDate || null}, ${b.dueDate || null}, ${b.staffId || null}, ${JSON.stringify(attachments)}::jsonb,
+                ${b.allowFinished === undefined ? 1 : hwMarks.flag(b.allowFinished)}, ${hwMarks.flag(b.allowSubmit)})
       `;
       notifyHomeworkAssigned({ className: b.className, section: b.section, subject: b.subject, title: b.title, dueDate: b.dueDate })
         .catch(err => console.error('homework notification failed:', err));
@@ -9052,6 +9057,8 @@ async function handleHomeworkItems(req, res) {
       UPDATE homework_items SET class_name = ${b.className || ''}, section = ${b.section || ''}, subject = ${b.subject || ''},
         title = ${b.title || ''}, description = ${b.description || ''}, assigned_date = ${b.assignedDate || null},
         due_date = ${b.dueDate || null}, staff_id = ${b.staffId || null}, attachments = ${JSON.stringify(attachments)}::jsonb,
+        allow_finished = COALESCE(${b.allowFinished === undefined ? null : hwMarks.flag(b.allowFinished)}, allow_finished),
+        allow_submit = COALESCE(${b.allowSubmit === undefined ? null : hwMarks.flag(b.allowSubmit)}, allow_submit),
         updated_at = now()
       WHERE id = ${b.id}
     `;
@@ -9062,10 +9069,23 @@ async function handleHomeworkItems(req, res) {
     if (!id) return res.status(400).json({ error: 'Missing id.' });
     await sql`DELETE FROM homework_items WHERE id = ${id}`;
     await sql`DELETE FROM student_submissions WHERE homework_id = ${id}`;
+    await sql`DELETE FROM homework_marks WHERE homework_id = ${id}`.catch(() => {});
     return res.status(200).json({ ok: true });
   }
   return res.status(405).json({ error: 'Method not allowed.' });
 }
+
+// Daily Done / Partly / Not done marking, parent "My child finished", reminders (see homework-marks.js).
+hwMarks.installRoutes(app, {
+  sql, crypto, log: console.error, auditNote, sendPushToUser, getRoleOverride, getTeacherScope, teacherMayTeach, getLinkedStudent,
+  checkModuleAccess: async (req, res, keys) => (await checkPlanModuleAccess(req, res, keys)) && (await checkModuleAccess(req, res, keys)),
+  parentUserIdsOfStudent: async (sid) => { const u = await sql`SELECT id FROM users WHERE linked_student_id = ${sid}`; const set = new Set(u.map(r => r.id)); (await familyUserIdsFor([sid])).forEach(i => set.add(i)); return Array.from(set); },
+  staffRoles: STAFF_LOGIN_ROLES, parentRoles: PARENT_LOGIN_ROLES, managementRoles: MANAGEMENT_ROLES,
+});
+// Photos that parents uploaded for a homework are removed after hwMarks.PHOTO_KEEP_DAYS days (the submission itself stays).
+const hwPhotoCleanup = () => hwMarks.cleanupOldPhotos(sql).then(n => { if (n) console.log('Homework photos removed after ' + hwMarks.PHOTO_KEEP_DAYS + ' days: ' + n + ' submission(s).'); }).catch(e => console.error('homework photo clean-up failed:', e.message));
+setTimeout(hwPhotoCleanup, 3 * 60 * 1000).unref();
+setInterval(hwPhotoCleanup, 24 * 60 * 60 * 1000).unref();
 
 // Per-homework completion roster: every active student in that homework's
 // class(+section), cross-referenced against student_submissions for this
