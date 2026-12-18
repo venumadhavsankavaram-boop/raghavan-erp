@@ -533,7 +533,7 @@ test('four-part lessons: which parts, their state, writing check, video links an
 test('four-part content: every parts file points at a real lesson, every part is valid, its questions mark right, and finished levels have all four parts', () => {
   const dir = path.join(root, 'addons', 'spoken-english', 'parts');
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
-  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2'];
+  const all = S.loadCourseFiles(); const DONE = ['T-F', 'T-L1', 'T-L2', 'T-L3'];
   // every level as served: pick answers spread over the positions (mixPick), and still marked right
   for (const key of Object.keys(all)) {
     const its = all[key].units.flatMap(u => (u.testOut || []).concat(u.lessons.flatMap(l => S.lessonItems(l)))).filter(it => it.type === 'pick');
