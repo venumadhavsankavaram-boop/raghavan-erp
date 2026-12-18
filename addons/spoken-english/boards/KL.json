@@ -1,0 +1,44 @@
+{
+ "key": "KL",
+ "name": "Kerala State Board",
+ "nameTe": "కేరళ రాష్ట్ర బోర్డు",
+ "books": "Kerala schools use the SCERT Kerala English course books. Lessons lead to \"discourses\" such as conversations, descriptions, speeches and reports.",
+ "exam": "Continuous evaluation in school values oral discourses and project work next to the SSLC paper. Each Talk Time task is one such discourse. Check the current scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Short conversations and greetings",
+    "Picture talk",
+    "Rhymes and songs"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Conversations between characters",
+    "Descriptions of people and places",
+    "Short narratives",
+    "Notices and messages read aloud"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Role plays and conversations",
+    "Narratives and descriptions",
+    "Speeches and announcements",
+    "Notes from listening"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches, debates and discussions",
+    "Interviews",
+    "Reports and reviews spoken aloud",
+    "Project presentations"
+   ]
+  }
+ }
+}

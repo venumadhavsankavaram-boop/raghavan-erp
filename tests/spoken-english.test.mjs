@@ -20,6 +20,7 @@ test('settings: every default Venu approved is a per-school setting, kept within
   assert.equal(d.board, 'CBSE', 'CBSE unless the school picks its board'); assert.equal(S.normalizeSettings({ board: 'TS' }).board, 'TS'); assert.equal(S.normalizeSettings({ board: 'XX' }).board, 'CBSE', 'only known boards');
   for (const [k, b] of Object.entries(S.BOARDS.boards)) { assert.ok(b.name && b.books && b.exam, k); for (const lv of S.LEVELS) assert.ok(b.levels[lv] && b.levels[lv].classes && b.levels[lv].focus.length >= 3, k + ' ' + lv); }
   assert.ok(['CBSE', 'AP', 'TS'].every(k => S.BOARDS.boards[k]), 'CBSE, Andhra Pradesh and Telangana first');
+  assert.ok(['MH', 'TN', 'KA', 'KL', 'UP', 'WB'].every(k => S.BOARDS.boards[k]), 'then the six big state boards');
   assert.equal(S.LEVEL_NAMES.F, 'Starter'); assert.equal(S.levelNamesFor(d).en.L3, 'Leader');
   assert.equal(S.levelNamesFor(S.normalizeSettings({ levelNames: { L1: 'Silver' } })).en.L1, 'Silver', 'a school can name its own levels');
   assert.equal(S.PART_NAMES.listen.en, 'Tune In', 'our own part names, not another programme\'s');

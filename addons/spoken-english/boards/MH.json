@@ -1,0 +1,44 @@
+{
+ "key": "MH",
+ "name": "Maharashtra State Board",
+ "nameTe": "మహారాష్ట్ర రాష్ట్ర బోర్డు",
+ "books": "Maharashtra schools use the Balbharati English textbooks. Their activities ask learners to listen, speak, read and write about everyday situations.",
+ "exam": "Schools keep internal marks alongside the SSC written paper; oral and listening work counts there. Each lesson's Talk Time recording can serve as evidence for those marks. Check the current board scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greetings and simple classroom talk",
+    "Name and describe things in a picture",
+    "Rhymes and action songs"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Talk about family, school and daily routine",
+    "Ask and answer simple questions",
+    "Tell a short story from pictures",
+    "Read short passages aloud with expression"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Role plays and conversations",
+    "Describe people, places and events",
+    "Give simple instructions and directions",
+    "Short speeches for school days"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches, debates and group discussions",
+    "Interviews and introductions",
+    "Express and support an opinion",
+    "Present a project or a report"
+   ]
+  }
+ }
+}

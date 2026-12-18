@@ -1,0 +1,44 @@
+{
+ "key": "TN",
+ "name": "Tamil Nadu State Board",
+ "nameTe": "తమిళనాడు రాష్ట్ర బోర్డు",
+ "books": "Tamil Nadu schools use the state (TNSCERT) English textbooks, with listening and speaking activities in each unit.",
+ "exam": "Continuous assessment in school includes listening and speaking activities next to the written board paper. Talk Time and Tune In can be used as class activities and evidence. Check the current scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greetings, names and polite words",
+    "Picture talk with single words and sentences",
+    "Songs and rhymes"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Conversations about home and school",
+    "Describe a picture or a person",
+    "Listen to a short story and answer",
+    "Read aloud with correct pauses"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Role plays and dialogues",
+    "Narrate an event in order",
+    "Give instructions and directions",
+    "Short speeches and announcements"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches and debates",
+    "Interviews and telephone talk",
+    "Opinions with reasons",
+    "Presentations on a topic"
+   ]
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "key": "UP",
+ "name": "Uttar Pradesh Board (UPMSP)",
+ "nameTe": "ఉత్తర ప్రదేశ్ బోర్డు",
+ "books": "UP Board uses NCERT-based English books for Classes 9 to 12; the primary and upper-primary classes use the state's English readers.",
+ "exam": "Class 9 and 10 have internal marks in school next to the board paper; speaking and listening work can count there. Talk Time recordings help as evidence. Check the current UPMSP scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greetings and names",
+    "Picture words and short sentences",
+    "Rhymes"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Talk about self, family and school",
+    "Ask and answer simple questions",
+    "Retell a short story",
+    "Read aloud clearly"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Conversations and role plays",
+    "Describe events and places",
+    "Give instructions",
+    "Short speeches"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches and debates",
+    "Interviews",
+    "Opinions with reasons",
+    "Project presentations"
+   ]
+  }
+ }
+}

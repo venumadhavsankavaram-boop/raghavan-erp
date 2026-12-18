@@ -1,0 +1,44 @@
+{
+ "key": "KA",
+ "name": "Karnataka State Board",
+ "nameTe": "కర్ణాటక రాష్ట్ర బోర్డు",
+ "books": "Karnataka schools use the state English textbooks (first or second language). Units include listening, speaking and language activities.",
+ "exam": "SSLC subjects carry internal assessment marks in school next to the board paper; speaking and listening tasks can count there. Talk Time recordings help as evidence. Check the current KSEAB scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greetings and classroom words",
+    "Talk about a picture",
+    "Rhymes and action songs"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Simple conversations",
+    "Describe people and places",
+    "Retell a short story",
+    "Read short texts aloud"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Dialogues and role plays",
+    "Narrate and describe with detail",
+    "Speeches for school events",
+    "Listen and take short notes"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches and debates",
+    "Interviews",
+    "Opinions and discussions",
+    "Present a project"
+   ]
+  }
+ }
+}

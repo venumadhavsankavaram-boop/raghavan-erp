@@ -1,0 +1,44 @@
+{
+ "key": "WB",
+ "name": "West Bengal Board (WBBSE)",
+ "nameTe": "పశ్చిమ బెంగాల్ బోర్డు",
+ "books": "West Bengal schools use the WBBSE English textbooks (first or second language) with activities on listening, speaking, reading and writing.",
+ "exam": "Internal formative evaluation in school includes oral and listening activities next to the Madhyamik paper. Talk Time and Tune In fit those activities. Check the current scheme each year.",
+ "levels": {
+  "F": {
+   "classes": "Classes 1 and 2",
+   "focus": [
+    "Greetings and classroom words",
+    "Picture talk",
+    "Rhymes and songs"
+   ]
+  },
+  "L1": {
+   "classes": "Classes 3 to 5",
+   "focus": [
+    "Simple conversations",
+    "Describe a picture, person or place",
+    "Retell a short story",
+    "Read short passages aloud"
+   ]
+  },
+  "L2": {
+   "classes": "Classes 6 to 8",
+   "focus": [
+    "Dialogues and role plays",
+    "Narrate events in order",
+    "Short speeches",
+    "Listen for details"
+   ]
+  },
+  "L3": {
+   "classes": "Classes 9 and 10",
+   "focus": [
+    "Speeches and debates",
+    "Interviews",
+    "Opinions and discussions",
+    "Presentations"
+   ]
+  }
+ }
+}
