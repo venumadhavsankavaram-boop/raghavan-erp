@@ -555,6 +555,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
     if(inventoryTab === 'reconcile') return renderInventoryReconcileTab(body);
     if(inventoryTab === 'drill') return renderInventoryDrillTab(body);
     if(inventoryTab === 'dayclose') return renderInventoryDayCloseTab(body);
+    if(inventoryTab === 'yearend') return renderInventoryYearEndTab(body);
     if(inventoryTab === 'teachercopies') return renderInventoryTeacherCopiesTab(body);
   }
 

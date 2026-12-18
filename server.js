@@ -1685,11 +1685,17 @@ async function handleKv(req, res, key) {
     const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
-  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns', 'inventory-collections', 'inventory-closings'].includes(key)) {
+  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns', 'inventory-collections', 'inventory-closings', 'inventory-year-closings'].includes(key)) {
     // Approvals and stock-proof records are enforced here, not in the browser. The rules live in inventory-copy-rules.js.
     const role = req.authUser ? req.authUser.role : '';
     let refused = null;
     if (['inventory-editions', 'inventory-baseline', 'inventory-policy', 'inventory-vendor-returns'].includes(key)) refused = copyRules.checkAdminOnlyWrite(role);
+    else if (key === 'inventory-year-closings') {
+      // A year closing is Admin only and add-only: a closed year can never be edited or removed, even by the Admin.
+      const pr = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+      let pv = pr.length ? pr[0].value : []; if (typeof pv === 'string') { try { pv = JSON.parse(pv); } catch (_) { pv = []; } }
+      refused = copyRules.checkYearClosingsWrite(role, pv, req.body);
+    }
     else if (role !== 'Admin') {
       const prevRows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
       let prev = prevRows.length ? prevRows[0].value : []; if (typeof prev === 'string') { try { prev = JSON.parse(prev); } catch (_) { prev = []; } }
@@ -2620,6 +2626,7 @@ const KV_KEY_TO_MODULE = {
   'inventory-policy': ['inventory'],
   'inventory-collections': ['inventory'],
   'inventory-closings': ['inventory'],
+  'inventory-year-closings': ['inventory'],
   'inventory-baseline': ['inventory'],
   'inventory-adjustments': ['inventory'],
   'inventory-teacher-issues': ['inventory'],

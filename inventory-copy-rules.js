@@ -144,6 +144,34 @@ export function checkClosingsWrite(role, prev, next) {
   }
   return null;
 }
+/** Year-end stock count: Admin only, add-only (a closed year is never edited or removed), one closing per academic year,
+ *  every product counted with a whole number, and every difference explained. */
+export function checkYearClosingsWrite(role, prev, next) {
+  if (role !== 'Admin') return deny('Only the Admin can close the year.');
+  if (!Array.isArray(next)) return { status: 400, error: 'Invalid data.' };
+  const a = list(prev), b = list(next);
+  if (b.length < a.length) return deny('A closed year cannot be removed.');
+  for (let i = 0; i < a.length; i++) if (!same(a[i], b[i])) return deny('A closed year cannot be changed.');
+  const years = new Set(a.map(x => x && x.academicYear));
+  for (const x of b.slice(a.length)) {
+    if (!x || !x.id || !/^\d{4}-\d{2}$/.test(String(x.academicYear || ''))) return { status: 400, error: 'Invalid year closing.' };
+    if (years.has(x.academicYear)) return deny('This year is already closed.');
+    years.add(x.academicYear);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.closeDate || ''))) return { status: 400, error: 'Invalid closing date.' };
+    const lines = list(x.lines);
+    if (!lines.length) return { status: 400, error: 'Count at least one product.' };
+    const seen = new Set();
+    for (const l of lines) {
+      if (!l || !l.itemId || seen.has(l.itemId)) return { status: 400, error: 'Invalid count line.' };
+      seen.add(l.itemId);
+      const c = Number(l.counted), s = Number(l.system);
+      if (!Number.isInteger(c) || c < 0 || !Number.isFinite(s)) return { status: 400, error: 'Counted quantity must be a whole number, 0 or more.' };
+      if (Number(l.diff) !== c - s) return { status: 400, error: 'A difference does not match the count.' };
+      if (c !== s && String(l.reason || '').trim().length < 3) return deny('Explain every difference before closing the year.');
+    }
+  }
+  return null;
+}
 /** Plain-words before -> after for product price, cost and name changes (goes into the audit trail). */
 export function describeItemChanges(before, after) {
   const a = byId(before), out = [];
