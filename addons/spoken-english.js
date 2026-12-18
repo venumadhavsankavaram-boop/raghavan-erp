@@ -137,6 +137,7 @@ export const DEFAULT_SETTINGS = {
   approvalBeforeNext: false,    // off = the learner can go on while the mentor checks; on = the next lesson waits for approval
   writeMinWords: { T: 40, S: 15 },  // shortest Pen It Down answer (a lesson can ask for more)
   partNames: { listen: '', read: '', speak: '', write: '' },
+  board: 'CBSE',                // the school's board for the student course links (CBSE, AP, TS ...); a per-school setting
   levelNames: { F: '', L1: '', L2: '', L3: '' },  // a school's own names for the four levels (empty = Starter, Explorer, Achiever, Leader)  // a school's own names for the four parts (empty = the built-in names)
   introVideo: '',               // a school's own welcome video for the course (YouTube or an https video link)
 };
@@ -206,6 +207,7 @@ export function normalizeSettings(raw) {
     reportMinStudents: intIn(s.reportMinStudents, 5, 500, d.reportMinStudents),
     fourParts: bool('fourParts'), readAloudReview: bool('readAloudReview'), partsForStudents: bool('partsForStudents'), approvalBeforeNext: bool('approvalBeforeNext'),
     writeMinWords: perLevel(s.writeMinWords, d.writeMinWords, 1, 400),
+    board: Object.keys(BOARDS.boards).includes(String(s.board || '')) ? String(s.board) : (Object.keys(BOARDS.boards)[0] || 'CBSE'),
     levelNames: Object.fromEntries(['F', 'L1', 'L2', 'L3'].map(k => [k, clean((s.levelNames || {})[k], 30)])),
     partNames: Object.fromEntries(['listen', 'read', 'speak', 'write'].map(k => [k, clean((s.partNames || {})[k], 30)])),
     introVideo: videoEmbed(s.introVideo) ? clean(s.introVideo, 300) : '',
@@ -466,6 +468,12 @@ export function loadCourseFiles(dir) {
   return out;
 }
 /** The four-part material of a level lives beside it in parts/<key>.json, keyed by lesson id ("T-F-U1-L1"). */
+/** Board links (CBSE, AP, Telangana ...): which classes and speaking goals each student level supports. Our own words; no textbook text. */
+export function loadBoards(dir) {
+  try { const b = JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'boards.json'), 'utf8')); return b && b.boards ? b : { boards: {} }; }
+  catch (_) { return { boards: {} }; }
+}
+export const BOARDS = loadBoards();
 export function readParts(dir, k) {
   try { return JSON.parse(fs.readFileSync(path.join(dir || CONTENT_DIR, 'parts', k + '.json'), 'utf8')); } catch (_) { return {}; }
 }
@@ -1157,6 +1165,7 @@ export function installRoutes(app, d) {
       const c = await ctx(req, res, { peek: true }); if (!c) return;
       if (c.hidden) return res.json({ hidden: true });
       return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: levelNamesFor(c.settings).en, levelNamesTe: levelNamesFor(c.settings).te, cefr: CEFR, canDo: CAN_DO, introVideo: videoEmbed(c.settings.introVideo), parts: PART_NAMES,
+        boards: Object.fromEntries(Object.entries(BOARDS.boards).map(([k, b]) => [k, b.name])), board: BOARDS.boards[c.settings.board] || null,
         capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin' });
     } catch (e) { return fail(res, e, 'settings'); }
   });

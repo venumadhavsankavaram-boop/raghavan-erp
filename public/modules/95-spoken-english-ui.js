@@ -219,6 +219,8 @@
       ${tg.dailyDone ? `<span class="se-tag green" style="font-size:.85rem;padding:5px 12px">✔ ${esc(t('doneToday'))}</span>` : ''}</div>
       <div class="se-kpis">${kpi(tg.lessonsThisWeek + ' / ' + tg.lessonsPerWeek, t('thisWeek'), '', tg.lessonsThisWeek >= tg.lessonsPerWeek ? 'good' : '')}${kpi(tg.termPoints + ' / ' + tg.termPointsTarget, t('termPoints'))}${kpi(tg.unitsDone + ' / ' + tg.unitsPerTerm, t('units'))}${kpi(st.streak, tt('weeks in a row', 'వరుస వారాలు'))}</div>
       <div class="se-hint">${esc(tt(`Daily plan: about ${tg.dailyMinutes} minutes.`, `రోజువారీ ప్రణాళిక: సుమారు ${tg.dailyMinutes} నిమిషాలు.`))}${tg.dailyLimitOn ? esc(tt(` The school allows up to ${tg.maxLessonsPerDay} lessons a day.`, ` పాఠశాల రోజుకు ${tg.maxLessonsPerDay} పాఠాల వరకు అనుమతిస్తుంది.`)) : ''}</div></div>`;
+    if(L.track === 'student' && S.cfg.board && S.cfg.board.levels && S.cfg.board.levels[L.level]){ const bl = S.cfg.board.levels[L.level];
+      h += `<div class="se-card"><h4>🏫 ${esc(tt(S.cfg.board.name, S.cfg.board.nameTe))} · ${esc(bl.classes)}</h4><div class="se-hint" style="margin:0 0 6px">${esc(tt('This level helps with these speaking goals of your board:', 'ఈ స్థాయి మీ బోర్డు యొక్క ఈ మాట్లాడే లక్ష్యాలకు సహాయపడుతుంది:'))}</div><ul style="margin:0 0 0 18px">${bl.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${L.level === 'L3' && S.cfg.board.exam ? `<div class="se-note" style="margin-top:8px">📝 ${esc(S.cfg.board.exam)}</div>` : ''}</div>`; }
     if(S.cfg.settings.introVideo && window.SEM && S.cfg.introVideo) h += `<div class="se-card"><h4>🎬 ${esc(tt('Welcome', 'స్వాగతం'))}</h4>${SEM.videoHtml(S.cfg.introVideo)}</div>`;
     if(!L.placement && st.canLearn) h += `<div class="se-banner"><div><b>🧭 ${esc(t('placement'))}</b><div class="se-hint" style="margin:2px 0 0">${esc(t('placementSub'))}</div></div><button class="se-btn pri" onclick="SE.placement()">${esc(t('takeTest'))}</button></div>`;
     if(st.levelSkipOffered) h += `<div class="se-note">🚀 ${esc(t('levelSkip'))}</div>`;
@@ -759,6 +761,8 @@
         ${chk('partsForStudents', 'Students do Talk Time and Pen It Down too', 'Children still need a parent\'s consent before any recording.')}
         ${chk('approvalBeforeNext', 'Wait for approval before the next lesson', 'Off (recommended): learners keep going while the mentor checks. On: the next lesson opens only after every part of the last one is approved.')}
         <div class="se-grid2"><label>Pen It Down: fewest words for teachers<input type="number" id="seS_wmT" min="1" max="400" value="${s.writeMinWords ? s.writeMinWords.T : 40}" ${canSet ? '' : 'disabled'}></label><label>Pen It Down: fewest words for students<input type="number" id="seS_wmS" min="1" max="400" value="${s.writeMinWords ? s.writeMinWords.S : 15}" ${canSet ? '' : 'disabled'}></label></div>
+        <label>School board (for the student course links)<select id="seS_board" ${canSet ? '' : 'disabled'}>${Object.entries(S.cfg.boards || {}).map(([k, n]) => `<option value="${esc(k)}" ${s.board === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        ${S.cfg.board ? `<p class="se-hint">${esc(S.cfg.board.books)}</p>` : ''}
         <b style="font-size:.82rem">Names of the four levels (leave empty for Starter, Explorer, Achiever, Leader)</b>
         <div class="se-grid2">${['F', 'L1', 'L2', 'L3'].map(k => `<label>${{ F: 'Starter', L1: 'Explorer', L2: 'Achiever', L3: 'Leader' }[k]}<input id="seS_ln_${k}" maxlength="30" value="${esc((s.levelNames || {})[k] || '')}" ${canSet ? '' : 'disabled'}></label>`).join('')}</div>
         <b style="font-size:.82rem">Names of the four parts (leave empty for the built-in names)</b>
@@ -789,6 +793,7 @@
     ['growthWeight', 'reportMinStudents'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['fourParts', 'readAloudReview', 'partsForStudents', 'approvalBeforeNext'].forEach(k => { if($('seS_' + k)) b[k] = $('seS_' + k).checked; });
     if($('seS_wmT')) b.writeMinWords = { T: Number($('seS_wmT').value), S: Number($('seS_wmS').value) };
+    if($('seS_board')) b.board = $('seS_board').value;
     if($('seS_ln_F')) b.levelNames = Object.fromEntries(['F', 'L1', 'L2', 'L3'].map(k => [k, $('seS_ln_' + k).value.trim()]));
     if($('seS_pn_listen')) b.partNames = Object.fromEntries(['listen', 'read', 'speak', 'write'].map(k => [k, $('seS_pn_' + k).value.trim()]));
     if($('seS_introVideo')) b.introVideo = $('seS_introVideo').value;
