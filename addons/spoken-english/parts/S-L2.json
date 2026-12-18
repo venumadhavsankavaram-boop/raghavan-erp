@@ -1,0 +1,3369 @@
+{
+ "S-L2-U1-L1": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Ramu",
+     "look": "boy",
+     "say": "The temple is near the market."
+    },
+    {
+     "name": "Cousin",
+     "look": "girl",
+     "say": "Is the river far?"
+    }
+   ],
+   "caption": "A cousin visits from the city."
+  },
+  "listen": {
+   "intro": "Ramu shows his city cousin around his village. Listen for near, far, market, temple, road.",
+   "introTe": "రాము నగరం నుండి వచ్చిన కజిన్‌కు గ్రామం చూపిస్తున్నాడు. near, far, market, temple, road వినండి.",
+   "lines": [
+    {
+     "who": "Cousin",
+     "text": "Ramu, where is the market?"
+    },
+    {
+     "who": "Ramu",
+     "text": "It is near the temple, on the main road."
+    },
+    {
+     "who": "Cousin",
+     "text": "Is the river far from here?"
+    },
+    {
+     "who": "Ramu",
+     "text": "Not very far. It is a ten-minute walk."
+    },
+    {
+     "who": "Cousin",
+     "text": "And your school?"
+    },
+    {
+     "who": "Ramu",
+     "text": "My school is far. I go by cycle every day."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is the market?",
+     "options": [
+      "near the school",
+      "near the river",
+      "near the temple, on the main road"
+     ],
+     "answer": 2,
+     "why": "It is near the temple, on the main road."
+    },
+    {
+     "type": "pick",
+     "prompt": "How far is the river?",
+     "options": [
+      "one hour",
+      "very far",
+      "a ten-minute walk"
+     ],
+     "answer": 2,
+     "why": "It is a ten-minute walk."
+    },
+    {
+     "type": "pick",
+     "prompt": "How does Ramu go to school?",
+     "options": [
+      "by cycle",
+      "by bus",
+      "on foot"
+     ],
+     "answer": 0,
+     "why": "I go by cycle every day."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The market is near the temple, on the main road.\nThe river is a ten-minute walk from my house.\nMy school is far, so I go by cycle.\nThe bus stand is next to the post office.",
+   "tips": [
+    "Stress the place words: MARket, TEMple, RIVer.",
+    "Pause at commas."
+   ]
+  },
+  "speak": {
+   "task": "Describe four places in your village or town and say if each is near or far from your home.",
+   "taskTe": "మీ గ్రామం లేదా పట్టణంలోని నాలుగు ప్రదేశాలు, అవి మీ ఇంటికి దగ్గరా దూరమా చెప్పండి.",
+   "hints": [
+    "The … is near my house.",
+    "The … is far, so I …"
+   ]
+  },
+  "write": {
+   "task": "Write five sentences about places in your village or town using near, far and next to.",
+   "taskTe": "near, far, next to వాడి మీ ఊరిలోని ప్రదేశాల గురించి ఐదు వాక్యాలు రాయండి.",
+   "hints": [
+    "One place per sentence.",
+    "Add one detail."
+   ],
+   "model": "The temple is near my house. The market is on the main road, next to the bank. The river is far, so we go there on Sundays. My school is near the bus stand. The hospital is next to the post office.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U1-L2": {
+  "picture": {
+   "scene": "street",
+   "people": [
+    {
+     "name": "Guide",
+     "look": "man",
+     "say": "There is a big lake here."
+    },
+    {
+     "name": "Student",
+     "look": "girl",
+     "say": "Are there any boats?"
+    }
+   ],
+   "caption": "A walk around the town."
+  },
+  "listen": {
+   "intro": "A guide shows students the town. Listen for there is and there are.",
+   "introTe": "గైడ్ విద్యార్థులకు పట్టణం చూపిస్తున్నారు. there is, there are వినండి.",
+   "lines": [
+    {
+     "who": "Guide",
+     "text": "In our town, there is a big lake and there are three parks."
+    },
+    {
+     "who": "Student",
+     "text": "Are there any boats on the lake?"
+    },
+    {
+     "who": "Guide",
+     "text": "Yes, there are ten small boats. There is also a library near the lake."
+    },
+    {
+     "who": "Student",
+     "text": "Is there a cinema?"
+    },
+    {
+     "who": "Guide",
+     "text": "No, there isn't. But there is a big stadium."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many parks are there?",
+     "options": [
+      "two",
+      "three",
+      "ten"
+     ],
+     "answer": 1,
+     "why": "there are three parks"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many boats are on the lake?",
+     "options": [
+      "none",
+      "ten",
+      "three"
+     ],
+     "answer": 1,
+     "why": "there are ten small boats"
+    },
+    {
+     "type": "pick",
+     "prompt": "Is there a cinema?",
+     "options": [
+      "There are two.",
+      "No, there isn't.",
+      "Yes, there is."
+     ],
+     "answer": 1,
+     "why": "No, there isn't."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "There is a big lake in our town.\nThere are three parks.\nThere are ten small boats on the lake.\nThere isn't a cinema, but there is a stadium.",
+   "tips": [
+    "there is + one thing; there are + many things.",
+    "Link: there-is, there-ra."
+   ]
+  },
+  "speak": {
+   "task": "Describe your town or village with four \"there is\" and four \"there are\" sentences.",
+   "taskTe": "there is, there are తో మీ ఊరిని వర్ణించండి.",
+   "hints": [
+    "There is a …",
+    "There are many …",
+    "There isn't a …"
+   ]
+  },
+  "write": {
+   "task": "Write six sentences about your village or town with there is / there are / there isn't.",
+   "taskTe": "there is / there are / there isn't తో ఆరు వాక్యాలు రాయండి.",
+   "hints": [
+    "Mix one and many."
+   ],
+   "model": "There is a big temple in our village. There are two schools. There are many coconut trees. There is a small hospital. There isn't a cinema. There are three shops near the bus stand.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U1-L3": {
+  "picture": {
+   "scene": "station",
+   "people": [
+    {
+     "name": "Arjun",
+     "look": "boy",
+     "say": "My town is busy."
+    },
+    {
+     "name": "Swathi",
+     "look": "girl",
+     "say": "My village is quiet."
+    }
+   ],
+   "caption": "Two places, two friends."
+  },
+  "listen": {
+   "intro": "Arjun lives in a town and Swathi lives in a village. Listen to how their places are different.",
+   "introTe": "అర్జున్ పట్టణంలో, స్వాతి గ్రామంలో ఉంటారు. వారి ప్రదేశాలు ఎలా భిన్నమో వినండి.",
+   "lines": [
+    {
+     "who": "Arjun",
+     "text": "My town is busy and noisy. There are many buses and shops."
+    },
+    {
+     "who": "Swathi",
+     "text": "My village is quiet. There are fields and a big pond."
+    },
+    {
+     "who": "Arjun",
+     "text": "In my town, there is a big mall and a railway station."
+    },
+    {
+     "who": "Swathi",
+     "text": "We have fresh air, and everyone knows everyone!"
+    },
+    {
+     "who": "Arjun",
+     "text": "I would like to visit your village in the holidays."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How is Arjun's town?",
+     "options": [
+      "busy and noisy",
+      "small",
+      "quiet"
+     ],
+     "answer": 0,
+     "why": "My town is busy and noisy."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is in Swathi's village?",
+     "options": [
+      "fields and a big pond",
+      "a railway station",
+      "a mall"
+     ],
+     "answer": 0,
+     "why": "There are fields and a big pond."
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Arjun want to do?",
+     "options": [
+      "visit Swathi's village",
+      "go to the mall",
+      "move to a city"
+     ],
+     "answer": 0,
+     "why": "I would like to visit your village"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "My town is busy and noisy.\nThere are many buses and shops.\nMy village is quiet, with fields and a big pond.\nWe have fresh air, and everyone knows everyone.",
+   "tips": [
+    "Make your voice busy for the town, calm for the village.",
+    "Stress the describing words."
+   ]
+  },
+  "speak": {
+   "task": "Compare a town and a village in four sentences: one good thing about each and one problem.",
+   "taskTe": "పట్టణం, గ్రామం మధ్య నాలుగు వాక్యాల పోలిక చెప్పండి.",
+   "hints": [
+    "A town is …, but a village is …",
+    "In a village, there is …"
+   ]
+  },
+  "write": {
+   "task": "Write a short paragraph comparing a town and a village (five or six sentences).",
+   "taskTe": "పట్టణం, గ్రామం పోలుస్తూ చిన్న పేరా రాయండి.",
+   "hints": [
+    "Use but and and."
+   ],
+   "model": "A town is busy and noisy, but a village is calm. In a town, there are many shops and buses. In a village, there are fields and ponds. Towns have big hospitals, but villages have fresh air. I like both places.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U1-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Sneha",
+     "look": "girl",
+     "say": "I live in Kakinada."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Tell us more!"
+    }
+   ],
+   "caption": "Where I live."
+  },
+  "listen": {
+   "intro": "Sneha talks about where she lives. Listen.",
+   "introTe": "స్నేహ తాను ఎక్కడ ఉంటుందో చెబుతోంది. వినండి.",
+   "lines": [
+    {
+     "who": "Sneha",
+     "text": "I live in Kakinada, a town near the sea."
+    },
+    {
+     "who": "Sneha",
+     "text": "There is a long beach and a busy port. There are many fishing boats."
+    },
+    {
+     "who": "Sneha",
+     "text": "My house is near the market, so it is very lively."
+    },
+    {
+     "who": "Sneha",
+     "text": "I love my town because the sea breeze is cool in the evening."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is Kakinada?",
+     "options": [
+      "near the hills",
+      "near the sea",
+      "near a forest"
+     ],
+     "answer": 1,
+     "why": "a town near the sea"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is Sneha's house?",
+     "options": [
+      "near the port",
+      "near the market",
+      "near the beach"
+     ],
+     "answer": 1,
+     "why": "My house is near the market"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does she love her town?",
+     "options": [
+      "it has a mall",
+      "it is quiet",
+      "the sea breeze is cool"
+     ],
+     "answer": 2,
+     "why": "because the sea breeze is cool in the evening"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I live in Kakinada, a town near the sea.\nThere is a long beach and a busy port.\nThere are many fishing boats.\nI love my town because the sea breeze is cool in the evening.",
+   "tips": [
+    "Read the last line warmly.",
+    "Pause after \"Kakinada,\"."
+   ]
+  },
+  "speak": {
+   "task": "Talk about where you live for 45 seconds: name, what there is, where your home is, why you like it.",
+   "taskTe": "మీరు ఉండే ప్రదేశం గురించి 45 సెకన్లు మాట్లాడండి.",
+   "hints": [
+    "I live in …",
+    "There is … There are …",
+    "I love it because …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph about where you live (six sentences).",
+   "taskTe": "మీరు ఉండే ప్రదేశం గురించి ఆరు వాక్యాల పేరా రాయండి.",
+   "hints": [
+    "Name, places, your home, why you like it."
+   ],
+   "model": "I live in Warangal, a historic city in Telangana. There is a famous fort and a thousand-pillar temple. There are many schools and colleges. My house is near the lake. In the evening, families walk around the lake. I love my city because it is old and beautiful.",
+   "minWords": 35
+  }
+ },
+ "S-L2-U2-L1": {
+  "picture": {
+   "scene": "park",
+   "people": [
+    {
+     "name": "Vinay",
+     "look": "boy",
+     "say": "I went to the zoo yesterday!"
+    },
+    {
+     "name": "Asha",
+     "look": "girl",
+     "say": "What did you see?"
+    }
+   ],
+   "caption": "Back to school on Monday."
+  },
+  "listen": {
+   "intro": "Vinay tells Asha about his Sunday. Listen for went, saw, played, ate.",
+   "introTe": "వినయ్ తన ఆదివారం గురించి ఆశకు చెబుతున్నాడు. went, saw, played, ate వినండి.",
+   "lines": [
+    {
+     "who": "Asha",
+     "text": "What did you do yesterday, Vinay?"
+    },
+    {
+     "who": "Vinay",
+     "text": "I went to the zoo with my family."
+    },
+    {
+     "who": "Asha",
+     "text": "What did you see?"
+    },
+    {
+     "who": "Vinay",
+     "text": "I saw a tiger, two elephants and many monkeys."
+    },
+    {
+     "who": "Asha",
+     "text": "Did you eat there?"
+    },
+    {
+     "who": "Vinay",
+     "text": "Yes, we ate lunch under a big tree. Then I played on the swings."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where did Vinay go?",
+     "options": [
+      "the beach",
+      "the market",
+      "the zoo"
+     ],
+     "answer": 2,
+     "why": "I went to the zoo"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many elephants did he see?",
+     "options": [
+      "two",
+      "many",
+      "one"
+     ],
+     "answer": 0,
+     "why": "two elephants"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where did they eat lunch?",
+     "options": [
+      "under a big tree",
+      "at home",
+      "in a hotel"
+     ],
+     "answer": 0,
+     "why": "we ate lunch under a big tree"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Yesterday I went to the zoo.\nI saw a tiger and two elephants.\nWe ate lunch under a big tree.\nThen I played on the swings.",
+   "tips": [
+    "went, saw, ate are special past words.",
+    "played ends with a d sound: playd."
+   ]
+  },
+  "speak": {
+   "task": "Tell a friend four things you did last Sunday using went, saw, ate and played.",
+   "taskTe": "గత ఆదివారం చేసిన నాలుగు పనులు went, saw, ate, played తో చెప్పండి.",
+   "hints": [
+    "Last Sunday I went …",
+    "I saw …",
+    "I ate …",
+    "I played …"
+   ]
+  },
+  "write": {
+   "task": "Write four sentences about last Sunday with went, saw, ate and played.",
+   "taskTe": "గత ఆదివారం గురించి నాలుగు వాక్యాలు రాయండి.",
+   "hints": [
+    "Past words only."
+   ],
+   "model": "Last Sunday I went to my uncle's farm. I saw cows and goats. I ate fresh guavas. I played cricket with my cousins.",
+   "minWords": 22
+  }
+ },
+ "S-L2-U2-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Yesterday I go? No…"
+    },
+    {
+     "name": "Rekha",
+     "look": "girl",
+     "say": "Yesterday I went!"
+    }
+   ],
+   "caption": "Fixing past tense mistakes."
+  },
+  "listen": {
+   "intro": "The teacher helps the class fix past tense mistakes. Listen.",
+   "introTe": "టీచర్ గత కాలం తప్పులు సరిచేయడంలో సహాయం చేస్తున్నారు. వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Kiran said, \"Yesterday I go to the market.\" Is it correct?"
+    },
+    {
+     "who": "Rekha",
+     "text": "No, sir. Yesterday I went to the market."
+    },
+    {
+     "who": "Teacher",
+     "text": "Good. And \"Last week we play cricket\"?"
+    },
+    {
+     "who": "Rekha",
+     "text": "Last week we played cricket."
+    },
+    {
+     "who": "Teacher",
+     "text": "Excellent. And the question: \"Did you saw the film?\""
+    },
+    {
+     "who": "Rekha",
+     "text": "Did you see the film? After did, we use see."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which is correct?",
+     "options": [
+      "Yesterday I go to the market.",
+      "Yesterday I went to the market.",
+      "Yesterday I going to the market."
+     ],
+     "answer": 1,
+     "why": "Yesterday I went to the market."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which is correct?",
+     "options": [
+      "Last week we played cricket.",
+      "Last week we play cricket.",
+      "Last week we plays cricket."
+     ],
+     "answer": 0,
+     "why": "Last week we played cricket."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which question is correct?",
+     "options": [
+      "Did you seeing the film?",
+      "Did you see the film?",
+      "Did you saw the film?"
+     ],
+     "answer": 1,
+     "why": "After did, we use see."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Yesterday I went to the market. (not go)\nLast week we played cricket. (not play)\nDid you see the film? (not saw)\nI didn't eat breakfast. (not ate)",
+   "tips": [
+    "Time words like yesterday and last week need the past.",
+    "After did and didn't, use the base word: did you see, didn't eat."
+   ]
+  },
+  "speak": {
+   "task": "Say five true sentences about last week. Then ask a friend two questions with \"Did you …?\".",
+   "taskTe": "గత వారం గురించి ఐదు నిజమైన వాక్యాలు చెప్పి, Did you …? తో రెండు ప్రశ్నలు అడగండి.",
+   "hints": [
+    "Last week I …",
+    "Did you …?"
+   ]
+  },
+  "write": {
+   "task": "Correct these: 1 Yesterday she go home. 2 We eat biryani last night. 3 Did he came? 4 I didn't went. Then write two of your own.",
+   "taskTe": "ఈ వాక్యాలను సరిచేసి, మీ స్వంత రెండు వాక్యాలు రాయండి.",
+   "hints": [
+    "Check the time word."
+   ],
+   "model": "1. Yesterday she went home. 2. We ate biryani last night. 3. Did he come? 4. I didn't go. My sentences: Last week I visited my grandmother. Did you watch the match yesterday?",
+   "minWords": 25
+  }
+ },
+ "S-L2-U2-L3": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Pavan",
+     "look": "boy",
+     "say": "What a bad day!"
+    },
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "What happened?"
+    }
+   ],
+   "caption": "A bad day."
+  },
+  "listen": {
+   "intro": "Pavan had a bad day. Listen to what happened.",
+   "introTe": "పవన్‌కు చెడ్డ రోజు. ఏమి జరిగిందో వినండి.",
+   "lines": [
+    {
+     "who": "Mother",
+     "text": "Pavan, you look sad. What happened?"
+    },
+    {
+     "who": "Pavan",
+     "text": "First, I missed the bus, so I walked to school."
+    },
+    {
+     "who": "Pavan",
+     "text": "Then it started to rain and my books got wet."
+    },
+    {
+     "who": "Pavan",
+     "text": "At lunch, I dropped my lunch box!"
+    },
+    {
+     "who": "Mother",
+     "text": "Oh no! Was anything good?"
+    },
+    {
+     "who": "Pavan",
+     "text": "Yes. My friend Ali shared his lunch with me."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why did Pavan walk to school?",
+     "options": [
+      "he missed the bus",
+      "the school was near",
+      "he liked walking"
+     ],
+     "answer": 0,
+     "why": "I missed the bus, so I walked"
+    },
+    {
+     "type": "pick",
+     "prompt": "What happened to his books?",
+     "options": [
+      "he lost them",
+      "they got wet",
+      "they tore"
+     ],
+     "answer": 1,
+     "why": "my books got wet"
+    },
+    {
+     "type": "pick",
+     "prompt": "What was the good thing?",
+     "options": [
+      "he got a prize",
+      "it stopped raining",
+      "Ali shared his lunch"
+     ],
+     "answer": 2,
+     "why": "My friend Ali shared his lunch with me."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "First, I missed the bus, so I walked to school.\nThen it started to rain, and my books got wet.\nAt lunch, I dropped my lunch box.\nBut my friend Ali shared his lunch with me.",
+   "tips": [
+    "Read with a sad voice, then happy at the end.",
+    "Stress the bad words: MISSED, WET, DROPPED."
+   ]
+  },
+  "speak": {
+   "task": "Tell about a bad (or funny) day you had, with three things that went wrong and one good thing.",
+   "taskTe": "మీకు జరిగిన చెడ్డ లేదా సరదా రోజు గురించి చెప్పండి.",
+   "hints": [
+    "First, …",
+    "Then …",
+    "But …"
+   ]
+  },
+  "write": {
+   "task": "Write a short story: \"A Bad Day\" (six sentences) in the past.",
+   "taskTe": "\"ఒక చెడ్డ రోజు\" చిన్న కథ రాయండి.",
+   "hints": [
+    "First, Then, After that, But."
+   ],
+   "model": "Last Monday was a bad day. First, I woke up late. Then I forgot my maths book. After that, I fell and hurt my knee. In the evening, the power went off. But my sister made me laugh with a funny story.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U2-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "What did you do yesterday?"
+    },
+    {
+     "name": "Ajay",
+     "look": "boy",
+     "say": "I helped my father."
+    }
+   ],
+   "caption": "What I did yesterday."
+  },
+  "listen": {
+   "intro": "Ajay tells the class what he did yesterday. Listen.",
+   "introTe": "అజయ్ నిన్న ఏమి చేశాడో తరగతికి చెబుతున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "Ajay, tell us about yesterday."
+    },
+    {
+     "who": "Ajay",
+     "text": "Yesterday was Sunday. I got up at seven."
+    },
+    {
+     "who": "Ajay",
+     "text": "In the morning, I helped my father in the shop."
+    },
+    {
+     "who": "Ajay",
+     "text": "In the afternoon, I watched a cricket match on TV."
+    },
+    {
+     "who": "Ajay",
+     "text": "In the evening, I did my homework and read a comic. It was a nice day."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where did Ajay help his father?",
+     "options": [
+      "at home",
+      "in the shop",
+      "in the field"
+     ],
+     "answer": 1,
+     "why": "I helped my father in the shop"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did he watch?",
+     "options": [
+      "cartoons",
+      "a cricket match",
+      "a film"
+     ],
+     "answer": 1,
+     "why": "I watched a cricket match"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did he read?",
+     "options": [
+      "a textbook",
+      "a newspaper",
+      "a comic"
+     ],
+     "answer": 2,
+     "why": "read a comic"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Yesterday was Sunday. I got up at seven.\nIn the morning, I helped my father in the shop.\nIn the afternoon, I watched a cricket match.\nIn the evening, I did my homework. It was a nice day.",
+   "tips": [
+    "Pause after \"In the morning,\".",
+    "-ed endings: helped (t), watched (t)."
+   ]
+  },
+  "speak": {
+   "task": "Talk for 45 seconds about what you did yesterday: morning, afternoon and evening.",
+   "taskTe": "నిన్న ఉదయం, మధ్యాహ్నం, సాయంత్రం ఏమి చేశారో 45 సెకన్లు చెప్పండి.",
+   "hints": [
+    "In the morning, I …",
+    "In the afternoon, …",
+    "In the evening, …"
+   ]
+  },
+  "write": {
+   "task": "Write a diary entry for yesterday (six sentences).",
+   "taskTe": "నిన్నటి డైరీ రాయండి (ఆరు వాక్యాలు).",
+   "hints": [
+    "Date, morning, afternoon, evening, feeling."
+   ],
+   "model": "Sunday, 14 July. I got up at seven. In the morning, I helped my mother clean the house. In the afternoon, I played carrom with my brother. In the evening, I finished my homework. It was a happy day.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U3-L1": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Father",
+     "look": "man",
+     "say": "We will visit Grandma next week."
+    },
+    {
+     "name": "Nithya",
+     "look": "girl",
+     "say": "I am going to pack today!"
+    }
+   ],
+   "caption": "Holiday plans."
+  },
+  "listen": {
+   "intro": "Nithya's family plans a visit. Listen for will, going to, tomorrow, next week.",
+   "introTe": "నిత్య కుటుంబం ప్రయాణం ప్లాన్ చేస్తోంది. will, going to, tomorrow, next week వినండి.",
+   "lines": [
+    {
+     "who": "Father",
+     "text": "Next week, we will visit Grandma in Rajahmundry."
+    },
+    {
+     "who": "Nithya",
+     "text": "Yay! I am going to pack my bag today."
+    },
+    {
+     "who": "Mother",
+     "text": "We are going to take the train on Saturday."
+    },
+    {
+     "who": "Nithya",
+     "text": "Tomorrow I will buy a gift for Grandma."
+    },
+    {
+     "who": "Father",
+     "text": "Good idea. She will be very happy."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where will they go?",
+     "options": [
+      "Hyderabad",
+      "Rajahmundry",
+      "Chennai"
+     ],
+     "answer": 1,
+     "why": "we will visit Grandma in Rajahmundry"
+    },
+    {
+     "type": "pick",
+     "prompt": "How will they travel?",
+     "options": [
+      "by car",
+      "by bus",
+      "by train"
+     ],
+     "answer": 2,
+     "why": "We are going to take the train"
+    },
+    {
+     "type": "pick",
+     "prompt": "What will Nithya buy tomorrow?",
+     "options": [
+      "a train ticket",
+      "a new bag",
+      "a gift for Grandma"
+     ],
+     "answer": 2,
+     "why": "Tomorrow I will buy a gift for Grandma."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Next week, we will visit Grandma.\nI am going to pack my bag today.\nWe are going to take the train on Saturday.\nTomorrow I will buy a gift.",
+   "tips": [
+    "will: say it short (we'll).",
+    "going to: often sounds like gonna in fast speech, but say going to clearly."
+   ]
+  },
+  "speak": {
+   "task": "Say four plans for next week using will and going to.",
+   "taskTe": "will, going to తో వచ్చే వారం నాలుగు ప్రణాళికలు చెప్పండి.",
+   "hints": [
+    "Next week I will …",
+    "I am going to …"
+   ]
+  },
+  "write": {
+   "task": "Write four plans for the coming holidays using tomorrow, next week, will and going to.",
+   "taskTe": "సెలవుల కోసం నాలుగు ప్రణాళికలు రాయండి.",
+   "hints": [
+    "One plan per sentence."
+   ],
+   "model": "Tomorrow I will clean my cupboard. Next week I am going to visit my aunt. We will go to the temple on Friday. I am going to read two storybooks.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U3-L2": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Look at the clouds!"
+    },
+    {
+     "name": "Bindu",
+     "look": "girl",
+     "say": "It is going to rain."
+    }
+   ],
+   "caption": "Will or going to?"
+  },
+  "listen": {
+   "intro": "The teacher and Bindu talk about the weather and plans. Listen to the choice between will and going to.",
+   "introTe": "టీచర్, బిందు మాట్లాడుతున్నారు. will, going to ఎంపిక వినండి.",
+   "lines": [
+    {
+     "who": "Bindu",
+     "text": "Sir, look at the dark clouds. It is going to rain."
+    },
+    {
+     "who": "Teacher",
+     "text": "You're right. I will close the windows."
+    },
+    {
+     "who": "Bindu",
+     "text": "I will help you, sir."
+    },
+    {
+     "who": "Teacher",
+     "text": "Thank you. What are you going to do after school?"
+    },
+    {
+     "who": "Bindu",
+     "text": "I am going to practise for the dance competition."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Bindu see?",
+     "options": [
+      "dark clouds",
+      "the sun",
+      "a rainbow"
+     ],
+     "answer": 0,
+     "why": "look at the dark clouds"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does the teacher decide to do?",
+     "options": [
+      "switch on the fan",
+      "close the windows",
+      "go outside"
+     ],
+     "answer": 1,
+     "why": "I will close the windows."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is Bindu going to do after school?",
+     "options": [
+      "watch TV",
+      "go home and sleep",
+      "practise for the dance competition"
+     ],
+     "answer": 2,
+     "why": "I am going to practise for the dance competition."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Look at the clouds. It is going to rain. (I can see it coming)\nI will close the windows. (I decide now)\nI will help you. (an offer)\nI am going to practise after school. (my plan)",
+   "tips": [
+    "going to: a plan, or something you can see coming.",
+    "will: a quick decision or an offer."
+   ]
+  },
+  "speak": {
+   "task": "Make two offers with will and say two plans with going to.",
+   "taskTe": "will తో రెండు సహాయాలు, going to తో రెండు ప్రణాళికలు చెప్పండి.",
+   "hints": [
+    "I will carry that for you.",
+    "I am going to …"
+   ]
+  },
+  "write": {
+   "task": "Write six sentences: three with will (offers or quick decisions) and three with going to (plans or what you can see coming).",
+   "taskTe": "will తో మూడు, going to తో మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "Explain each in brackets."
+   ],
+   "model": "I will help you with the bags (offer). The phone is ringing; I will answer it (quick decision). I will bring water for you (offer). I am going to join the art club (plan). Look, the bus is going to leave (I can see it). We are going to visit Hampi in May (plan).",
+   "minWords": 30
+  }
+ },
+ "S-L2-U3-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Class teacher",
+     "look": "teacher-f",
+     "say": "We will go to Hampi."
+    },
+    {
+     "name": "Students",
+     "look": "boy",
+     "say": "Hooray!"
+    }
+   ],
+   "caption": "The school trip plan."
+  },
+  "listen": {
+   "intro": "The class teacher explains the school trip plan. Listen and answer.",
+   "introTe": "క్లాస్ టీచర్ బడి ట్రిప్ ప్రణాళిక వివరిస్తున్నారు. విని సమాధానం చెప్పండి.",
+   "lines": [
+    {
+     "who": "Class teacher",
+     "text": "Listen, everyone. Next Friday, we are going to visit Hampi."
+    },
+    {
+     "who": "Class teacher",
+     "text": "The bus will leave at six in the morning from the school gate."
+    },
+    {
+     "who": "Class teacher",
+     "text": "We will see the stone chariot and the old bazaar."
+    },
+    {
+     "who": "Student",
+     "text": "Ma'am, what should we bring?"
+    },
+    {
+     "who": "Class teacher",
+     "text": "Bring water, lunch, a cap and the permission letter signed by your parents."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When is the trip?",
+     "options": [
+      "next Monday",
+      "tomorrow",
+      "next Friday"
+     ],
+     "answer": 2,
+     "why": "Next Friday, we are going to visit Hampi."
+    },
+    {
+     "type": "pick",
+     "prompt": "What time will the bus leave?",
+     "options": [
+      "eight in the morning",
+      "six in the morning",
+      "six in the evening"
+     ],
+     "answer": 1,
+     "why": "The bus will leave at six in the morning"
+    },
+    {
+     "type": "pick",
+     "prompt": "What must be signed?",
+     "options": [
+      "the permission letter",
+      "the diary",
+      "the ticket"
+     ],
+     "answer": 0,
+     "why": "the permission letter signed by your parents"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Next Friday, we are going to visit Hampi.\nThe bus will leave at six in the morning.\nWe will see the stone chariot and the old bazaar.\nBring water, lunch, a cap and the signed permission letter.",
+   "tips": [
+    "Read like an announcement: clear and steady.",
+    "Stress the times and places."
+   ]
+  },
+  "speak": {
+   "task": "Explain a trip plan to your family in five sentences: where, when, how, what you will see, what to bring.",
+   "taskTe": "ట్రిప్ ప్రణాళిక ఐదు వాక్యాలలో ఇంట్లో వివరించండి.",
+   "hints": [
+    "We are going to visit …",
+    "The bus will leave at …",
+    "We will see …"
+   ]
+  },
+  "write": {
+   "task": "Write a short notice for a class trip (where, when, time, what to bring).",
+   "taskTe": "తరగతి ట్రిప్ కోసం చిన్న నోటీసు రాయండి.",
+   "hints": [
+    "Title, details, contact."
+   ],
+   "model": "Class 7 Trip: We are going to visit the Science Museum on Saturday, 10 August. The bus will leave the school at 8 a.m. and return at 4 p.m. Please bring lunch, water and the signed permission letter. Contact your class teacher for questions.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U3-L4": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Charan",
+     "look": "boy",
+     "say": "On Sunday I am going to…"
+    },
+    {
+     "name": "Friend",
+     "look": "boy",
+     "say": "Can I join you?"
+    }
+   ],
+   "caption": "My plan for Sunday."
+  },
+  "listen": {
+   "intro": "Charan talks about his Sunday plan. Listen.",
+   "introTe": "చరణ్ తన ఆదివారం ప్రణాళిక గురించి చెబుతున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Charan",
+     "text": "On Sunday, I am going to wake up early and go cycling."
+    },
+    {
+     "who": "Charan",
+     "text": "After breakfast, I will help my mother in the garden."
+    },
+    {
+     "who": "Charan",
+     "text": "In the afternoon, I am going to watch a film with my cousins."
+    },
+    {
+     "who": "Friend",
+     "text": "Can I join you for cycling?"
+    },
+    {
+     "who": "Charan",
+     "text": "Of course! I will call you at six."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What will Charan do early on Sunday?",
+     "options": [
+      "go cycling",
+      "watch a film",
+      "study"
+     ],
+     "answer": 0,
+     "why": "go cycling"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who will he help after breakfast?",
+     "options": [
+      "his father",
+      "his mother",
+      "his friend"
+     ],
+     "answer": 1,
+     "why": "I will help my mother in the garden."
+    },
+    {
+     "type": "pick",
+     "prompt": "When will he call his friend?",
+     "options": [
+      "at seven",
+      "at six",
+      "in the afternoon"
+     ],
+     "answer": 1,
+     "why": "I will call you at six."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "On Sunday, I am going to wake up early and go cycling.\nAfter breakfast, I will help my mother in the garden.\nIn the afternoon, I am going to watch a film.\nI will call you at six.",
+   "tips": [
+    "Sound excited about your plans!",
+    "Pause after time phrases."
+   ]
+  },
+  "speak": {
+   "task": "Tell your plan for next Sunday in 45 seconds using will and going to.",
+   "taskTe": "వచ్చే ఆదివారం ప్రణాళిక 45 సెకన్లలో చెప్పండి.",
+   "hints": [
+    "On Sunday, I am going to …",
+    "After that, I will …"
+   ]
+  },
+  "write": {
+   "task": "Write your plan for next Sunday (six sentences).",
+   "taskTe": "వచ్చే ఆదివారం ప్రణాళిక రాయండి.",
+   "hints": [
+    "Morning, afternoon, evening."
+   ],
+   "model": "Next Sunday, I am going to wake up at six. I will go for a walk with my grandfather. After breakfast, I am going to finish my science project. In the afternoon, I will play chess with my sister. In the evening, we are going to visit the temple.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U4-L1": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Shopkeeper",
+     "look": "man",
+     "say": "Thirty rupees a kilo."
+    },
+    {
+     "name": "Lalitha",
+     "look": "girl",
+     "say": "That is expensive!"
+    }
+   ],
+   "caption": "Buying vegetables."
+  },
+  "listen": {
+   "intro": "Lalitha buys vegetables for her mother. Listen for prices.",
+   "introTe": "లలిత అమ్మ కోసం కూరగాయలు కొంటోంది. ధరలు వినండి.",
+   "lines": [
+    {
+     "who": "Lalitha",
+     "text": "How much are the tomatoes?"
+    },
+    {
+     "who": "Shopkeeper",
+     "text": "Thirty rupees a kilo."
+    },
+    {
+     "who": "Lalitha",
+     "text": "That is expensive! Yesterday they were twenty."
+    },
+    {
+     "who": "Shopkeeper",
+     "text": "The onions are cheap today. Only twenty-five rupees."
+    },
+    {
+     "who": "Lalitha",
+     "text": "One kilo of tomatoes and two kilos of onions, please."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How much are tomatoes today?",
+     "options": [
+      "thirty rupees a kilo",
+      "twenty rupees a kilo",
+      "twenty-five rupees"
+     ],
+     "answer": 0,
+     "why": "Thirty rupees a kilo."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is cheap today?",
+     "options": [
+      "potatoes",
+      "tomatoes",
+      "onions"
+     ],
+     "answer": 2,
+     "why": "The onions are cheap today."
+    },
+    {
+     "type": "pick",
+     "prompt": "How many kilos of onions does she buy?",
+     "options": [
+      "one",
+      "three",
+      "two"
+     ],
+     "answer": 2,
+     "why": "two kilos of onions"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "How much are the tomatoes?\nThirty rupees a kilo.\nThat is expensive!\nThe onions are cheap today.\nOne kilo of tomatoes, please.",
+   "tips": [
+    "\"How much\" goes down at the end.",
+    "Say numbers clearly: THIR-ty, not thir-TEEN."
+   ]
+  },
+  "speak": {
+   "task": "Ask the price of three things and say if each is cheap or expensive.",
+   "taskTe": "మూడు వస్తువుల ధర అడిగి, చౌకా ఖరీదా చెప్పండి.",
+   "hints": [
+    "How much is …?",
+    "That is cheap / expensive."
+   ]
+  },
+  "write": {
+   "task": "Write a shopping list with prices (in words) for four items.",
+   "taskTe": "నాలుగు వస్తువుల ధరలతో (పదాలలో) షాపింగ్ జాబితా రాయండి.",
+   "hints": [
+    "Item, quantity, price in words."
+   ],
+   "model": "Shopping list: one kilo of tomatoes, thirty rupees; two kilos of onions, fifty rupees; half a kilo of beans, forty rupees; one bunch of coriander, ten rupees.",
+   "minWords": 22
+  }
+ },
+ "S-L2-U4-L2": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Customer",
+     "look": "woman",
+     "say": "Can you give a discount?"
+    },
+    {
+     "name": "Shopkeeper",
+     "look": "man",
+     "say": "Two hundred and fifty, final!"
+    }
+   ],
+   "caption": "Buying a school bag."
+  },
+  "listen": {
+   "intro": "A mother and son buy a school bag. Listen for prices in words.",
+   "introTe": "అమ్మ, కొడుకు బడి బ్యాగ్ కొంటున్నారు. పదాలలో ధరలు వినండి.",
+   "lines": [
+    {
+     "who": "Customer",
+     "text": "How much is this blue bag?"
+    },
+    {
+     "who": "Shopkeeper",
+     "text": "It is three hundred rupees."
+    },
+    {
+     "who": "Customer",
+     "text": "That is a lot. Can you give a discount?"
+    },
+    {
+     "who": "Shopkeeper",
+     "text": "Okay, two hundred and fifty rupees. Final price."
+    },
+    {
+     "who": "Son",
+     "text": "Amma, it has four pockets! Please buy it."
+    },
+    {
+     "who": "Customer",
+     "text": "All right. Here is two hundred and fifty."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What was the first price?",
+     "options": [
+      "two hundred rupees",
+      "three hundred rupees",
+      "two hundred and fifty rupees"
+     ],
+     "answer": 1,
+     "why": "It is three hundred rupees."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the final price?",
+     "options": [
+      "three hundred rupees",
+      "one hundred and fifty rupees",
+      "two hundred and fifty rupees"
+     ],
+     "answer": 2,
+     "why": "two hundred and fifty rupees. Final price."
+    },
+    {
+     "type": "pick",
+     "prompt": "How many pockets does the bag have?",
+     "options": [
+      "two",
+      "three",
+      "four"
+     ],
+     "answer": 2,
+     "why": "it has four pockets"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "How much is this blue bag?\nIt is three hundred rupees.\nCan you give a discount?\nTwo hundred and fifty rupees. Final price.",
+   "tips": [
+    "In big numbers, say \"and\": two hundred AND fifty.",
+    "Polite voice for \"Can you …?\"."
+   ]
+  },
+  "speak": {
+   "task": "Act out buying something at a shop: ask the price, ask for a discount, agree, say thank you.",
+   "taskTe": "దుకాణంలో కొనడం నటించండి: ధర అడగడం, తగ్గింపు, ధన్యవాదాలు.",
+   "hints": [
+    "How much is …?",
+    "Can you give a discount?",
+    "Thank you."
+   ]
+  },
+  "write": {
+   "task": "Write a shop dialogue (eight lines) with prices in words.",
+   "taskTe": "పదాలలో ధరలతో దుకాణ సంభాషణ రాయండి.",
+   "hints": [
+    "Customer / Shopkeeper"
+   ],
+   "model": "Customer: Good evening. How much is this pencil box? Shopkeeper: It is one hundred and twenty rupees. Customer: Can you give a discount? Shopkeeper: One hundred rupees, final. Customer: Okay. Do you have a red one? Shopkeeper: Yes, here it is. Customer: Here is one hundred. Thank you.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U4-L3": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Grandfather",
+     "look": "man",
+     "say": "The weekly market is every Wednesday."
+    },
+    {
+     "name": "Rajesh",
+     "look": "boy",
+     "say": "It is so crowded!"
+    }
+   ],
+   "caption": "At the weekly market."
+  },
+  "listen": {
+   "intro": "Rajesh goes to the weekly market (shandy) with his grandfather. Listen and answer.",
+   "introTe": "రాజేష్ తాతయ్యతో వారపు సంతకు వెళ్ళాడు. విని సమాధానం చెప్పండి.",
+   "lines": [
+    {
+     "who": "Grandfather",
+     "text": "The weekly market comes to our village every Wednesday."
+    },
+    {
+     "who": "Rajesh",
+     "text": "It is so crowded, Thatha! What can we buy here?"
+    },
+    {
+     "who": "Grandfather",
+     "text": "Vegetables, clay pots, bangles, and even goats."
+    },
+    {
+     "who": "Rajesh",
+     "text": "Things are cheaper here than in the town shops."
+    },
+    {
+     "who": "Grandfather",
+     "text": "Yes, because farmers sell directly. Let us buy fresh brinjals."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "When is the weekly market?",
+     "options": [
+      "every Wednesday",
+      "every day",
+      "every Sunday"
+     ],
+     "answer": 0,
+     "why": "every Wednesday"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why are things cheaper?",
+     "options": [
+      "it is a festival",
+      "the shops are closed",
+      "farmers sell directly"
+     ],
+     "answer": 2,
+     "why": "because farmers sell directly"
+    },
+    {
+     "type": "pick",
+     "prompt": "What do they buy?",
+     "options": [
+      "brinjals",
+      "bangles",
+      "goats"
+     ],
+     "answer": 0,
+     "why": "Let us buy fresh brinjals."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The weekly market comes to our village every Wednesday.\nYou can buy vegetables, clay pots, bangles and even goats.\nThings are cheaper here than in town,\nbecause farmers sell directly.",
+   "tips": [
+    "cheaper THAN: compare two places.",
+    "Read the list with a rising voice and fall at the end."
+   ]
+  },
+  "speak": {
+   "task": "Describe a market you know: when, what people sell, and one thing you like there.",
+   "taskTe": "మీకు తెలిసిన మార్కెట్‌ను వర్ణించండి.",
+   "hints": [
+    "The … market is on …",
+    "People sell …",
+    "I like …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph about a market (six sentences) with one comparison.",
+   "taskTe": "ఒక మార్కెట్ గురించి పోలికతో ఆరు వాక్యాల పేరా రాయండి.",
+   "hints": [
+    "cheaper than, busier than, fresher than"
+   ],
+   "model": "Our town has a big vegetable market near the bus stand. It is open every morning from five o'clock. Farmers bring fresh vegetables and fruits. It is busier than any shop in town. The prices are cheaper than in the supermarket. I like the colourful heaps of mangoes in summer.",
+   "minWords": 35
+  }
+ },
+ "S-L2-U4-L4": {
+  "picture": {
+   "scene": "market",
+   "people": [
+    {
+     "name": "Fruit seller",
+     "look": "woman",
+     "say": "Sweet bananas, forty rupees a dozen!"
+    },
+    {
+     "name": "Kavya",
+     "look": "girl",
+     "say": "Half a dozen, please."
+    }
+   ],
+   "caption": "Buying fruit."
+  },
+  "listen": {
+   "intro": "Kavya buys fruit. Listen to the full conversation.",
+   "introTe": "కావ్య పండ్లు కొంటోంది. పూర్తి సంభాషణ వినండి.",
+   "lines": [
+    {
+     "who": "Kavya",
+     "text": "Good morning. How much are the bananas?"
+    },
+    {
+     "who": "Fruit seller",
+     "text": "Forty rupees a dozen."
+    },
+    {
+     "who": "Kavya",
+     "text": "Half a dozen, please. And are the apples fresh?"
+    },
+    {
+     "who": "Fruit seller",
+     "text": "Yes, they came today. One hundred and sixty rupees a kilo."
+    },
+    {
+     "who": "Kavya",
+     "text": "That is a bit expensive. Just two apples, please."
+    },
+    {
+     "who": "Fruit seller",
+     "text": "That is twenty plus forty, sixty rupees in all."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How many bananas does Kavya buy?",
+     "options": [
+      "two",
+      "half a dozen",
+      "a dozen"
+     ],
+     "answer": 1,
+     "why": "Half a dozen, please."
+    },
+    {
+     "type": "pick",
+     "prompt": "How much are apples per kilo?",
+     "options": [
+      "forty rupees",
+      "sixty rupees",
+      "one hundred and sixty rupees"
+     ],
+     "answer": 2,
+     "why": "One hundred and sixty rupees a kilo."
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the total?",
+     "options": [
+      "one hundred rupees",
+      "forty rupees",
+      "sixty rupees"
+     ],
+     "answer": 2,
+     "why": "sixty rupees in all"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good morning. How much are the bananas?\nForty rupees a dozen.\nHalf a dozen, please.\nThat is a bit expensive. Just two apples, please.\nSixty rupees in all.",
+   "tips": [
+    "a dozen = twelve; half a dozen = six.",
+    "Polite: a bit expensive, just two, please."
+   ]
+  },
+  "speak": {
+   "task": "Act out buying two kinds of fruit: ask prices, choose quantities, pay the total.",
+   "taskTe": "రెండు రకాల పండ్లు కొనడం నటించండి.",
+   "hints": [
+    "How much are …?",
+    "Half a dozen, please.",
+    "How much is it in all?"
+   ]
+  },
+  "write": {
+   "task": "Write the dialogue you acted out (eight lines) with the total.",
+   "taskTe": "మీరు నటించిన సంభాషణ రాయండి.",
+   "hints": [
+    "Greeting, prices, quantities, total, thanks."
+   ],
+   "model": "Me: Good evening. How much are the oranges? Seller: Sixty rupees a dozen. Me: Half a dozen, please. How much are the grapes? Seller: Eighty rupees a kilo. Me: Half a kilo, please. Seller: Thirty plus forty, seventy rupees. Me: Here you are. Thank you.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U5-L1": {
+  "picture": {
+   "scene": "clinic",
+   "people": [
+    {
+     "name": "Doctor",
+     "look": "woman",
+     "say": "Do you have a fever?"
+    },
+    {
+     "name": "Suresh",
+     "look": "boy",
+     "say": "Yes, and a bad cough."
+    }
+   ],
+   "caption": "At the clinic."
+  },
+  "listen": {
+   "intro": "Suresh is not well. Listen for fever, cough, headache, doctor.",
+   "introTe": "సురేష్ బాగాలేడు. fever, cough, headache, doctor వినండి.",
+   "lines": [
+    {
+     "who": "Doctor",
+     "text": "Hello, Suresh. What is the problem?"
+    },
+    {
+     "who": "Suresh",
+     "text": "I have a fever and a bad cough, doctor."
+    },
+    {
+     "who": "Doctor",
+     "text": "Do you have a headache too?"
+    },
+    {
+     "who": "Suresh",
+     "text": "Yes, since yesterday."
+    },
+    {
+     "who": "Doctor",
+     "text": "Take this medicine three times a day, and rest for two days."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What problems does Suresh have?",
+     "options": [
+      "fever and a bad cough",
+      "a broken arm",
+      "stomach ache"
+     ],
+     "answer": 0,
+     "why": "I have a fever and a bad cough"
+    },
+    {
+     "type": "pick",
+     "prompt": "Since when does he have a headache?",
+     "options": [
+      "since last week",
+      "since morning",
+      "since yesterday"
+     ],
+     "answer": 2,
+     "why": "since yesterday"
+    },
+    {
+     "type": "pick",
+     "prompt": "How long should he rest?",
+     "options": [
+      "one week",
+      "one day",
+      "two days"
+     ],
+     "answer": 2,
+     "why": "rest for two days"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I have a fever.\nI have a bad cough.\nI have a headache since yesterday.\nTake this medicine three times a day.\nRest for two days.",
+   "tips": [
+    "\"cough\" sounds like KOFF.",
+    "\"I have a …\" for illness."
+   ]
+  },
+  "speak": {
+   "task": "Tell the doctor about two health problems and how long you have had them.",
+   "taskTe": "డాక్టరుకు రెండు ఆరోగ్య సమస్యలు, ఎన్ని రోజులుగా ఉన్నాయో చెప్పండి.",
+   "hints": [
+    "I have a …",
+    "since …"
+   ]
+  },
+  "write": {
+   "task": "Write six health words and three sentences using \"I have a …\".",
+   "taskTe": "ఆరు ఆరోగ్య పదాలు, I have a … తో మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "fever, cough, cold, headache, stomach ache, toothache"
+   ],
+   "model": "fever, cough, cold, headache, stomach ache, toothache. I have a cold. My brother has a fever. My grandmother has a toothache.",
+   "minWords": 18
+  }
+ },
+ "S-L2-U5-L2": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "You should drink warm water."
+    },
+    {
+     "name": "Deepak",
+     "look": "boy",
+     "say": "Should I go to school?"
+    }
+   ],
+   "caption": "Advice with should."
+  },
+  "listen": {
+   "intro": "Deepak has a cold. Listen to his mother's advice.",
+   "introTe": "దీపక్‌కు జలుబు. అమ్మ సలహాలు వినండి.",
+   "lines": [
+    {
+     "who": "Deepak",
+     "text": "Amma, my nose is running and my throat hurts."
+    },
+    {
+     "who": "Mother",
+     "text": "You should drink warm water and take rest."
+    },
+    {
+     "who": "Deepak",
+     "text": "Should I go to school tomorrow?"
+    },
+    {
+     "who": "Mother",
+     "text": "If you feel better, yes. But you shouldn't eat ice cream!"
+    },
+    {
+     "who": "Deepak",
+     "text": "Okay. I should also sleep early."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What should Deepak drink?",
+     "options": [
+      "warm water",
+      "cold juice",
+      "tea"
+     ],
+     "answer": 0,
+     "why": "You should drink warm water"
+    },
+    {
+     "type": "pick",
+     "prompt": "What shouldn't he eat?",
+     "options": [
+      "rice",
+      "fruit",
+      "ice cream"
+     ],
+     "answer": 2,
+     "why": "you shouldn't eat ice cream!"
+    },
+    {
+     "type": "pick",
+     "prompt": "What else will he do?",
+     "options": [
+      "sleep early",
+      "watch TV late",
+      "play outside"
+     ],
+     "answer": 0,
+     "why": "I should also sleep early."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "You should drink warm water.\nYou should take rest.\nYou shouldn't eat ice cream.\nYou should sleep early.",
+   "tips": [
+    "should = good advice.",
+    "shouldn't: SHOOD-nt."
+   ]
+  },
+  "speak": {
+   "task": "Give a friend four pieces of advice for a cold or a headache using should and shouldn't.",
+   "taskTe": "జలుబు లేదా తలనొప్పికి should, shouldn't తో నాలుగు సలహాలు ఇవ్వండి.",
+   "hints": [
+    "You should …",
+    "You shouldn't …"
+   ]
+  },
+  "write": {
+   "task": "Write advice for three problems: a cold, a stomach ache, tired eyes (two sentences each).",
+   "taskTe": "మూడు సమస్యలకు సలహా రాయండి.",
+   "hints": [
+    "should + shouldn't"
+   ],
+   "model": "Cold: You should drink warm water. You shouldn't eat cold food. Stomach ache: You should eat light food. You shouldn't eat oily snacks. Tired eyes: You should rest your eyes. You shouldn't watch the phone for long.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U5-L3": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Health teacher",
+     "look": "teacher-m",
+     "say": "Wash your hands for twenty seconds."
+    },
+    {
+     "name": "Students",
+     "look": "girl",
+     "say": "Every time?"
+    }
+   ],
+   "caption": "Healthy habits."
+  },
+  "listen": {
+   "intro": "The health teacher talks about healthy habits. Listen and answer.",
+   "introTe": "హెల్త్ టీచర్ ఆరోగ్యకర అలవాట్ల గురించి చెబుతున్నారు. విని సమాధానం చెప్పండి.",
+   "lines": [
+    {
+     "who": "Health teacher",
+     "text": "Healthy habits keep us strong. First, wash your hands for twenty seconds before eating."
+    },
+    {
+     "who": "Health teacher",
+     "text": "Second, drink eight glasses of water every day."
+    },
+    {
+     "who": "Student",
+     "text": "Sir, is it okay to skip breakfast?"
+    },
+    {
+     "who": "Health teacher",
+     "text": "No! Breakfast gives you energy for school."
+    },
+    {
+     "who": "Health teacher",
+     "text": "Finally, play outside for one hour and sleep for nine hours."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How long should we wash our hands?",
+     "options": [
+      "two minutes",
+      "two seconds",
+      "twenty seconds"
+     ],
+     "answer": 2,
+     "why": "wash your hands for twenty seconds"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many glasses of water a day?",
+     "options": [
+      "four",
+      "two",
+      "eight"
+     ],
+     "answer": 2,
+     "why": "drink eight glasses of water"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why is breakfast important?",
+     "options": [
+      "it gives energy for school",
+      "it is tasty",
+      "parents say so"
+     ],
+     "answer": 0,
+     "why": "Breakfast gives you energy for school."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Healthy habits keep us strong.\nWash your hands for twenty seconds before eating.\nDrink eight glasses of water every day.\nNever skip breakfast.\nPlay outside for one hour and sleep for nine hours.",
+   "tips": [
+    "Read like a health poster: clear and strong.",
+    "Stress the numbers."
+   ]
+  },
+  "speak": {
+   "task": "Tell your family five healthy habits you will follow.",
+   "taskTe": "మీరు పాటించే ఐదు ఆరోగ్యకర అలవాట్లు ఇంట్లో చెప్పండి.",
+   "hints": [
+    "I will …",
+    "We should …"
+   ]
+  },
+  "write": {
+   "task": "Make a \"Healthy Habits\" poster: a title and six short rules.",
+   "taskTe": "\"ఆరోగ్యకర అలవాట్లు\" పోస్టర్ తయారు చేయండి.",
+   "hints": [
+    "Start each rule with a verb."
+   ],
+   "model": "Healthy Habits: 1. Wash your hands before every meal. 2. Drink eight glasses of water a day. 3. Eat breakfast every morning. 4. Eat fruits and vegetables. 5. Play outside for one hour. 6. Sleep for nine hours every night.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U5-L4": {
+  "picture": {
+   "scene": "clinic",
+   "people": [
+    {
+     "name": "Patient",
+     "look": "girl",
+     "say": "I hurt my ankle."
+    },
+    {
+     "name": "Doctor",
+     "look": "man",
+     "say": "Let me see."
+    }
+   ],
+   "caption": "At the doctor."
+  },
+  "listen": {
+   "intro": "Meghana hurt her ankle playing. Listen to the full visit.",
+   "introTe": "మేఘన ఆడుతుండగా చీలమండ గాయమైంది. పూర్తి సంభాషణ వినండి.",
+   "lines": [
+    {
+     "who": "Doctor",
+     "text": "Good morning. What happened?"
+    },
+    {
+     "who": "Meghana",
+     "text": "I fell while playing kabaddi and hurt my ankle."
+    },
+    {
+     "who": "Doctor",
+     "text": "Does it hurt when you walk?"
+    },
+    {
+     "who": "Meghana",
+     "text": "Yes, a lot. It is also swollen."
+    },
+    {
+     "who": "Doctor",
+     "text": "It is not broken. You should put ice on it and rest for three days."
+    },
+    {
+     "who": "Meghana",
+     "text": "Thank you, doctor. Can I play next week?"
+    },
+    {
+     "who": "Doctor",
+     "text": "Yes, if the pain goes away."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "How did Meghana get hurt?",
+     "options": [
+      "riding a cycle",
+      "climbing stairs",
+      "playing kabaddi"
+     ],
+     "answer": 2,
+     "why": "I fell while playing kabaddi"
+    },
+    {
+     "type": "pick",
+     "prompt": "Is the ankle broken?",
+     "options": [
+      "The doctor doesn't know",
+      "Yes",
+      "No"
+     ],
+     "answer": 2,
+     "why": "It is not broken."
+    },
+    {
+     "type": "pick",
+     "prompt": "What should she put on it?",
+     "options": [
+      "ice",
+      "hot water",
+      "a bandage only"
+     ],
+     "answer": 0,
+     "why": "You should put ice on it"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I fell while playing kabaddi and hurt my ankle.\nIt hurts when I walk. It is swollen.\nYou should put ice on it and rest for three days.\nThank you, doctor.",
+   "tips": [
+    "Speak clearly so the doctor understands.",
+    "Polite ending: Thank you, doctor."
+   ]
+  },
+  "speak": {
+   "task": "Act out a visit to the doctor: say what happened, how it feels, listen to advice, say thank you.",
+   "taskTe": "డాక్టర్ దగ్గరికి వెళ్ళడం నటించండి.",
+   "hints": [
+    "I hurt my …",
+    "It hurts when …",
+    "Thank you, doctor."
+   ]
+  },
+  "write": {
+   "task": "Write the doctor dialogue (eight lines).",
+   "taskTe": "డాక్టర్ సంభాషణ రాయండి (ఎనిమిది పంక్తులు).",
+   "hints": [
+    "Doctor / Patient"
+   ],
+   "model": "Doctor: Good evening. What is the problem? Patient: I have a toothache, doctor. Doctor: Since when? Patient: Since Monday. It hurts when I eat sweets. Doctor: You should brush twice a day and not eat chocolates. Take this medicine after food. Patient: Thank you, doctor.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U6-L1": {
+  "picture": {
+   "scene": "station",
+   "people": [
+    {
+     "name": "Traveller",
+     "look": "man",
+     "say": "Where is the bus stand?"
+    },
+    {
+     "name": "Sai",
+     "look": "boy",
+     "say": "Go straight and turn left."
+    }
+   ],
+   "caption": "Helping a traveller."
+  },
+  "listen": {
+   "intro": "Sai helps a traveller. Listen for turn left, go straight, bus stand, ticket.",
+   "introTe": "సాయి ఒక ప్రయాణికునికి సహాయం చేస్తున్నాడు. turn left, go straight, bus stand, ticket వినండి.",
+   "lines": [
+    {
+     "who": "Traveller",
+     "text": "Excuse me, where is the bus stand?"
+    },
+    {
+     "who": "Sai",
+     "text": "Go straight for two minutes, then turn left at the temple."
+    },
+    {
+     "who": "Traveller",
+     "text": "Where can I buy a ticket?"
+    },
+    {
+     "who": "Sai",
+     "text": "At the counter inside the bus stand. Buses to Vijayawada leave every half an hour."
+    },
+    {
+     "who": "Traveller",
+     "text": "Thank you very much!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where should the traveller turn left?",
+     "options": [
+      "at the school",
+      "at the bank",
+      "at the temple"
+     ],
+     "answer": 2,
+     "why": "turn left at the temple"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where can he buy a ticket?",
+     "options": [
+      "at the temple",
+      "on the bus",
+      "at the counter inside the bus stand"
+     ],
+     "answer": 2,
+     "why": "At the counter inside the bus stand."
+    },
+    {
+     "type": "pick",
+     "prompt": "How often do buses leave?",
+     "options": [
+      "every half an hour",
+      "every ten minutes",
+      "every hour"
+     ],
+     "answer": 0,
+     "why": "every half an hour"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Go straight for two minutes.\nTurn left at the temple.\nThe bus stand is on your right.\nBuy a ticket at the counter.",
+   "tips": [
+    "Use your hands to show left and right.",
+    "Stress: LEFT, RIGHT, STRAIGHT."
+   ]
+  },
+  "speak": {
+   "task": "Give directions from your school gate to a nearby shop or bus stop.",
+   "taskTe": "బడి గేటు నుండి సమీప దుకాణం లేదా బస్ స్టాప్‌కు దారి చెప్పండి.",
+   "hints": [
+    "Go straight …",
+    "Turn left / right at …",
+    "It is on your …"
+   ]
+  },
+  "write": {
+   "task": "Write directions from your home to a nearby place (five sentences).",
+   "taskTe": "మీ ఇంటి నుండి సమీప ప్రదేశానికి దారి రాయండి.",
+   "hints": [
+    "go straight, turn left, turn right, on your left"
+   ],
+   "model": "Go out of my gate and turn right. Go straight for five minutes. Turn left at the medical shop. The bus stop is on your right, opposite the park.",
+   "minWords": 22
+  }
+ },
+ "S-L2-U6-L2": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "Librarian",
+     "look": "woman",
+     "say": "The atlas is between the dictionaries."
+    },
+    {
+     "name": "Hari",
+     "look": "boy",
+     "say": "On the top shelf?"
+    }
+   ],
+   "caption": "Finding things with in, on, under, between."
+  },
+  "listen": {
+   "intro": "Hari looks for books in the library. Listen for in, on, under, between.",
+   "introTe": "హరి లైబ్రరీలో పుస్తకాలు వెతుకుతున్నాడు. in, on, under, between వినండి.",
+   "lines": [
+    {
+     "who": "Hari",
+     "text": "Where is the atlas, ma'am?"
+    },
+    {
+     "who": "Librarian",
+     "text": "It is on the top shelf, between the two dictionaries."
+    },
+    {
+     "who": "Hari",
+     "text": "And the storybooks?"
+    },
+    {
+     "who": "Librarian",
+     "text": "They are in the blue cupboard, next to the window."
+    },
+    {
+     "who": "Hari",
+     "text": "My pen is under the table!"
+    },
+    {
+     "who": "Librarian",
+     "text": "Pick it up, and please return the atlas on time."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where is the atlas?",
+     "options": [
+      "on the top shelf, between the dictionaries",
+      "under the table",
+      "in the blue cupboard"
+     ],
+     "answer": 0,
+     "why": "on the top shelf, between the two dictionaries"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where are the storybooks?",
+     "options": [
+      "in the blue cupboard",
+      "on the top shelf",
+      "on the table"
+     ],
+     "answer": 0,
+     "why": "They are in the blue cupboard"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is Hari's pen?",
+     "options": [
+      "under the table",
+      "on the shelf",
+      "in his bag"
+     ],
+     "answer": 0,
+     "why": "My pen is under the table!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "The atlas is on the top shelf.\nIt is between the two dictionaries.\nThe storybooks are in the blue cupboard.\nMy pen is under the table.",
+   "tips": [
+    "in = inside; on = on top; under = below; between = in the middle of two.",
+    "Point as you read."
+   ]
+  },
+  "speak": {
+   "task": "Describe where five things are in your room using in, on, under, between, next to.",
+   "taskTe": "మీ గదిలోని ఐదు వస్తువులు ఎక్కడ ఉన్నాయో చెప్పండి.",
+   "hints": [
+    "My bag is on the chair.",
+    "The ball is under the bed."
+   ]
+  },
+  "write": {
+   "task": "Draw your study table. Write five sentences about where things are.",
+   "taskTe": "మీ స్టడీ టేబుల్ గీసి, వస్తువులు ఎక్కడ ఉన్నాయో ఐదు వాక్యాలు రాయండి.",
+   "hints": [
+    "in, on, under, between, next to"
+   ],
+   "model": "My books are on the table. My pencils are in a cup. The lamp is next to the books. My bag is under the table. The clock is between the window and the door.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U6-L3": {
+  "picture": {
+   "scene": "station",
+   "people": [
+    {
+     "name": "Conductor",
+     "look": "man",
+     "say": "Tickets, please!"
+    },
+    {
+     "name": "Sumathi",
+     "look": "girl",
+     "say": "Two tickets to Guntur."
+    }
+   ],
+   "caption": "A bus journey."
+  },
+  "listen": {
+   "intro": "Sumathi travels by bus with her mother. Listen and answer.",
+   "introTe": "సుమతి అమ్మతో బస్సులో ప్రయాణిస్తోంది. విని సమాధానం చెప్పండి.",
+   "lines": [
+    {
+     "who": "Conductor",
+     "text": "Tickets, please!"
+    },
+    {
+     "who": "Sumathi",
+     "text": "One full ticket and one half ticket to Guntur, please."
+    },
+    {
+     "who": "Conductor",
+     "text": "That is ninety rupees. Guntur is the fourth stop."
+    },
+    {
+     "who": "Sumathi",
+     "text": "How long will it take?"
+    },
+    {
+     "who": "Conductor",
+     "text": "About one hour and fifteen minutes, if there is no traffic."
+    },
+    {
+     "who": "Sumathi",
+     "text": "Thank you. Amma, I will count the stops!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Where are they going?",
+     "options": [
+      "Vijayawada",
+      "Tenali",
+      "Guntur"
+     ],
+     "answer": 2,
+     "why": "to Guntur"
+    },
+    {
+     "type": "pick",
+     "prompt": "How much are the tickets?",
+     "options": [
+      "one hundred rupees",
+      "sixty rupees",
+      "ninety rupees"
+     ],
+     "answer": 2,
+     "why": "That is ninety rupees."
+    },
+    {
+     "type": "pick",
+     "prompt": "How long will the journey take?",
+     "options": [
+      "half an hour",
+      "about one hour and fifteen minutes",
+      "two hours"
+     ],
+     "answer": 1,
+     "why": "About one hour and fifteen minutes"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "One full ticket and one half ticket to Guntur, please.\nThat is ninety rupees.\nGuntur is the fourth stop.\nIt will take about one hour and fifteen minutes.",
+   "tips": [
+    "Polite request: … please.",
+    "Say \"fourth\" with th: FORTH."
+   ]
+  },
+  "speak": {
+   "task": "Act out buying bus tickets: where to, how many, price, how long.",
+   "taskTe": "బస్ టిక్కెట్లు కొనడం నటించండి.",
+   "hints": [
+    "Two tickets to …, please.",
+    "How long will it take?"
+   ]
+  },
+  "write": {
+   "task": "Write about a journey you took (six sentences): where, how, ticket, what you saw, how long.",
+   "taskTe": "మీరు చేసిన ఒక ప్రయాణం గురించి రాయండి.",
+   "hints": [
+    "Past tense."
+   ],
+   "model": "Last month, I went to Vijayawada with my father. We travelled by bus. The ticket cost fifty rupees. The journey took one hour. I saw green fields and a big river on the way. I enjoyed the journey.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U6-L4": {
+  "picture": {
+   "scene": "library",
+   "people": [
+    {
+     "name": "New student",
+     "look": "girl",
+     "say": "How do I get to the library?"
+    },
+    {
+     "name": "Guide",
+     "look": "boy",
+     "say": "Come, I will tell you."
+    }
+   ],
+   "caption": "Directions to the library."
+  },
+  "listen": {
+   "intro": "A new student asks the way to the library. Listen to clear directions.",
+   "introTe": "కొత్త విద్యార్థిని లైబ్రరీకి దారి అడుగుతోంది. స్పష్టమైన దారి వినండి.",
+   "lines": [
+    {
+     "who": "New student",
+     "text": "Excuse me, how do I get to the library?"
+    },
+    {
+     "who": "Guide",
+     "text": "Go out of this classroom and turn right."
+    },
+    {
+     "who": "Guide",
+     "text": "Walk straight down the corridor and go up the stairs."
+    },
+    {
+     "who": "Guide",
+     "text": "On the first floor, the library is the second room on your left, next to the computer lab."
+    },
+    {
+     "who": "New student",
+     "text": "Thank you so much!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Which way first?",
+     "options": [
+      "turn right",
+      "turn left",
+      "go down the stairs"
+     ],
+     "answer": 0,
+     "why": "turn right"
+    },
+    {
+     "type": "pick",
+     "prompt": "Which floor is the library on?",
+     "options": [
+      "the second floor",
+      "the ground floor",
+      "the first floor"
+     ],
+     "answer": 2,
+     "why": "On the first floor"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is next to the library?",
+     "options": [
+      "the computer lab",
+      "the toilet",
+      "the staffroom"
+     ],
+     "answer": 0,
+     "why": "next to the computer lab"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Go out of this classroom and turn right.\nWalk straight down the corridor.\nGo up the stairs.\nOn the first floor, the library is the second room on your left,\nnext to the computer lab.",
+   "tips": [
+    "Pause after each step.",
+    "Count the steps on your fingers."
+   ]
+  },
+  "speak": {
+   "task": "Give directions from your classroom to two places in your school (45 seconds).",
+   "taskTe": "మీ తరగతి నుండి బడిలోని రెండు ప్రదేశాలకు దారి చెప్పండి.",
+   "hints": [
+    "Go out and turn …",
+    "Walk straight …",
+    "It is on your …"
+   ]
+  },
+  "write": {
+   "task": "Write directions from your classroom to the library or office (five or six sentences).",
+   "taskTe": "మీ తరగతి నుండి లైబ్రరీ లేదా ఆఫీసుకు దారి రాయండి.",
+   "hints": [
+    "Step by step."
+   ],
+   "model": "Go out of the classroom and turn left. Walk straight past the water tank. Turn right near the staffroom. Go down the stairs to the ground floor. The office is the first room on your right, opposite the main gate.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U7-L1": {
+  "picture": {
+   "scene": "playground",
+   "people": [
+    {
+     "name": "Imran",
+     "look": "boy",
+     "say": "I enjoy cricket."
+    },
+    {
+     "name": "Latha",
+     "look": "girl",
+     "say": "I enjoy drawing."
+    }
+   ],
+   "caption": "Hobbies at play time."
+  },
+  "listen": {
+   "intro": "Imran and Latha talk about hobbies. Listen for enjoy and because.",
+   "introTe": "ఇమ్రాన్, లత అభిరుచుల గురించి మాట్లాడుతున్నారు. enjoy, because వినండి.",
+   "lines": [
+    {
+     "who": "Latha",
+     "text": "Imran, what do you do in your free time?"
+    },
+    {
+     "who": "Imran",
+     "text": "I enjoy playing cricket, because I like being in a team."
+    },
+    {
+     "who": "Latha",
+     "text": "I enjoy drawing, because it makes me calm."
+    },
+    {
+     "who": "Imran",
+     "text": "Can you draw me a cricket bat?"
+    },
+    {
+     "who": "Latha",
+     "text": "Sure, if you teach me to bowl!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What does Imran enjoy?",
+     "options": [
+      "playing cricket",
+      "reading",
+      "drawing"
+     ],
+     "answer": 0,
+     "why": "I enjoy playing cricket"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does Latha enjoy drawing?",
+     "options": [
+      "she wins prizes",
+      "her mother likes it",
+      "it makes her calm"
+     ],
+     "answer": 2,
+     "why": "because it makes me calm"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Latha want to learn?",
+     "options": [
+      "to bowl",
+      "to bat",
+      "to draw"
+     ],
+     "answer": 0,
+     "why": "if you teach me to bowl!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I enjoy playing cricket, because I like being in a team.\nI enjoy drawing, because it makes me calm.\nWhat do you do in your free time?",
+   "tips": [
+    "enjoy + -ing: enjoy playing, enjoy drawing.",
+    "Pause before \"because\"."
+   ]
+  },
+  "speak": {
+   "task": "Talk about two hobbies you enjoy and why.",
+   "taskTe": "మీకు ఇష్టమైన రెండు అభిరుచులు, ఎందుకో చెప్పండి.",
+   "hints": [
+    "I enjoy …ing because …"
+   ]
+  },
+  "write": {
+   "task": "Write five hobby words and three sentences with enjoy … because.",
+   "taskTe": "ఐదు అభిరుచి పదాలు, enjoy … because తో మూడు వాక్యాలు రాయండి.",
+   "hints": [
+    "cricket, drawing, reading, dancing, gardening"
+   ],
+   "model": "cricket, drawing, reading, dancing, gardening. I enjoy reading because I learn new things. My sister enjoys dancing because she loves music. My father enjoys gardening because he likes plants.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U7-L2": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Aunt",
+     "look": "woman",
+     "say": "What do you enjoy most?"
+    },
+    {
+     "name": "Varun",
+     "look": "boy",
+     "say": "I enjoy chess because…"
+    }
+   ],
+   "caption": "Talking about what you enjoy."
+  },
+  "listen": {
+   "intro": "Varun's aunt asks about his hobbies. Listen to his reasons.",
+   "introTe": "వరుణ్ అత్తయ్య అతని అభిరుచుల గురించి అడుగుతోంది. కారణాలు వినండి.",
+   "lines": [
+    {
+     "who": "Aunt",
+     "text": "Varun, what do you enjoy most?"
+    },
+    {
+     "who": "Varun",
+     "text": "I enjoy playing chess, because it makes me think."
+    },
+    {
+     "who": "Aunt",
+     "text": "Who do you play with?"
+    },
+    {
+     "who": "Varun",
+     "text": "With my grandfather. He always wins, but I am learning!"
+    },
+    {
+     "who": "Aunt",
+     "text": "Do you enjoy anything else?"
+    },
+    {
+     "who": "Varun",
+     "text": "I also enjoy swimming, because it keeps me fit."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Why does Varun enjoy chess?",
+     "options": [
+      "it is easy",
+      "he always wins",
+      "it makes him think"
+     ],
+     "answer": 2,
+     "why": "because it makes me think"
+    },
+    {
+     "type": "pick",
+     "prompt": "Who does he play chess with?",
+     "options": [
+      "his aunt",
+      "his grandfather",
+      "his friend"
+     ],
+     "answer": 1,
+     "why": "With my grandfather."
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does he enjoy swimming?",
+     "options": [
+      "it is fun in summer",
+      "his friends swim",
+      "it keeps him fit"
+     ],
+     "answer": 2,
+     "why": "because it keeps me fit"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "I enjoy playing chess, because it makes me think.\nI play with my grandfather.\nHe always wins, but I am learning.\nI also enjoy swimming, because it keeps me fit.",
+   "tips": [
+    "Stress the reason words: THINK, FIT.",
+    "Read \"but I am learning\" with a smile."
+   ]
+  },
+  "speak": {
+   "task": "Talk about one hobby for 30 seconds: what, with whom, how often, why.",
+   "taskTe": "ఒక అభిరుచి గురించి 30 సెకన్లు మాట్లాడండి.",
+   "hints": [
+    "I enjoy …",
+    "I … with …",
+    "I enjoy it because …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph about your favourite hobby (five sentences).",
+   "taskTe": "మీకు ఇష్టమైన అభిరుచి గురించి ఐదు వాక్యాల పేరా రాయండి.",
+   "hints": [
+    "What, when, with whom, why."
+   ],
+   "model": "My favourite hobby is gardening. I water the plants every morning before school. I grow tomatoes, chillies and roses with my mother. I enjoy gardening because I love to see new flowers. It also makes our house green and fresh.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U7-L3": {
+  "picture": {
+   "scene": "home",
+   "people": [
+    {
+     "name": "Ravi",
+     "look": "boy",
+     "say": "Dear Kiran, how are you?"
+    },
+    {
+     "name": "Mother",
+     "look": "woman",
+     "say": "Write neatly!"
+    }
+   ],
+   "caption": "A letter to a friend."
+  },
+  "listen": {
+   "intro": "Ravi reads aloud a letter he wrote to his friend Kiran who moved to another town. Listen.",
+   "introTe": "రవి వేరే ఊరికి వెళ్ళిన స్నేహితుడు కిరణ్‌కు రాసిన లేఖ చదువుతున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Ravi",
+     "text": "Dear Kiran, how are you? I miss you a lot."
+    },
+    {
+     "who": "Ravi",
+     "text": "Last week, our school won the district cricket match. I scored twenty runs!"
+    },
+    {
+     "who": "Ravi",
+     "text": "I enjoy reading the comics you gave me. I read one every night."
+    },
+    {
+     "who": "Ravi",
+     "text": "Please come to my house in the holidays. Write back soon. Your friend, Ravi."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What did Ravi's school win?",
+     "options": [
+      "the district cricket match",
+      "a drawing competition",
+      "a quiz"
+     ],
+     "answer": 0,
+     "why": "our school won the district cricket match"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many runs did Ravi score?",
+     "options": [
+      "twenty",
+      "ten",
+      "fifty"
+     ],
+     "answer": 0,
+     "why": "I scored twenty runs!"
+    },
+    {
+     "type": "pick",
+     "prompt": "What does Ravi ask Kiran to do?",
+     "options": [
+      "call him",
+      "come in the holidays and write back",
+      "send more comics"
+     ],
+     "answer": 1,
+     "why": "Please come … Write back soon."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Dear Kiran,\nHow are you? I miss you a lot.\nLast week, our school won the district cricket match.\nI enjoy reading the comics you gave me.\nPlease come in the holidays. Write back soon.\nYour friend, Ravi",
+   "tips": [
+    "Read the greeting and ending with a pause.",
+    "Sound warm and friendly."
+   ]
+  },
+  "speak": {
+   "task": "Speak a \"voice letter\" to a friend or cousin: greeting, news, what you enjoy, invitation, goodbye.",
+   "taskTe": "స్నేహితునికి \"వాయిస్ లేఖ\" చెప్పండి.",
+   "hints": [
+    "Dear …, how are you?",
+    "Last week …",
+    "Please come …"
+   ]
+  },
+  "write": {
+   "task": "Write a letter to a friend (seven or eight sentences).",
+   "taskTe": "స్నేహితునికి లేఖ రాయండి.",
+   "hints": [
+    "Dear …, news, hobby, invitation, Your friend."
+   ],
+   "model": "Dear Anu, how are you? I hope you like your new school. Last week we had our sports day and I won a medal in the relay race. I am also learning to play the keyboard now. I enjoy it because the songs are fun. Please visit us during the Dasara holidays. Write back soon. Your friend, Priya.",
+   "minWords": 40
+  }
+ },
+ "S-L2-U7-L4": {
+  "picture": {
+   "scene": "classroom",
+   "people": [
+    {
+     "name": "Pranav",
+     "look": "boy",
+     "say": "My best friend is Arif."
+    },
+    {
+     "name": "Teacher",
+     "look": "teacher-f",
+     "say": "Why is he your best friend?"
+    }
+   ],
+   "caption": "My best friend."
+  },
+  "listen": {
+   "intro": "Pranav talks about his best friend. Listen.",
+   "introTe": "ప్రణవ్ తన ప్రాణ స్నేహితుని గురించి చెబుతున్నాడు. వినండి.",
+   "lines": [
+    {
+     "who": "Pranav",
+     "text": "My best friend is Arif. We are in the same class."
+    },
+    {
+     "who": "Pranav",
+     "text": "He is tall, funny and very kind."
+    },
+    {
+     "who": "Pranav",
+     "text": "We enjoy playing football and solving puzzles together."
+    },
+    {
+     "who": "Pranav",
+     "text": "Once, when I was ill, he brought me his notes every day."
+    },
+    {
+     "who": "Pranav",
+     "text": "That is why he is my best friend."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is Arif like?",
+     "options": [
+      "serious",
+      "tall, funny and very kind",
+      "short and quiet"
+     ],
+     "answer": 1,
+     "why": "He is tall, funny and very kind."
+    },
+    {
+     "type": "pick",
+     "prompt": "What do they enjoy together?",
+     "options": [
+      "football and puzzles",
+      "cricket and TV",
+      "drawing"
+     ],
+     "answer": 0,
+     "why": "playing football and solving puzzles"
+    },
+    {
+     "type": "pick",
+     "prompt": "What did Arif do when Pranav was ill?",
+     "options": [
+      "sent a card",
+      "brought him notes every day",
+      "called him"
+     ],
+     "answer": 1,
+     "why": "he brought me his notes every day"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "My best friend is Arif.\nHe is tall, funny and very kind.\nWe enjoy playing football and solving puzzles together.\nOnce, when I was ill, he brought me his notes every day.\nThat is why he is my best friend.",
+   "tips": [
+    "Read the \"Once\" part like a small story.",
+    "Stress KIND."
+   ]
+  },
+  "speak": {
+   "task": "Talk about your best friend for 45 seconds: who, what they are like, what you do together, one example.",
+   "taskTe": "మీ ప్రాణ స్నేహితుని గురించి 45 సెకన్లు మాట్లాడండి.",
+   "hints": [
+    "My best friend is …",
+    "He / She is …",
+    "Once, …"
+   ]
+  },
+  "write": {
+   "task": "Write a paragraph about your best friend (six sentences) with one example.",
+   "taskTe": "ఉదాహరణతో మీ ప్రాణ స్నేహితుని గురించి ఆరు వాక్యాలు రాయండి.",
+   "hints": [
+    "Who, looks, nature, together, example, why."
+   ],
+   "model": "My best friend is Divya. She lives on my street and we go to school together. She is cheerful and always helpful. We enjoy reading and skipping together. Once, she lent me her umbrella and got wet herself. That is why she is my best friend.",
+   "minWords": 35
+  }
+ },
+ "S-L2-U8-L1": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Caller",
+     "look": "woman",
+     "say": "May I speak to Mr Reddy?"
+    },
+    {
+     "name": "Akhil",
+     "look": "boy",
+     "say": "He is out. Can I take a message?"
+    }
+   ],
+   "caption": "Answering the phone at home."
+  },
+  "listen": {
+   "intro": "Akhil answers the phone. Listen for: May I speak to, call back, message.",
+   "introTe": "అఖిల్ ఫోన్ ఎత్తాడు. May I speak to, call back, message వినండి.",
+   "lines": [
+    {
+     "who": "Akhil",
+     "text": "Hello, this is Akhil speaking."
+    },
+    {
+     "who": "Caller",
+     "text": "Hello, Akhil. May I speak to Mr Reddy, please?"
+    },
+    {
+     "who": "Akhil",
+     "text": "Sorry, my father is out. Can I take a message?"
+    },
+    {
+     "who": "Caller",
+     "text": "Yes. Please tell him Mrs Sharma called. Ask him to call back after six."
+    },
+    {
+     "who": "Akhil",
+     "text": "Okay. Mrs Sharma, call back after six. I will tell him."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Who does the caller want to speak to?",
+     "options": [
+      "Mrs Sharma",
+      "Akhil",
+      "Mr Reddy"
+     ],
+     "answer": 2,
+     "why": "May I speak to Mr Reddy, please?"
+    },
+    {
+     "type": "pick",
+     "prompt": "Where is Akhil's father?",
+     "options": [
+      "in the bath",
+      "out",
+      "sleeping"
+     ],
+     "answer": 1,
+     "why": "my father is out"
+    },
+    {
+     "type": "pick",
+     "prompt": "When should he call back?",
+     "options": [
+      "after six",
+      "tomorrow morning",
+      "before six"
+     ],
+     "answer": 0,
+     "why": "Ask him to call back after six."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Hello, this is Akhil speaking.\nMay I speak to Mr Reddy, please?\nSorry, he is out. Can I take a message?\nPlease ask him to call back after six.",
+   "tips": [
+    "On the phone, speak slowly and clearly.",
+    "Repeat the message to check."
+   ]
+  },
+  "speak": {
+   "task": "Act out answering the phone when a parent is out: greet, take a message, repeat it.",
+   "taskTe": "అమ్మానాన్న లేనప్పుడు ఫోన్ ఎత్తడం నటించండి.",
+   "hints": [
+    "Hello, this is …",
+    "Sorry, he is out.",
+    "Can I take a message?"
+   ]
+  },
+  "write": {
+   "task": "Write a phone message for your parent (who called, when, message).",
+   "taskTe": "మీ అమ్మానాన్నల కోసం ఫోన్ సందేశం రాయండి.",
+   "hints": [
+    "For, From, Time, Message."
+   ],
+   "model": "Message for Appa. From: Mrs Sharma. Time: 4.30 p.m. Message: She called about the parents' meeting. Please call her back after six.",
+   "minWords": 18
+  }
+ },
+ "S-L2-U8-L2": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Teacher",
+     "look": "teacher-m",
+     "say": "Correct the mistakes."
+    },
+    {
+     "name": "Varsha",
+     "look": "girl",
+     "say": "Who is speaking? Not \"who are you\"!"
+    }
+   ],
+   "caption": "Polite phone English."
+  },
+  "listen": {
+   "intro": "The class practises polite phone English. Listen to the mistakes and corrections.",
+   "introTe": "తరగతి మర్యాదపూర్వక ఫోన్ ఇంగ్లీష్ సాధన చేస్తోంది. తప్పులు, సరైనవి వినండి.",
+   "lines": [
+    {
+     "who": "Teacher",
+     "text": "On the phone, is \"Who are you?\" polite?"
+    },
+    {
+     "who": "Varsha",
+     "text": "No, sir. We say \"Who is speaking, please?\""
+    },
+    {
+     "who": "Teacher",
+     "text": "And \"Give the phone to your father\"?"
+    },
+    {
+     "who": "Varsha",
+     "text": "\"May I speak to your father, please?\""
+    },
+    {
+     "who": "Teacher",
+     "text": "And when you end the call?"
+    },
+    {
+     "who": "Varsha",
+     "text": "\"Thank you for calling. Goodbye.\""
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What is the polite question?",
+     "options": [
+      "Who are you?",
+      "Who is speaking, please?",
+      "What do you want?"
+     ],
+     "answer": 1,
+     "why": "Who is speaking, please?"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the polite way to ask for someone?",
+     "options": [
+      "May I speak to your father, please?",
+      "Give the phone to your father.",
+      "Call your father."
+     ],
+     "answer": 0,
+     "why": "May I speak to your father, please?"
+    },
+    {
+     "type": "pick",
+     "prompt": "How do you end the call?",
+     "options": [
+      "Thank you for calling. Goodbye.",
+      "Okay, cut it.",
+      "Bye, put the phone."
+     ],
+     "answer": 0,
+     "why": "Thank you for calling. Goodbye."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Who is speaking, please? (not Who are you?)\nMay I speak to your father, please? (not Give the phone)\nHold on, please. (not Wait)\nThank you for calling. Goodbye.",
+   "tips": [
+    "Polite words: please, may I, thank you.",
+    "Friendly voice on the phone."
+   ]
+  },
+  "speak": {
+   "task": "Act out a short polite phone call with a classmate, using four polite phrases.",
+   "taskTe": "నాలుగు మర్యాద పదబంధాలతో చిన్న ఫోన్ కాల్ నటించండి.",
+   "hints": [
+    "Who is speaking, please?",
+    "Hold on, please.",
+    "Thank you for calling."
+   ]
+  },
+  "write": {
+   "task": "Correct these phone sentences: 1 Who are you? 2 Give phone to Ravi. 3 Wait. 4 What you want? 5 Cut the phone. Then write a short polite dialogue (four lines).",
+   "taskTe": "ఈ ఫోన్ వాక్యాలను సరిచేసి, చిన్న సంభాషణ రాయండి.",
+   "hints": [
+    "Add please, may I, thank you."
+   ],
+   "model": "1. Who is speaking, please? 2. May I speak to Ravi, please? 3. Hold on, please. 4. How can I help you? 5. Goodbye. Dialogue: Hello, may I speak to Ravi, please? Hold on, please. Thank you. Goodbye.",
+   "minWords": 25
+  }
+ },
+ "S-L2-U8-L3": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Caller",
+     "look": "man",
+     "say": "Is this the pizza shop?"
+    },
+    {
+     "name": "Sarita",
+     "look": "girl",
+     "say": "Sorry, wrong number!"
+    }
+   ],
+   "caption": "The wrong number."
+  },
+  "listen": {
+   "intro": "Sarita gets a call from a wrong number. Listen and answer.",
+   "introTe": "సరితకు తప్పు నంబర్ నుండి కాల్ వచ్చింది. విని సమాధానం చెప్పండి.",
+   "lines": [
+    {
+     "who": "Sarita",
+     "text": "Hello?"
+    },
+    {
+     "who": "Caller",
+     "text": "Hello, is this Sunrise Pizza? I want two large pizzas."
+    },
+    {
+     "who": "Sarita",
+     "text": "Sorry, I think you have the wrong number. This is a house."
+    },
+    {
+     "who": "Caller",
+     "text": "Oh! Is this 98480 12345?"
+    },
+    {
+     "who": "Sarita",
+     "text": "No, this is 98480 12354. The last two numbers are different."
+    },
+    {
+     "who": "Caller",
+     "text": "I am so sorry. Thank you!"
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "What did the caller want?",
+     "options": [
+      "a taxi",
+      "two large pizzas",
+      "to speak to Sarita"
+     ],
+     "answer": 1,
+     "why": "I want two large pizzas."
+    },
+    {
+     "type": "pick",
+     "prompt": "What was wrong?",
+     "options": [
+      "the first number",
+      "the last two numbers",
+      "the name"
+     ],
+     "answer": 1,
+     "why": "The last two numbers are different."
+    },
+    {
+     "type": "pick",
+     "prompt": "How does the caller end?",
+     "options": [
+      "He calls again.",
+      "He shouts.",
+      "I am so sorry. Thank you!"
+     ],
+     "answer": 2,
+     "why": "I am so sorry. Thank you!"
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Sorry, I think you have the wrong number.\nThis is a house, not a pizza shop.\nThis is 98480 12354.\nI am so sorry. Thank you!",
+   "tips": [
+    "Read phone numbers in small groups.",
+    "Stay polite even with a wrong number."
+   ]
+  },
+  "speak": {
+   "task": "Act out a wrong-number call politely. Never give personal details to strangers.",
+   "taskTe": "తప్పు నంబర్ కాల్‌ను మర్యాదగా నటించండి. అపరిచితులకు వ్యక్తిగత వివరాలు చెప్పవద్దు.",
+   "hints": [
+    "Sorry, wrong number.",
+    "Which number did you dial?"
+   ]
+  },
+  "write": {
+   "task": "Write the wrong-number dialogue and one safety rule for phone calls.",
+   "taskTe": "తప్పు నంబర్ సంభాషణ, ఒక భద్రతా నియమం రాయండి.",
+   "hints": [
+    "Polite, short, safe."
+   ],
+   "model": "Caller: Hello, is this the gas agency? Me: Sorry, you have the wrong number. Caller: Is this 99887 66554? Me: No, it is not. Caller: Sorry to trouble you. Safety rule: Never tell your address or that you are alone at home to a stranger on the phone.",
+   "minWords": 30
+  }
+ },
+ "S-L2-U8-L4": {
+  "picture": {
+   "scene": "phone",
+   "people": [
+    {
+     "name": "Nikhil",
+     "look": "boy",
+     "say": "May I speak to Kiran?"
+    },
+    {
+     "name": "Kiran's mother",
+     "look": "woman",
+     "say": "Hold on, please."
+    }
+   ],
+   "caption": "A phone call to a friend."
+  },
+  "listen": {
+   "intro": "Nikhil calls his friend about homework. Listen to the whole call.",
+   "introTe": "నిఖిల్ హోంవర్క్ కోసం స్నేహితునికి ఫోన్ చేస్తున్నాడు. పూర్తి కాల్ వినండి.",
+   "lines": [
+    {
+     "who": "Kiran's mother",
+     "text": "Hello?"
+    },
+    {
+     "who": "Nikhil",
+     "text": "Good evening, aunty. This is Nikhil, Kiran's classmate. May I speak to him, please?"
+    },
+    {
+     "who": "Kiran's mother",
+     "text": "Hold on, please."
+    },
+    {
+     "who": "Kiran",
+     "text": "Hi Nikhil!"
+    },
+    {
+     "who": "Nikhil",
+     "text": "Hi! What is the maths homework for tomorrow?"
+    },
+    {
+     "who": "Kiran",
+     "text": "Exercise 4.2, questions one to ten."
+    },
+    {
+     "who": "Nikhil",
+     "text": "Thanks a lot! See you tomorrow. Bye."
+    }
+   ],
+   "items": [
+    {
+     "type": "pick",
+     "prompt": "Who answers the phone first?",
+     "options": [
+      "Kiran's father",
+      "Kiran's mother",
+      "Kiran"
+     ],
+     "answer": 1,
+     "why": "Kiran's mother: Hello?"
+    },
+    {
+     "type": "pick",
+     "prompt": "Why does Nikhil call?",
+     "options": [
+      "to say sorry",
+      "to ask about maths homework",
+      "to invite Kiran"
+     ],
+     "answer": 1,
+     "why": "What is the maths homework for tomorrow?"
+    },
+    {
+     "type": "pick",
+     "prompt": "What is the homework?",
+     "options": [
+      "Chapter 4",
+      "Exercise 2.4",
+      "Exercise 4.2, questions one to ten"
+     ],
+     "answer": 2,
+     "why": "Exercise 4.2, questions one to ten."
+    }
+   ]
+  },
+  "readAloud": {
+   "text": "Good evening, aunty.\nThis is Nikhil, Kiran's classmate.\nMay I speak to him, please?\nWhat is the maths homework for tomorrow?\nThanks a lot! See you tomorrow.",
+   "tips": [
+    "Introduce yourself when an adult answers.",
+    "End politely."
+   ]
+  },
+  "speak": {
+   "task": "Act out a full phone call to a friend: greet the adult, ask for your friend, ask your question, thank and say bye.",
+   "taskTe": "స్నేహితునికి పూర్తి ఫోన్ కాల్ నటించండి.",
+   "hints": [
+    "Good evening, this is …",
+    "May I speak to …?",
+    "Thanks a lot. Bye."
+   ]
+  },
+  "write": {
+   "task": "Write a phone call (eight to ten lines) to a friend about a school matter.",
+   "taskTe": "బడి విషయంపై స్నేహితునికి ఫోన్ కాల్ రాయండి.",
+   "hints": [
+    "Greeting, ask for friend, question, answer, thanks."
+   ],
+   "model": "Mother: Hello? Me: Good evening, aunty. This is Hema, Swathi's classmate. May I speak to her, please? Mother: Hold on, please. Swathi: Hi Hema! Me: Hi! Do we need to bring chart paper tomorrow? Swathi: Yes, and colour pens. Me: Thank you! See you tomorrow. Bye.",
+   "minWords": 35
+  }
+ }
+}
