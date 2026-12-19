@@ -34,8 +34,9 @@ test('homework list carries links, not the 5 MB files; a file route serves them 
 });
 test('leaders\' photos skip signed-in people outside management, and a save can never wipe them', () => {
   const h = server.slice(server.indexOf('async function handleSchoolInfo'), server.indexOf('async function handleAttendanceSettings'));
-  assert.match(h, /req\.authUser && !MANAGEMENT_ROLES\.includes\(req\.authUser\.role\) && 'leadership' in data/);
-  assert.match(server, /req\.path === '\/api\/comms-messages' \|\| req\.path === '\/api\/school-info'/, 'the public school-info route must still recognise a signed-in person');
+  assert.match(h, /req\.viewerRole && !MANAGEMENT_ROLES\.includes\(req\.viewerRole\) && 'leadership' in data/);
+  const mw = server.slice(server.indexOf("req.path === '/api/school-info') {"), server.indexOf("req.path === '/api/school-info') {") + 420);
+  assert.match(mw, /req\.viewerRole = /); assert.ok(!/req\.authUser =/.test(mw), 'must not set authUser on a public route: that sends parents through the permission checks and blocks them');
   assert.match(h, /if \(!\('leadership' in info\)\)/); assert.match(h, /info\.leadership = cur\[0\]\.data\.leadership/);
 });
 done('Load speed');

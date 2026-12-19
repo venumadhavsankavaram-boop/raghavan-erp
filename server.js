@@ -1306,14 +1306,24 @@ app.use(async (req, res, next) => {
     // The notices list is public (the school website reads it), but a signed-in person must be recognised on it,
     // otherwise parents, teachers and the Admin would only ever get the notices ticked for the public website
     // and every notice meant for a class, staff, one student, or the Message Log would never reach them.
-    // The school info is public too (website, sign-in page) but carries the leaders' photos only for visitors and management.
-    if (req.method === 'GET' && (req.path === '/api/comms-messages' || req.path === '/api/school-info')) {
+    if (req.method === 'GET' && req.path === '/api/comms-messages') {
       try {
         const tok = parseCookies(req).sid;
         if (tok) {
           const r0 = await sql`SELECT * FROM sessions WHERE id = ${hashSessionToken(tok)}`;
           const s0 = r0[0];
           if (s0 && new Date(s0.expires_at).getTime() > Date.now()) req.authUser = { id: s0.user_id, role: s0.role, name: s0.name, impersonatedBy: s0.impersonated_by || null };
+        }
+      } catch (_) { /* treated as a visitor */ }
+    }
+    // The school info stays a public route (website, sign-in page). It only LOOKS at the session, to know the role,
+    // and never sets req.authUser: doing that sends the request through the permission checks and blocks parents.
+    if (req.method === 'GET' && req.path === '/api/school-info') {
+      try {
+        const tok = parseCookies(req).sid;
+        if (tok) {
+          const r0 = await sql`SELECT role, expires_at FROM sessions WHERE id = ${hashSessionToken(tok)}`;
+          if (r0[0] && new Date(r0[0].expires_at).getTime() > Date.now()) req.viewerRole = r0[0].role;
         }
       } catch (_) { /* treated as a visitor */ }
     }
@@ -4070,7 +4080,7 @@ async function handleSchoolInfo(req, res) {
     const data = rows[0].data || {};
     // The leaders' photos are about 400 KB and are only used by the public website (no sign-in) and the
     // School Setup page. Signed-in people outside management never open that page, so they skip them.
-    if (req.authUser && !MANAGEMENT_ROLES.includes(req.authUser.role) && 'leadership' in data) { const { leadership, ...rest } = data; return res.status(200).json(rest); }
+    if (req.viewerRole && !MANAGEMENT_ROLES.includes(req.viewerRole) && 'leadership' in data) { const { leadership, ...rest } = data; return res.status(200).json(rest); }
     return res.status(200).json(data);
   }
   if (req.method === 'PUT') {
