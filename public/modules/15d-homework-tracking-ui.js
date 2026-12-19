@@ -5,6 +5,7 @@
    (management only, field `items`). Loaded after 15c-teacher-activity-ui.js; uses its helpers (tacEsc, tacPill, tacBtn …). */
 let tacHwtData = null, tacHwtAt = 0, tacHwtBusy = false;
 let tacHwtFilter = 'behind';      // behind | all | clear
+let tacHwtCfg = null;             // { enabled, hour } automatic reminder setting
 let tacHwtOpen = {};              // staffId -> true while the item list is expanded
 const tacHwtReminded = {};        // staffId -> time of the last reminder sent from this screen
 const TAC_HWT_LATE_DAYS = 14;     // matches the server look-back
@@ -16,8 +17,20 @@ function tacHwtEnsure(force){
   tacHwtBusy = true;
   fetch('/api/homework-marks-summary', { headers: (typeof actorHeaders === 'function' ? actorHeaders() : {}), credentials: 'include' })
     .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(d => { const first = !tacHwtData; tacHwtData = d; tacHwtAt = Date.now(); tacHwtBusy = false; if(first || tacTab === 'hwtrack') tacRender(); })
+    .then(d => { const first = !tacHwtData; if(first && !tacHwtCfg) tacHwtLoadCfg(); tacHwtData = d; tacHwtAt = Date.now(); tacHwtBusy = false; if(first || tacTab === 'hwtrack') tacRender(); })
     .catch(() => { tacHwtBusy = false; tacHwtAt = Date.now(); if(!tacHwtData) tacHwtData = { items: [], failed: true }; if(tacTab === 'hwtrack') tacRender(); });
+}
+function tacHwtLoadCfg(){
+  fetch('/api/homework-marking-reminder', { headers: (typeof actorHeaders === 'function' ? actorHeaders() : {}), credentials: 'include' })
+    .then(r => r.ok ? r.json() : null).then(c => { if(c){ tacHwtCfg = c; if(tacTab === 'hwtrack') tacRender(); } }).catch(() => {});
+}
+async function tacHwtSaveCfg(patch){
+  const next = Object.assign({ enabled: true, hour: 15 }, tacHwtCfg || {}, patch);
+  try{
+    const r = await fetch('/api/homework-marking-reminder', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, (typeof actorHeaders === 'function' ? actorHeaders() : {})), body: JSON.stringify(next), credentials: 'include' });
+    if(!r.ok) throw new Error('x'); tacHwtCfg = await r.json();
+    showToast(tacHwtCfg.enabled ? `Automatic reminder is on — every school day at ${tacHwtCfg.hour % 12 || 12} ${tacHwtCfg.hour >= 12 ? 'pm' : 'am'}.` : 'Automatic reminder is off.'); tacRender();
+  }catch(e){ showToast('Could not save. Only the Principal or Admin can change this.'); }
 }
 function tacHwtRefresh(){ tacHwtEnsure(true); showToast('Refreshing homework marking…'); }
 
@@ -127,6 +140,9 @@ function tacHwtHtml(){
   const behindAll = m.rows.filter(r => r.notMarked && r.staffId).length;
   return `${kpis}
   <div class="tac-chips" role="group" aria-label="Homework marking filter">${chips}</div>
+  ${tacHwtCfg ? `<div class="tac-note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">${tacIcon('bell', 14)}<span><b>Automatic reminder</b> to teachers with unmarked homework, every school day (not Sundays or holidays):</span>
+    <button type="button" class="tac-chip ${tacHwtCfg.enabled ? 'on' : ''}" aria-pressed="${tacHwtCfg.enabled}" onclick="tacHwtSaveCfg({enabled:${!tacHwtCfg.enabled}})">${tacHwtCfg.enabled ? 'On' : 'Off'}</button>
+    <label>at <select aria-label="Reminder time" onchange="tacHwtSaveCfg({hour:Number(this.value)})" ${tacHwtCfg.enabled ? '' : 'disabled'}>${[12,13,14,15,16,17,18].map(h => `<option value="${h}" ${tacHwtCfg.hour === h ? 'selected' : ''}>${h % 12 || 12}:00 ${h >= 12 ? 'pm' : 'am'}</option>`).join('')}</select></label></div>` : ''}
   <div class="tac-panel"><div class="tac-panel-h"><h3>Homework marking by teacher <small>mark on the due date · last ${TAC_HWT_LATE_DAYS} days</small></h3>
     <span style="display:flex;gap:8px;flex-wrap:wrap;">${behindAll ? `<button type="button" class="tac-btn tac-btn-sm tac-btn-pri" onclick="tacHwtRemindAll()">${tacIcon('bell', 14)}Remind all (${behindAll})</button>` : ''}<button type="button" class="tac-btn tac-btn-sm" onclick="tacHwtCsv()">${tacIcon('download', 14)}Export</button><button type="button" class="tac-btn tac-btn-sm" onclick="tacHwtRefresh()">${tacIcon('refresh', 14)}Refresh</button></span></div>
     ${rows.length ? `<div class="tac-scroll"><table class="tac-table"><thead><tr><th scope="col">Teacher</th><th scope="col">Homework due</th><th scope="col">Marked</th><th scope="col">Status</th><th scope="col"><span class="tac-sr">Actions</span></th></tr></thead><tbody>${body}</tbody></table></div>`

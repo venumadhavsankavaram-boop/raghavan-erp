@@ -9140,6 +9140,53 @@ const hwPhotoCleanup = () => hwMarks.cleanupOldPhotos(sql).then(n => { if (n) co
 setTimeout(hwPhotoCleanup, 3 * 60 * 1000).unref();
 setInterval(hwPhotoCleanup, 24 * 60 * 60 * 1000).unref();
 
+// Automatic daily reminder: teachers with homework that is due but not marked get one in-app + phone alert (default 3 pm, school time,
+// not on Sundays or holidays). Admin / Principal get one summary. Switch and hour are set in Staff Command Centre > Homework marking.
+const HW_REMIND_KEY = 'hw-marking-reminder';
+async function hwRemindSettings() {
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = ${HW_REMIND_KEY}`; let v = r.length ? r[0].value : null; if (typeof v === 'string') v = JSON.parse(v); return { enabled: !(v && v.enabled === false), hour: Math.min(18, Math.max(12, Number(v && v.hour) || 15)) }; }
+  catch (e) { return { enabled: true, hour: 15 }; }
+}
+async function hwMarkingReminderTick() {
+  try {
+    const cfg = await hwRemindSettings(); if (!cfg.enabled) return;
+    const hour = Number(new Date().toLocaleString('en-GB', { timeZone: SCHOOL_TZ, hour: '2-digit', hour12: false })) % 24;
+    if (hour < cfg.hour || hour >= 20) return;
+    const today = todayInSchoolTz();
+    if (new Date(today + 'T12:00:00Z').getUTCDay() === 0) return;
+    if ((await sql`SELECT 1 FROM holidays WHERE date = ${today} LIMIT 1`).length) return;
+    const groups = await hwMarks.unmarkedByStaff(sql, today); if (!groups.length) return;
+    const names = []; let sent = 0;
+    for (const g of groups) {
+      const st = (await sql`SELECT first_name, last_name, extra FROM staff WHERE id = ${g.staffId}`)[0]; if (!st) continue;
+      const uid = st.extra && st.extra.linkedUserId; names.push(((st.first_name || '') + ' ' + (st.last_name || '')).trim() + ' (' + g.items.length + ')');
+      if (!uid || !(await insertNotificationEventIfNew('u:' + uid, 'hw-marking', today))) continue;
+      const bits = g.items.slice(0, 4).map(x => `${x.className}${x.section ? ' ' + x.section : ''} ${x.subject} – ${x.title}${x.late ? ' (' + x.late + 'd late)' : ' (due today)'}`);
+      await sendPushToUser(uid, { title: 'Homework marking pending', body: `${g.items.length} homework item${g.items.length === 1 ? '' : 's'} not marked: ` + bits.join('; ') + (g.items.length > 4 ? '; and ' + (g.items.length - 4) + ' more' : '') + '. Please mark who completed it today.', tag: 'reminder', url: '/?view=syllabus' }).catch(() => {});
+      sent++;
+    }
+    if (sent) {
+      const admins = await sql`SELECT id FROM users WHERE role IN ('Admin','Principal')`;
+      for (const a of admins) if (await insertNotificationEventIfNew('u:' + a.id, 'hw-marking-digest', today)) await sendPushToUser(a.id, { title: 'Homework marking summary', body: `${names.length} teacher${names.length === 1 ? ' has' : 's have'} unmarked homework: ` + names.slice(0, 8).join(', ') + (names.length > 8 ? ' …' : '') + '. Reminders were sent at ' + cfg.hour + ':00.', tag: 'reminder', url: '/?view=staff' }).catch(() => {});
+    }
+  } catch (e) { console.error('homework marking reminder failed:', e && e.message); }
+}
+setTimeout(hwMarkingReminderTick, 4 * 60 * 1000).unref();
+setInterval(hwMarkingReminderTick, 30 * 60 * 1000).unref();
+app.get('/api/homework-marking-reminder', async (req, res) => {
+  if (!req.authUser || !MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Principal or Admin can see this.' });
+  return res.status(200).json(await hwRemindSettings());
+});
+app.put('/api/homework-marking-reminder', async (req, res) => {
+  try {
+    if (!req.authUser || !MANAGEMENT_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only the Principal or Admin can change this.' });
+    const b = req.body || {}; const v = { enabled: b.enabled !== false, hour: Math.min(18, Math.max(12, Number(b.hour) || 15)) };
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES (${HW_REMIND_KEY}, ${JSON.stringify(v)}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    auditNote(req.authUser.name, req.authUser.role, 'PUT', 'homework-marking-reminder', HW_REMIND_KEY, v.enabled ? 'auto reminder on at ' + v.hour + ':00' : 'auto reminder off', null);
+    return res.status(200).json(v);
+  } catch (e) { console.error('homework reminder settings error:', e && e.message); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
 // Per-homework completion roster: every active student in that homework's
 // class(+section), cross-referenced against student_submissions for this
 // homework_id, so a teacher can see who's actually turned it in without

@@ -75,6 +75,28 @@ export async function cleanupOldPhotos(sql, days = PHOTO_KEEP_DAYS) {
   return rows.length;
 }
 
+
+// Homework due so far (last UNMARKED_LOOKBACK_DAYS) that nobody has marked yet, grouped by the teacher who set it.
+// Used by the automatic daily reminder (server.js). Returns [{ staffId, items:[{ id, className, section, subject, title, dueDate, late }] }].
+export async function unmarkedByStaff(sql, today) {
+  const day = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const since = day(new Date(new Date(today + 'T00:00:00').getTime() - UNMARKED_LOOKBACK_DAYS * 864e5));
+  const hws = await sql`SELECT * FROM homework_items WHERE staff_id IS NOT NULL AND staff_id <> '' AND ((due_date IS NOT NULL AND due_date >= ${since} AND due_date <= ${today}) OR (due_date IS NULL AND assigned_date >= ${since} AND assigned_date <= ${today}))`;
+  if (!hws.length) return [];
+  const marks = await sql`SELECT homework_id, COUNT(*) AS n FROM homework_marks WHERE status IS NOT NULL GROUP BY homework_id`;
+  const mc = {}; marks.forEach(r => { mc[r.homework_id] = Number(r.n); });
+  const sc = await sql`SELECT class_name, section, COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active') GROUP BY class_name, section`;
+  const totalFor = (h) => sc.filter(r => r.class_name === h.class_name && (!h.section || r.section === h.section)).reduce((a, r) => a + Number(r.n), 0);
+  const by = new Map();
+  for (const h of hws) {
+    if (mc[h.id] > 0 || totalFor(h) === 0) continue;
+    const d = h.due_date || h.assigned_date;
+    const late = Math.max(0, Math.round((new Date(today + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5));
+    (by.get(h.staff_id) || by.set(h.staff_id, []).get(h.staff_id)).push({ id: h.id, className: h.class_name, section: h.section || '', subject: h.subject, title: h.title, dueDate: h.due_date || '', late });
+  }
+  return [...by.entries()].map(([staffId, items]) => ({ staffId, items: items.sort((a, b) => b.late - a.late) }));
+}
+
 export function installRoutes(app, deps) {
   const { sql, checkModuleAccess, getRoleOverride, getTeacherScope, teacherMayTeach, getLinkedStudent, parentUserIdsOfStudent,
     sendPushToUser, auditNote, crypto, log = console.error, staffRoles = [], parentRoles = [], managementRoles = [] } = deps;
