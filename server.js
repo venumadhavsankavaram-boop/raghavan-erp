@@ -4066,10 +4066,19 @@ async function handleSchoolInfo(req, res) {
     res.setHeader('Cache-Control', 'no-cache');
     const rows = await sql`SELECT data FROM school_info WHERE id = 1`;
     if (rows.length === 0) return res.status(200).json({});
-    return res.status(200).json(rows[0].data || {});
+    const data = rows[0].data || {};
+    // The leaders' photos are about 400 KB and are only used by the public website (no sign-in) and the
+    // School Setup page. Signed-in people outside management never open that page, so they skip them.
+    if (req.authUser && !MANAGEMENT_ROLES.includes(req.authUser.role) && 'leadership' in data) { const { leadership, ...rest } = data; return res.status(200).json(rest); }
+    return res.status(200).json(data);
   }
   if (req.method === 'PUT') {
     const info = req.body || {};
+    // A copy read without the leaders must never wipe them: only an explicit leadership list changes it.
+    if (!('leadership' in info)) {
+      const cur = await sql`SELECT data FROM school_info WHERE id = 1`;
+      if (cur.length && cur[0].data && 'leadership' in cur[0].data) info.leadership = cur[0].data.leadership;
+    }
     await sql`
       INSERT INTO school_info (id, data) VALUES (1, ${JSON.stringify(info)}::jsonb)
       ON DUPLICATE KEY UPDATE data = ${JSON.stringify(info)}::jsonb

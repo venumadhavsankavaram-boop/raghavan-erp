@@ -23,4 +23,9 @@ test('homework list carries links, not the 5 MB files; a file route serves them 
   assert.match(server, /const resolveAtt = async/); assert.match(server, /\/api\\\/homework-items\\\/\(\[\^\/\]\+\)\\\/file\\\/\(\\d\+\)/);
   assert.ok((server.match(/hwListCacheClear\(\)/g) || []).length >= 2, 'a write and a delete both clear the cached list');
 });
+test('leaders\' photos skip signed-in people outside management, and a save can never wipe them', () => {
+  const h = server.slice(server.indexOf('async function handleSchoolInfo'), server.indexOf('async function handleAttendanceSettings'));
+  assert.match(h, /req\.authUser && !MANAGEMENT_ROLES\.includes\(req\.authUser\.role\) && 'leadership' in data/);
+  assert.match(h, /if \(!\('leadership' in info\)\)/); assert.match(h, /info\.leadership = cur\[0\]\.data\.leadership/);
+});
 done('Load speed');
