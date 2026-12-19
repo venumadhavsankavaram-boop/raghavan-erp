@@ -177,7 +177,7 @@
      "prompt": "What does Sravani say about the long vowel?",
      "options": [
       "hold it a little longer",
-      "say it louder",
+      "say it louder and a little faster",
       "say it faster"
      ],
      "answer": 0,
@@ -272,7 +272,7 @@
      "prompt": "What is the visitor carrying?",
      "options": [
       "a box of sports equipment",
-      "a film camera",
+      "a film camera and a bag of books",
       "a bag of books"
      ],
      "answer": 0,
@@ -284,7 +284,7 @@
      "options": [
       "a school and a park",
       "a film studio and a small stadium",
-      "a hospital"
+      "a hospital and a big school"
      ],
      "answer": 1,
      "why": "You'll pass a film studio and a small stadium."
@@ -604,7 +604,7 @@
      "options": [
       "it is completely new",
       "science and maths have changed places",
-      "nothing"
+      "it is completely new from Monday"
      ],
      "answer": 1,
      "why": "SCIence and MATHS have CHANGED PLACES"
@@ -818,7 +818,7 @@
      "options": [
       "the science fair",
       "class elections and the student parliament",
-      "sports day"
+      "the science fair and sports day"
      ],
      "answer": 1,
      "why": "Like the class elections and the student parliament?"
@@ -1130,7 +1130,7 @@
      "options": [
       "to a student running in the corridor",
       "to a visitor",
-      "to a parent"
+      "to a visitor and to a parent"
      ],
      "answer": 0,
      "why": "(firm, to a student running in the corridor)"
@@ -1139,7 +1139,7 @@
      "type": "pick",
      "prompt": "What is the teacher's point?",
      "options": [
-      "never be warm",
+      "never be warm and always be firm",
       "always be firm",
       "the tone tells you what I mean"
      ],
@@ -1332,7 +1332,7 @@
      "type": "pick",
      "prompt": "Since when has Lalitha been marking?",
      "options": [
-      "since lunch",
+      "since lunch, after the second period",
       "since yesterday",
       "since eight this morning"
      ],
@@ -1344,7 +1344,7 @@
      "prompt": "What did Rafi do after he finished marking?",
      "options": [
       "helped with the timetable",
-      "had lunch",
+      "went home and had lunch",
       "went home"
      ],
      "answer": 0,
@@ -1663,7 +1663,7 @@
      "options": [
       "if the exam fee had been paid",
       "where the bus stops",
-      "when the exam was"
+      "where the bus stops near the school"
      ],
      "answer": 0,
      "why": "He asked if the exam fee had been paid."
@@ -1674,7 +1674,7 @@
      "options": [
       "when the results would come out",
       "how much the fee was",
-      "who the teacher was"
+      "how much the fee was for the exam"
      ],
      "answer": 0,
      "why": "when the results would come out"
@@ -1791,7 +1791,7 @@
      "type": "pick",
      "prompt": "What does the management want?",
      "options": [
-      "to stop the van",
+      "to stop the van and build a hostel",
       "to continue both the van and the worksheets",
       "to build a hostel"
      ],
@@ -1890,7 +1890,7 @@
      "options": [
       "for a new projector",
       "whether Saturday's session could be moved to the afternoon",
-      "for a day off"
+      "for a new projector and a day off"
      ],
      "answer": 1,
      "why": "whether the session on Saturday could be moved"
@@ -1901,7 +1901,7 @@
      "options": [
       "he will ask the Principal",
       "it won't be possible, but he will note the request",
-      "yes, it will move"
+      "yes, it will move to the afternoon"
      ],
      "answer": 1,
      "why": "I'm afraid that won't be possible"
@@ -2217,7 +2217,7 @@
      "type": "pick",
      "prompt": "What does the teacher ask at the end?",
      "options": [
-      "write the poem again",
+      "write the poem again in their notebooks",
       "predict a third verse and evaluate which poem they prefer",
       "learn the poem by heart"
      ],
@@ -2408,7 +2408,7 @@
      "prompt": "What isn't working?",
      "options": [
       "the new library timetable",
-      "the computer lab",
+      "the computer lab and the bus schedule",
       "the bus schedule"
      ],
      "answer": 0,
@@ -2431,7 +2431,7 @@
      "options": [
       "so that everyone agrees and understands",
       "to meet the Principal",
-      "to play sports"
+      "to meet the Principal and play sports"
      ],
      "answer": 0,
      "why": "so that we're all on the same page"
@@ -2525,7 +2525,7 @@
      "prompt": "According to the Principal, what should homework be?",
      "options": [
       "practice, not punishment",
-      "long and hard",
+      "long and hard, only on weekends",
       "only on weekends"
      ],
      "answer": 0,
@@ -2642,7 +2642,7 @@
      "prompt": "What should she bring?",
      "options": [
       "her laptop and a couple of lesson plans",
-      "her students",
+      "only a notebook and her students",
       "only a notebook"
      ],
      "answer": 0,
@@ -2747,7 +2747,7 @@
      "type": "pick",
      "prompt": "What do they decide?",
      "options": [
-      "stop using worksheets",
+      "stop using worksheets and teach only American English",
       "teach only American English",
       "teach British spelling for exams and accept other forms as not mistakes"
      ],
@@ -2833,7 +2833,7 @@
      "prompt": "What is the teacher's point?",
      "options": [
       "children should read messages",
-      "reading is boring",
+      "children should read messages, not books",
       "every school should have a daily reading hour"
      ],
      "answer": 2,
@@ -2844,7 +2844,7 @@
      "prompt": "What reason does he give?",
      "options": [
       "children read short messages, so focus and vocabulary are weaker",
-      "books are cheap",
+      "books are cheap and teachers need rest",
       "teachers need rest"
      ],
      "answer": 0,
@@ -2951,7 +2951,7 @@
      "options": [
       "He stays silent for a long time.",
       "That's a good question. Let me think for a moment.",
-      "Umm, actually, basically …"
+      "He stays silent and looks at the floor."
      ],
      "answer": 1,
      "why": "That's a good question. Let me think for a moment."
@@ -3057,7 +3057,7 @@
      "options": [
       "parents need to reach their children after school",
       "the Principal said so",
-      "phones help learning"
+      "the Principal said phones help learning"
      ],
      "answer": 0,
      "why": "some parents need to reach their children after school"
@@ -3067,7 +3067,7 @@
      "prompt": "What is the middle path?",
      "options": [
       "phones only at lunch",
-      "no rule at all",
+      "no rule at all, phones everywhere",
       "phones stay in the office until the last bell"
      ],
      "answer": 2,
@@ -3269,7 +3269,7 @@
      "prompt": "What has the chief guest done for thirty years?",
      "options": [
       "taught in the school",
-      "written books",
+      "taught in this school and written books",
       "served rural children as a doctor"
      ],
      "answer": 2,
@@ -3366,7 +3366,7 @@
      "options": [
       "Class 8 had the lowest English scores in the district",
       "the school had no teachers",
-      "students were absent"
+      "the school had no teachers for a year"
      ],
      "answer": 0,
      "why": "my Class 8 had the lowest English scores in the district"
@@ -3377,7 +3377,7 @@
      "options": [
       "a fifteen-minute speaking routine",
       "a long homework task",
-      "a written test"
+      "a long written test every morning"
      ],
      "answer": 0,
      "why": "I started a fifteen-minute daily speaking routine"

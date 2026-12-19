@@ -62,7 +62,7 @@
       "on the mat"
      ],
      "answer": 2,
-     "why": "Meena says: the cat on the mat."
+     "why": "Meena asks: Did you see the cat on the mat outside?"
     },
     {
      "type": "truefalse",
@@ -89,7 +89,7 @@
    ]
   },
   "write": {
-   "task": "Write five short sentences. Each sentence must have one word with a short vowel. Underline nothing; just write clearly.",
+   "task": "Write five short sentences. Each sentence must have one word with a short vowel. Write clearly.",
    "taskTe": "ఐదు చిన్న వాక్యాలు రాయండి. ప్రతి వాక్యంలో ఒక హ్రస్వ అచ్చు పదం ఉండాలి.",
    "hints": [
     "Use words like bag, pen, sit, hot, cup.",
@@ -801,7 +801,7 @@
    ]
   },
   "write": {
-   "task": "Write a short reminder note for parents about a test or event. Underline nothing; write the key word in capitals.",
+   "task": "Write a short reminder note for parents about a test or event. Write the key word in capitals.",
    "taskTe": "పరీక్ష లేదా కార్యక్రమం గురించి తల్లిదండ్రులకు చిన్న గుర్తుచేత రాయండి. ముఖ్య పదం పెద్ద అక్షరాలలో.",
    "hints": [
     "What, when, what to bring.",
@@ -1919,7 +1919,7 @@
      "type": "pick",
      "prompt": "What does Ravi buy?",
      "options": [
-      "two bananas",
+      "two bananas and an umbrella",
       "an umbrella",
       "an apple, an orange and a banana"
      ],
@@ -2034,7 +2034,7 @@
      "type": "pick",
      "prompt": "What does Anil teach?",
      "options": [
-      "Telugu",
+      "Telugu and English for Class 5",
       "maths and science",
       "English"
      ],
@@ -2789,7 +2789,7 @@
      "type": "pick",
      "prompt": "Where do they write the date?",
      "options": [
-      "at the end",
+      "at the end, on the board",
       "at the top of the page",
       "on the board"
      ],
@@ -2894,7 +2894,7 @@
      "type": "pick",
      "prompt": "What is his goal?",
      "options": [
-      "to play cricket",
+      "to play cricket and teach science",
       "to speak English more confidently",
       "to teach science"
      ],
@@ -3005,7 +3005,7 @@
      "options": [
       "Thank you, madam. You too.",
       "I am fine.",
-      "Bye."
+      "I am fine. Bye, bye, madam."
      ],
      "answer": 0,
      "why": "Thank you, madam. You too."

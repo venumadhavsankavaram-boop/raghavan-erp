@@ -51,7 +51,7 @@
      "prompt": "Where is the market?",
      "options": [
       "near the school",
-      "near the river",
+      "near the river, behind the bus stand",
       "near the temple, on the main road"
      ],
      "answer": 2,
@@ -61,7 +61,7 @@
      "type": "pick",
      "prompt": "How far is the river?",
      "options": [
-      "one hour",
+      "about one hour by bus",
       "very far",
       "a ten-minute walk"
      ],
@@ -259,7 +259,7 @@
      "prompt": "How is Arjun's town?",
      "options": [
       "busy and noisy",
-      "small",
+      "small, quiet and very green",
       "quiet"
      ],
      "answer": 0,
@@ -281,7 +281,7 @@
      "prompt": "What does Arjun want to do?",
      "options": [
       "visit Swathi's village",
-      "go to the mall",
+      "go to the new mall in the city",
       "move to a city"
      ],
      "answer": 0,
@@ -380,7 +380,7 @@
      "prompt": "Why does she love her town?",
      "options": [
       "it has a mall",
-      "it is quiet",
+      "it has a big new shopping mall",
       "the sea breeze is cool"
      ],
      "answer": 2,
@@ -1014,7 +1014,7 @@
      "type": "pick",
      "prompt": "What is Bindu going to do after school?",
      "options": [
-      "watch TV",
+      "go home, eat and watch TV",
       "go home and sleep",
       "practise for the dance competition"
      ],
@@ -1118,7 +1118,7 @@
      "prompt": "What must be signed?",
      "options": [
       "the permission letter",
-      "the diary",
+      "the diary and the bus ticket",
       "the ticket"
      ],
      "answer": 0,
@@ -1632,7 +1632,7 @@
      "type": "pick",
      "prompt": "How much are apples per kilo?",
      "options": [
-      "forty rupees",
+      "sixty rupees for half a kilo",
       "sixty rupees",
       "one hundred and sixty rupees"
      ],
@@ -1726,7 +1726,7 @@
      "prompt": "What problems does Suresh have?",
      "options": [
       "fever and a bad cough",
-      "a broken arm",
+      "a broken arm and a headache",
       "stomach ache"
      ],
      "answer": 0,
@@ -1954,7 +1954,7 @@
      "prompt": "Why is breakfast important?",
      "options": [
       "it gives energy for school",
-      "it is tasty",
+      "it is tasty and parents say so",
       "parents say so"
      ],
      "answer": 0,
@@ -2158,7 +2158,7 @@
      "prompt": "Where can he buy a ticket?",
      "options": [
       "at the temple",
-      "on the bus",
+      "at the temple near the bus stand",
       "at the counter inside the bus stand"
      ],
      "answer": 2,
@@ -2255,7 +2255,7 @@
      "prompt": "Where is the atlas?",
      "options": [
       "on the top shelf, between the dictionaries",
-      "under the table",
+      "in the blue cupboard, near the door",
       "in the blue cupboard"
      ],
      "answer": 0,
@@ -2385,7 +2385,7 @@
      "options": [
       "half an hour",
       "about one hour and fifteen minutes",
-      "two hours"
+      "two hours and thirty minutes"
      ],
      "answer": 1,
      "why": "About one hour and fifteen minutes"
@@ -2569,7 +2569,7 @@
      "prompt": "What does Imran enjoy?",
      "options": [
       "playing cricket",
-      "reading",
+      "reading comics and drawing",
       "drawing"
      ],
      "answer": 0,
@@ -2796,7 +2796,7 @@
      "type": "pick",
      "prompt": "What does Ravi ask Kiran to do?",
      "options": [
-      "call him",
+      "send more comics by post soon",
       "come in the holidays and write back",
       "send more comics"
      ],
@@ -2878,7 +2878,7 @@
      "type": "pick",
      "prompt": "What is Arif like?",
      "options": [
-      "serious",
+      "short, quiet and very serious",
       "tall, funny and very kind",
       "short and quiet"
      ],
@@ -2902,7 +2902,7 @@
      "options": [
       "sent a card",
       "brought him notes every day",
-      "called him"
+      "sent him a get-well card by post"
      ],
      "answer": 1,
      "why": "he brought me his notes every day"
@@ -3113,7 +3113,7 @@
      "prompt": "How do you end the call?",
      "options": [
       "Thank you for calling. Goodbye.",
-      "Okay, cut it.",
+      "OK, cut it. Bye, put the phone.",
       "Bye, put the phone."
      ],
      "answer": 0,
@@ -3221,7 +3221,7 @@
      "prompt": "How does the caller end?",
      "options": [
       "He calls again.",
-      "He shouts.",
+      "He shouts and puts the phone down.",
       "I am so sorry. Thank you!"
      ],
      "answer": 2,
@@ -3320,7 +3320,7 @@
      "type": "pick",
      "prompt": "Why does Nikhil call?",
      "options": [
-      "to say sorry",
+      "to invite Kiran to his birthday",
       "to ask about maths homework",
       "to invite Kiran"
      ],
@@ -3331,7 +3331,7 @@
      "type": "pick",
      "prompt": "What is the homework?",
      "options": [
-      "Chapter 4",
+      "Chapter 4, questions one to five",
       "Exercise 2.4",
       "Exercise 4.2, questions one to ten"
      ],

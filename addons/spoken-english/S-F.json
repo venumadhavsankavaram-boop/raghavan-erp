@@ -11,11 +11,11 @@
   ],
   "units": [
     {
-      "no": 1, "title": "Hello and me", "titleTe": "హలో, నేను",
+      "no": 1, "title": "Hello and me", "titleTe": "హలో, నేను", "voicePrompt": "Say hello to your teacher. Say your name and how old you are. Then say goodbye.", "voicePromptTe": "మీ టీచర్‌కు హలో చెప్పండి. మీ పేరు, వయస్సు చెప్పండి. తర్వాత గుడ్‌బై చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "listening", "topic": "greetings", "lesson": "S-F-U1-L1", "prompt": "Listen. Which word do you hear?", "say": "Hello", "options": ["Hello", "Yellow", "Hen"], "answer": 0, "why": "You heard \"hello\"." },
         { "type": "type", "skill": "grammar", "topic": "my name is", "lesson": "S-F-U1-L2", "prompt": "Fill the gap: My ___ is Ravi.", "answers": ["name"], "why": "We say \"My name is ...\"." },
-        { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "lesson": "S-F-U1-L3", "prompt": "Sita is a ___.", "options": ["boy", "girl"], "answer": 1, "why": "Sita is a girl's name." },
+        { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "lesson": "S-F-U1-L3", "prompt": "Sita is a ___.", "options": ["boy", "girl", "tree"], "answer": 1, "why": "Sita is a girl's name." },
         { "type": "pick", "skill": "vocabulary", "topic": "numbers 1-10", "lesson": "S-F-U1-L4", "prompt": "Which number is \"six\"?", "options": ["5", "6", "9"], "answer": 1, "why": "Six is 6." },
         { "type": "order", "skill": "grammar", "topic": "i am years old", "lesson": "S-F-U1-L4", "prompt": "Put the words in order.", "words": ["I", "am", "six", "years", "old"], "answers": ["I am six years old"], "why": "We say \"I am six years old.\"" },
         { "type": "truefalse", "skill": "reading", "topic": "greetings", "lesson": "S-F-U1-L1", "prompt": "We say \"Good morning\" in the morning.", "answer": true, "why": "Morning is the start of the day." }
@@ -89,7 +89,7 @@
           "say": ["I am a boy.", "I am a girl.", "Sita is my friend."],
           "recap": ["I am a boy. / I am a girl.", "Use \"a\" before one thing: a boy.", "\"I\" is always a capital letter."],
           "exercises": [
-            { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "prompt": "Ravi is a ___.", "options": ["boy", "girl"], "answer": 0, "why": "Ravi is a boy's name." },
+            { "type": "pick", "skill": "vocabulary", "topic": "boy girl", "prompt": "Ravi is a ___.", "options": ["boy", "girl", "cat"], "answer": 0, "why": "Ravi is a boy's name." },
             { "type": "type", "skill": "grammar", "topic": "i am a", "prompt": "Fill the gap: I ___ a girl.", "answers": ["am"], "why": "With \"I\" we use \"am\": I am.", "rule": "I + am." },
             { "type": "order", "skill": "grammar", "topic": "i am a", "prompt": "Put the words in order.", "words": ["a", "I", "boy", "am"], "answers": ["I am a boy"], "why": "I + am + a + boy." },
             { "type": "truefalse", "skill": "reading", "passage": "I am Ravi. I am a boy. This is Sita. Sita is a girl. Sita is my friend.", "prompt": "Sita is Ravi's friend.", "answer": true, "why": "Ravi says \"Sita is my friend\"." },
@@ -128,13 +128,13 @@
       ]
     },
     {
-      "no": 2, "title": "Body and colours", "titleTe": "శరీరం, రంగులు",
+      "no": 2, "title": "Body and colours", "titleTe": "శరీరం, రంగులు", "voicePrompt": "Touch and name four parts of your body. Then say the colours of two things near you.", "voicePromptTe": "మీ శరీరంలో నాలుగు భాగాలను తాకి పేర్లు చెప్పండి. తర్వాత దగ్గరలోని రెండు వస్తువుల రంగులు చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "body parts", "lesson": "S-F-U2-L1", "prompt": "We see with our ___.", "options": ["ears", "eyes", "legs"], "answer": 1, "why": "We see with our eyes." },
         { "type": "pick", "skill": "listening", "topic": "colours", "lesson": "S-F-U2-L2", "prompt": "Listen. Which colour do you hear?", "say": "green", "options": ["green", "grey", "red"], "answer": 0, "why": "You heard \"green\"." },
         { "type": "type", "skill": "spelling", "topic": "colours", "lesson": "S-F-U2-L2", "prompt": "Type the colour of milk.", "answers": ["white"], "why": "Milk is white: w - h - i - t - e.", "allowSlip": false },
         { "type": "pick", "skill": "grammar", "topic": "colour before thing", "lesson": "S-F-U2-L3", "prompt": "Choose the right words.", "options": ["a red apple", "a apple red", "red a apple"], "answer": 0, "why": "The colour comes before the thing: a red apple." },
-        { "type": "pick", "skill": "grammar", "topic": "plural s", "lesson": "S-F-U2-L4", "prompt": "I have two ___.", "options": ["hand", "hands"], "answer": 1, "why": "Two or more: add s. hands." },
+        { "type": "pick", "skill": "grammar", "topic": "plural s", "lesson": "S-F-U2-L4", "prompt": "I have two ___.", "options": ["hand", "hands", "handes"], "answer": 1, "why": "Two or more: add s. hands." },
         { "type": "truefalse", "skill": "reading", "topic": "colours", "lesson": "S-F-U2-L3", "prompt": "The sky is green.", "answer": false, "why": "The sky is blue." }
       ],
       "lessons": [
@@ -235,8 +235,8 @@
           "say": ["I have two eyes.", "I have ten fingers.", "I have one nose."],
           "recap": ["One: a hand.", "Two or more: hands (add -s).", "eye - eyes, ear - ears, leg - legs."],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have two ___.", "options": ["ear", "ears"], "answer": 1, "why": "Two or more: add -s. ears.", "rule": "More than one: add -s." },
-            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have one ___.", "options": ["nose", "noses"], "answer": 0, "why": "One thing: no -s. nose." },
+            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have two ___.", "options": ["ear", "ears", "eares"], "answer": 1, "why": "Two or more: add -s. ears.", "rule": "More than one: add -s." },
+            { "type": "pick", "skill": "grammar", "topic": "plural s", "prompt": "I have one ___.", "options": ["nose", "noses", "nosees"], "answer": 0, "why": "One thing: no -s. nose." },
             { "type": "type", "skill": "grammar", "topic": "plural s", "prompt": "Fill the gap: I have ten ___ (finger).", "answers": ["fingers"], "why": "Ten is more than one: fingers.", "rule": "More than one: add -s." },
             { "type": "order", "skill": "grammar", "topic": "plural s", "prompt": "Put the words in order.", "words": ["two", "I", "have", "eyes"], "answers": ["I have two eyes"], "why": "I + have + two + eyes." },
             { "type": "truefalse", "skill": "reading", "passage": "I have one head and one nose. I have two eyes and two ears.", "prompt": "I have two noses.", "answer": false, "why": "We have one nose." },
@@ -247,11 +247,11 @@
       ]
     },
     {
-      "no": 3, "title": "My family", "titleTe": "నా కుటుంబం",
+      "no": 3, "title": "My family", "titleTe": "నా కుటుంబం", "voicePrompt": "Say who is in your family: \"This is my mother. Her name is ...\" Name three people.", "voicePromptTe": "మీ కుటుంబంలో ఎవరున్నారో చెప్పండి: \"This is my mother. Her name is ...\" ముగ్గురి గురించి చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "family words", "lesson": "S-F-U3-L1", "prompt": "My father's mother is my ___.", "options": ["sister", "grandmother", "brother"], "answer": 1, "why": "Your father's mother is your grandmother." },
-        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my mother. ___ is kind.", "options": ["He", "She"], "answer": 1, "why": "For a woman or girl we say \"she\"." },
-        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my brother. ___ is tall.", "options": ["He", "She"], "answer": 0, "why": "For a man or boy we say \"he\"." },
+        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my mother. ___ is kind.", "options": ["He", "She", "It"], "answer": 1, "why": "For a woman or girl we say \"she\"." },
+        { "type": "pick", "skill": "grammar", "topic": "he she", "lesson": "S-F-U3-L2", "prompt": "This is my brother. ___ is tall.", "options": ["He", "She", "It"], "answer": 0, "why": "For a man or boy we say \"he\"." },
         { "type": "type", "skill": "grammar", "topic": "this is my", "lesson": "S-F-U3-L3", "prompt": "Fill the gap: ___ is my sister.", "answers": ["this"], "why": "We show someone with \"This is my ...\"." },
         { "type": "type", "skill": "spelling", "topic": "family words", "lesson": "S-F-U3-L1", "prompt": "Listen and type the word.", "say": "mother", "answers": ["mother"], "why": "m - o - t - h - e - r.", "allowSlip": false },
         { "type": "order", "skill": "grammar", "topic": "i have", "lesson": "S-F-U3-L4", "prompt": "Put the words in order.", "words": ["one", "I", "brother", "have"], "answers": ["I have one brother"], "why": "I + have + one + brother." }
@@ -300,12 +300,12 @@
           "say": ["He is my brother.", "She is my sister.", "He is a farmer."],
           "recap": ["Boy or man: he.", "Girl or woman: she.", "This is my mother. She is kind."],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my sister. ___ is nine.", "options": ["He", "She"], "answer": 1, "why": "A sister is a girl: she.", "rule": "Girl or woman: she." },
-            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my grandfather. ___ is old.", "options": ["He", "She"], "answer": 0, "why": "A grandfather is a man: he.", "rule": "Boy or man: he." },
+            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my sister. ___ is nine.", "options": ["He", "She", "It"], "answer": 1, "why": "A sister is a girl: she.", "rule": "Girl or woman: she." },
+            { "type": "pick", "skill": "grammar", "topic": "he she", "prompt": "This is my grandfather. ___ is old.", "options": ["He", "She", "It"], "answer": 0, "why": "A grandfather is a man: he.", "rule": "Boy or man: he." },
             { "type": "type", "skill": "grammar", "topic": "he she", "prompt": "Fill the gap: This is Ravi. ___ is my friend.", "answers": ["he"], "why": "Ravi is a boy: he." },
             { "type": "type", "skill": "grammar", "topic": "he she", "prompt": "Correct the mistake: This is my mother. He is kind.", "answers": ["This is my mother. She is kind", "She is kind"], "points": 3, "why": "A mother is a woman: she.", "rule": "Girl or woman: she." },
             { "type": "truefalse", "skill": "reading", "passage": "This is my father. He is a farmer. This is my mother. She is kind.", "prompt": "The mother is a farmer.", "answer": false, "why": "The father is a farmer. The mother is kind." },
-            { "type": "pick", "skill": "listening", "topic": "he she", "prompt": "Listen. Who is the sentence about?", "say": "She is my sister.", "options": ["a boy", "a girl"], "answer": 1, "why": "\"She\" is for a girl." }
+            { "type": "pick", "skill": "listening", "topic": "he she", "prompt": "Listen. Who is the sentence about?", "say": "She is my sister.", "options": ["a boy", "a girl", "a dog"], "answer": 1, "why": "\"She\" is for a girl." }
           ],
           "source": "Cambridge Grammar: personal pronouns"
         },
@@ -325,7 +325,7 @@
           "recap": ["This is my ... = ఇది నా ...", "Is this your ...? = ఇది నీదా?", "my = నా, your = నీ"],
           "exercises": [
             { "type": "type", "skill": "grammar", "topic": "this is my", "prompt": "Fill the gap: ___ is my brother.", "answers": ["this"], "why": "We show someone with \"This is my ...\"." },
-            { "type": "pick", "skill": "grammar", "topic": "my your", "prompt": "Ravi asks Sita: \"Is this ___ pen?\"", "options": ["your", "my"], "answer": 0, "why": "When we ask about another person's thing, we say \"your\"." },
+            { "type": "pick", "skill": "grammar", "topic": "my your", "prompt": "Ravi asks Sita: \"Is this ___ pen?\"", "options": ["your", "my", "I"], "answer": 0, "why": "When we ask about another person's thing, we say \"your\"." },
             { "type": "order", "skill": "grammar", "topic": "this is my", "prompt": "Put the words in order.", "words": ["my", "This", "house", "is"], "answers": ["This is my house"], "why": "This + is + my + house." },
             { "type": "truefalse", "skill": "reading", "passage": "Ravi: Is this your bag, Sita? Sita: Yes, this is my bag.", "prompt": "The bag is Sita's.", "answer": true, "why": "Sita says \"this is my bag\"." },
             { "type": "dictation", "skill": "listening", "topic": "this is my", "prompt": "Listen and type.", "say": "This is my sister", "answers": ["This is my sister"], "why": "This is my sister." },
@@ -360,14 +360,14 @@
       ]
     },
     {
-      "no": 4, "title": "School things", "titleTe": "పాఠశాల వస్తువులు",
+      "no": 4, "title": "School things", "titleTe": "పాఠశాల వస్తువులు", "voicePrompt": "Show four things from your school bag and name them: \"I have a pencil.\"", "voicePromptTe": "మీ స్కూల్ బ్యాగ్ నుండి నాలుగు వస్తువులు చూపించి పేర్లు చెప్పండి: \"I have a pencil.\"",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "school things", "prompt": "We write in a ___.", "options": ["notebook", "ruler", "bag"], "answer": 0, "why": "We write in a notebook.", "lesson": "S-F-U4-L1" },
         { "type": "type", "skill": "spelling", "topic": "school things", "prompt": "Listen and type the word.", "answers": ["pencil"], "why": "p - e - n - c - i - l.", "say": "pencil", "allowSlip": false, "lesson": "S-F-U4-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an"], "answer": 1, "why": "Eraser starts with a vowel sound: an eraser.", "lesson": "S-F-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an", "two"], "answer": 1, "why": "Eraser starts with a vowel sound: an eraser.", "lesson": "S-F-U4-L2" },
         { "type": "order", "skill": "grammar", "topic": "i have a", "prompt": "Put the words in order.", "words": ["pen", "a", "I", "have"], "answers": ["I have a pen"], "why": "I + have + a + pen.", "lesson": "S-F-U4-L2" },
         { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What colour is the bag?", "options": ["red", "black", "green"], "answer": 2, "why": "You heard \"a green bag\".", "say": "This is a green bag.", "lesson": "S-F-U4-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The book is far from you. You say: ___ is a book.", "options": ["This", "That"], "answer": 1, "why": "Far away: that.", "lesson": "S-F-U4-L4" }
+        { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The book is far from you. You say: ___ is a book.", "options": ["This", "That", "These"], "answer": 1, "why": "Far away: that.", "lesson": "S-F-U4-L4" }
       ],
       "lessons": [
         {
@@ -414,11 +414,11 @@
           "say": ["I have a pen.", "I have an eraser.", "I have a book."],
           "recap": ["I have a + thing.", "a pen, a bag, a book", "an eraser, an egg, an apple (a, e, i, o, u)"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an"], "answer": 1, "why": "Eraser starts with \"e\", a vowel sound, so we say \"an eraser\".", "rule": "Before a, e, i, o, u sounds: an." },
-            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ pencil.", "options": ["a", "an"], "answer": 0, "why": "Pencil starts with \"p\", so we say \"a pencil\".", "rule": "Before other sounds: a." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ eraser.", "options": ["a", "an", "two"], "answer": 1, "why": "Eraser starts with \"e\", a vowel sound, so we say \"an eraser\".", "rule": "Before a, e, i, o, u sounds: an." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ pencil.", "options": ["a", "an", "two"], "answer": 0, "why": "Pencil starts with \"p\", so we say \"a pencil\".", "rule": "Before other sounds: a." },
             { "type": "type", "skill": "grammar", "topic": "i have a", "prompt": "Fill the gap: I ___ a ruler.", "answers": ["have"], "why": "With \"I\" we say \"I have\".", "rule": "I + have." },
             { "type": "order", "skill": "grammar", "topic": "i have a", "prompt": "Put the words in order.", "words": ["a", "have", "I", "bag"], "answers": ["I have a bag"], "why": "I + have + a + bag." },
-            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "Which is right?", "options": ["a apple", "an apple"], "answer": 1, "why": "Apple starts with \"a\", a vowel sound: an apple." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "Which is right?", "options": ["a apple", "an apple", "two apple"], "answer": 1, "why": "Apple starts with \"a\", a vowel sound: an apple." },
             { "type": "truefalse", "skill": "reading", "passage": "I have a bag. I have a book and a pencil. I have an eraser too.", "prompt": "The child has an eraser.", "answer": true, "why": "The child says \"I have an eraser too\"." }
           ],
           "source": "British Council LearnEnglish Kids: a and an"
@@ -442,9 +442,9 @@
           "exercises": [
             { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What does the teacher want?", "options": ["a book", "a ruler", "a bag"], "answer": 1, "why": "The teacher said \"Show me your ruler\".", "say": "Show me your ruler." },
             { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. What colour is the pen?", "options": ["red", "blue", "green"], "answer": 1, "why": "You heard \"a blue pen\".", "say": "I have a blue pen." },
-            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Which pencil?", "options": ["a long pencil", "a short pencil"], "answer": 1, "why": "You heard \"a short pencil\".", "say": "Show me a short pencil." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Which pencil?", "options": ["a long pencil", "a short pencil", "a red bag"], "answer": 1, "why": "You heard \"a short pencil\".", "say": "Show me a short pencil." },
             { "type": "dictation", "skill": "listening", "topic": "school things", "prompt": "Listen and type what you hear.", "say": "my bag", "answers": ["my bag"], "why": "You heard \"my bag\"." },
-            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Where is the book?", "options": ["in the bag", "on the table"], "answer": 0, "why": "You heard \"The book is in the bag\".", "say": "The book is in the bag." },
+            { "type": "pick", "skill": "listening", "topic": "school things", "prompt": "Listen. Where is the book?", "options": ["in the bag", "on the table", "under the chair"], "answer": 0, "why": "You heard \"The book is in the bag\".", "say": "The book is in the bag." },
             { "type": "truefalse", "skill": "reading", "passage": "Teacher: Take out your notebook. Teacher: Show me a short pencil.", "prompt": "The teacher asks for a long pencil.", "answer": false, "why": "The teacher says \"a short pencil\"." }
           ],
           "source": "British Council LearnEnglish Kids: listening games"
@@ -466,7 +466,7 @@
           "recap": ["This = near. That = far.", "What is this? It is a ...", "Say it in a full sentence."],
           "exercises": [
             { "type": "pick", "skill": "grammar", "topic": "what is this", "prompt": "Sita asks \"What is this?\" Pick the best answer.", "options": ["It is a pen.", "Yes, pen.", "Pen is."], "answer": 0, "why": "A full answer: \"It is a pen.\"" },
-            { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The bag is far from you. You say: ___ is a bag.", "options": ["This", "That"], "answer": 1, "why": "For a thing far away we say \"that\".", "rule": "Near: this. Far: that." },
+            { "type": "pick", "skill": "grammar", "topic": "this is a", "prompt": "The bag is far from you. You say: ___ is a bag.", "options": ["This", "That", "These"], "answer": 1, "why": "For a thing far away we say \"that\".", "rule": "Near: this. Far: that." },
             { "type": "order", "skill": "grammar", "topic": "what is this", "prompt": "Put the words in order.", "words": ["is", "What", "this"], "answers": ["What is this"], "why": "What + is + this?" },
             { "type": "order", "skill": "grammar", "topic": "this is a", "prompt": "Put the words in order.", "words": ["a", "This", "pencil", "is"], "answers": ["This is a pencil"], "why": "This + is + a + pencil." },
             { "type": "type", "skill": "grammar", "topic": "what is this", "prompt": "Fill the gap: What is this? ___ is a ruler.", "answers": ["it"], "why": "We answer with \"It is ...\"." },
@@ -477,10 +477,10 @@
       ]
     },
     {
-      "no": 5, "title": "Animals and birds", "titleTe": "జంతువులు, పక్షులు",
+      "no": 5, "title": "Animals and birds", "titleTe": "జంతువులు, పక్షులు", "voicePrompt": "Name five animals or birds. Say the sound one of them makes.", "voicePromptTe": "ఐదు జంతువులు లేదా పక్షుల పేర్లు చెప్పండి. వాటిలో ఒకటి చేసే శబ్దం చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "animals", "prompt": "Which animal gives us milk?", "options": ["cow", "dog", "crow"], "answer": 0, "why": "A cow gives milk.", "lesson": "S-F-U5-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["goat", "goats"], "answer": 1, "why": "More than one: add s.", "lesson": "S-F-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["goat", "goats", "goates"], "answer": 1, "why": "More than one: add s.", "lesson": "S-F-U5-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "birds", "prompt": "Our national bird is the ___.", "options": ["crow", "peacock", "parrot"], "answer": 1, "why": "The peacock is India's national bird.", "lesson": "S-F-U5-L2" },
         { "type": "type", "skill": "spelling", "topic": "birds", "prompt": "Listen and type the word.", "answers": ["duck"], "why": "d - u - c - k.", "say": "duck", "allowSlip": false, "lesson": "S-F-U5-L2" },
         { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Which animal says this?", "options": ["dog", "cat", "cow"], "answer": 2, "why": "A cow says \"moo\".", "say": "Moo!", "lesson": "S-F-U5-L3" },
@@ -510,7 +510,7 @@
             { "type": "pick", "skill": "vocabulary", "topic": "animals", "prompt": "Which animal is very big and has a long nose (trunk)?", "options": ["cat", "elephant", "dog"], "answer": 1, "why": "The elephant has a long trunk." },
             { "type": "pick", "skill": "listening", "topic": "animals", "prompt": "Listen. Which animal do you hear?", "options": ["goat", "cow", "cat"], "answer": 0, "why": "You heard \"goat\".", "say": "goat" },
             { "type": "type", "skill": "spelling", "topic": "animals", "prompt": "Type the word: d _ g", "answers": ["dog"], "why": "d - o - g.", "allowSlip": false },
-            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["cat", "cats"], "answer": 1, "why": "Two is more than one, so we add \"s\": two cats.", "rule": "More than one: add s." },
+            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I have two ___.", "options": ["cat", "cats", "cates"], "answer": 1, "why": "Two is more than one, so we add \"s\": two cats.", "rule": "More than one: add s." },
             { "type": "truefalse", "skill": "reading", "passage": "In my village I can see a cow and a buffalo. We have a dog. Its name is Tiger.", "prompt": "Tiger is a cat.", "answer": false, "why": "Tiger is the family's dog." }
           ],
           "source": "Cambridge English Pre A1 Starters word list: animals"
@@ -587,9 +587,9 @@
           "recap": ["I can see a ...", "It is big / small / black.", "Two or more: they are ..."],
           "exercises": [
             { "type": "order", "skill": "grammar", "topic": "i can see", "prompt": "Put the words in order.", "words": ["see", "I", "a", "can", "horse"], "answers": ["I can see a horse"], "why": "I + can + see + a + horse." },
-            { "type": "pick", "skill": "grammar", "topic": "i can see", "prompt": "Pick the full sentence.", "options": ["Cow.", "I can see a cow.", "See cow."], "answer": 1, "why": "A full sentence: \"I can see a cow.\"" },
-            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I can see three ___.", "options": ["goat", "goats"], "answer": 1, "why": "Three is more than one: goats." },
-            { "type": "pick", "skill": "grammar", "topic": "it they", "prompt": "I can see two dogs. ___ are brown.", "options": ["It", "They"], "answer": 1, "why": "For two or more we say \"they\"." },
+            { "type": "pick", "skill": "grammar", "topic": "i can see", "prompt": "Pick the full sentence.", "options": ["I can see. Cow is.", "I can see a cow.", "See cow."], "answer": 1, "why": "A full sentence: \"I can see a cow.\"" },
+            { "type": "pick", "skill": "grammar", "topic": "plurals", "prompt": "I can see three ___.", "options": ["goat", "goats", "goates"], "answer": 1, "why": "Three is more than one: goats." },
+            { "type": "pick", "skill": "grammar", "topic": "it they", "prompt": "I can see two dogs. ___ are brown.", "options": ["It", "They", "He"], "answer": 1, "why": "For two or more we say \"they\"." },
             { "type": "type", "skill": "grammar", "topic": "i can see", "prompt": "Fill the gap: I can ___ a parrot.", "answers": ["see"], "why": "I can see a parrot." },
             { "type": "truefalse", "skill": "reading", "passage": "I can see a cow. It is white. I can see a crow. It is black.", "prompt": "The cow is black.", "answer": false, "why": "The cow is white. The crow is black." }
           ],
@@ -598,12 +598,12 @@
       ]
     },
     {
-      "no": 6, "title": "Food and fruits", "titleTe": "ఆహారం, పండ్లు",
+      "no": 6, "title": "Food and fruits", "titleTe": "ఆహారం, పండ్లు", "voicePrompt": "Say three foods you like and one food you do not like: \"I like mangoes.\"", "voicePromptTe": "మీకు ఇష్టమైన మూడు ఆహారాలు, ఇష్టం లేని ఒకటి చెప్పండి: \"I like mangoes.\"",
       "testOut": [
-        { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ milk.", "options": ["eat", "drink"], "answer": 1, "why": "We drink milk.", "lesson": "S-F-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ milk.", "options": ["eat", "drink", "sleep"], "answer": 1, "why": "We drink milk.", "lesson": "S-F-U6-L1" },
         { "type": "type", "skill": "spelling", "topic": "food", "prompt": "Listen and type the word.", "answers": ["rice"], "why": "r - i - c - e.", "say": "rice", "allowSlip": false, "lesson": "S-F-U6-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ apple.", "options": ["a", "an"], "answer": 1, "why": "an apple", "lesson": "S-F-U6-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Pick the right sentence.", "options": ["I am like bananas.", "I like bananas."], "answer": 1, "why": "I like (not I am like).", "lesson": "S-F-U6-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ apple.", "options": ["a", "an", "two"], "answer": 1, "why": "an apple", "lesson": "S-F-U6-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Pick the right sentence.", "options": ["I am like bananas.", "I like bananas.", "I likes bananas."], "answer": 1, "why": "I like (not I am like).", "lesson": "S-F-U6-L3" },
         { "type": "pick", "skill": "grammar", "topic": "i like", "prompt": "Do you like grapes? Yes, I ___.", "options": ["do", "am", "like"], "answer": 0, "why": "Yes, I do.", "lesson": "S-F-U6-L3" },
         { "type": "order", "skill": "grammar", "topic": "favourite", "prompt": "Put the words in order.", "words": ["is", "My", "fruit", "favourite", "apple"], "answers": ["My favourite fruit is apple"], "why": "My favourite fruit is apple.", "lesson": "S-F-U6-L4" }
       ],
@@ -630,8 +630,8 @@
           "recap": ["rice, dal, curd, milk, egg, bread, water", "eat: rice, dal, egg", "drink: milk, water"],
           "exercises": [
             { "type": "match", "skill": "vocabulary", "topic": "food", "prompt": "Match the English with the Telugu.", "pairs": [["rice", "అన్నం"], ["milk", "పాలు"], ["curd", "పెరుగు"]], "why": "rice అన్నం, milk పాలు, curd పెరుగు." },
-            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ water.", "options": ["eat", "drink"], "answer": 1, "why": "We drink water.", "rule": "Food: eat. Water and milk: drink." },
-            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ rice.", "options": ["eat", "drink"], "answer": 0, "why": "We eat rice." },
+            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ water.", "options": ["eat", "drink", "sleep"], "answer": 1, "why": "We drink water.", "rule": "Food: eat. Water and milk: drink." },
+            { "type": "pick", "skill": "vocabulary", "topic": "eat drink", "prompt": "I ___ rice.", "options": ["eat", "drink", "sleep"], "answer": 0, "why": "We eat rice." },
             { "type": "pick", "skill": "listening", "topic": "food", "prompt": "Listen. Which word do you hear?", "options": ["egg", "milk", "dal"], "answer": 0, "why": "You heard \"egg\".", "say": "egg" },
             { "type": "type", "skill": "spelling", "topic": "food", "prompt": "Type the word: m _ l k", "answers": ["milk"], "why": "m - i - l - k.", "allowSlip": false },
             { "type": "truefalse", "skill": "reading", "passage": "In the morning I drink milk. For lunch I eat rice, dal and curd.", "prompt": "The child drinks milk for lunch.", "answer": false, "why": "The child drinks milk in the morning." }
@@ -658,7 +658,7 @@
           "recap": ["mango, banana, apple, orange, grapes, guava", "an apple, an orange", "a mango, a banana, a guava"],
           "exercises": [
             { "type": "match", "skill": "vocabulary", "topic": "fruits", "prompt": "Match the English with the Telugu.", "pairs": [["mango", "మామిడి పండు"], ["banana", "అరటి పండు"], ["guava", "జామ పండు"]], "why": "mango మామిడి, banana అరటి, guava జామ." },
-            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ orange.", "options": ["a", "an"], "answer": 1, "why": "Orange starts with a vowel sound: an orange." },
+            { "type": "pick", "skill": "grammar", "topic": "a an", "prompt": "I have ___ orange.", "options": ["a", "an", "two"], "answer": 1, "why": "Orange starts with a vowel sound: an orange." },
             { "type": "pick", "skill": "vocabulary", "topic": "fruits", "prompt": "Which fruit is yellow and long?", "options": ["banana", "grapes", "apple"], "answer": 0, "why": "A banana is yellow and long." },
             { "type": "pick", "skill": "listening", "topic": "fruits", "prompt": "Listen. Which fruit do you hear?", "options": ["guava", "grapes", "mango"], "answer": 1, "why": "You heard \"grapes\".", "say": "grapes" },
             { "type": "type", "skill": "spelling", "topic": "fruits", "prompt": "Listen and type the word.", "answers": ["mango"], "why": "m - a - n - g - o.", "say": "mango", "allowSlip": false },
@@ -719,14 +719,14 @@
       ]
     },
     {
-      "no": 7, "title": "Numbers and days", "titleTe": "సంఖ్యలు, రోజులు",
+      "no": 7, "title": "Numbers and days", "titleTe": "సంఖ్యలు, రోజులు", "voicePrompt": "Count from one to twenty. Then say the days of the week.", "voicePromptTe": "ఒకటి నుండి ఇరవై వరకు లెక్కించండి. తర్వాత వారంలోని రోజులు చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "listening", "topic": "numbers 11-20", "prompt": "Listen. Which number do you hear?", "options": ["14", "40", "4"], "answer": 0, "why": "fourteen, 14", "say": "fourteen", "lesson": "S-F-U7-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "What day comes after Friday?", "options": ["Saturday", "Thursday", "Sunday"], "answer": 0, "why": "Friday, Saturday.", "lesson": "S-F-U7-L2" },
-        { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["monday", "Monday"], "answer": 1, "why": "Days start with a capital letter.", "lesson": "S-F-U7-L2" },
+        { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["monday", "Monday", "MONDAY monday"], "answer": 1, "why": "Days start with a capital letter.", "lesson": "S-F-U7-L2" },
         { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Listen and type the number word.", "answers": ["fifteen"], "why": "fifteen, not fiveteen.", "say": "fifteen", "allowSlip": false, "lesson": "S-F-U7-L3" },
         { "type": "type", "skill": "spelling", "topic": "numbers 11-20", "prompt": "Type the word for 12.", "answers": ["twelve"], "why": "t - w - e - l - v - e.", "allowSlip": false, "lesson": "S-F-U7-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "how many", "prompt": "How many books do you have?", "options": ["I have ten book.", "I have ten books."], "answer": 1, "why": "More than one: books.", "lesson": "S-F-U7-L4" }
+        { "type": "pick", "skill": "grammar", "topic": "how many", "prompt": "How many books do you have?", "options": ["I have ten book.", "I have ten books.", "I have ten bookes."], "answer": 1, "why": "More than one: books.", "lesson": "S-F-U7-L4" }
       ],
       "lessons": [
         {
@@ -779,7 +779,7 @@
             { "type": "match", "skill": "vocabulary", "topic": "days", "prompt": "Match the English with the Telugu.", "pairs": [["Monday", "సోమవారం"], ["Friday", "శుక్రవారం"], ["Sunday", "ఆదివారం"]], "why": "Monday సోమవారం, Friday శుక్రవారం, Sunday ఆదివారం." },
             { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "What day comes after Tuesday?", "options": ["Monday", "Wednesday", "Thursday"], "answer": 1, "why": "Tuesday, Wednesday." },
             { "type": "pick", "skill": "vocabulary", "topic": "days", "prompt": "How many days are there in a week?", "options": ["five", "seven", "ten"], "answer": 1, "why": "There are seven days in a week." },
-            { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["sunday", "Sunday"], "answer": 1, "why": "Days start with a capital letter: Sunday.", "rule": "Days start with a capital letter." },
+            { "type": "pick", "skill": "spelling", "topic": "days", "prompt": "Which is written correctly?", "options": ["sunday", "Sunday", "SUNday"], "answer": 1, "why": "Days start with a capital letter: Sunday.", "rule": "Days start with a capital letter." },
             { "type": "pick", "skill": "listening", "topic": "days", "prompt": "Listen. Which day do you hear?", "options": ["Thursday", "Tuesday", "Saturday"], "answer": 0, "why": "You heard \"Thursday\".", "say": "Thursday" },
             { "type": "truefalse", "skill": "reading", "passage": "We go to school from Monday to Saturday. On Sunday there is no school.", "prompt": "There is school on Sunday.", "answer": false, "why": "On Sunday there is no school." }
           ],
@@ -838,13 +838,13 @@
       ]
     },
     {
-      "no": 8, "title": "Classroom words", "titleTe": "తరగతి గది మాటలు",
+      "no": 8, "title": "Classroom words", "titleTe": "తరగతి గది మాటలు", "voicePrompt": "Give three classroom commands, like a teacher: \"Stand up, please.\"", "voicePromptTe": "టీచర్ లాగా మూడు తరగతి ఆదేశాలు చెప్పండి: \"Stand up, please.\"",
       "testOut": [
         { "type": "pick", "skill": "listening", "topic": "commands", "prompt": "Listen. What should you do?", "options": ["stand up", "sit down", "go out"], "answer": 1, "why": "You heard \"Sit down\".", "say": "Sit down, please.", "lesson": "S-F-U8-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "commands", "prompt": "The opposite of \"close\" is ___.", "options": ["open", "raise", "take"], "answer": 0, "why": "Open and close are opposites.", "lesson": "S-F-U8-L2" },
         { "type": "type", "skill": "spelling", "topic": "commands", "prompt": "Listen and type the word.", "answers": ["open"], "why": "o - p - e - n.", "say": "open", "allowSlip": false, "lesson": "S-F-U8-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You want to drink water. You say:", "options": ["May I drink water, please?", "I drink water."], "answer": 0, "why": "May I ..., please?", "lesson": "S-F-U8-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "The teacher helps you. You say:", "options": ["Sorry.", "Thank you."], "answer": 1, "why": "Thank you.", "lesson": "S-F-U8-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You want to drink water. You say:", "options": ["May I drink water, please?", "I drink water.", "Give me the water now, please."], "answer": 0, "why": "May I ..., please?", "lesson": "S-F-U8-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "The teacher helps you. You say:", "options": ["Sorry.", "Thank you.", "Goodbye."], "answer": 1, "why": "Thank you.", "lesson": "S-F-U8-L3" },
         { "type": "order", "skill": "grammar", "topic": "commands", "prompt": "Put the words in order.", "words": ["book", "your", "Open"], "answers": ["Open your book"], "why": "Open + your + book.", "lesson": "S-F-U8-L4" }
       ],
       "lessons": [
@@ -922,10 +922,10 @@
           "say": ["May I come in, ma'am?", "May I drink water, please?", "Thank you."],
           "recap": ["Please ... (polite)", "May I ...? (asking)", "Thank you. Sorry."],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You are at the classroom door. You say:", "options": ["I come in.", "May I come in, ma'am?", "Come in me."], "answer": 1, "why": "We ask: \"May I come in, ma'am?\"", "rule": "To ask: May I + do?" },
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "You are at the classroom door. You say:", "options": ["I am coming inside the class.", "May I come in, ma'am?", "Come in me."], "answer": 1, "why": "We ask: \"May I come in, ma'am?\"", "rule": "To ask: May I + do?" },
             { "type": "order", "skill": "grammar", "topic": "may i", "prompt": "Put the words in order.", "words": ["drink", "May", "water", "I"], "answers": ["May I drink water"], "why": "May + I + drink + water?" },
             { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "The teacher gives you a book. You say:", "options": ["Sorry.", "Thank you.", "Please."], "answer": 1, "why": "When we get something we say \"Thank you\"." },
-            { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "You are late for class. You say:", "options": ["Sorry, I am late.", "Thank you, I am late."], "answer": 0, "why": "When we make a mistake we say \"Sorry\"." },
+            { "type": "pick", "skill": "grammar", "topic": "please", "prompt": "You are late for class. You say:", "options": ["Sorry, I am late.", "Thank you, I am late.", "Hello, I am late."], "answer": 0, "why": "When we make a mistake we say \"Sorry\"." },
             { "type": "type", "skill": "grammar", "topic": "may i", "prompt": "Fill the gap: ___ I go out, sir?", "answers": ["may"], "why": "May I go out, sir?" },
             { "type": "truefalse", "skill": "reading", "passage": "Sita: May I come in, ma'am? Teacher: Yes, come in, Sita. Sita: Thank you, ma'am. Sorry, I am late.", "prompt": "Sita is late.", "answer": true, "why": "Sita says \"Sorry, I am late\"." }
           ],

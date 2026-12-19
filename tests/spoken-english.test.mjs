@@ -84,10 +84,42 @@ test('every written exercise is valid and its own answer key marks as right', ()
     assert.ok(u.lessons.some(l => l.id === it.lesson), it.id + ' points at ' + it.lesson);
   }
 });
-test('placement test: 2 questions per skill per level, all valid', () => {
+test('placement test: 2 questions per skill per level for students AND for teachers, all valid, at least three choices', () => {
   const p = S.loadPlacement(); const count = {};
-  p.items.forEach(it => { assert.equal(S.validateItem(it), null, it.id); const k = it.skill + '|' + it.level; count[k] = (count[k] || 0) + 1; });
-  Object.values(count).forEach(v => assert.equal(v, 2)); assert.ok(Object.keys(count).length >= 32);
+  p.items.forEach(it => { assert.equal(S.validateItem(it), null, it.id); assert.ok(['student', 'teacher'].includes(it.track), it.id + ' has its own track');
+    if (it.type === 'pick') assert.ok(it.options.length >= 3, it.id + ' has at least three choices');
+    const k = it.track + '|' + it.skill + '|' + it.level; count[k] = (count[k] || 0) + 1; });
+  Object.values(count).forEach(v => assert.equal(v, 2)); assert.equal(Object.keys(count).length, 64, '8 skills x 4 levels x 2 tracks');
+  assert.equal(p.items[0].id, 'P-1'); assert.equal(p.items[63].track, 'student', 'student questions keep their old numbers');
+});
+test('placement: one slip is forgiven once per skill, not twice', () => {
+  const items = []; const ans = {};
+  for (const lv of S.LEVELS) for (const n of [1, 2]) { const id = `g-${lv}-${n}`; items.push({ id, type: 'pick', options: ['r', 'w', 'x'], answer: 0, skill: 'grammar', level: lv }); }
+  // F both right, L1 one wrong (forgiven), L2 one wrong (not forgiven again)
+  Object.assign(ans, { 'g-F-1': 0, 'g-F-2': 0, 'g-L1-1': 0, 'g-L1-2': 1, 'g-L2-1': 1, 'g-L2-2': 0, 'g-L3-1': 0, 'g-L3-2': 0 });
+  assert.equal(S.placementResult(items, ans, 'student').skills.grammar.level, 'L2');
+  ans['g-L1-2'] = 0; assert.equal(S.placementResult(items, ans, 'student').skills.grammar.level, 'L3', 'the slip moves to L2');
+});
+test('content: every unit has its own voice note task, every multiple-choice question has at least three choices', () => {
+  for (const co of Object.values(S.loadCourseFiles())) for (const un of co.units) {
+    assert.ok(un.voicePrompt && un.voicePrompt.length > 30 && un.voicePromptTe, un.id + ' voice prompt');
+    for (const it of [...(un.testOut || []), ...un.lessons.flatMap(l => S.lessonItems(l))]) if (it.type === 'pick') assert.ok(it.options.length >= 3, it.id + ' has three choices');
+  }
+});
+test('starter: letter tiles instead of typing, only when asked, and still marked as typed text', () => {
+  const word = { id: 'S-F-U1-L1-5', type: 'dictation', say: 'cat', answers: ['cat'] };
+  const t = S.tilesFor(word); assert.equal(t.kind, 'letters'); assert.equal(t.tiles.length, 6); assert.deepEqual(t.tiles.filter(x => 'cat'.includes(x)).sort(), ['a', 'c', 't']);
+  assert.equal(JSON.stringify(S.tilesFor(word)), JSON.stringify(t), 'the same tiles every time');
+  assert.equal(S.tilesFor({ id: 'p', type: 'type', answers: ['I am six'] }).kind, 'words');
+  assert.equal(S.publicItem(word).tiles, undefined); assert.ok(S.publicItem(word, { tiles: true }).tiles);
+  assert.equal(S.markItem(word, t.tiles.filter(x => 'cat'.includes(x)).length ? 'cat' : '').correct, true);
+});
+test('settings: recommended setup keeps the school\'s own choices; pre-primary is left out unless included', () => {
+  const r = S.recommendedSettings({ teachersOpen: true, board: 'TS', dailyMinutes: 90, leaderboard: true, speakToComplete: false });
+  assert.equal(r.teachersOpen, true); assert.equal(r.board, 'TS'); assert.equal(r.dailyMinutes, 20); assert.equal(r.leaderboard, false); assert.equal(r.speakToComplete, true);
+  const d = S.normalizeSettings({}); assert.equal(d.speakToComplete, true); assert.equal(d.starterNoTyping, true); assert.equal(d.includePrePrimary, false);
+  for (const n of ['LKG A', 'UKG', 'Nursery', 'Baby Class', 'Pre-KG']) assert.ok(S.isPrePrimary(n), n);
+  for (const n of ['1st Class', '10th Class A', 'Class 5']) assert.ok(!S.isPrePrimary(n), n);
 });
 test('public lesson never carries answers', () => {
   const l = S.loadCourseFiles()['S-F'].units[0].lessons[0];
@@ -419,7 +451,7 @@ test('voice notes: rubric, scores, level-up rule, audio checks, settings and bad
   assert.equal(S.normalizeSettings({ voiceOn: 'no' }).voiceOn, true, 'only a real true/false changes a switch');
   assert.ok(S.badgesFor({ voiceNotes: 1 }).some(b => b.en === 'First voice note'));
   const u = S.loadCourseFiles()['S-L2'].units[0]; const p = S.voicePromptFor(u, 'student');
-  assert.ok(/where I live/.test(p.en) && p.examples.length > 0, 'the prompt comes from the unit\'s speaking lesson');
+  assert.ok(/where you live/.test(p.en) && p.examples.length > 0, 'the unit\'s own prompt, with example sentences from its speaking lesson');
   for (const co of Object.values(S.loadCourseFiles())) for (const un of co.units) assert.ok(S.voicePromptFor(un, co.track).en.length > 20, 'every unit has a voice prompt');
 });
 
@@ -660,6 +692,20 @@ await routeTest('routes: four-part lessons - Read Out and Talk Time recordings, 
   { const e = boot({ courses, answers: [STAFF, [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, onlyReviewed: false, readAloudReview: false }) }]]] });
     await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'read', seconds: 8, mime: 'audio/webm', audio } });
     assert.ok(e.log.find(q => /INSERT INTO se_voice \(/.test(q.text)).vals.includes('marked')); }
+  // a passed quiz finishes the lesson only once Talk Time is sent (speakToComplete, on by default)
+  { const right = {}; for (const it of S.lessonItems(L1)) right[it.id] = it.type === 'pick' || it.type === 'truefalse' ? it.answer : it.type === 'match' ? it.pairs.map(p => p[1]) : it.type === 'order' ? it.answers[0].split(' ') : (it.answers || [it.answer])[0];
+    let e = boot({ courses, answers: [STAFF, T_OPEN] });
+    let r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, answers: right } }); assert.equal(r.code, 200, JSON.stringify(r.body));
+    assert.equal(r.body.card.quizPassed, true); assert.equal(r.body.card.needSpeak, true); assert.equal(r.body.card.passed, false, 'not done without Talk Time');
+    e = boot({ courses, answers: [STAFF, T_OPEN, [/FROM se_voice WHERE learner_id = \? AND unit_id = \? LIMIT 1/, [{ id: 'svn_1' }]]] });
+    r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, answers: right } });
+    assert.equal(r.body.card.passed, true, 'done once Talk Time was sent'); assert.equal(r.body.card.needSpeak, false);
+    e = boot({ courses, answers: [STAFF, [/SELECT k, v FROM se_settings/, [{ k: 'settings', v: JSON.stringify({ teachersOpen: true, onlyReviewed: false, speakToComplete: false }) }]]] });
+    r = await call(e.routes, 'POST /api/spoken/attempt', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, answers: right } });
+    assert.equal(r.body.card.passed, true, 'the school can switch the rule off');
+    e = boot({ courses, answers: [STAFF, T_OPEN] });
+    await call(e.routes, 'POST /api/spoken/voice', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, part: 'speak', seconds: 30, mime: 'audio/webm', audio } });
+    assert.ok(e.log.some(q => /UPDATE se_progress SET completed = 1/.test(q.text)), 'sending Talk Time later finishes a passed lesson'); }
   // Pen It Down: too short refused, a good answer saved, one at a time, "Log in as" cannot send
   { const e = boot({ courses, answers: [STAFF, T_OPEN] });
     assert.equal((await call(e.routes, 'POST /api/spoken/writing', { user: U.teacher, body: { learner: 'T:s1', lessonId: L1.id, text: 'Hello all.' } })).code, 400);
