@@ -19,3 +19,11 @@ test('parent overdue = due in last 7 days and not closed', () => {
 test('summary route sends the teacher id for each unmarked homework', () => {
   assert.ok(r('homework-marks.js').includes("staffId: h.staff_id || ''"));
 });
+test('Staff Command Centre has a Homework marking tracker with remind buttons', () => {
+  const c = r('public/modules/15c-teacher-activity-ui.js'), d = r('public/modules/15d-homework-tracking-ui.js');
+  assert.ok(c.includes("'hwtrack'") && c.includes('tacHwtHtml'));
+  assert.ok(r('public/index.html').includes('15d-homework-tracking-ui.js'));
+  for (const f of ['tacHwtRemind(', 'tacHwtRemindAll(', 'tacHwtWhatsApp(', 'tacHwtOpenMark(', 'tacHwtCsv(']) assert.ok(d.includes(f));
+  assert.ok(d.includes('/api/notifications/broadcast') && d.includes('/api/homework-marks-summary'));
+  assert.ok(r('homework-marks.js').includes('items = scope ? undefined'));
+});

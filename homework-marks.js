@@ -153,6 +153,9 @@ export function installRoutes(app, deps) {
       const counts = {}; mine.forEach(h => { counts[h.id] = { marked: mc[h.id] || 0, total: totalFor(h) }; });
       const unmarked = mine.filter(h => (h.due_date || h.assigned_date) <= today && !(mc[h.id] > 0) && totalFor(h) > 0)
         .map(h => ({ id: h.id, className: h.class_name, section: h.section || '', subject: h.subject, title: h.title, dueDate: h.due_date || '', staffId: h.staff_id || '' }));
+      // Management only: every homework due so far with its marking state, for the Staff Command Centre tracker.
+      const items = scope ? undefined : mine.filter(h => (h.due_date || h.assigned_date) <= today && totalFor(h) > 0)
+        .map(h => ({ id: h.id, staffId: h.staff_id || '', className: h.class_name, section: h.section || '', subject: h.subject, title: h.title, dueDate: h.due_date || '', assignedDate: h.assigned_date || '', marked: mc[h.id] || 0, total: totalFor(h) }));
       let repeat = [];
       if (!scope) {
         const from = dayStr(new Date(Date.now() - REPEAT_WINDOW_DAYS * 864e5));
@@ -163,7 +166,7 @@ export function installRoutes(app, deps) {
           repeat = top.map(t => { const s = stu.find(x => String(x.id) === String(t.studentId)); return s ? { studentId: t.studentId, name: nameOf(s), className: s.class_name, section: s.section, count: t.count } : null; }).filter(Boolean);
         }
       }
-      return res.status(200).json({ counts, unmarked, repeat, windowDays: REPEAT_WINDOW_DAYS, repeatMin: REPEAT_NOT_DONE });
+      return res.status(200).json({ counts, unmarked, items, repeat, windowDays: REPEAT_WINDOW_DAYS, repeatMin: REPEAT_NOT_DONE });
     } catch (e) { log('homework marks summary error:', e); return err(res, 500, 'Something went wrong on the server.'); }
   });
 

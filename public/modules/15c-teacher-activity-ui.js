@@ -9,7 +9,7 @@
 let tacLevel = 'ALL';          // ALL | KG | PRI | HIGH
 let tacExamIds = [];           // [] = every exam
 let tacSearch = '';
-let tacTab = 'marks';          // marks | teachers | homeroom | inbox
+let tacTab = 'marks';          // marks | teachers | homeroom | hwtrack | inbox
 let tacStatus = 'pending';     // pending | notstarted | partial | overdue | unassigned | complete | all
 let tacTFilter = 'all';        // teachers tab: all | behind | clear | absent | homeroom | inbox
 let tacRange = 7;
@@ -532,14 +532,16 @@ function tacRender(){
   const levelCount = l => m.tasks.filter(t => t.pending && (l === 'ALL' || t.level === l) && (!tacExamIds.length || tacExamIds.includes(t.examId))).length;
   const levelSeg = TAC_LEVELS.map(([k, n]) => `<button type="button" role="radio" aria-checked="${tacLevel === k}" class="tac-seg-b ${tacLevel === k ? 'on' : ''}" onclick="tacSetLevel('${k}')">${n}<em>${levelCount(k)}</em></button>`).join('');
 
-  const tabs = [['marks', 'Marks entry', 'pen', pend.length], ['teachers', 'Teachers', 'users', behind.length], ['homeroom', 'Homeroom attendance', 'home', hrBad.length], ['inbox', 'Homework & inbox', 'chat', inboxCnt]]
+  const tabs = [['marks', 'Marks entry', 'pen', pend.length], ['teachers', 'Teachers', 'users', behind.length], ['homeroom', 'Homeroom attendance', 'home', hrBad.length], ['hwtrack', 'Homework marking', 'book', typeof tacHwtCount === 'function' ? tacHwtCount() : 0], ['inbox', 'Homework & inbox', 'chat', inboxCnt]]
     .map(([k, n, ic, c]) => `<button type="button" role="tab" id="tacTab-${k}" aria-selected="${tacTab === k}" aria-controls="tacMain" class="tac-tab ${tacTab === k ? 'on' : ''}" onclick="tacSetTab('${k}')">${tacIcon(ic, 16)}<span>${n}</span>${c ? `<em>${c}</em>` : ''}</button>`).join('');
 
   let main = '';
   if(tacTab === 'marks') main = tacMarksHtml(levelTasks, tasks, teachers, unassigned);
   else if(tacTab === 'teachers') main = tacTeachersHtml(teachers);
   else if(tacTab === 'homeroom') main = tacHomeroomHtml(hrs);
+  else if(tacTab === 'hwtrack' && typeof tacHwtHtml === 'function') main = tacHwtHtml();
   else main = tacInboxHtml(teachers);
+  if(typeof tacHwtEnsure === 'function') tacHwtEnsure();
 
   const noExams = !examDefs.length;
   root.innerHTML = `<div class="tac">
