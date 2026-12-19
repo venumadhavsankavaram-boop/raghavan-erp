@@ -9024,11 +9024,20 @@ app.put('/api/submissions/:id/review', async (req, res) => {
   }
 });
 
+// Attachments are photos/PDFs stored inside the row (about 5 MB each). The list used to carry every one of
+// them to every sign-in (78 MB for 150 homework items), so the list now carries only a link per file
+// (GET /api/homework-items/:id/file/:n) and the browser fetches a file only when someone opens it.
+function hwAttachmentLinks(r) {
+  const list = Array.isArray(r.attachments) ? r.attachments : [];
+  return list.map((a, i) => ({ name: a && a.name || 'file', dataUrl: `/api/homework-items/${encodeURIComponent(r.id)}/file/${i}?v=${String((a && a.dataUrl || '').length)}` }));
+}
+let hwListCache = null;   // { at, body } — the shaped list, rebuilt after any homework write or 5 minutes
+const hwListCacheClear = () => { hwListCache = null; };
 function shapeHomeworkItem(r) {
   return {
     id: r.id, className: r.class_name, section: r.section || '', subject: r.subject, title: r.title,
     description: r.description || '', assignedDate: r.assigned_date || '', dueDate: r.due_date || '',
-    staffId: r.staff_id || '', attachments: r.attachments || [],
+    staffId: r.staff_id || '', attachments: hwAttachmentLinks(r),
     allowFinished: !(r.allow_finished != null && !Number(r.allow_finished)), allowSubmit: !!Number(r.allow_submit || 0),
     createdAt: r.created_at, updatedAt: r.updated_at,
   };
@@ -9043,15 +9052,28 @@ function shapeHomeworkItem(r) {
 async function handleHomeworkItems(req, res) {
   if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
   if (req.method === 'GET') {
-    const rows = await sql`SELECT * FROM homework_items FORCE INDEX (idx_homework_items_created_at) ORDER BY created_at ASC`;
-    return res.status(200).json(rows.map(shapeHomeworkItem));
+    if (!hwListCache || Date.now() - hwListCache.at > 5 * 60 * 1000) {
+      const rows = await sql`SELECT * FROM homework_items FORCE INDEX (idx_homework_items_created_at) ORDER BY created_at ASC`;
+      hwListCache = { at: Date.now(), body: rows.map(shapeHomeworkItem) };
+    }
+    return res.status(200).json(hwListCache.body);
   }
   if (req.method === 'POST' || req.method === 'PUT') {
     const b = req.body || {};
     if (!b.id) return res.status(400).json({ error: 'Missing id.' });
+    // An edit sends back the links the list gave out; swap each link for the file already stored.
+    let storedAtt = null;
+    const resolveAtt = async (a) => {
+      const m = a && typeof a.dataUrl === 'string' && /^\/api\/homework-items\/([^/]+)\/file\/(\d+)/.exec(a.dataUrl);
+      if (!m) return a;
+      if (storedAtt === null) { const ex = await sql`SELECT attachments FROM homework_items WHERE id = ${decodeURIComponent(m[1])}`; storedAtt = ex.length && Array.isArray(ex[0].attachments) ? ex[0].attachments : []; }
+      const old = storedAtt[Number(m[2])];
+      return old && old.dataUrl ? { name: a.name, dataUrl: old.dataUrl } : null;
+    };
     const attachments = Array.isArray(b.attachments)
-      ? b.attachments.filter(a => a && a.dataUrl).slice(0, 5).map(a => ({ name: String(a.name || 'file').slice(0, 200), dataUrl: a.dataUrl }))
+      ? (await Promise.all(b.attachments.filter(a => a && a.dataUrl).slice(0, 5).map(resolveAtt))).filter(a => a && a.dataUrl).map(a => ({ name: String(a.name || 'file').slice(0, 200), dataUrl: a.dataUrl }))
       : [];
+    hwListCacheClear();
     if (req.method === 'POST') {
       await sql`
         INSERT INTO homework_items (id, class_name, section, subject, title, description, assigned_date, due_date, staff_id, attachments, allow_finished, allow_submit)
@@ -9077,6 +9099,7 @@ async function handleHomeworkItems(req, res) {
   if (req.method === 'DELETE') {
     const { id } = req.query;
     if (!id) return res.status(400).json({ error: 'Missing id.' });
+    hwListCacheClear();
     await sql`DELETE FROM homework_items WHERE id = ${id}`;
     await sql`DELETE FROM student_submissions WHERE homework_id = ${id}`;
     await sql`DELETE FROM homework_marks WHERE homework_id = ${id}`.catch(() => {});
@@ -9103,6 +9126,28 @@ setInterval(hwPhotoCleanup, 24 * 60 * 60 * 1000).unref();
 // hunting through the whole Inbox. A student with more than one submission
 // for this homework (e.g. resubmitted after "Needs Resubmission") shows
 // their latest one.
+// One attachment of one homework, served as a real file (cached by the browser; the link carries a version).
+// Only pictures and PDFs open in the page; everything else downloads, and nothing uploaded can run as a page.
+app.get('/api/homework-items/:id/file/:n', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rows = await sql`SELECT attachments FROM homework_items WHERE id = ${req.params.id}`;
+    const list = rows.length && Array.isArray(rows[0].attachments) ? rows[0].attachments : [];
+    const a = list[Number(req.params.n)];
+    const m = a && typeof a.dataUrl === 'string' && /^data:([^;,]*)(;[^,]*)?,([\s\S]*)$/.exec(a.dataUrl);
+    if (!m) return res.status(404).json({ error: 'File not found.' });
+    const mime = (m[1] || 'application/octet-stream').toLowerCase();
+    const buf = /;base64/i.test(m[2] || '') ? Buffer.from(m[3], 'base64') : Buffer.from(decodeURIComponent(m[3]));
+    const inline = /^image\/(png|jpe?g|gif|webp)$/.test(mime) || mime === 'application/pdf';
+    const fname = String(a.name || 'file').replace(/[^\w.\- ]+/g, '_').slice(0, 120) || 'file';
+    res.setHeader('Content-Type', inline ? mime : 'application/octet-stream');
+    res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${fname}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (mime !== 'application/pdf') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self' data:");
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    return res.status(200).send(buf);
+  } catch (e) { console.error('homework file error:', e); return res.status(500).json({ error: 'Could not open the file.' }); }
+});
 app.get('/api/homework-items/:id/roster', async (req, res) => {
   try {
     if (!req.authUser || !STAFF_LOGIN_ROLES.includes(req.authUser.role)) {

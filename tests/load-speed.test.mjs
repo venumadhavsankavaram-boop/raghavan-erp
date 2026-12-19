@@ -13,4 +13,14 @@ test('school info is revalidated by the server instead of re-sent', () => {
 test('website photos are not downloaded for parents, children, drivers and helpers', () => {
   assert.match(comms, /\['Parent', 'Student', 'Driver', 'Helper'\]\.includes\(gRole\) \? \[\]/);
 });
+test('homework list carries links, not the 5 MB files; a file route serves them safely; edits keep the stored file', () => {
+  assert.match(server, /function hwAttachmentLinks/); assert.match(server, /attachments: hwAttachmentLinks\(r\)/);
+  assert.ok(!/attachments: r\.attachments \|\| \[\]/.test(server.slice(server.indexOf('function shapeHomeworkItem'), server.indexOf('function shapeHomeworkItem') + 600)), 'the list must not send the file data');
+  const route = server.slice(server.indexOf("app.get('/api/homework-items/:id/file/:n'"), server.indexOf("app.get('/api/homework-items/:id/roster'"));
+  assert.match(route, /if \(!req\.authUser\) return res\.status\(401\)/, 'signed-in only');
+  assert.match(route, /X-Content-Type-Options', 'nosniff'/); assert.match(route, /image\\\/\(png\|jpe\?g\|gif\|webp\)/); assert.match(route, /attachment; filename|'attachment'/);
+  assert.match(route, /sandbox; default-src 'none'/, 'an uploaded file can never run as a page');
+  assert.match(server, /const resolveAtt = async/); assert.match(server, /\/api\\\/homework-items\\\/\(\[\^\/\]\+\)\\\/file\\\/\(\\d\+\)/);
+  assert.ok((server.match(/hwListCacheClear\(\)/g) || []).length >= 2, 'a write and a delete both clear the cached list');
+});
 done('Load speed');
