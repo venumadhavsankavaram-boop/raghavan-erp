@@ -1306,7 +1306,8 @@ app.use(async (req, res, next) => {
     // The notices list is public (the school website reads it), but a signed-in person must be recognised on it,
     // otherwise parents, teachers and the Admin would only ever get the notices ticked for the public website
     // and every notice meant for a class, staff, one student, or the Message Log would never reach them.
-    if (req.method === 'GET' && req.path === '/api/comms-messages') {
+    // The school info is public too (website, sign-in page) but carries the leaders' photos only for visitors and management.
+    if (req.method === 'GET' && (req.path === '/api/comms-messages' || req.path === '/api/school-info')) {
       try {
         const tok = parseCookies(req).sid;
         if (tok) {
