@@ -4061,6 +4061,9 @@ async function handleFeeStructure(req, res) {
 
 async function handleSchoolInfo(req, res) {
   if (req.method === 'GET') {
+    // Large (logo + photos). "no-cache" still makes the browser ask every time, but when nothing changed the
+    // server answers 304 with no body, so the data is always current and the 450 KB is not sent again.
+    res.setHeader('Cache-Control', 'no-cache');
     const rows = await sql`SELECT data FROM school_info WHERE id = 1`;
     if (rows.length === 0) return res.status(200).json({});
     return res.status(200).json(rows[0].data || {});

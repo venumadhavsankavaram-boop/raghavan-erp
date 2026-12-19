@@ -12,7 +12,10 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   async function loadComms(){
     commsMessages = await storageGet(COMMS_MESSAGES_KEY, []);
     admissionInquiries = await storageGet(ADMISSION_INQUIRIES_KEY, []);
-    websiteGallery = await storageGet(WEBSITE_GALLERY_KEY, []);
+    // Website photos (about 650 KB) are only ever shown on the Admin website pages; parents, children, drivers and
+    // helpers cannot open them, so they no longer download them at sign-in.
+    const gRole = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.role : '';
+    websiteGallery = ['Parent', 'Student', 'Driver', 'Helper'].includes(gRole) ? [] : await storageGet(WEBSITE_GALLERY_KEY, []);
     noticeTypes = await storageGet(NOTICE_TYPES_KEY, [
       { name:'Announcement', icon:'📣', body:'' },
       { name:'Circular', icon:'📋', body:'' },

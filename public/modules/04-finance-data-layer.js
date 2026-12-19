@@ -196,9 +196,24 @@ const SETTINGS_KEY = "finance-settings";
         }
       }catch(e){}
       try{
-        const res = await fetch(OBJECT_BACKED_KEYS[key]);
-        if(!res.ok) throw new Error('bad response');
-        const data = await res.json();
+        // School info carries the logo, signature and leader photos (about 650 KB), and at sign-in
+        // five different screens each asked for it. Reads that arrive together now share ONE download,
+        // and the copy is dropped after 20 seconds or as soon as it is saved, so nothing goes stale.
+        let data;
+        if(key === 'school-info'){
+          const c = window.__schoolInfoRead;
+          if(c && Date.now() - c.at < 20000){ data = JSON.parse(await c.text); }
+          else {
+            const p = fetch(OBJECT_BACKED_KEYS[key], { cache:'no-cache' }).then(r => { if(!r.ok) throw new Error('bad response'); return r.text(); });
+            window.__schoolInfoRead = { at: Date.now(), text: p };
+            p.catch(() => { if(window.__schoolInfoRead && window.__schoolInfoRead.text === p) window.__schoolInfoRead = null; });
+            data = JSON.parse(await p);
+          }
+        } else {
+          const res = await fetch(OBJECT_BACKED_KEYS[key]);
+          if(!res.ok) throw new Error('bad response');
+          data = await res.json();
+        }
         usingLocalFallback = false;
         return (data && Object.keys(data).length) ? data : fallback;
       }catch(e){
@@ -247,6 +262,7 @@ const SETTINGS_KEY = "finance-settings";
   }
   async function _storageSetImpl(key, value){
     if(OBJECT_BACKED_KEYS[key]){
+      if(key === 'school-info') window.__schoolInfoRead = null;
       try{
         await throwIfNotOk(await fetch(OBJECT_BACKED_KEYS[key], { method:'PUT', headers:{'Content-Type':'application/json', ...actorHeaders()}, body:JSON.stringify(value) }));
         // Local fallback copy only — see the matching comment in persist().
