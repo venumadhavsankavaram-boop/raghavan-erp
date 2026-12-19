@@ -11,14 +11,14 @@
   ],
   "units": [
     {
-      "no": 1, "title": "Sounds: difficult consonants d/dh, s/sh, z/j", "titleTe": "శబ్దాలు: కష్టమైన హల్లులు d/dh, s/sh, z/j",
+      "no": 1, "title": "Sounds: difficult consonants d/dh, s/sh, z/j", "titleTe": "శబ్దాలు: కష్టమైన హల్లులు d/dh, s/sh, z/j", "voicePrompt": "Read aloud: \"They say the zoo is closed this Thursday, so she asked them to visit next month.\" Then make two sentences with th, sh and z words.", "voicePromptTe": "చదవండి: \"They say the zoo is closed this Thursday, so she asked them to visit next month.\" తర్వాత th, sh, z పదాలతో రెండు వాక్యాలు చెప్పండి.",
       "testOut": [
-        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word?", "options": ["day", "they"], "answer": 1, "why": "they", "say": "they", "lesson": "T-L2-U1-L1" },
-        { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word?", "options": ["seat", "sheet"], "answer": 0, "why": "seat", "say": "seat", "lesson": "T-L2-U1-L2" },
-        { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zone\" start?", "options": ["with z (buzzing s)", "with j"], "answer": 0, "why": "z", "lesson": "T-L2-U1-L3" },
-        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"needed\" ends with...", "options": ["/t/", "/ɪd/"], "answer": 1, "why": "After d: /ɪd/.", "lesson": "T-L2-U1-L4" },
-        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"watched\" ends with...", "options": ["/t/", "/ɪd/"], "answer": 0, "why": "After ch: /t/.", "lesson": "T-L2-U1-L4" },
-        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\" your tongue is...", "options": ["between the teeth", "curled back"], "answer": 0, "why": "Between the teeth.", "lesson": "T-L2-U1-L1" }
+        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word?", "options": ["day", "they", "pay"], "answer": 1, "why": "they", "say": "they", "lesson": "T-L2-U1-L1" },
+        { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word?", "options": ["seat", "sheet", "sit"], "answer": 0, "why": "seat", "say": "seat", "lesson": "T-L2-U1-L2" },
+        { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zone\" start?", "options": ["with z (buzzing s)", "with j", "with s (no buzz)"], "answer": 0, "why": "z", "lesson": "T-L2-U1-L3" },
+        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"needed\" ends with...", "options": ["/t/", "/ɪd/", "/d/"], "answer": 1, "why": "After d: /ɪd/.", "lesson": "T-L2-U1-L4" },
+        { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"watched\" ends with...", "options": ["/t/", "/ɪd/", "/d/"], "answer": 0, "why": "After ch: /t/.", "lesson": "T-L2-U1-L4" },
+        { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\" your tongue is...", "options": ["between the teeth", "curled back", "touching the lips"], "answer": 0, "why": "Between the teeth.", "lesson": "T-L2-U1-L1" }
       ],
       "lessons": [
         {
@@ -39,10 +39,10 @@
           "say": ["They say the other section is doing well.", "This is the best day of the year."],
           "recap": ["d: tongue behind the top teeth", "th (the, they): tongue between the teeth, buzz", "day / they, dare / there, den / then"],
           "exercises": [
-            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["day", "they"], "answer": 1, "why": "they: tongue between the teeth.", "say": "they" },
-            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["dare", "there"], "answer": 0, "why": "dare: tongue behind the teeth.", "say": "dare" },
-            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["den", "then"], "answer": 1, "why": "then.", "say": "then" },
-            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\", where is your tongue?", "options": ["between the teeth", "curled back"], "answer": 0, "why": "Between the teeth, not curled back." },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["day", "they", "pay"], "answer": 1, "why": "they: tongue between the teeth.", "say": "they" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["dare", "there", "hair"], "answer": 0, "why": "dare: tongue behind the teeth.", "say": "dare" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Listen. Which word do you hear?", "options": ["den", "then", "ten"], "answer": 1, "why": "then.", "say": "then" },
+            { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "In \"the\", where is your tongue?", "options": ["between the teeth", "curled back", "touching the top lip"], "answer": 0, "why": "Between the teeth, not curled back." },
             { "type": "dictation", "skill": "listening", "topic": "d th", "prompt": "Listen and type.", "say": "They teach the other class", "answers": ["They teach the other class"], "why": "They, the, other: th." },
             { "type": "pick", "skill": "pronunciation", "topic": "d th", "prompt": "Which word has the buzzing th?", "options": ["mother", "doctor", "under"], "answer": 0, "why": "mother." }
           ],
@@ -66,10 +66,10 @@
           "say": ["Please take your seat.", "She will give you an answer sheet.", "It is a short test."],
           "recap": ["s: thin hiss, teeth close", "sh: round lips, wide sound", "seat / sheet, sip / ship, sort / short"],
           "exercises": [
-            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["seat", "sheet"], "answer": 1, "why": "sheet.", "say": "sheet" },
-            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sip", "ship"], "answer": 0, "why": "sip.", "say": "sip" },
-            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sort", "short"], "answer": 1, "why": "short.", "say": "short" },
-            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "For sh, your lips are...", "options": ["pushed forward and round", "flat and wide"], "answer": 0, "why": "Round lips for sh." },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["seat", "sheet", "sit"], "answer": 1, "why": "sheet.", "say": "sheet" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sip", "ship", "zip"], "answer": 0, "why": "sip.", "say": "sip" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "Listen. Which word do you hear?", "options": ["sort", "short", "shot"], "answer": 1, "why": "short.", "say": "short" },
+            { "type": "pick", "skill": "pronunciation", "topic": "s sh", "prompt": "For sh, your lips are...", "options": ["pushed forward and round", "flat and wide", "flat, wide and smiling"], "answer": 0, "why": "Round lips for sh." },
             { "type": "dictation", "skill": "listening", "topic": "s sh", "prompt": "Listen and type.", "say": "She will give you an answer sheet", "answers": ["She will give you an answer sheet"], "why": "She, sheet: sh." },
             { "type": "match", "skill": "vocabulary", "topic": "s sh", "prompt": "Match the English with the Telugu.", "pairs": [["seat", "సీటు"], ["sheet", "పత్రం"], ["ship", "ఓడ"]], "why": "seat సీటు, sheet పత్రం, ship ఓడ." }
           ],
@@ -93,9 +93,9 @@
           "say": ["Our school won the zonal quiz.", "The prize was a set of puzzles.", "zero mistakes"],
           "recap": ["z = s + voice (feel the buzz)", "zero, not jero; zoo, not joo", "is, was, has, dogs: z sound at the end"],
           "exercises": [
-            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "Listen. Which word do you hear?", "options": ["zest", "jest"], "answer": 0, "why": "zest: z sound.", "say": "zest" },
-            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zero\" start?", "options": ["with a buzzing s (z)", "with j"], "answer": 0, "why": "zzz-ero, not jero." },
-            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "The end of \"dogs\" sounds like...", "options": ["s", "z"], "answer": 1, "why": "dogs ends with a z sound." },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "Listen. Which word do you hear?", "options": ["zest", "jest", "chest"], "answer": 0, "why": "zest: z sound.", "say": "zest" },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "How should \"zero\" start?", "options": ["with a buzzing s (z)", "with j", "with s (no buzz)"], "answer": 0, "why": "zzz-ero, not jero." },
+            { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "The end of \"dogs\" sounds like...", "options": ["s", "z", "sh"], "answer": 1, "why": "dogs ends with a z sound." },
             { "type": "pick", "skill": "pronunciation", "topic": "z j", "prompt": "Which word has a z sound?", "options": ["quiz", "quick", "juice"], "answer": 0, "why": "quiz." },
             { "type": "dictation", "skill": "listening", "topic": "z j", "prompt": "Listen and type.", "say": "The team made zero mistakes", "answers": ["The team made zero mistakes"], "why": "zero: z." },
             { "type": "type", "skill": "spelling", "topic": "z j", "prompt": "Listen and type the word.", "answers": ["puzzle"], "why": "p - u - z - z - l - e.", "say": "puzzle", "allowSlip": false }
@@ -119,8 +119,8 @@
           "say": ["I asked my students to read.", "They worked hard.", "Their reading improved."],
           "recap": ["Finish the word: asked, months, texts.", "-ed = /t/ after p, k, s, sh, ch, f.", "-ed = /ɪd/ only after t or d."],
           "exercises": [
-            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "How many syllables in \"worked\"?", "options": ["one (workt)", "two (work-ed)"], "answer": 0, "why": "worked = workt, one syllable." },
-            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"wanted\" ends with...", "options": ["/t/", "/d/", "/ɪd/ (an extra syllable)"], "answer": 2, "why": "After t: /ɪd/, want-id." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "How many syllables in \"worked\"?", "options": ["one (workt)", "two (work-ed)", "three (wor-ke-du)"], "answer": 0, "why": "worked = workt, one syllable." },
+            { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"wanted\" ends with...", "options": ["/t/ (no extra syllable)", "/d/", "/ɪd/ (an extra syllable)"], "answer": 2, "why": "After t: /ɪd/, want-id." },
             { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"played\" ends with...", "options": ["/t/", "/d/", "/ɪd/"], "answer": 1, "why": "After a voiced sound: /d/." },
             { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "\"helped\" ends with...", "options": ["/t/", "/d/", "/ɪd/"], "answer": 0, "why": "After p: /t/." },
             { "type": "pick", "skill": "pronunciation", "topic": "endings", "prompt": "How do we say \"asked\"?", "options": ["aks", "ask-t", "ask-ed"], "answer": 1, "why": "ask-t." },
@@ -131,14 +131,14 @@
       ]
     },
     {
-      "no": 2, "title": "Word stress: long words and shifting stress", "titleTe": "పదంలో ఒత్తిడి: పొడవైన పదాలు, మారే ఒత్తిడి",
+      "no": 2, "title": "Word stress: long words and shifting stress", "titleTe": "పదంలో ఒత్తిడి: పొడవైన పదాలు, మారే ఒత్తిడి", "voicePrompt": "Explain a topic you teach using word families with the right stress, for example: photograph, photography, photographic.", "voicePromptTe": "మీరు బోధించే అంశాన్ని word families సరైన ఒత్తిడితో వాడి వివరించండి: photograph, photography, photographic.",
       "testOut": [
-        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic"], "answer": 1, "why": "e-co-NOM-ic.", "lesson": "T-L2-U2-L1" },
-        { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employment\"?", "options": ["em-PLOY-ment", "em-ploy-MENT"], "answer": 0, "why": "-ment: no change.", "lesson": "T-L2-U2-L2" },
-        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"trainee\"?", "options": ["TRAIN-ee", "train-EE"], "answer": 1, "why": "-ee: stressed.", "lesson": "T-L2-U2-L3" },
-        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["en-GI-neer", "en-gi-NEER"], "answer": 1, "why": "en-gi-NEER.", "lesson": "T-L2-U2-L3" },
-        { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"homework\"?", "options": ["HOME-work", "home-WORK"], "answer": 0, "why": "Compound: first part.", "lesson": "T-L2-U2-L4" },
-        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy"], "answer": 1, "why": "pho-TOG-ra-phy.", "lesson": "T-L2-U2-L1" }
+        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic", "EC-o-no-mic"], "answer": 1, "why": "e-co-NOM-ic.", "lesson": "T-L2-U2-L1" },
+        { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employment\"?", "options": ["em-PLOY-ment", "em-ploy-MENT", "EM-ploy-ment"], "answer": 0, "why": "-ment: no change.", "lesson": "T-L2-U2-L2" },
+        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"trainee\"?", "options": ["TRAIN-ee", "train-EE", "both parts the same"], "answer": 1, "why": "-ee: stressed.", "lesson": "T-L2-U2-L3" },
+        { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["en-GI-neer", "en-gi-NEER", "EN-gi-neer"], "answer": 1, "why": "en-gi-NEER.", "lesson": "T-L2-U2-L3" },
+        { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"homework\"?", "options": ["HOME-work", "home-WORK", "both parts the same"], "answer": 0, "why": "Compound: first part.", "lesson": "T-L2-U2-L4" },
+        { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy", "pho-to-GRA-phy"], "answer": 1, "why": "pho-TOG-ra-phy.", "lesson": "T-L2-U2-L1" }
       ],
       "lessons": [
         {
@@ -160,11 +160,11 @@
           "recap": ["Learn word families together.", "Mark the stress: e-CON-o-my, e-co-NOM-ic.", "-ic, -ical, -ian, -ity: stress just before."],
           "exercises": [
             { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economy\"?", "options": ["E-con-o-my", "e-CON-o-my", "e-con-O-my"], "answer": 1, "why": "e-CON-o-my." },
-            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic"], "answer": 1, "why": "-ic: stress just before: e-co-NOM-ic." },
-            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy"], "answer": 1, "why": "pho-TOG-ra-phy." },
-            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"political\"?", "options": ["PO-li-ti-cal", "po-LIT-i-cal"], "answer": 1, "why": "po-LIT-i-cal." },
-            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"academic\"?", "options": ["a-CAD-e-mic", "ac-a-DEM-ic"], "answer": 1, "why": "ac-a-DEM-ic." },
-            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"politician\"?", "options": ["po-LI-ti-cian", "pol-i-TI-cian"], "answer": 1, "why": "-ian: stress just before: pol-i-TI-cian." }
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"economic\"?", "options": ["e-CON-o-mic", "e-co-NOM-ic", "EC-o-no-mic"], "answer": 1, "why": "-ic: stress just before: e-co-NOM-ic." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"photography\"?", "options": ["PHO-to-gra-phy", "pho-TOG-ra-phy", "pho-to-GRA-phy"], "answer": 1, "why": "pho-TOG-ra-phy." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"political\"?", "options": ["PO-li-ti-cal", "po-LIT-i-cal", "po-li-TI-cal"], "answer": 1, "why": "po-LIT-i-cal." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"academic\"?", "options": ["a-CAD-e-mic", "ac-a-DEM-ic", "ac-a-dem-IC"], "answer": 1, "why": "ac-a-DEM-ic." },
+            { "type": "pick", "skill": "stress", "topic": "word families", "prompt": "Where is the stress in \"politician\"?", "options": ["po-LI-ti-cian", "pol-i-TI-cian", "pol-i-ti-CIAN"], "answer": 1, "why": "-ian: stress just before: pol-i-TI-cian." }
           ],
           "source": "Cambridge Dictionary; Oxford Learner's Dictionaries"
         },
@@ -184,11 +184,11 @@
           "say": ["Careless mistakes cost marks.", "Child development needs happiness."],
           "recap": ["-ment, -ness, -ful, -less, -er, -ly: no change", "de-VEL-op - de-VEL-op-ment", "HAP-py - HAP-pi-ness"],
           "exercises": [
-            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"development\"?", "options": ["de-VEL-op-ment", "de-vel-op-MENT"], "answer": 0, "why": "-ment does not move the stress." },
-            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"happiness\"?", "options": ["HAP-pi-ness", "hap-pi-NESS"], "answer": 0, "why": "-ness does not move the stress." },
-            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employer\"?", "options": ["EM-ploy-er", "em-PLOY-er"], "answer": 1, "why": "Same as em-PLOY." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"development\"?", "options": ["de-VEL-op-ment", "de-vel-op-MENT", "DE-vel-op-ment"], "answer": 0, "why": "-ment does not move the stress." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"happiness\"?", "options": ["HAP-pi-ness", "hap-pi-NESS", "hap-PI-ness"], "answer": 0, "why": "-ness does not move the stress." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"employer\"?", "options": ["EM-ploy-er", "em-PLOY-er", "em-ploy-ER"], "answer": 1, "why": "Same as em-PLOY." },
             { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Which ending does NOT move the stress?", "options": ["-ment", "-ic", "-tion"], "answer": 0, "why": "-ment keeps the stress where it was." },
-            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"carefully\"?", "options": ["CARE-ful-ly", "care-FUL-ly"], "answer": 0, "why": "CARE-ful-ly." },
+            { "type": "pick", "skill": "stress", "topic": "neutral suffixes", "prompt": "Where is the stress in \"carefully\"?", "options": ["CARE-ful-ly", "care-FUL-ly", "care-ful-LY"], "answer": 0, "why": "CARE-ful-ly." },
             { "type": "dictation", "skill": "listening", "topic": "neutral suffixes", "prompt": "Listen and type.", "say": "Careless mistakes cost marks", "answers": ["Careless mistakes cost marks"], "why": "CARE-less." }
           ],
           "source": "Cambridge Dictionary"
@@ -210,11 +210,11 @@
           "say": ["We need volunteers.", "Ravi wants a career as an engineer.", "a new technique"],
           "recap": ["-ee, -eer, -ese, -ique: stress the ending", "em-PLOY-er but em-ploy-EE", "ca-REER, tech-NIQUE"],
           "exercises": [
-            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["EN-gi-neer", "en-gi-NEER"], "answer": 1, "why": "-eer takes the stress." },
-            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"employee\"?", "options": ["em-PLOY-ee", "em-ploy-EE"], "answer": 1, "why": "-ee takes the stress." },
-            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"technique\"?", "options": ["TECH-nique", "tech-NIQUE"], "answer": 1, "why": "-ique takes the stress." },
-            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"career\"?", "options": ["CA-reer", "ca-REER"], "answer": 1, "why": "ca-REER." },
-            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"volunteer\"?", "options": ["VOL-un-teer", "vol-un-TEER"], "answer": 1, "why": "vol-un-TEER." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"engineer\"?", "options": ["EN-gi-neer", "en-gi-NEER", "en-GI-neer"], "answer": 1, "why": "-eer takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"employee\"?", "options": ["em-PLOY-ee", "em-ploy-EE", "EM-ploy-ee"], "answer": 1, "why": "-ee takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"technique\"?", "options": ["TECH-nique", "tech-NIQUE", "both parts the same"], "answer": 1, "why": "-ique takes the stress." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"career\"?", "options": ["CA-reer", "ca-REER", "both parts the same"], "answer": 1, "why": "ca-REER." },
+            { "type": "pick", "skill": "stress", "topic": "stressed suffixes", "prompt": "Where is the stress in \"volunteer\"?", "options": ["VOL-un-teer", "vol-un-TEER", "vol-UN-teer"], "answer": 1, "why": "vol-un-TEER." },
             { "type": "dictation", "skill": "listening", "topic": "stressed suffixes", "prompt": "Listen and type.", "say": "We need volunteers for Sports Day", "answers": ["We need volunteers for Sports Day"], "why": "vol-un-TEERS." }
           ],
           "source": "Cambridge Dictionary; Oxford Learner's Dictionaries"
@@ -236,11 +236,11 @@
           "say": ["Check the new timetable on the noticeboard.", "Collect the report cards from the staffroom."],
           "recap": ["Compound noun: first part strong.", "CLASS-room, HOME-work, TIME-table, RE-port card", "BLACK-board (thing) / black BOARD (colour)"],
           "exercises": [
-            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"classroom\"?", "options": ["CLASS-room", "class-ROOM"], "answer": 0, "why": "Compound: first part." },
-            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"report card\"?", "options": ["RE-port card", "re-port CARD"], "answer": 0, "why": "The first word is strong: RE-port card." },
-            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"timetable\"?", "options": ["TIME-table", "time-TA-ble"], "answer": 0, "why": "TIME-table." },
-            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "\"the BLACK-board\" means...", "options": ["the board on the classroom wall", "any board that is black"], "answer": 0, "why": "Compound stress: the thing on the wall." },
-            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"bus stop\"?", "options": ["BUS stop", "bus STOP"], "answer": 0, "why": "BUS stop." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"classroom\"?", "options": ["CLASS-room", "class-ROOM", "both parts the same"], "answer": 0, "why": "Compound: first part." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"report card\"?", "options": ["RE-port card", "re-port CARD", "re-PORT card"], "answer": 0, "why": "The first word is strong: RE-port card." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"timetable\"?", "options": ["TIME-table", "time-TA-ble", "time-ta-BLE"], "answer": 0, "why": "TIME-table." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "\"the BLACK-board\" means...", "options": ["the board on the classroom wall", "any board that is black", "a board that is new"], "answer": 0, "why": "Compound stress: the thing on the wall." },
+            { "type": "pick", "skill": "stress", "topic": "compounds", "prompt": "Where is the stress in \"bus stop\"?", "options": ["BUS stop", "bus STOP", "both words the same"], "answer": 0, "why": "BUS stop." },
             { "type": "dictation", "skill": "listening", "topic": "compounds", "prompt": "Listen and type.", "say": "Check the new timetable", "answers": ["Check the new timetable", "Check the new time table"], "why": "TIME-table." }
           ],
           "source": "Cambridge Dictionary"
@@ -248,14 +248,14 @@
       ]
     },
     {
-      "no": 3, "title": "Rhythm and intonation: linking, reductions, flow", "titleTe": "లయ, స్వరం: పదాలు కలపడం, సంక్షిప్త రూపాలు, ప్రవాహం",
+      "no": 3, "title": "Rhythm and intonation: linking, reductions, flow", "titleTe": "లయ, స్వరం: పదాలు కలపడం, సంక్షిప్త రూపాలు, ప్రవాహం", "voicePrompt": "Tell your class about tomorrow's plan in natural, linked speech, with contractions and short pauses between ideas.", "voicePromptTe": "రేపటి ప్లాన్‌ను తరగతికి సహజంగా, పదాలు కలిపి, contractions, ఆలోచనల మధ్య చిన్న విరామాలతో చెప్పండి.",
       "testOut": [
-        { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "\"pick it up\" in fast speech sounds like...", "options": ["pi-ki-tup", "pick / it / up"], "answer": 0, "why": "Linked.", "lesson": "T-L2-U3-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ raining.", "options": ["It's", "Its"], "answer": 0, "why": "It's = it is.", "lesson": "T-L2-U3-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The dog wagged ___ tail.", "options": ["it's", "its"], "answer": 1, "why": "its = belonging to it.", "lesson": "T-L2-U3-L2" },
-        { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"wanna\" means...", "options": ["want to", "wait now"], "answer": 0, "why": "want to.", "lesson": "T-L2-U3-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In writing use...", "options": ["going to", "gonna"], "answer": 0, "why": "Full form in writing.", "lesson": "T-L2-U3-L3" },
-        { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Pause...", "options": ["between groups", "in the middle of a group"], "answer": 0, "why": "Between groups.", "lesson": "T-L2-U3-L4" }
+        { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "\"pick it up\" in fast speech sounds like...", "options": ["pi-ki-tup", "pick / it / up", "pee-kee-tup-pu"], "answer": 0, "why": "Linked.", "lesson": "T-L2-U3-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ raining.", "options": ["It's", "Its", "It is's"], "answer": 0, "why": "It's = it is.", "lesson": "T-L2-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The dog wagged ___ tail.", "options": ["it's", "its", "its'"], "answer": 1, "why": "its = belonging to it.", "lesson": "T-L2-U3-L2" },
+        { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"wanna\" means...", "options": ["want to", "wait now", "want now"], "answer": 0, "why": "want to.", "lesson": "T-L2-U3-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In writing use...", "options": ["going to", "gonna", "goin' to"], "answer": 0, "why": "Full form in writing.", "lesson": "T-L2-U3-L3" },
+        { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Pause...", "options": ["between groups", "in the middle of a group", "after every word"], "answer": 0, "why": "Between groups.", "lesson": "T-L2-U3-L4" }
       ],
       "lessons": [
         {
@@ -273,12 +273,12 @@
           "say": ["Pick it up and put it away.", "Hand it in.", "Turn off the fans."],
           "recap": ["Consonant + vowel: link (pick_it_up).", "Same consonant: say it once, longer (bus_stop).", "Smooth, not choppy."],
           "exercises": [
-            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "How does \"turn it off\" sound in fast speech?", "options": ["turn / it / off (three stops)", "tur-ni-toff (linked)"], "answer": 1, "why": "Link consonant to vowel." },
-            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Which pair links consonant to vowel?", "options": ["pick_up", "big_dog"], "answer": 0, "why": "pick (k) + up (u): linked." },
-            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "In \"bus stop\" the two s sounds are...", "options": ["said twice with a gap", "said once, a little longer"], "answer": 1, "why": "Same consonant: once, longer." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "How does \"turn it off\" sound in fast speech?", "options": ["turn / it / off (three stops)", "tur-ni-toff (linked)", "tur-nit-off-fu"], "answer": 1, "why": "Link consonant to vowel." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Which pair links consonant to vowel?", "options": ["pick_up", "big_dog", "big_book"], "answer": 0, "why": "pick (k) + up (u): linked." },
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "In \"bus stop\" the two s sounds are...", "options": ["said twice with a gap", "said once, a little longer", "dropped completely"], "answer": 1, "why": "Same consonant: once, longer." },
             { "type": "dictation", "skill": "listening", "topic": "linking", "prompt": "Listen and type.", "say": "Pick it up and put it away", "answers": ["Pick it up and put it away"], "why": "pi-ki-tup, pu-ti-taway." },
             { "type": "dictation", "skill": "listening", "topic": "linking", "prompt": "Listen and type.", "say": "Hand it in on Monday", "answers": ["Hand it in on Monday"], "why": "han-di-tin-on Monday." },
-            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Linking makes your English sound...", "options": ["smooth", "slow"], "answer": 0, "why": "Smooth." }
+            { "type": "pick", "skill": "intonation", "topic": "linking", "prompt": "Linking makes your English sound...", "options": ["smooth", "slow", "broken"], "answer": 0, "why": "Smooth." }
           ],
           "source": "British Council LearnEnglish: connected speech"
         },
@@ -298,10 +298,10 @@
           "say": ["It's ten o'clock.", "We'll start now.", "Don't open the paper.", "I'm sure you'll do well."],
           "recap": ["Speech: I'm, it's, don't, we'll", "Emphasis or formal writing: full forms", "it's = it is; its = belonging to it"],
           "exercises": [
-            { "type": "pick", "skill": "intonation", "topic": "contractions", "prompt": "Which sounds natural in speech?", "options": ["I am ready, let us start.", "I'm ready, let's start."], "answer": 1, "why": "Contractions sound natural in speech." },
-            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "won't = ...", "options": ["want not", "will not"], "answer": 1, "why": "won't = will not." },
-            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The school and ___ teachers won a prize.", "options": ["it's", "its"], "answer": 1, "why": "its = belonging to it." },
-            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ time to go home.", "options": ["It's", "Its"], "answer": 0, "why": "It's = it is." },
+            { "type": "pick", "skill": "intonation", "topic": "contractions", "prompt": "Which sounds natural in speech?", "options": ["I am ready, let us start.", "I'm ready, let's start.", "I am ready, lets start."], "answer": 1, "why": "Contractions sound natural in speech." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "won't = ...", "options": ["want not", "will not", "was not"], "answer": 1, "why": "won't = will not." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "The school and ___ teachers won a prize.", "options": ["it's", "its", "its'"], "answer": 1, "why": "its = belonging to it." },
+            { "type": "pick", "skill": "grammar", "topic": "contractions", "prompt": "___ time to go home.", "options": ["It's", "Its", "Its'"], "answer": 0, "why": "It's = it is." },
             { "type": "type", "skill": "grammar", "topic": "contractions", "prompt": "Write the contraction of \"we will\".", "answers": ["we'll"], "why": "we will = we'll." },
             { "type": "dictation", "skill": "listening", "topic": "contractions", "prompt": "Listen and type.", "say": "I'm sure you'll do well", "answers": ["I'm sure you'll do well", "I am sure you will do well"], "why": "I'm, you'll." }
           ],
@@ -322,12 +322,12 @@
           "say": ["Did you finish the project?", "We are going to be late.", "Let me check the time."],
           "recap": ["Understand: gonna, wanna, gotta, didja, lemme, dunno", "Use full forms in class and in writing."],
           "exercises": [
-            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"gonna\" means...", "options": ["going to", "gone now"], "answer": 0, "why": "gonna = going to." },
-            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"didja\" means...", "options": ["did you", "do ya"], "answer": 0, "why": "didja = did you." },
-            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"lemme\" means...", "options": ["let me", "leave me"], "answer": 0, "why": "lemme = let me." },
-            { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In a school notice you write:", "options": ["We're gonna have a PTM.", "We are going to have a PTM."], "answer": 1, "why": "Full forms in writing." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"gonna\" means...", "options": ["going to", "gone now", "gone to"], "answer": 0, "why": "gonna = going to." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"didja\" means...", "options": ["did you", "do ya", "does he"], "answer": 0, "why": "didja = did you." },
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "\"lemme\" means...", "options": ["let me", "leave me", "let him"], "answer": 0, "why": "lemme = let me." },
+            { "type": "pick", "skill": "grammar", "topic": "reductions", "prompt": "In a school notice you write:", "options": ["We're gonna have a PTM.", "We are going to have a PTM.", "We gonna have a PTM."], "answer": 1, "why": "Full forms in writing." },
             { "type": "type", "skill": "listening", "topic": "reductions", "prompt": "Write the full form of \"wanna\".", "answers": ["want to"], "why": "wanna = want to." },
-            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "Listen. What does he mean?", "options": ["I do not know.", "I do know."], "answer": 0, "why": "\"Dunno\" = I don't know.", "say": "Sorry, I dunno." }
+            { "type": "pick", "skill": "listening", "topic": "reductions", "prompt": "Listen. What does he mean?", "options": ["I do not know.", "I do know.", "I do know now."], "answer": 0, "why": "\"Dunno\" = I don't know.", "say": "Sorry, I dunno." }
           ],
           "source": "Cambridge Dictionary: spoken English"
         },
@@ -346,26 +346,26 @@
           "say": ["When water is heated, / it turns into steam.", "This is called / the water cycle."],
           "recap": ["Short groups, one key word each.", "Pause between groups, not inside them.", "Pause before an important word."],
           "exercises": [
-            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Best split?", "options": ["When water is heated / it turns into steam", "When water / is / heated it turns / into steam"], "answer": 0, "why": "Groups that match ideas." },
-            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Where should you NOT pause?", "options": ["between \"the\" and \"steam\"", "after \"heated\""], "answer": 0, "why": "Don't split \"the steam\"." },
-            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Why pause before \"forty-two\" in \"The answer is... forty-two\"?", "options": ["to make it stand out", "because you forgot"], "answer": 0, "why": "A pause makes the key word stand out." },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Best split?", "options": ["When water is heated / it turns into steam", "When water / is / heated it turns / into steam", "When / water is heated it / turns into steam"], "answer": 0, "why": "Groups that match ideas." },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Where should you NOT pause?", "options": ["between \"the\" and \"steam\"", "after \"heated\"", "after \"heated\", before \"it\""], "answer": 0, "why": "Don't split \"the steam\"." },
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Why pause before \"forty-two\" in \"The answer is... forty-two\"?", "options": ["to make it stand out", "because you forgot", "to take a breath only"], "answer": 0, "why": "A pause makes the key word stand out." },
             { "type": "dictation", "skill": "listening", "topic": "thought groups", "prompt": "Listen and type.", "say": "This is called the water cycle", "answers": ["This is called the water cycle"], "why": "This is called / the water cycle." },
             { "type": "truefalse", "skill": "reading", "passage": "When water is heated, it turns into steam. The steam rises into the air. When it cools, it becomes water again.", "prompt": "Steam rises into the air.", "answer": true, "why": "\"The steam rises into the air.\"", "topic": "thought groups" },
-            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Each thought group usually has...", "options": ["one stressed word", "no stressed words"], "answer": 0, "why": "One key word each." }
+            { "type": "pick", "skill": "intonation", "topic": "thought groups", "prompt": "Each thought group usually has...", "options": ["one stressed word", "no stressed words", "three or four stressed words"], "answer": 0, "why": "One key word each." }
           ],
           "source": "British Council LearnEnglish: speaking clearly"
         }
       ]
     },
     {
-      "no": 4, "title": "Grammar: all tenses in use, tense errors", "titleTe": "వ్యాకరణం: అన్ని కాలాలు, కాలాల తప్పులు",
+      "no": 4, "title": "Grammar: all tenses in use, tense errors", "titleTe": "వ్యాకరణం: అన్ని కాలాలు, కాలాల తప్పులు", "voicePrompt": "Describe a memorable school event: what was happening, what happened, and what you have learnt from it.", "voicePromptTe": "గుర్తుండిపోయిన ఒక స్కూల్ సంఘటన చెప్పండి: ఏం జరుగుతోంది, ఏం జరిగింది, దాని నుండి ఏం నేర్చుకున్నారు.",
       "testOut": [
-        { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the bell rang.", "options": ["was teaching", "teached"], "answer": 0, "why": "was teaching.", "lesson": "T-L2-U4-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have seen him yesterday.", "I saw him yesterday."], "answer": 1, "why": "yesterday: saw.", "lesson": "T-L2-U4-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "I have taught here ___ five years.", "options": ["for", "since"], "answer": 0, "why": "for + period.", "lesson": "T-L2-U4-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["If it will rain, we stay in.", "If it rains, we'll stay in."], "answer": 1, "why": "If + present.", "lesson": "T-L2-U4-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I have a question.", "I am having a doubt."], "answer": 0, "why": "I have a question.", "lesson": "T-L2-U4-L4" },
-        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did she came?", "Did she come?"], "answer": 1, "why": "did + base verb.", "lesson": "T-L2-U4-L4" }
+        { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the bell rang.", "options": ["was teaching", "teached", "teaching"], "answer": 0, "why": "was teaching.", "lesson": "T-L2-U4-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have seen him yesterday.", "I saw him yesterday.", "I have saw him yesterday."], "answer": 1, "why": "yesterday: saw.", "lesson": "T-L2-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "I have taught here ___ five years.", "options": ["for", "since", "from"], "answer": 0, "why": "for + period.", "lesson": "T-L2-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["If it will rain, we stay in.", "If it rains, we'll stay in.", "If it rain, we will stay in."], "answer": 1, "why": "If + present.", "lesson": "T-L2-U4-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I have a question.", "I am having a doubt.", "I am having a question."], "answer": 0, "why": "I have a question.", "lesson": "T-L2-U4-L4" },
+        { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did she came?", "Did she come?", "Did she comes?"], "answer": 1, "why": "did + base verb.", "lesson": "T-L2-U4-L4" }
       ],
       "lessons": [
         {
@@ -383,10 +383,10 @@
           "say": ["I was teaching when the inspector came in.", "The children were reading a poem."],
           "recap": ["was / were + -ing: in progress", "past simple: the action that happened", "I was teaching when he came."],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the inspector came.", "options": ["taught", "was teaching"], "answer": 1, "why": "In progress: was teaching." },
-            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "While the children were writing, the lights ___ off.", "options": ["went", "were going"], "answer": 0, "why": "The sudden action: went." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ when the inspector came.", "options": ["taught", "was teaching", "was teach"], "answer": 1, "why": "In progress: was teaching." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "While the children were writing, the lights ___ off.", "options": ["went", "were going", "was going"], "answer": 0, "why": "The sudden action: went." },
             { "type": "type", "skill": "grammar", "topic": "past continuous", "prompt": "Fill the gap: What ___ you doing at 10 o'clock? (be)", "answers": ["were"], "why": "What were you doing?" },
-            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "They ___ a poem when the bell rang.", "options": ["were reading", "was reading"], "answer": 0, "why": "They: were." },
+            { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "They ___ a poem when the bell rang.", "options": ["were reading", "was reading", "reading"], "answer": 0, "why": "They: were." },
             { "type": "order", "skill": "grammar", "topic": "past continuous", "prompt": "Put the words in order.", "words": ["was", "I", "teaching", "when", "he came"], "answers": ["I was teaching when he came"], "why": "I was teaching when he came." },
             { "type": "truefalse", "skill": "reading", "passage": "Yesterday I was teaching Class 7 when the inspector came in. The children were reading a poem.", "prompt": "The children were writing a test.", "answer": false, "why": "They were reading a poem.", "topic": "past continuous" }
           ],
@@ -409,11 +409,11 @@
           "say": ["She has taught here since 2016.", "She joined in June 2016.", "Last year she won the award."],
           "recap": ["Finished time (yesterday, ago, in 2019): did", "No time / up to now: have done", "since + start; for + period"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have finished it yesterday.", "I finished it yesterday."], "answer": 1, "why": "yesterday: past simple.", "rule": "Finished time: past simple." },
-            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She has taught here ___ 2016.", "options": ["for", "since"], "answer": 1, "why": "since + start point." },
-            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "He has been here ___ ten years.", "options": ["for", "since"], "answer": 0, "why": "for + period." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "Which is correct?", "options": ["I have finished it yesterday.", "I finished it yesterday.", "I have finish it yesterday."], "answer": 1, "why": "yesterday: past simple.", "rule": "Finished time: past simple." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She has taught here ___ 2016.", "options": ["for", "since", "from"], "answer": 1, "why": "since + start point." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "He has been here ___ ten years.", "options": ["for", "since", "from"], "answer": 0, "why": "for + period." },
             { "type": "type", "skill": "grammar", "topic": "present perfect", "prompt": "Fill the gap: Have you checked the papers ___? (question at the end)", "answers": ["yet"], "why": "Have you ... yet?" },
-            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She ___ in June 2016.", "options": ["has joined", "joined"], "answer": 1, "why": "A finished time: joined." },
+            { "type": "pick", "skill": "grammar", "topic": "present perfect", "prompt": "She ___ in June 2016.", "options": ["has joined", "joined", "has join"], "answer": 1, "why": "A finished time: joined." },
             { "type": "truefalse", "skill": "reading", "passage": "Mrs Rao has taught at our school since 2016. Last year she won the best teacher award.", "prompt": "Mrs Rao joined last year.", "answer": false, "why": "She has taught there since 2016.", "topic": "present perfect" }
           ],
           "source": "British Council LearnEnglish Grammar: present perfect"
@@ -433,10 +433,10 @@
           "say": ["We're going to start a reading club.", "We're meeting the parents on Saturday.", "If they agree, the club will meet every Friday."],
           "recap": ["will: decide now, promise", "going to: plan", "I'm meeting ... at 3: arrangement", "When / if + present: When he comes"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "The phone is ringing. \"___ get it!\"", "options": ["I'll", "I'm going to"], "answer": 0, "why": "A decision now: I'll." },
-            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "We have decided. We ___ start a reading club.", "options": ["will", "are going to"], "answer": 1, "why": "An existing plan: going to." },
-            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["When he will come, I'll tell him.", "When he comes, I'll tell him."], "answer": 1, "why": "When + present." },
-            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Our PTM is fixed: we ___ the parents on Saturday at 10.", "options": ["meet", "are meeting"], "answer": 1, "why": "Arrangement: are meeting." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "The phone is ringing. \"___ get it!\"", "options": ["I'll", "I'm going to", "I"], "answer": 0, "why": "A decision now: I'll." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "We have decided. We ___ start a reading club.", "options": ["will", "are going to", "going"], "answer": 1, "why": "An existing plan: going to." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Which is correct?", "options": ["When he will come, I'll tell him.", "When he comes, I'll tell him.", "When he will comes, I tell him."], "answer": 1, "why": "When + present." },
+            { "type": "pick", "skill": "grammar", "topic": "future forms", "prompt": "Our PTM is fixed: we ___ the parents on Saturday at 10.", "options": ["meet", "are meeting", "will meeting"], "answer": 1, "why": "Arrangement: are meeting." },
             { "type": "type", "skill": "grammar", "topic": "future forms", "prompt": "Fill the gap: If it rains, we ___ cancel Sports Day. (will)", "answers": ["will", "'ll"], "why": "If + present, will + verb." },
             { "type": "truefalse", "skill": "reading", "passage": "Next month we're going to start a reading club. We're meeting the parents on Saturday at 10.", "prompt": "The parents' meeting is on Sunday.", "answer": false, "why": "It is on Saturday.", "topic": "future forms" }
           ],
@@ -458,26 +458,26 @@
           "say": ["I have a question.", "Did you go yesterday?", "I have been going there since June."],
           "recap": ["I have a question (not I am having a doubt).", "has been working since", "Did you go? (not went)", "I live in (home); I'm staying at (short time)"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I am having a doubt.", "I have a question."], "answer": 1, "why": "I have a question." },
-            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["He is working here since 2015.", "He has been working here since 2015."], "answer": 1, "why": "since: has been working." },
-            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did you went?", "Did you go?"], "answer": 1, "why": "did + base verb." },
-            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Yesterday I have gone to the bank.", "Yesterday I went to the bank."], "answer": 1, "why": "yesterday: went." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["I am having a doubt.", "I have a question.", "I have a doubt question."], "answer": 1, "why": "I have a question." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["He is working here since 2015.", "He has been working here since 2015.", "He is work here since 2015."], "answer": 1, "why": "since: has been working." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Did you went?", "Did you go?", "Did you gone?"], "answer": 1, "why": "did + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Which is correct?", "options": ["Yesterday I have gone to the bank.", "Yesterday I went to the bank.", "Yesterday I have went to the bank."], "answer": 1, "why": "yesterday: went." },
             { "type": "type", "skill": "grammar", "topic": "tense errors", "prompt": "Correct the mistake: I am knowing the answer.", "answers": ["I know the answer"], "why": "know: no -ing." },
-            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Your permanent home is in Guntur. You say:", "options": ["I am staying in Guntur.", "I live in Guntur."], "answer": 1, "why": "Home: I live in." }
+            { "type": "pick", "skill": "grammar", "topic": "tense errors", "prompt": "Your permanent home is in Guntur. You say:", "options": ["I am staying in Guntur.", "I live in Guntur.", "I am live in Guntur."], "answer": 1, "why": "Home: I live in." }
           ],
           "source": "British Council LearnEnglish Grammar; Cambridge Dictionary"
         }
       ]
     },
     {
-      "no": 5, "title": "Grammar: modals, clauses, linkers", "titleTe": "వ్యాకరణం: modals, clauses, linkers",
+      "no": 5, "title": "Grammar: modals, clauses, linkers", "titleTe": "వ్యాకరణం: modals, clauses, linkers", "voicePrompt": "Explain your class rules to new students. Use must, have to, should and although or however.", "voicePromptTe": "కొత్త విద్యార్థులకు మీ తరగతి నియమాలు వివరించండి. must, have to, should, although లేదా however వాడండి.",
       "testOut": [
-        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Not allowed: You ___ use phones.", "options": ["mustn't", "don't have to"], "answer": 0, "why": "mustn't", "lesson": "T-L2-U5-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You should to rest.", "You should rest."], "answer": 1, "why": "modal + base verb.", "lesson": "T-L2-U5-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain.\" (not sure)", "options": ["might", "must"], "answer": 0, "why": "might", "lesson": "T-L2-U5-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The student ___ father is a doctor.", "options": ["who", "whose"], "answer": 1, "why": "whose", "lesson": "T-L2-U5-L3" },
-        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Because he was late, so he ran.", "Because he was late, he ran."], "answer": 1, "why": "Not because ... so.", "lesson": "T-L2-U5-L4" },
-        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "It was cold. ___, we played outside.", "options": ["However", "Because"], "answer": 0, "why": "However.", "lesson": "T-L2-U5-L4" }
+        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Not allowed: You ___ use phones.", "options": ["mustn't", "don't have to", "not must"], "answer": 0, "why": "mustn't", "lesson": "T-L2-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You should to rest.", "You should rest.", "You should resting."], "answer": 1, "why": "modal + base verb.", "lesson": "T-L2-U5-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain.\" (not sure)", "options": ["might", "must", "mustn't"], "answer": 0, "why": "might", "lesson": "T-L2-U5-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The student ___ father is a doctor.", "options": ["who", "whose", "which"], "answer": 1, "why": "whose", "lesson": "T-L2-U5-L3" },
+        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Because he was late, so he ran.", "Because he was late, he ran.", "Because he was late, so that he ran."], "answer": 1, "why": "Not because ... so.", "lesson": "T-L2-U5-L4" },
+        { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "It was cold. ___, we played outside.", "options": ["However", "Because", "So"], "answer": 0, "why": "However.", "lesson": "T-L2-U5-L4" }
       ],
       "lessons": [
         {
@@ -496,10 +496,10 @@
           "say": ["Students must reach by 9.45.", "They mustn't bring phones.", "They don't have to bring geometry boxes."],
           "recap": ["must / have to: necessary", "mustn't: not allowed; don't have to: not necessary", "should: advice", "modal + base verb"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Phones are not allowed. You ___ bring them.", "options": ["mustn't", "don't have to"], "answer": 0, "why": "Not allowed: mustn't." },
-            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Pens will be given. You ___ bring one.", "options": ["mustn't", "don't have to"], "answer": 1, "why": "Not necessary: don't have to." },
-            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You must to wear the ID card.", "You must wear the ID card."], "answer": 1, "why": "must + base verb." },
-            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Advice: You ___ revise every day.", "options": ["should", "mustn't"], "answer": 0, "why": "Advice: should." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Phones are not allowed. You ___ bring them.", "options": ["mustn't", "don't have to", "should"], "answer": 0, "why": "Not allowed: mustn't." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Pens will be given. You ___ bring one.", "options": ["mustn't", "don't have to", "must"], "answer": 1, "why": "Not necessary: don't have to." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Which is correct?", "options": ["You must to wear the ID card.", "You must wear the ID card.", "You must wearing the ID card."], "answer": 1, "why": "must + base verb." },
+            { "type": "pick", "skill": "grammar", "topic": "obligation", "prompt": "Advice: You ___ revise every day.", "options": ["should", "mustn't", "don't"], "answer": 0, "why": "Advice: should." },
             { "type": "type", "skill": "grammar", "topic": "obligation", "prompt": "Fill the gap: I ___ to submit the marks by Friday. (have)", "answers": ["have"], "why": "I have to submit." },
             { "type": "truefalse", "skill": "reading", "passage": "Students must reach the hall by 9.45. They don't have to bring geometry boxes.", "prompt": "Students must bring geometry boxes.", "answer": false, "why": "They don't have to; the school gives them.", "topic": "obligation" }
           ],
@@ -521,10 +521,10 @@
           "say": ["The results may come out on Monday.", "Could you check the website?", "You can tell the parents."],
           "recap": ["can / could: ability", "may / can: permission", "may / might / could: possibility", "Could you ...? polite request"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain later.\" (possible, not sure)", "options": ["might", "must"], "answer": 0, "why": "Possibility: might." },
-            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Formal permission: \"___ I come in, sir?\"", "options": ["May", "Might"], "answer": 0, "why": "May I ...?" },
-            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Past ability: \"He ___ read at four.\"", "options": ["can", "could"], "answer": 1, "why": "Past: could." },
-            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Warmer way to ask a parent's name:", "options": ["May I know your name?", "Could I have your name, please?"], "answer": 1, "why": "Warmer and natural." },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "\"It ___ rain later.\" (possible, not sure)", "options": ["might", "must", "mustn't"], "answer": 0, "why": "Possibility: might." },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Formal permission: \"___ I come in, sir?\"", "options": ["May", "Might", "Must"], "answer": 0, "why": "May I ...?" },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Past ability: \"He ___ read at four.\"", "options": ["can", "could", "can be"], "answer": 1, "why": "Past: could." },
+            { "type": "pick", "skill": "grammar", "topic": "possibility", "prompt": "Warmer way to ask a parent's name:", "options": ["May I know your name?", "Could I have your name, please?", "Tell your name."], "answer": 1, "why": "Warmer and natural." },
             { "type": "type", "skill": "grammar", "topic": "possibility", "prompt": "Fill the gap: ___ you help me with this, please? (polite)", "answers": ["could", "can"], "why": "Could you help me?" },
             { "type": "truefalse", "skill": "reading", "passage": "The results may come out on Monday, but it might be Tuesday.", "prompt": "The results will surely come on Monday.", "answer": false, "why": "\"may\" and \"might\": not sure.", "topic": "possibility" }
           ],
@@ -545,10 +545,10 @@
           "say": ["The student who won the quiz is Anu.", "The project which she made was about clean water."],
           "recap": ["who: people; which: things; that: both", "whose: possession", "Don't repeat: the boy who won (not who he won)"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The teacher ___ helped me is Mrs Rao.", "options": ["who", "which"], "answer": 0, "why": "People: who." },
-            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The bus ___ leaves at 4 is late.", "options": ["who", "which"], "answer": 1, "why": "Things: which." },
-            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The girl ___ bag is lost is crying.", "options": ["who", "whose"], "answer": 1, "why": "Possession: whose." },
-            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "Which is correct?", "options": ["The boy who he won the prize is here.", "The boy who won the prize is here."], "answer": 1, "why": "Don't repeat \"he\"." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The teacher ___ helped me is Mrs Rao.", "options": ["who", "which", "whose"], "answer": 0, "why": "People: who." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The bus ___ leaves at 4 is late.", "options": ["who", "which", "whose"], "answer": 1, "why": "Things: which." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "The girl ___ bag is lost is crying.", "options": ["who", "whose", "which"], "answer": 1, "why": "Possession: whose." },
+            { "type": "pick", "skill": "grammar", "topic": "relative clauses", "prompt": "Which is correct?", "options": ["The boy who he won the prize is here.", "The boy who won the prize is here.", "The boy which won the prize is here."], "answer": 1, "why": "Don't repeat \"he\"." },
             { "type": "type", "skill": "grammar", "topic": "relative clauses", "prompt": "Join: \"I met a parent. She is a nurse.\" I met a parent ___ is a nurse.", "answers": ["who", "that"], "why": "who for people." },
             { "type": "truefalse", "skill": "reading", "passage": "The student who won the science quiz is Anu. The project which she made was about clean water.", "prompt": "Anu's project was about clean air.", "answer": false, "why": "It was about clean water.", "topic": "relative clauses" }
           ],
@@ -570,10 +570,10 @@
           "say": ["Although the exam was hard, most students passed.", "However, five students need more help."],
           "recap": ["because (reason), so (result)", "although / but / however (contrast)", "Not: although ... but; because ... so"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Although it rained, but we played.", "Although it rained, we played."], "answer": 1, "why": "Although OR but, not both." },
-            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He was ill, ___ he stayed at home.", "options": ["because", "so"], "answer": 1, "why": "Result: so." },
-            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He stayed at home ___ he was ill.", "options": ["because", "so"], "answer": 0, "why": "Reason: because." },
-            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "The test was easy. ___, some students failed.", "options": ["However", "Because"], "answer": 0, "why": "Contrast: However." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "Which is correct?", "options": ["Although it rained, but we played.", "Although it rained, we played.", "Although it rained, so we played."], "answer": 1, "why": "Although OR but, not both." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He was ill, ___ he stayed at home.", "options": ["because", "so", "although"], "answer": 1, "why": "Result: so." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "He stayed at home ___ he was ill.", "options": ["because", "so", "so that"], "answer": 0, "why": "Reason: because." },
+            { "type": "pick", "skill": "grammar", "topic": "linkers", "prompt": "The test was easy. ___, some students failed.", "options": ["However", "Because", "So"], "answer": 0, "why": "Contrast: However." },
             { "type": "type", "skill": "grammar", "topic": "linkers", "prompt": "Fill the gap: ___ she was tired, she finished the work. (contrast)", "answers": ["although", "though", "even though"], "why": "Although she was tired, ..." },
             { "type": "truefalse", "skill": "reading", "passage": "Although the exam was hard, most students passed. However, five students need more help.", "prompt": "All students passed easily.", "answer": false, "why": "Five need more help.", "topic": "linkers" }
           ],
@@ -582,14 +582,14 @@
       ]
     },
     {
-      "no": 6, "title": "Vocabulary: phrasal verbs, collocations, praise and feedback", "titleTe": "పదజాలం: phrasal verbs, పద జంటలు, ప్రశంస, ఫీడ్‌బ్యాక్",
+      "no": 6, "title": "Vocabulary: phrasal verbs, collocations, praise and feedback", "titleTe": "పదజాలం: phrasal verbs, పద జంటలు, ప్రశంస, ఫీడ్‌బ్యాక్", "voicePrompt": "Give spoken feedback on a student's work: one strength, one thing to improve and one next step.", "voicePromptTe": "ఒక విద్యార్థి పనిపై మాటల్లో ఫీడ్‌బ్యాక్ ఇవ్వండి: ఒక బలం, మెరుగుపరచాల్సినది ఒకటి, తదుపరి అడుగు ఒకటి.",
       "testOut": [
-        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "___ your homework, please. (submit)", "options": ["Hand in", "Hand out"], "answer": 0, "why": "hand in", "lesson": "T-L2-U6-L1" },
-        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Moved to a later date:", "options": ["put off", "brought forward"], "answer": 0, "why": "put off", "lesson": "T-L2-U6-L1" },
-        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Don't worry if you ___ a mistake.", "options": ["do", "make"], "answer": 1, "why": "make a mistake", "lesson": "T-L2-U6-L2" },
-        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["pay", "do"], "answer": 0, "why": "pay attention", "lesson": "T-L2-U6-L2" },
-        { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which helps most?", "options": ["Bad.", "Good start. Next time, add an example."], "answer": 1, "why": "Specific + next step.", "lesson": "T-L2-U6-L3" },
-        { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is most useful?", "options": ["Good.", "Ravi reads well; he needs to work on spelling."], "answer": 1, "why": "Specific.", "lesson": "T-L2-U6-L4" }
+        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "___ your homework, please. (submit)", "options": ["Hand in", "Hand out", "Hand off"], "answer": 0, "why": "hand in", "lesson": "T-L2-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Moved to a later date:", "options": ["put off", "brought forward", "put on"], "answer": 0, "why": "put off", "lesson": "T-L2-U6-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Don't worry if you ___ a mistake.", "options": ["do", "make", "get"], "answer": 1, "why": "make a mistake", "lesson": "T-L2-U6-L2" },
+        { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["pay", "do", "take"], "answer": 0, "why": "pay attention", "lesson": "T-L2-U6-L2" },
+        { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which helps most?", "options": ["Very bad. Do it all again.", "Good start. Next time, add an example.", "Very very bad work."], "answer": 1, "why": "Specific + next step.", "lesson": "T-L2-U6-L3" },
+        { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is most useful?", "options": ["Fine. Good. Can do better.", "Ravi reads well; he needs to work on spelling.", "Fine."], "answer": 1, "why": "Specific.", "lesson": "T-L2-U6-L4" }
       ],
       "lessons": [
         {
@@ -611,10 +611,10 @@
           "say": ["Please hand in your project by Friday.", "We will go over the answers.", "The test is put off till next week."],
           "recap": ["hand in / hand out", "go over, look up, fill in", "put off (later) / bring forward (earlier)"],
           "exercises": [
-            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Please ___ your homework on my desk. (submit)", "options": ["hand in", "hand out"], "answer": 0, "why": "hand in = submit." },
-            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Let's ___ the answers together. (check again)", "options": ["go over", "put off"], "answer": 0, "why": "go over." },
-            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to a LATER date. It is...", "options": ["put off", "brought forward"], "answer": 0, "why": "put off = postponed." },
-            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to an EARLIER date. It is...", "options": ["put off", "brought forward"], "answer": 1, "why": "brought forward (\"preponed\" is understood only in India)." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Please ___ your homework on my desk. (submit)", "options": ["hand in", "hand out", "hand over to"], "answer": 0, "why": "hand in = submit." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Let's ___ the answers together. (check again)", "options": ["go over", "put off", "go off"], "answer": 0, "why": "go over." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to a LATER date. It is...", "options": ["put off", "brought forward", "put on"], "answer": 0, "why": "put off = postponed." },
+            { "type": "pick", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "The test is moved to an EARLIER date. It is...", "options": ["put off", "brought forward", "put off for one more week"], "answer": 1, "why": "brought forward (\"preponed\" is understood only in India)." },
             { "type": "type", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Fill the gap: Look ___ the word in the dictionary.", "answers": ["up"], "why": "look up." },
             { "type": "match", "skill": "vocabulary", "topic": "phrasal verbs", "prompt": "Match the phrasal verb to its meaning.", "pairs": [["hand out", "give to everyone"], ["carry on", "continue"], ["fill in", "complete a form"]], "why": "hand out = give to everyone; carry on = continue; fill in = complete a form." }
           ],
@@ -638,12 +638,12 @@
           "say": ["I'll take attendance first.", "Many of you made the same mistake.", "I'll give you feedback."],
           "recap": ["make: a mistake, a decision, progress", "do: homework, your best", "take attendance; give feedback; pay attention"],
           "exercises": [
-            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Everyone ___ mistakes.", "options": ["does", "makes"], "answer": 1, "why": "make a mistake." },
-            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Did you ___ your homework?", "options": ["do", "make"], "answer": 0, "why": "do homework." },
-            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["give", "pay"], "answer": 1, "why": "pay attention." },
-            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "She is ___ good progress.", "options": ["making", "doing"], "answer": 0, "why": "make progress." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Everyone ___ mistakes.", "options": ["does", "makes", "takes"], "answer": 1, "why": "make a mistake." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Did you ___ your homework?", "options": ["do", "make", "take"], "answer": 0, "why": "do homework." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "Please ___ attention.", "options": ["give", "pay", "do"], "answer": 1, "why": "pay attention." },
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "She is ___ good progress.", "options": ["making", "doing", "taking"], "answer": 0, "why": "make progress." },
             { "type": "type", "skill": "vocabulary", "topic": "collocations", "prompt": "Fill the gap: I'll ___ attendance now.", "answers": ["take"], "why": "take attendance." },
-            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "The teacher ___ homework every day.", "options": ["sets", "makes"], "answer": 0, "why": "Teachers set homework." }
+            { "type": "pick", "skill": "vocabulary", "topic": "collocations", "prompt": "The teacher ___ homework every day.", "options": ["sets", "makes", "does"], "answer": 0, "why": "Teachers set homework." }
           ],
           "source": "Cambridge Dictionary; Oxford Collocations Dictionary"
         },
@@ -663,11 +663,11 @@
           "say": ["I really liked your story.", "One thing to work on is full stops.", "Next time, read it aloud."],
           "recap": ["Well done: say what, exactly.", "One thing to work on.", "Next step: Next time, try ..."],
           "exercises": [
-            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which feedback helps most?", "options": ["Poor work.", "Your ideas are good. Next time, add an example for each idea."], "answer": 1, "why": "Specific, with a next step." },
-            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Good feedback has...", "options": ["what went well, one thing to improve, a next step", "only the marks"], "answer": 0, "why": "Three parts." },
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which feedback helps most?", "options": ["Poor work.", "Your ideas are good. Next time, add an example for each idea.", "Poor work. Do it again neatly."], "answer": 1, "why": "Specific, with a next step." },
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Good feedback has...", "options": ["what went well, one thing to improve, a next step", "only the marks and the rank", "only what went wrong"], "answer": 0, "why": "Three parts." },
             { "type": "order", "skill": "vocabulary", "topic": "feedback", "prompt": "Put the words in order.", "words": ["work on", "One thing", "is", "to", "spelling"], "answers": ["One thing to work on is spelling"], "why": "One thing to work on is spelling." },
             { "type": "type", "skill": "vocabulary", "topic": "feedback", "prompt": "Fill the gap: ___ time, try reading it aloud.", "answers": ["next"], "why": "Next time, try ..." },
-            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which is specific praise?", "options": ["Good.", "Your opening sentence grabs the reader."], "answer": 1, "why": "Specific." },
+            { "type": "pick", "skill": "vocabulary", "topic": "feedback", "prompt": "Which is specific praise?", "options": ["Well done, very good work.", "Your opening sentence grabs the reader.", "Well done."], "answer": 1, "why": "Specific." },
             { "type": "truefalse", "skill": "reading", "passage": "I really liked your story. One thing to work on is full stops.", "prompt": "The teacher says the story is bad.", "answer": false, "why": "The teacher liked it and gives one point to work on.", "topic": "feedback" }
           ],
           "source": "British Council TeachingEnglish: feedback"
@@ -688,11 +688,11 @@
           "say": ["Anu shows great interest in science.", "She needs to work on her handwriting.", "One page of neat writing a day will help."],
           "recap": ["Strength + area to develop + how to help", "Avoid: Good. Can do better.", "participates, shows, is improving in, needs to work on"],
           "exercises": [
-            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which comment is most useful?", "options": ["Can do better.", "Ravi reads well. He needs to work on spelling; reading together daily will help."], "answer": 1, "why": "Strength, area, help." },
-            { "type": "pick", "skill": "grammar", "topic": "report comments", "prompt": "Which is correct?", "options": ["She need to work on spelling.", "She needs to work on spelling."], "answer": 1, "why": "she needs." },
-            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Ravi ___ actively in class.", "options": ["participates", "participations"], "answer": 0, "why": "verb: participates." },
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which comment is most useful?", "options": ["Can do better.", "Ravi reads well. He needs to work on spelling; reading together daily will help.", "Can do better. Satisfactory work."], "answer": 1, "why": "Strength, area, help." },
+            { "type": "pick", "skill": "grammar", "topic": "report comments", "prompt": "Which is correct?", "options": ["She need to work on spelling.", "She needs to work on spelling.", "She needing to work on spelling."], "answer": 1, "why": "she needs." },
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Ravi ___ actively in class.", "options": ["participates", "participations", "participate"], "answer": 0, "why": "verb: participates." },
             { "type": "type", "skill": "vocabulary", "topic": "report comments", "prompt": "Fill the gap: He is improving ___ maths.", "answers": ["in"], "why": "improving in." },
-            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is vague?", "options": ["Satisfactory.", "Anu explains her answers clearly."], "answer": 0, "why": "\"Satisfactory\" says nothing specific." },
+            { "type": "pick", "skill": "vocabulary", "topic": "report comments", "prompt": "Which is vague?", "options": ["Satisfactory.", "Anu explains her answers clearly.", "Anu uses three new words in each answer."], "answer": 0, "why": "\"Satisfactory\" says nothing specific." },
             { "type": "truefalse", "skill": "reading", "passage": "Anu shows great interest in science. She needs to work on her handwriting.", "prompt": "Anu needs to work on science.", "answer": false, "why": "She needs to work on handwriting.", "topic": "report comments" }
           ],
           "source": "British Council TeachingEnglish: writing reports"
@@ -700,14 +700,14 @@
       ]
     },
     {
-      "no": 7, "title": "Listening and fluency: talks, interviews, note-taking", "titleTe": "వినడం, సరళత: ప్రసంగాలు, ఇంటర్వ్యూలు, నోట్స్",
+      "no": 7, "title": "Listening and fluency: talks, interviews, note-taking", "titleTe": "వినడం, సరళత: ప్రసంగాలు, ఇంటర్వ్యూలు, నోట్స్", "voicePrompt": "Summarise a talk or meeting you attended recently: the main idea and two key points.", "voicePromptTe": "ఇటీవల మీరు విన్న ఒక ప్రసంగం లేదా సమావేశాన్ని సంక్షిప్తంగా చెప్పండి: ప్రధాన ఆలోచన, రెండు ముఖ్య అంశాలు.",
       "testOut": [
-        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Examples in a talk are usually:", "options": ["details", "the main idea"], "answer": 0, "why": "Details support the main idea.", "lesson": "T-L2-U7-L1" },
-        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"The main point is ...\" tells you:", "options": ["the main idea is coming", "a joke is coming"], "answer": 0, "why": "Main idea.", "lesson": "T-L2-U7-L1" },
-        { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which signpost shows contrast?", "options": ["On the other hand", "To begin with"], "answer": 0, "why": "Contrast.", "lesson": "T-L2-U7-L2" },
-        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best note for \"because\":", "options": ["b/c", "bcz-ing"], "answer": 0, "why": "b/c.", "lesson": "T-L2-U7-L3" },
-        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "In notes you write:", "options": ["key words and numbers", "every word"], "answer": 0, "why": "Key words and numbers.", "lesson": "T-L2-U7-L3" },
-        { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is a fact?", "options": ["The school has 600 students.", "I think we need more sports."], "answer": 0, "why": "A fact can be checked.", "lesson": "T-L2-U7-L4" }
+        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Examples in a talk are usually:", "options": ["details", "the main idea", "the speaker's name"], "answer": 0, "why": "Details support the main idea.", "lesson": "T-L2-U7-L1" },
+        { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"The main point is ...\" tells you:", "options": ["the main idea is coming", "a joke is coming", "the talk is ending"], "answer": 0, "why": "Main idea.", "lesson": "T-L2-U7-L1" },
+        { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which signpost shows contrast?", "options": ["On the other hand", "To begin with", "Firstly"], "answer": 0, "why": "Contrast.", "lesson": "T-L2-U7-L2" },
+        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best note for \"because\":", "options": ["b/c", "bcz-ing", "bec-cause-ing"], "answer": 0, "why": "b/c.", "lesson": "T-L2-U7-L3" },
+        { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "In notes you write:", "options": ["key words and numbers", "every word", "nothing at all"], "answer": 0, "why": "Key words and numbers.", "lesson": "T-L2-U7-L3" },
+        { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is a fact?", "options": ["The school has 600 students.", "I think we need more sports.", "Sports are the best part of school."], "answer": 0, "why": "A fact can be checked.", "lesson": "T-L2-U7-L4" }
       ],
       "lessons": [
         {
@@ -726,10 +726,10 @@
           "say": ["Today I want to talk about reading at home.", "The main point is simple: ten minutes a day is enough."],
           "recap": ["The main idea comes at the start and the end", "Details support the main idea", "First the big picture, then details"],
           "exercises": [
-            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"Today I want to talk about reading at home ... ten minutes a day is enough.\" The main idea is:", "options": ["Reading ten minutes a day at home helps", "Children should buy more books"], "answer": 0, "why": "That is what the talk is mostly about." },
-            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Where do speakers usually say the main idea?", "options": ["At the start and the end", "Only in the middle"], "answer": 0, "why": "Start and end." },
-            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"For example, read one page at night\" is:", "options": ["the main idea", "a detail"], "answer": 1, "why": "An example is a detail." },
-            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Which phrase tells you the main idea is coming?", "options": ["The main point is ...", "By the way ..."], "answer": 0, "why": "\"The main point is\" signals it." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"Today I want to talk about reading at home ... ten minutes a day is enough.\" The main idea is:", "options": ["Reading ten minutes a day at home helps", "Children should buy more books", "Teachers should give more homework"], "answer": 0, "why": "That is what the talk is mostly about." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Where do speakers usually say the main idea?", "options": ["At the start and the end", "Only in the middle", "Never; you must guess it"], "answer": 0, "why": "Start and end." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "\"For example, read one page at night\" is:", "options": ["the main idea", "a detail", "a question"], "answer": 1, "why": "An example is a detail." },
+            { "type": "pick", "skill": "listening", "topic": "main idea", "prompt": "Which phrase tells you the main idea is coming?", "options": ["The main point is ...", "By the way ...", "For example ..."], "answer": 0, "why": "\"The main point is\" signals it." },
             { "type": "dictation", "skill": "listening", "topic": "main idea", "prompt": "Listen and type.", "say": "The main point is simple", "answers": ["The main point is simple"], "why": "The main point is simple." },
             { "type": "truefalse", "skill": "listening", "passage": "Today I want to talk about reading at home. Children who read for ten minutes a day learn faster.", "prompt": "The talk is about sports.", "answer": false, "why": "It is about reading at home.", "topic": "main idea" }
           ],
@@ -751,9 +751,9 @@
           "say": ["Firstly, attendance is 92 per cent.", "On the other hand, handwriting needs work.", "To sum up, we need a handwriting plan."],
           "recap": ["Start: firstly, to begin with", "Add: next, secondly, also", "Contrast: on the other hand", "End: finally, to sum up"],
           "exercises": [
-            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which word shows the talk is ending?", "options": ["To sum up", "Firstly"], "answer": 0, "why": "To sum up = ending." },
-            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which shows a contrast?", "options": ["On the other hand", "For example"], "answer": 0, "why": "Contrast." },
-            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "\"___, read one page at night.\" (giving an example)", "options": ["For instance", "Finally"], "answer": 0, "why": "Example: For instance." },
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which word shows the talk is ending?", "options": ["To sum up", "Firstly", "Next"], "answer": 0, "why": "To sum up = ending." },
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "Which shows a contrast?", "options": ["On the other hand", "For example", "In addition"], "answer": 0, "why": "Contrast." },
+            { "type": "pick", "skill": "listening", "topic": "signposting", "prompt": "\"___, read one page at night.\" (giving an example)", "options": ["For instance", "Finally", "However"], "answer": 0, "why": "Example: For instance." },
             { "type": "match", "skill": "vocabulary", "topic": "signposting", "prompt": "Match the signpost to its job.", "pairs": [["Firstly", "start"], ["However", "contrast"], ["To sum up", "end"]], "why": "Firstly start; However contrast; To sum up end." },
             { "type": "dictation", "skill": "listening", "topic": "signposting", "prompt": "Listen and type.", "say": "On the other hand, handwriting needs work", "answers": ["On the other hand, handwriting needs work", "On the other hand handwriting needs work"], "why": "On the other hand, ..." },
             { "type": "truefalse", "skill": "listening", "passage": "Firstly, attendance this term is 92 per cent. On the other hand, Class 8 handwriting needs work.", "prompt": "Everything is perfect, the speaker says.", "answer": false, "why": "Handwriting needs work.", "topic": "signposting" }
@@ -776,9 +776,9 @@
           "say": ["The meeting is on Saturday the 20th at 10 a.m.", "Bring report cards and the attendance register."],
           "recap": ["Key words, numbers, names only", "Short forms: &, b/c, e.g., →", "Fill gaps after the talk"],
           "exercises": [
-            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best notes for \"The meeting is on Saturday the 20th at 10 a.m. in the hall\":", "options": ["mtg Sat 20th 10am hall", "The meeting is on Saturday"], "answer": 0, "why": "Key words and numbers." },
-            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "\"b/c\" means:", "options": ["because", "before class"], "answer": 0, "why": "b/c = because." },
-            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "What should you NOT write in notes?", "options": ["Full sentences", "Numbers and dates"], "answer": 0, "why": "Skip full sentences." },
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "Best notes for \"The meeting is on Saturday the 20th at 10 a.m. in the hall\":", "options": ["mtg Sat 20th 10am hall", "The meeting is on Saturday", "Saturday, everyone, meeting, nice"], "answer": 0, "why": "Key words and numbers." },
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "\"b/c\" means:", "options": ["because", "before class", "back class"], "answer": 0, "why": "b/c = because." },
+            { "type": "pick", "skill": "listening", "topic": "note-taking", "prompt": "What should you NOT write in notes?", "options": ["Full sentences", "Numbers and dates", "Key words"], "answer": 0, "why": "Skip full sentences." },
             { "type": "match", "skill": "vocabulary", "topic": "note-taking", "prompt": "Match the short form.", "pairs": [["&", "and"], ["e.g.", "for example"], ["mtg", "meeting"]], "why": "& and; e.g. for example; mtg meeting." },
             { "type": "dictation", "skill": "listening", "topic": "note-taking", "prompt": "Listen and type the day and date only.", "say": "Saturday the 20th", "answers": ["Saturday the 20th", "Sat 20th", "Saturday 20th"], "why": "Sat 20th." },
             { "type": "truefalse", "skill": "listening", "passage": "Results will go online on Monday because Friday is a holiday.", "prompt": "Results go online on Friday.", "answer": false, "why": "On Monday; Friday is a holiday.", "topic": "note-taking" }
@@ -801,10 +801,10 @@
           "say": ["Why did you become a teacher?", "In my view, every child needs one adult like that."],
           "recap": ["Question word tells you the answer type", "why = reason; how = method", "I think / In my view = opinion"],
           "exercises": [
-            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"Why did you become a teacher?\" The answer will give:", "options": ["a reason", "a place"], "answer": 0, "why": "why → reason." },
-            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"How do you help slow readers?\" The answer will give:", "options": ["a method", "a date"], "answer": 0, "why": "how → method." },
-            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is an opinion?", "options": ["In my view, every child can learn.", "We have 40 students in a class."], "answer": 0, "why": "\"In my view\" = opinion." },
-            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "The teacher helps slow readers by:", "options": ["reading with them every morning", "giving extra homework"], "answer": 0, "why": "Ten minutes every morning." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"Why did you become a teacher?\" The answer will give:", "options": ["a reason", "a place", "a date"], "answer": 0, "why": "why → reason." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "\"How do you help slow readers?\" The answer will give:", "options": ["a method", "a date", "a name"], "answer": 0, "why": "how → method." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "Which is an opinion?", "options": ["In my view, every child can learn.", "We have 40 students in a class.", "The bell rings at 9."], "answer": 0, "why": "\"In my view\" = opinion." },
+            { "type": "pick", "skill": "listening", "topic": "interview", "prompt": "The teacher helps slow readers by:", "options": ["reading with them every morning", "giving extra homework", "sending them out of class"], "answer": 0, "why": "Ten minutes every morning." },
             { "type": "dictation", "skill": "listening", "topic": "interview", "prompt": "Listen and type.", "say": "In my view, every child can learn", "answers": ["In my view, every child can learn", "In my view every child can learn"], "why": "In my view, ..." },
             { "type": "truefalse", "skill": "listening", "passage": "Q: Why did you become a teacher? A: My own teacher believed in me.", "prompt": "The speaker's own teacher believed in them.", "answer": true, "why": "That is the reason given.", "topic": "interview" }
           ],
@@ -813,14 +813,14 @@
       ]
     },
     {
-      "no": 8, "title": "Using English at work: parents, assembly, feedback", "titleTe": "పనిలో ఇంగ్లీష్: తల్లిదండ్రులు, ప్రార్థన సభ, ఫీడ్‌బ్యాక్",
+      "no": 8, "title": "Using English at work: parents, assembly, feedback", "titleTe": "పనిలో ఇంగ్లీష్: తల్లిదండ్రులు, ప్రార్థన సభ, ఫీడ్‌బ్యాక్", "voicePrompt": "Make a one-minute assembly announcement about an upcoming event, with the date, time and what students should bring.", "voicePromptTe": "రాబోయే కార్యక్రమం గురించి ఒక నిమిషం ప్రార్థనా సభ ప్రకటన చేయండి: తేదీ, సమయం, విద్యార్థులు ఏం తేవాలి.",
       "testOut": [
-        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "In a parent meeting, start with:", "options": ["a strength", "a complaint"], "answer": 0, "why": "Strength first.", "lesson": "T-L2-U8-L1" },
-        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["She scored 12 out of 25 in reading.", "She is weak."], "answer": 0, "why": "Evidence.", "lesson": "T-L2-U8-L1" },
-        { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best reply to an angry parent:", "options": ["I understand your concern.", "Calm down!"], "answer": 0, "why": "Show understanding.", "lesson": "T-L2-U8-L2" },
-        { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday."], "answer": 0, "why": "will be held.", "lesson": "T-L2-U8-L3" },
-        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Better feedback:", "options": ["Next time, use paragraphs.", "Bad work."], "answer": 0, "why": "Tells what to do.", "lesson": "T-L2-U8-L4" },
-        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Praise the:", "options": ["effort", "mark only"], "answer": 0, "why": "Effort.", "lesson": "T-L2-U8-L4" }
+        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "In a parent meeting, start with:", "options": ["a strength", "a complaint", "the fees"], "answer": 0, "why": "Strength first.", "lesson": "T-L2-U8-L1" },
+        { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["She scored 12 out of 25 in reading.", "She is not so good at all.", "She is not so good."], "answer": 0, "why": "Evidence.", "lesson": "T-L2-U8-L1" },
+        { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best reply to an angry parent:", "options": ["I understand your concern.", "Calm down! You are wrong.", "You are wrong."], "answer": 0, "why": "Show understanding.", "lesson": "T-L2-U8-L2" },
+        { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday.", "The quiz will being held on Friday."], "answer": 0, "why": "will be held.", "lesson": "T-L2-U8-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Better feedback:", "options": ["Next time, use paragraphs.", "Bad work.", "Bad work. No, not good."], "answer": 0, "why": "Tells what to do.", "lesson": "T-L2-U8-L4" },
+        { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Praise the:", "options": ["effort", "mark only", "child's name only"], "answer": 0, "why": "Effort.", "lesson": "T-L2-U8-L4" }
       ],
       "lessons": [
         {
@@ -839,10 +839,10 @@
           "say": ["Thank you for coming.", "One area to work on is speaking in class.", "Let's meet again next month."],
           "recap": ["Welcome and thank", "Strength first, then one area with evidence", "Plan, ask for questions, close"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Best way to start:", "options": ["Thank you for coming. Please sit down.", "Your son is weak."], "answer": 0, "why": "Welcome first." },
-            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "What should come first?", "options": ["A strength", "A complaint"], "answer": 0, "why": "Strength first." },
-            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["He scored 12 out of 25 in reading.", "He is not good."], "answer": 0, "why": "Evidence is specific." },
-            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Polite request to a parent:", "options": ["Could you listen to him read at home?", "You must teach him at home."], "answer": 0, "why": "Could you ...?" },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Best way to start:", "options": ["Thank you for coming. Please sit down.", "Your son is weak. Why are you late?", "Why are you late?"], "answer": 0, "why": "Welcome first." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "What should come first?", "options": ["A strength", "A complaint", "The fee details"], "answer": 0, "why": "Strength first." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Which is specific?", "options": ["He scored 12 out of 25 in reading.", "He is not good.", "He is not good. He is so-so."], "answer": 0, "why": "Evidence is specific." },
+            { "type": "pick", "skill": "fluency", "topic": "parent meeting", "prompt": "Polite request to a parent:", "options": ["Could you listen to him read at home?", "You must teach him at home.", "Teach him yourself."], "answer": 0, "why": "Could you ...?" },
             { "type": "order", "skill": "fluency", "topic": "parent meeting", "prompt": "Put the words in order.", "words": ["is", "one", "area", "to work on", "reading"], "answers": ["one area to work on is reading"], "why": "One area to work on is reading." },
             { "type": "truefalse", "skill": "reading", "passage": "Sana is kind and helps her friends. One area to work on is speaking in class.", "prompt": "The teacher says Sana needs to speak more in class.", "answer": true, "why": "She rarely answers.", "topic": "parent meeting" }
           ],
@@ -864,10 +864,10 @@
           "say": ["I understand your concern, and I'm sorry he was hurt.", "I will speak to both boys today and call you by 4 p.m."],
           "recap": ["Listen first", "I understand your concern", "Explain calmly, offer a next step", "Use \"we\", not blame"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "A parent is angry. What do you do first?", "options": ["Listen without interrupting", "Explain the rules"], "answer": 0, "why": "Listen first." },
-            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best phrase:", "options": ["I understand your concern.", "That's not my problem."], "answer": 0, "why": "Show understanding." },
-            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which offers a clear next step?", "options": ["I will call you by 4 p.m.", "We'll see."], "answer": 0, "why": "Clear and timed." },
-            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which sounds like blame?", "options": ["Your child always makes trouble.", "Let's work on this together."], "answer": 0, "why": "Avoid blame." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "A parent is angry. What do you do first?", "options": ["Listen without interrupting", "Explain the rules", "Call the Principal at once"], "answer": 0, "why": "Listen first." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Best phrase:", "options": ["I understand your concern.", "That's not my problem.", "You are always complaining."], "answer": 0, "why": "Show understanding." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which offers a clear next step?", "options": ["I will call you by 4 p.m.", "We'll see.", "Let me think about it some day."], "answer": 0, "why": "Clear and timed." },
+            { "type": "pick", "skill": "fluency", "topic": "difficult conversation", "prompt": "Which sounds like blame?", "options": ["Your child always makes trouble.", "Let's work on this together.", "Thank you for telling me."], "answer": 0, "why": "Avoid blame." },
             { "type": "order", "skill": "fluency", "topic": "difficult conversation", "prompt": "Put the words in order.", "words": ["your", "I", "concern", "understand"], "answers": ["I understand your concern"], "why": "I understand your concern." },
             { "type": "truefalse", "skill": "reading", "passage": "Teacher: I will speak to both boys today and call you by 4 p.m.", "prompt": "The teacher will call the parent the next week.", "answer": false, "why": "By 4 p.m. today.", "topic": "difficult conversation" }
           ],
@@ -889,10 +889,10 @@
           "say": ["The sports day practice will be held tomorrow at 3 p.m.", "Again, that's tomorrow at 3 on the main ground.", "Today's thought is: Practice makes progress."],
           "recap": ["What, when, where, who", "Slow, with pauses", "Repeat the key fact", "Thought: say, explain, link"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "An announcement must say:", "options": ["what, when, where, who", "only the date"], "answer": 0, "why": "All four." },
-            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday."], "answer": 0, "why": "will be held." },
-            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Why repeat the key fact at the end?", "options": ["So everyone remembers it", "To make it longer"], "answer": 0, "why": "To help listeners remember." },
-            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good way to get attention:", "options": ["Attention, please.", "Hey, everybody, listen!"], "answer": 0, "why": "Polite and clear." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "An announcement must say:", "options": ["what, when, where, who", "only the date", "only the speaker's name"], "answer": 0, "why": "All four." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Which is correct?", "options": ["The quiz will be held on Friday.", "The quiz will held on Friday.", "The quiz will holding on Friday."], "answer": 0, "why": "will be held." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Why repeat the key fact at the end?", "options": ["So everyone remembers it", "To make it longer", "Because you forgot"], "answer": 0, "why": "To help listeners remember." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good way to get attention:", "options": ["Attention, please.", "Hey, everybody, listen!", "Shh! Shh! Shh!"], "answer": 0, "why": "Polite and clear." },
             { "type": "type", "skill": "grammar", "topic": "assembly", "prompt": "Fill the gap: The meeting will ___ held in the hall.", "answers": ["be"], "why": "will be held." },
             { "type": "truefalse", "skill": "reading", "passage": "The sports day practice will be held tomorrow at 3 p.m. on the main ground. All house captains must attend.", "prompt": "Only Class 10 must attend.", "answer": false, "why": "House captains must attend.", "topic": "assembly" }
           ],
@@ -914,10 +914,10 @@
           "say": ["Your story has a very exciting start.", "Next time, use paragraphs.", "You worked hard on this, and it shows."],
           "recap": ["Specific praise", "One thing to improve", "Ask them to try now; praise effort"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praise is specific?", "options": ["Your opening sentence is very clear.", "Good."], "answer": 0, "why": "Specific." },
-            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "How many things to improve at one time?", "options": ["One", "Ten"], "answer": 0, "why": "One at a time." },
-            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praises effort?", "options": ["You worked hard on this.", "You got 18 out of 20."], "answer": 0, "why": "Effort, not just the mark." },
-            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which is better feedback?", "options": ["Next time, check your full stops.", "This is wrong."], "answer": 0, "why": "Tells the student what to do." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praise is specific?", "options": ["Your opening sentence is very clear.", "Good. Not bad. Well done.", "Not bad."], "answer": 0, "why": "Specific." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "How many things to improve at one time?", "options": ["One", "Ten", "Every mistake"], "answer": 0, "why": "One at a time." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which praises effort?", "options": ["You worked hard on this.", "You got 18 out of 20.", "Your marks are the highest."], "answer": 0, "why": "Effort, not just the mark." },
+            { "type": "pick", "skill": "fluency", "topic": "oral feedback", "prompt": "Which is better feedback?", "options": ["Next time, check your full stops.", "This is wrong.", "This is wrong. Poor work."], "answer": 0, "why": "Tells the student what to do." },
             { "type": "order", "skill": "fluency", "topic": "oral feedback", "prompt": "Put the words in order.", "words": ["time,", "next", "paragraphs", "use"], "answers": ["next time, use paragraphs", "next time use paragraphs"], "why": "Next time, use paragraphs." },
             { "type": "truefalse", "skill": "reading", "passage": "Teacher: Meena, your story has a very exciting start. Next time, use paragraphs.", "prompt": "The teacher asks Meena to use paragraphs.", "answer": true, "why": "Next time, use paragraphs.", "topic": "oral feedback" }
           ],

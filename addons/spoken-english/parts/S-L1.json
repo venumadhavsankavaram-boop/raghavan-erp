@@ -275,7 +275,7 @@
      "type": "pick",
      "prompt": "Who is Raju?",
      "options": [
-      "her friend",
+      "her big brother's best friend",
       "her little brother",
       "her father"
      ],
@@ -1097,7 +1097,7 @@
      "options": [
       "goes to school",
       "wakes up at half past five",
-      "plays kho-kho"
+      "plays kho-kho with her friends"
      ],
      "answer": 1,
      "why": "First, I wake up at half past five."
@@ -1206,7 +1206,7 @@
      "type": "pick",
      "prompt": "How does he go to school?",
      "options": [
-      "by bus",
+      "by his father's old scooter",
       "by cycle",
       "he walks with friends"
      ],
@@ -1405,7 +1405,7 @@
      "prompt": "What does Anjali order to eat?",
      "options": [
       "a plain dosa",
-      "puri",
+      "a big plate of idli and vada",
       "idli"
      ],
      "answer": 0,
@@ -1509,7 +1509,7 @@
      "prompt": "What should children do first?",
      "options": [
       "eat fast",
-      "play",
+      "run to the playground and play",
       "wash their hands"
      ],
      "answer": 2,
@@ -1521,7 +1521,7 @@
      "options": [
       "chapati and dal",
       "rice, sambar and an egg",
-      "biryani"
+      "chapati, dal and curd rice"
      ],
      "answer": 1,
      "why": "we have rice, sambar and an egg"
@@ -1624,7 +1624,7 @@
      "options": [
       "chapati with vegetables",
       "pulihora",
-      "idli"
+      "pulihora and a sweet laddu"
      ],
      "answer": 0,
      "why": "For dinner I eat chapati with vegetables."
@@ -1633,7 +1633,7 @@
      "type": "pick",
      "prompt": "Why does she like pulihora?",
      "options": [
-      "it is cold",
+      "it is cold and very sweet",
       "it is sweet",
       "it is sour and spicy"
      ],
@@ -2141,7 +2141,7 @@
      "type": "pick",
      "prompt": "What was it like yesterday?",
      "options": [
-      "windy",
+      "cold, windy and very rainy",
       "hot and sunny",
       "rainy"
      ],
@@ -2462,7 +2462,7 @@
      "options": [
       "take a sweater",
       "drink water and wear a cap",
-      "stay at home"
+      "take a sweater and stay inside"
      ],
      "answer": 1,
      "why": "Drink lots of water and wear a cap."
@@ -2538,7 +2538,7 @@
      "type": "pick",
      "prompt": "What do they do at Sankranti?",
      "options": [
-      "light lamps",
+      "light lamps and burst crackers",
       "fly kites and make rangoli",
       "sing carols"
      ],
@@ -2757,7 +2757,7 @@
      "options": [
       "sweet and delicious",
       "too hot",
-      "spicy"
+      "too hot and much too spicy"
      ],
      "answer": 0,
      "why": "It is sweet and delicious!"
@@ -2767,7 +2767,7 @@
      "prompt": "What do they do in the evening?",
      "options": [
       "visit relatives and give gifts",
-      "fly kites",
+      "fly kites and make rangoli",
       "light lamps"
      ],
      "answer": 0,
@@ -2952,7 +2952,7 @@
      "type": "pick",
      "prompt": "When do we say sorry?",
      "options": [
-      "when someone helps us",
+      "when someone gives us a gift",
       "when we want something",
       "when we make a mistake or hurt someone"
      ],
@@ -3061,7 +3061,7 @@
      "prompt": "What did Sravan say first?",
      "options": [
       "Thank you.",
-      "May I go?",
+      "May I go home now, please?",
       "Give me your eraser!"
      ],
      "answer": 2,
@@ -3073,7 +3073,7 @@
      "options": [
       "Can you give me your eraser, please?",
       "Give eraser now.",
-      "Eraser!"
+      "Give me the eraser now. Fast!"
      ],
      "answer": 0,
      "why": "Can you give me your eraser, please?"
@@ -3167,7 +3167,7 @@
      "type": "pick",
      "prompt": "What is Babu's problem?",
      "options": [
-      "he is hungry",
+      "he is hungry and wants food",
       "he lost his bag",
       "he can't find his mother"
      ],

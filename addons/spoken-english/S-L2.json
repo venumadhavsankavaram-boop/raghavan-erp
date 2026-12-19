@@ -10,7 +10,7 @@
   ],
   "units": [
     {
-      "no": 1, "title": "My village and town", "titleTe": "నా ఊరు, పట్టణం",
+      "no": 1, "title": "My village and town", "titleTe": "నా ఊరు, పట్టణం", "voicePrompt": "Describe where you live. Say what is near your home and what is far away.", "voicePromptTe": "మీరు ఉండే చోటు గురించి చెప్పండి. ఇంటికి దగ్గరగా ఏమున్నాయి, దూరంగా ఏమున్నాయి చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "places", "prompt": "We go to the ___ when we are ill.", "options": ["hospital", "market", "pond"], "answer": 0, "why": "hospital.", "lesson": "S-L2-U1-L1" },
         { "type": "pick", "skill": "grammar", "topic": "there are", "prompt": "___ two banks in our town.", "options": ["There are", "There is", "It is"], "answer": 0, "why": "There are.", "lesson": "S-L2-U1-L2" },
@@ -116,7 +116,7 @@
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "Which is correct?", "options": ["I live in Kovur.", "I am living at Kovur since.", "I live Kovur."], "answer": 0, "why": "live in + place." },
             { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "It is small ___ busy.", "options": ["but", "so", "because"], "answer": 0, "why": "Contrast: but." },
-            { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "Which gives a reason?", "options": ["because it is peaceful", "and it is", "but it"], "answer": 0, "why": "because ..." },
+            { "type": "pick", "skill": "fluency", "topic": "places", "prompt": "Which gives a reason?", "options": ["because it is peaceful", "and it is", "and it is very big also"], "answer": 0, "why": "because ..." },
             { "type": "order", "skill": "fluency", "topic": "places", "prompt": "Put the words in order.", "words": ["is", "there", "a big lake"], "answers": ["there is a big lake"], "why": "There is a big lake." },
             { "type": "order", "skill": "fluency", "topic": "places", "prompt": "Put the words in order.", "words": ["live", "I", "near Nellore", "in Kovur,"], "answers": ["I live in Kovur, near Nellore", "I live in Kovur near Nellore"], "why": "I live in Kovur, near Nellore." },
             { "type": "truefalse", "skill": "reading", "passage": "One problem is that the roads are very dusty.", "prompt": "The roads are clean.", "answer": false, "why": "They are dusty." }
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "no": 2, "title": "Yesterday", "titleTe": "నిన్న",
+      "no": 2, "title": "Yesterday", "titleTe": "నిన్న", "voicePrompt": "Tell what you did yesterday, from morning to night. Use the past: went, ate, played.", "voicePromptTe": "నిన్న ఉదయం నుండి రాత్రి వరకు ఏం చేశారో చెప్పండి. went, ate, played వాడండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"see\":", "options": ["saw", "seed", "seen"], "answer": 0, "why": "saw.", "lesson": "S-L2-U2-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "past verbs", "prompt": "Past of \"eat\":", "options": ["ate", "eated", "eaten"], "answer": 0, "why": "ate.", "lesson": "S-L2-U2-L1" },
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "no": 3, "title": "Plans", "titleTe": "ప్రణాళికలు",
+      "no": 3, "title": "Plans", "titleTe": "ప్రణాళికలు", "voicePrompt": "Talk about your plans for next Sunday. Use \"I am going to\" and \"I will\".", "voicePromptTe": "వచ్చే ఆదివారం మీ ప్లాన్‌లు చెప్పండి. \"I am going to\", \"I will\" వాడండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "future", "prompt": "The day after today:", "options": ["tomorrow", "yesterday", "last week"], "answer": 0, "why": "tomorrow.", "lesson": "S-L2-U3-L1" },
         { "type": "pick", "skill": "grammar", "topic": "going to", "prompt": "My ticket is booked. I ___ travel on Monday.", "options": ["am going to", "will to", "go to"], "answer": 0, "why": "Plan: going to.", "lesson": "S-L2-U3-L2" },
@@ -324,7 +324,7 @@
             { "type": "pick", "skill": "reading", "topic": "future", "prompt": "Where is the trip?", "options": ["Nagarjuna Sagar", "Srisailam", "Tirupati"], "answer": 0, "why": "Nagarjuna Sagar." },
             { "type": "pick", "skill": "reading", "topic": "future", "prompt": "When will the bus leave?", "options": ["at 6 a.m.", "at 7 p.m.", "at 9 a.m."], "answer": 0, "why": "6 a.m." },
             { "type": "pick", "skill": "reading", "topic": "future", "prompt": "How much is the trip?", "options": ["300 rupees", "30 rupees", "3,000 rupees"], "answer": 0, "why": "300 rupees." },
-            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "What will they visit?", "options": ["the dam and the museum", "the zoo", "the beach"], "answer": 0, "why": "dam and museum." },
+            { "type": "pick", "skill": "reading", "topic": "future", "prompt": "What will they visit?", "options": ["the dam and the museum", "the zoo and the big beach", "the beach"], "answer": 0, "why": "dam and museum." },
             { "type": "dictation", "skill": "listening", "topic": "future", "prompt": "Listen and type.", "say": "Bring lunch water and a cap", "answers": ["Bring lunch water and a cap", "Bring lunch, water and a cap"], "why": "lunch, water, cap." },
             { "type": "truefalse", "skill": "reading", "passage": "The bus will leave the school at 6 a.m. and return by 7 p.m.", "prompt": "The bus will return in the evening.", "answer": true, "why": "By 7 p.m." }
           ],
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "no": 4, "title": "Shop and market", "titleTe": "దుకాణం, మార్కెట్",
+      "no": 4, "title": "Shop and market", "titleTe": "దుకాణం, మార్కెట్", "voicePrompt": "Act out buying fruit at a market: ask the price, say how much you want and pay.", "voicePromptTe": "మార్కెట్‌లో పండ్లు కొనడం చేసి చూపండి: ధర అడగండి, ఎంత కావాలో చెప్పండి, డబ్బు ఇవ్వండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A low price means it is:", "options": ["cheap", "expensive", "heavy"], "answer": 0, "why": "cheap.", "lesson": "S-L2-U4-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "shopping", "prompt": "A dozen eggs is:", "options": ["12 eggs", "10 eggs", "6 eggs"], "answer": 0, "why": "12.", "lesson": "S-L2-U4-L1" },
@@ -415,7 +415,7 @@
             { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "How much ___ the apples?", "options": ["are", "is", "am"], "answer": 0, "why": "Plural: are." },
             { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "How much ___ this book?", "options": ["is", "are", "be"], "answer": 0, "why": "One thing: is." },
             { "type": "pick", "skill": "grammar", "topic": "numbers", "prompt": "120 in words:", "options": ["one hundred and twenty", "one twenty hundred", "twelve hundred"], "answer": 0, "why": "one hundred and twenty." },
-            { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "Polite way to ask:", "options": ["Can I have half a kilo, please?", "Give half kilo.", "Half kilo me."], "answer": 0, "why": "Can I have ..., please?" },
+            { "type": "pick", "skill": "grammar", "topic": "how much", "prompt": "Polite way to ask:", "options": ["Can I have half a kilo, please?", "Give half kilo.", "Give me half kilo. Now, please."], "answer": 0, "why": "Can I have ..., please?" },
             { "type": "type", "skill": "grammar", "topic": "numbers", "prompt": "Type 45 in words.", "answers": ["forty-five", "forty five"], "why": "forty-five (not fourty).", "allowSlip": false },
             { "type": "truefalse", "skill": "reading", "passage": "Customer: Can I have half a kilo, please? And I'd like two packets of milk.", "prompt": "The customer buys two packets of milk.", "answer": true, "why": "two packets of milk." }
           ],
@@ -462,7 +462,7 @@
           "say": ["How much are the oranges?", "Can I have six, please?", "Here's your change: forty rupees."],
           "recap": ["Greet, ask the price, ask for an amount", "Pay, take change, thank", "please, thank you, here you are"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "A good first line for the customer:", "options": ["Good evening. How much are the oranges?", "Oranges price tell.", "Give oranges."], "answer": 0, "why": "Greet and ask." },
+            { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "A good first line for the customer:", "options": ["Good evening. How much are the oranges?", "Oranges price tell.", "Oranges, give me. How much it is?"], "answer": 0, "why": "Greet and ask." },
             { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "When you give something, say:", "options": ["Here you are.", "Take it fast.", "Welcome."], "answer": 0, "why": "Here you are." },
             { "type": "pick", "skill": "fluency", "topic": "shopping", "prompt": "Six oranges at ten rupees each cost:", "options": ["sixty rupees", "sixteen rupees", "six rupees"], "answer": 0, "why": "6 × 10 = 60." },
             { "type": "order", "skill": "fluency", "topic": "shopping", "prompt": "Put the words in order.", "words": ["have", "can I", "six, please"], "answers": ["can I have six, please", "can I have six please"], "why": "Can I have six, please?" },
@@ -474,7 +474,7 @@
       ]
     },
     {
-      "no": 5, "title": "Health", "titleTe": "ఆరోగ్యం",
+      "no": 5, "title": "Health", "titleTe": "ఆరోగ్యం", "voicePrompt": "Tell a doctor what is wrong with you. Then give a friend two pieces of advice with \"You should\".", "voicePromptTe": "మీకు ఏమైందో డాక్టర్‌కు చెప్పండి. తర్వాత స్నేహితుడికి \"You should\" తో రెండు సలహాలు ఇవ్వండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "health", "prompt": "Pain in your stomach:", "options": ["stomach ache", "headache", "fever"], "answer": 0, "why": "stomach ache.", "lesson": "S-L2-U5-L1" },
         { "type": "pick", "skill": "grammar", "topic": "should", "prompt": "Which is correct?", "options": ["You should see a doctor.", "You should to see a doctor.", "You should sees a doctor."], "answer": 0, "why": "should + base verb.", "lesson": "S-L2-U5-L2" },
@@ -555,8 +555,8 @@
           "exercises": [
             { "type": "pick", "skill": "reading", "topic": "health", "prompt": "How much water should students drink?", "options": ["6 to 8 glasses", "1 glass", "20 glasses"], "answer": 0, "why": "6 to 8 glasses." },
             { "type": "pick", "skill": "reading", "topic": "health", "prompt": "How long should students sleep?", "options": ["8 to 9 hours", "5 hours", "12 hours"], "answer": 0, "why": "8 to 9 hours." },
-            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "When should you not share bottles?", "options": ["when you have a cold", "on Sundays", "after lunch"], "answer": 0, "why": "When you have a cold." },
-            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "Which is a \"don't\"?", "options": ["Don't eat too much junk food.", "Wash your hands.", "Play for 1 hour."], "answer": 0, "why": "Don't ..." },
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "When should you not share bottles?", "options": ["when you have a cold", "on Sundays and after lunch", "after lunch"], "answer": 0, "why": "When you have a cold." },
+            { "type": "pick", "skill": "reading", "topic": "health", "prompt": "Which is a \"don't\"?", "options": ["Don't eat too much junk food.", "Play outside for one hour.", "Play for 1 hour."], "answer": 0, "why": "Don't ..." },
             { "type": "dictation", "skill": "listening", "topic": "health", "prompt": "Listen and type.", "say": "Wash your hands with soap", "answers": ["Wash your hands with soap"], "why": "with soap." },
             { "type": "truefalse", "skill": "reading", "passage": "Play or exercise for 1 hour.", "prompt": "The poster says to exercise for one hour.", "answer": true, "why": "1 hour." }
           ],
@@ -590,7 +590,7 @@
       ]
     },
     {
-      "no": 6, "title": "Directions and travel", "titleTe": "దారి, ప్రయాణం",
+      "no": 6, "title": "Directions and travel", "titleTe": "దారి, ప్రయాణం", "voicePrompt": "Give directions from your classroom to the library or the school gate.", "voicePromptTe": "మీ తరగతి నుండి లైబ్రరీకి లేదా స్కూల్ గేటుకు దారి చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "Opposite of \"turn left\":", "options": ["turn right", "go back", "stop"], "answer": 0, "why": "turn right.", "lesson": "S-L2-U6-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "directions", "prompt": "\"opposite\" in Telugu is:", "options": ["ఎదురుగా", "పక్కన", "కింద"], "answer": 0, "why": "opposite = ఎదురుగా.", "lesson": "S-L2-U6-L1" },
@@ -694,7 +694,7 @@
           "say": ["From the gate, go straight past the flagpole.", "The library is on your right, opposite Class 8."],
           "recap": ["Start point, moves, landmark, end", "on your left / right", "Check: Is that clear?"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "A visitor asks for help. Start with:", "options": ["From the gate, go straight.", "I don't know, go.", "Library far."], "answer": 0, "why": "Clear first step." },
+            { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "A visitor asks for help. Start with:", "options": ["From the gate, go straight.", "I don't know, go.", "I don't know. Ask someone else."], "answer": 0, "why": "Clear first step." },
             { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "A good landmark:", "options": ["the big neem tree", "a person walking", "a cloud"], "answer": 0, "why": "Something that does not move." },
             { "type": "pick", "skill": "fluency", "topic": "directions", "prompt": "To check the listener understood:", "options": ["Is that clear?", "Go now.", "Bye."], "answer": 0, "why": "Is that clear?" },
             { "type": "order", "skill": "fluency", "topic": "directions", "prompt": "Put the words in order.", "words": ["on", "it is", "your right"], "answers": ["it is on your right"], "why": "It is on your right." },
@@ -706,12 +706,12 @@
       ]
     },
     {
-      "no": 7, "title": "Friends and hobbies", "titleTe": "స్నేహితులు, అభిరుచులు",
+      "no": 7, "title": "Friends and hobbies", "titleTe": "స్నేహితులు, అభిరుచులు", "voicePrompt": "Talk about your best friend and a hobby you enjoy. Say why, using \"because\".", "voicePromptTe": "మీ ప్రాణ స్నేహితుడు, మీకు నచ్చిన హాబీ గురించి చెప్పండి. \"because\" తో ఎందుకో చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "hobbies", "prompt": "A person who always tells the truth is:", "options": ["honest", "funny", "shy"], "answer": 0, "why": "honest.", "lesson": "S-L2-U7-L1" },
         { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "Which is correct?", "options": ["I enjoy dancing.", "I enjoy to dance.", "I enjoy dance."], "answer": 0, "why": "enjoy + -ing.", "lesson": "S-L2-U7-L2" },
         { "type": "pick", "skill": "grammar", "topic": "enjoy ing", "prompt": "run + ing =", "options": ["running", "runing", "runeing"], "answer": 0, "why": "Double n.", "lesson": "S-L2-U7-L2" },
-        { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "An informal letter can end with:", "options": ["Your friend, Vamsi", "Dear Vamsi", "Hello"], "answer": 0, "why": "Your friend.", "lesson": "S-L2-U7-L3" },
+        { "type": "pick", "skill": "reading", "topic": "hobbies", "prompt": "An informal letter can end with:", "options": ["Your friend, Vamsi", "Dear Vamsi", "Dear Vamsi, how are you?"], "answer": 0, "why": "Your friend.", "lesson": "S-L2-U7-L3" },
         { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "We met ___ 2022.", "options": ["in", "on", "at"], "answer": 0, "why": "in + year.", "lesson": "S-L2-U7-L4" },
         { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["is", "she", "kind"], "answers": ["she is kind"], "why": "She is kind.", "lesson": "S-L2-U7-L4" }
       ],
@@ -811,7 +811,7 @@
           "recap": ["Name, how you met, two qualities", "One example with Once, ...", "We both enjoy ..."],
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "Which is correct for a girl?", "options": ["She is helpful.", "He is helpful.", "Her is helpful."], "answer": 0, "why": "She." },
-            { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "Which gives an example?", "options": ["Once, she brought me her notes.", "She is nice.", "She is a friend."], "answer": 0, "why": "A real example." },
+            { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "Which gives an example?", "options": ["Once, she brought me her notes.", "She is nice and a good friend.", "She is a friend."], "answer": 0, "why": "A real example." },
             { "type": "pick", "skill": "fluency", "topic": "friends", "prompt": "We met ___ Class 3.", "options": ["in", "on", "at"], "answer": 0, "why": "in Class 3." },
             { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["both", "we", "enjoy reading"], "answers": ["we both enjoy reading"], "why": "We both enjoy reading." },
             { "type": "order", "skill": "fluency", "topic": "friends", "prompt": "Put the words in order.", "words": ["is", "my best friend", "Divya"], "answers": ["my best friend is Divya"], "why": "My best friend is Divya." },
@@ -822,13 +822,13 @@
       ]
     },
     {
-      "no": 8, "title": "Telephone and polite talk", "titleTe": "ఫోన్, మర్యాదగా మాట్లాడటం",
+      "no": 8, "title": "Telephone and polite talk", "titleTe": "ఫోన్, మర్యాదగా మాట్లాడటం", "voicePrompt": "Make a short phone call: greet, ask for a friend, and leave a message.", "voicePromptTe": "చిన్న ఫోన్ కాల్ చేసి చూపండి: పలకరించండి, స్నేహితుడి కోసం అడగండి, సందేశం ఇవ్వండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "\"Hold on, please\" means:", "options": ["Please wait.", "Please go.", "Please shout."], "answer": 0, "why": "wait.", "lesson": "S-L2-U8-L1" },
-        { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Ask for someone politely:", "options": ["May I speak to Ravi, please?", "Ravi give.", "Call Ravi now."], "answer": 0, "why": "May I speak to ...?", "lesson": "S-L2-U8-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question:", "options": ["Who's calling, please?", "Who are you?", "Why you call?"], "answer": 0, "why": "Who's calling?", "lesson": "S-L2-U8-L2" },
+        { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Ask for someone politely:", "options": ["May I speak to Ravi, please?", "Call Ravi now. Give phone.", "Call Ravi now."], "answer": 0, "why": "May I speak to ...?", "lesson": "S-L2-U8-L1" },
+        { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question:", "options": ["Who's calling, please?", "Who are you? Why you call?", "Why you call?"], "answer": 0, "why": "Who's calling?", "lesson": "S-L2-U8-L2" },
         { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Tell him call me.\"", "options": ["Could you ask him to call me?", "Tell him calling me.", "Him tell call."], "answer": 0, "why": "ask him to call me.", "lesson": "S-L2-U8-L2" },
-        { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "You dialled the wrong person. Say:", "options": ["Sorry, wrong number.", "Who are you?", "Bye."], "answer": 0, "why": "Sorry, wrong number.", "lesson": "S-L2-U8-L3" },
+        { "type": "pick", "skill": "reading", "topic": "telephone", "prompt": "You dialled the wrong person. Say:", "options": ["Sorry, wrong number.", "Who are you?", "Who are you? Why you call?"], "answer": 0, "why": "Sorry, wrong number.", "lesson": "S-L2-U8-L3" },
         { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["a message", "can I", "take"], "answers": ["can I take a message"], "why": "Can I take a message?", "lesson": "S-L2-U8-L4" }
       ],
       "lessons": [
@@ -852,8 +852,8 @@
           "recap": ["May I speak to ...?", "Hold on. / Can I take a message?", "call back, wrong number, hang up"],
           "exercises": [
             { "type": "match", "skill": "vocabulary", "topic": "telephone", "prompt": "Match the phrase to its meaning.", "pairs": [["hold on", "wait"], ["call back", "phone again later"], ["hang up", "end the call"]], "why": "hold on, call back, hang up." },
-            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Polite way to ask for someone:", "options": ["May I speak to Ravi, please?", "Give Ravi.", "Ravi there?"], "answer": 0, "why": "May I speak to ...?" },
-            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "The person is not there. You say:", "options": ["Can I take a message?", "Go away.", "Wrong person."], "answer": 0, "why": "Take a message." },
+            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "Polite way to ask for someone:", "options": ["May I speak to Ravi, please?", "Ravi there? Give him phone.", "Ravi there?"], "answer": 0, "why": "May I speak to ...?" },
+            { "type": "pick", "skill": "vocabulary", "topic": "telephone", "prompt": "The person is not there. You say:", "options": ["Can I take a message?", "He is not here. Go away now.", "Wrong person."], "answer": 0, "why": "Take a message." },
             { "type": "pick", "skill": "listening", "topic": "telephone", "prompt": "Listen. Which phrase do you hear?", "options": ["Hold on, please.", "Hold up, please.", "Go on, please."], "answer": 0, "why": "You heard \"Hold on, please\".", "say": "Hold on, please." },
             { "type": "type", "skill": "spelling", "topic": "telephone", "prompt": "Type the word: m e s s _ g e", "answers": ["message"], "why": "m-e-s-s-a-g-e.", "allowSlip": false },
             { "type": "truefalse", "skill": "reading", "passage": "Caller: Please ask him to call back Mr Reddy.", "prompt": "Mr Reddy wants Sita's father to phone him.", "answer": true, "why": "call back Mr Reddy." }
@@ -876,8 +876,8 @@
           "say": ["This is Anil calling.", "Who's calling, please?", "Could you ask him to bring my science book?"],
           "recap": ["This is ... calling", "Who's calling? (not Who are you?)", "Could you ask him to ...?"],
           "exercises": [
-            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question on the phone:", "options": ["Who's calling, please?", "Who are you?", "What you want?"], "answer": 0, "why": "Who's calling?" },
-            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Give phone to father.\"", "options": ["Could I speak to your father, please?", "Father phone give.", "Give father phone fast."], "answer": 0, "why": "Polite request." },
+            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Polite question on the phone:", "options": ["Who's calling, please?", "Who are you? What you want?", "What you want?"], "answer": 0, "why": "Who's calling?" },
+            { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Give phone to father.\"", "options": ["Could I speak to your father, please?", "Give phone to father. Fast.", "Give father phone fast."], "answer": 0, "why": "Polite request." },
             { "type": "pick", "skill": "grammar", "topic": "polite forms", "prompt": "Fix it: \"Tell him call me.\"", "options": ["Could you ask him to call me?", "Tell him calling me.", "Him call me tell."], "answer": 0, "why": "ask him to call." },
             { "type": "pick", "skill": "grammar", "topic": "telephone", "prompt": "Best way to say who you are:", "options": ["This is Anil calling.", "I am calling from Anil.", "Anil is me."], "answer": 0, "why": "This is ... calling." },
             { "type": "order", "skill": "grammar", "topic": "polite forms", "prompt": "Put the words in order.", "words": ["call back", "could you", "in ten minutes"], "answers": ["could you call back in ten minutes"], "why": "Could you call back in ten minutes?" },
@@ -926,9 +926,9 @@
           "say": ["May I speak to Swathi, please?", "Can I take a message?", "Could you ask her to call me back?"],
           "recap": ["Greet and say who you are", "Ask for the person; take a message", "Thank and say goodbye"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "First line when you call:", "options": ["Hello, this is Priya.", "Who is this?", "Give Swathi."], "answer": 0, "why": "Greet and say who you are." },
-            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "The person is out. The parent says:", "options": ["Can I take a message?", "Call never.", "Who are you?"], "answer": 0, "why": "Offer to take a message." },
-            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "End of the call:", "options": ["Thank you. Goodbye.", "OK, cut.", "Bye, hang."], "answer": 0, "why": "Thank and say goodbye." },
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "First line when you call:", "options": ["Hello, this is Priya.", "Who is this? Give Swathi.", "Give Swathi."], "answer": 0, "why": "Greet and say who you are." },
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "The person is out. The parent says:", "options": ["Can I take a message?", "He is not here. Call never.", "Who are you?"], "answer": 0, "why": "Offer to take a message." },
+            { "type": "pick", "skill": "fluency", "topic": "telephone", "prompt": "End of the call:", "options": ["Thank you. Goodbye.", "OK, cut the phone. Bye, bye.", "Bye, hang."], "answer": 0, "why": "Thank and say goodbye." },
             { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["speak to", "may I", "Swathi, please"], "answers": ["may I speak to Swathi, please", "may I speak to Swathi please"], "why": "May I speak to Swathi, please?" },
             { "type": "order", "skill": "fluency", "topic": "telephone", "prompt": "Put the words in order.", "words": ["take", "can I", "a message"], "answers": ["can I take a message"], "why": "Can I take a message?" },
             { "type": "truefalse", "skill": "reading", "passage": "Aunty: Sorry, Priya, she's at her tuition.", "prompt": "Swathi is at tuition.", "answer": true, "why": "at her tuition." }

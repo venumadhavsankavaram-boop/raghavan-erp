@@ -10,7 +10,7 @@
   ],
   "units": [
     {
-      "no": 1, "title": "Morning assembly speech", "titleTe": "ప్రార్థనా సమావేశ ప్రసంగం",
+      "no": 1, "title": "Morning assembly speech", "titleTe": "ప్రార్థనా సమావేశ ప్రసంగం", "voicePrompt": "Give a one-minute morning assembly talk: a thought for the day and why it matters.", "voicePromptTe": "ఒక నిమిషం ప్రార్థనా సభ ప్రసంగం: ఈ రోజు సూక్తి, అది ఎందుకు ముఖ్యమో చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "assembly", "prompt": "We congratulate the team ___ winning.", "options": ["on", "at", "to"], "answer": 0, "why": "on.", "lesson": "S-L3-U1-L1" },
         { "type": "pick", "skill": "grammar", "topic": "common errors", "prompt": "Which is correct?", "options": ["I will talk about plastic.", "I will tell about plastic.", "I will talk plastic about."], "answer": 0, "why": "talk about.", "lesson": "S-L3-U1-L2" },
@@ -89,9 +89,9 @@
           "say": ["It means that mistakes teach us how to do better.", "So, let us learn from our mistakes and try again."],
           "recap": ["Quote, meaning, example, lesson", "It means ... For example ... So, let us ...", "Find the message"],
           "exercises": [
-            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the thought?", "options": ["Failure is the first step to success.", "Practice makes perfect.", "Health is wealth."], "answer": 0, "why": "The quote." },
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the thought?", "options": ["Failure is the first step to success.", "Practice makes perfect.", "Practice makes a man perfect always."], "answer": 0, "why": "The quote." },
             { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "Which example does the speaker give?", "options": ["Thomas Edison", "a cricket player", "a farmer"], "answer": 0, "why": "Edison." },
-            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the message?", "options": ["Learn from mistakes and try again.", "Never take tests.", "Mistakes are bad."], "answer": 0, "why": "Try again." },
+            { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "What is the message?", "options": ["Learn from mistakes and try again.", "Mistakes are bad, so never try again.", "Mistakes are bad."], "answer": 0, "why": "Try again." },
             { "type": "pick", "skill": "reading", "topic": "assembly", "prompt": "Which phrase gives the meaning?", "options": ["It means ...", "Good morning ...", "Thank you."], "answer": 0, "why": "It means." },
             { "type": "dictation", "skill": "listening", "topic": "assembly", "prompt": "Listen and type.", "say": "Let us learn from our mistakes", "answers": ["Let us learn from our mistakes", "Let's learn from our mistakes"], "why": "Let us learn." },
             { "type": "truefalse", "skill": "reading", "passage": "If you get low marks in one test, don't give up.", "prompt": "The speaker says to give up after low marks.", "answer": false, "why": "Don't give up." }
@@ -116,7 +116,7 @@
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "After the quote, say:", "options": ["It means ...", "Thanking you.", "The end."], "answer": 0, "why": "Explain the meaning." },
             { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Where should you look?", "options": ["at the audience", "at the floor", "at the ceiling"], "answer": 0, "why": "At the audience." },
-            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good ending line:", "options": ["So, let us be honest. Thank you.", "That's all, bye.", "Finish."], "answer": 0, "why": "Lesson + thanks." },
+            { "type": "pick", "skill": "fluency", "topic": "assembly", "prompt": "Good ending line:", "options": ["So, let us be honest. Thank you.", "That's all, bye.", "That's all from me. Bye, everyone."], "answer": 0, "why": "Lesson + thanks." },
             { "type": "order", "skill": "fluency", "topic": "assembly", "prompt": "Put the words in order.", "words": ["thought", "today's", "is"], "answers": ["today's thought is"], "why": "Today's thought is ..." },
             { "type": "order", "skill": "fluency", "topic": "assembly", "prompt": "Put the words in order.", "words": ["the truth", "always tell", "we should"], "answers": ["we should always tell the truth"], "why": "We should always tell the truth." },
             { "type": "truefalse", "skill": "reading", "passage": "So, let us eat fruit, play every day and sleep on time.", "prompt": "The speaker gives health advice.", "answer": true, "why": "Eat fruit, play, sleep on time." }
@@ -126,13 +126,13 @@
       ]
     },
     {
-      "no": 2, "title": "Explaining a project", "titleTe": "ప్రాజెక్ట్ వివరణ",
+      "no": 2, "title": "Explaining a project", "titleTe": "ప్రాజెక్ట్ వివరణ", "voicePrompt": "Explain a science project step by step. Use first, then, next and finally.", "voicePromptTe": "ఒక సైన్స్ ప్రాజెక్టును దశలవారీగా వివరించండి. first, then, next, finally వాడండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "project words", "prompt": "The goal of a project is its:", "options": ["aim", "result", "material"], "answer": 0, "why": "aim.", "lesson": "S-L3-U2-L1" },
         { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Stones ___ added.", "options": ["were", "was", "is"], "answer": 0, "why": "Plural: were.", "lesson": "S-L3-U2-L2" },
         { "type": "pick", "skill": "grammar", "topic": "past passive", "prompt": "Which is correct?", "options": ["The water was poured.", "The water was pour.", "The water poured was."], "answer": 0, "why": "was + V3.", "lesson": "S-L3-U2-L2" },
         { "type": "pick", "skill": "reading", "topic": "project", "prompt": "\"It is useful because it saves gas.\" This tells you:", "options": ["why it is useful", "what it is made of", "who made it"], "answer": 0, "why": "Why.", "lesson": "S-L3-U2-L3" },
-        { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know an answer. Say:", "options": ["That's a good question. I'll find out.", "Go away.", "Wrong question."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U2-L4" },
+        { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know an answer. Say:", "options": ["That's a good question. I'll find out.", "Wrong question. Ask me another one.", "Wrong question."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U2-L4" },
         { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["our model", "this is"], "answers": ["this is our model"], "why": "This is our model.", "lesson": "S-L3-U2-L4" }
       ],
       "lessons": [
@@ -230,9 +230,9 @@
           "say": ["This is our rainwater harvesting model.", "Do you have any questions?"],
           "recap": ["Greet, aim, materials, how, why", "first, then, so", "Invite questions; I'll find out"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "First line at a stall:", "options": ["Good morning. This is our model.", "What you want?", "Model here."], "answer": 0, "why": "Greet and introduce." },
-            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know the answer. Say:", "options": ["That's a good question. I'll find out.", "I don't know, go.", "No questions."], "answer": 0, "why": "Polite and honest." },
-            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "End by saying:", "options": ["Do you have any questions?", "Finished, go.", "Bye bye."], "answer": 0, "why": "Invite questions." },
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "First line at a stall:", "options": ["Good morning. This is our model.", "What you want?", "What you want? This is model, see."], "answer": 0, "why": "Greet and introduce." },
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "You don't know the answer. Say:", "options": ["That's a good question. I'll find out.", "I don't know, go.", "I don't know. Ask someone else, go."], "answer": 0, "why": "Polite and honest." },
+            { "type": "pick", "skill": "fluency", "topic": "project", "prompt": "End by saying:", "options": ["Do you have any questions?", "Finished, go.", "Finished. You can all go now."], "answer": 0, "why": "Invite questions." },
             { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["is", "the aim", "to save water"], "answers": ["the aim is to save water"], "why": "The aim is to save water." },
             { "type": "order", "skill": "fluency", "topic": "project", "prompt": "Put the words in order.", "words": ["any questions", "do you", "have"], "answers": ["do you have any questions"], "why": "Do you have any questions?" },
             { "type": "truefalse", "skill": "reading", "passage": "This water can be used for plants, so we save groundwater.", "prompt": "The water is used for drinking only.", "answer": false, "why": "For plants." }
@@ -242,13 +242,13 @@
       ]
     },
     {
-      "no": 3, "title": "Giving opinions", "titleTe": "అభిప్రాయాలు చెప్పడం",
+      "no": 3, "title": "Giving opinions", "titleTe": "అభిప్రాయాలు చెప్పడం", "voicePrompt": "Give your opinion on homework. Give two reasons and one example.", "voicePromptTe": "హోంవర్క్ గురించి మీ అభిప్రాయం చెప్పండి. రెండు కారణాలు, ఒక ఉదాహరణ ఇవ్వండి.",
       "testOut": [
-        { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but ...", "You are wrong!", "No way, stupid."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U3-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but ...", "You are wrong and I am right.", "No way, stupid."], "answer": 0, "why": "Polite.", "lesson": "S-L3-U3-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Which gives an opinion?", "options": ["In my opinion, ...", "It is 10 o'clock.", "The bus is red."], "answer": 0, "why": "In my opinion.", "lesson": "S-L3-U3-L1" },
-        { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Which is complete?", "options": ["I like reading because it is fun.", "Because it is fun.", "Because fun."], "answer": 0, "why": "Complete sentence.", "lesson": "S-L3-U3-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "Which is complete?", "options": ["I like reading because it is fun.", "Because it is fun.", "Because it is fun and I like."], "answer": 0, "why": "Complete sentence.", "lesson": "S-L3-U3-L2" },
         { "type": "pick", "skill": "grammar", "topic": "opinion paragraph", "prompt": "A conclusion begins with:", "options": ["To sum up,", "Firstly,", "For example,"], "answer": 0, "why": "To sum up.", "lesson": "S-L3-U3-L2" },
-        { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "Which is a fact?", "options": ["The school has 500 students.", "School is boring.", "I love Mondays."], "answer": 0, "why": "Can be checked.", "lesson": "S-L3-U3-L3" },
+        { "type": "pick", "skill": "reading", "topic": "opinions", "prompt": "Which is a fact?", "options": ["The school has 500 students.", "School is boring.", "School is boring on every Monday."], "answer": 0, "why": "Can be checked.", "lesson": "S-L3-U3-L3" },
         { "type": "order", "skill": "fluency", "topic": "opinions", "prompt": "Put the words in order.", "words": ["useful", "homework is", "I think"], "answers": ["I think homework is useful"], "why": "I think homework is useful.", "lesson": "S-L3-U3-L4" }
       ],
       "lessons": [
@@ -272,8 +272,8 @@
           "recap": ["I think / In my opinion / I believe", "I agree / That's true", "I see your point, but ..."],
           "exercises": [
             { "type": "match", "skill": "vocabulary", "topic": "opinions", "prompt": "Match the phrase to its use.", "pairs": [["In my opinion", "giving an opinion"], ["I agree", "saying yes to an idea"], ["I see your point, but", "polite disagreeing"]], "why": "giving, agreeing, disagreeing." },
-            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but I don't agree.", "You are wrong!", "Stupid idea."], "answer": 0, "why": "Polite." },
-            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Which gives an opinion?", "options": ["I believe that games are useful.", "The match is at 4.", "It is Monday."], "answer": 0, "why": "I believe ..." },
+            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Polite disagreement:", "options": ["I see your point, but I don't agree.", "You are wrong!", "You are wrong! That is a stupid idea."], "answer": 0, "why": "Polite." },
+            { "type": "pick", "skill": "vocabulary", "topic": "opinions", "prompt": "Which gives an opinion?", "options": ["I believe that games are useful.", "The match is at 4.", "The match is at 4 on Monday evening."], "answer": 0, "why": "I believe ..." },
             { "type": "pick", "skill": "listening", "topic": "opinions", "prompt": "Listen. Which phrase do you hear?", "options": ["In my opinion", "In my option", "In my operation"], "answer": 0, "why": "You heard \"In my opinion\".", "say": "In my opinion" },
             { "type": "type", "skill": "spelling", "topic": "opinions", "prompt": "Type the word: o p i n _ o n", "answers": ["opinion"], "why": "o-p-i-n-i-o-n.", "allowSlip": false },
             { "type": "truefalse", "skill": "reading", "passage": "Vijay: I see your point, but I don't agree. Uniforms are hot in summer.", "prompt": "Vijay agrees with uniforms.", "answer": false, "why": "He disagrees." }
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "no": 4, "title": "Debate: mobile phones in school", "titleTe": "చర్చ: పాఠశాలలో మొబైల్ ఫోన్లు",
+      "no": 4, "title": "Debate: mobile phones in school", "titleTe": "చర్చ: పాఠశాలలో మొబైల్ ఫోన్లు", "voicePrompt": "Speak for or against mobile phones in school. Give two points and answer one point from the other side.", "voicePromptTe": "పాఠశాలలో మొబైల్ ఫోన్లకు అనుకూలంగా లేదా వ్యతిరేకంగా మాట్లాడండి. రెండు అంశాలు చెప్పి, అవతలి వైపు ఒక అంశానికి జవాబు ఇవ్వండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "Speaking \"against\" the motion means:", "options": ["opposing it", "supporting it", "judging it"], "answer": 0, "why": "opposing.", "lesson": "S-L3-U4-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "debate", "prompt": "The topic of a debate:", "options": ["the motion", "the judge", "the time limit"], "answer": 0, "why": "motion.", "lesson": "S-L3-U4-L1" },
@@ -438,8 +438,8 @@
           "recap": ["Table: For | Against", "Rebut: My opponent said ..., but ...", "Moreover, Therefore"],
           "exercises": [
             { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "Speaker 1's first point:", "options": ["Phones keep us safe.", "Phones are expensive.", "Phones are a distraction."], "answer": 0, "why": "Safety." },
-            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "How does Speaker 2 answer the safety point?", "options": ["Schools already have an office phone.", "Phones are cheap.", "Parents don't care."], "answer": 0, "why": "Office phone." },
-            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "Which point is against phones?", "options": ["They can lead to cyberbullying.", "They help with apps.", "They keep us safe."], "answer": 0, "why": "Against." },
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "How does Speaker 2 answer the safety point?", "options": ["Schools already have an office phone.", "Phones are cheap and everyone has one.", "Parents don't care."], "answer": 0, "why": "Office phone." },
+            { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "Which point is against phones?", "options": ["They can lead to cyberbullying.", "They help with apps.", "They help us learn with useful apps."], "answer": 0, "why": "Against." },
             { "type": "pick", "skill": "reading", "topic": "debate", "prompt": "\"My opponent said ..., but ...\" is used to:", "options": ["rebut the other side", "greet the judges", "end the debate"], "answer": 0, "why": "Rebut." },
             { "type": "dictation", "skill": "listening", "topic": "debate", "prompt": "Listen and type.", "say": "Therefore I am against the motion", "answers": ["Therefore I am against the motion", "Therefore, I am against the motion"], "why": "Therefore, ..." },
             { "type": "truefalse", "skill": "reading", "passage": "Speaker 1 (for): Moreover, phones help us learn with apps and videos.", "prompt": "Speaker 1 says phones help learning.", "answer": true, "why": "apps and videos." }
@@ -463,8 +463,8 @@
           "recap": ["Name your side", "Two points + one rebuttal", "Therefore, I urge you to ... Thank you."],
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "First, say your side:", "options": ["I am speaking for the motion.", "I think maybe yes no.", "Phones."], "answer": 0, "why": "Clear side." },
-            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A rebuttal starts with:", "options": ["Some people say ..., but ...", "Thank you.", "Good morning."], "answer": 0, "why": "Answer the other side." },
-            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A strong conclusion:", "options": ["Therefore, I urge you to support the motion.", "That's it.", "OK bye."], "answer": 0, "why": "Clear conclusion." },
+            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A rebuttal starts with:", "options": ["Some people say ..., but ...", "Thank you, and good morning to all.", "Good morning."], "answer": 0, "why": "Answer the other side." },
+            { "type": "pick", "skill": "fluency", "topic": "debate", "prompt": "A strong conclusion:", "options": ["Therefore, I urge you to support the motion.", "That's it.", "That's it from my side. OK, bye."], "answer": 0, "why": "Clear conclusion." },
             { "type": "order", "skill": "fluency", "topic": "debate", "prompt": "Put the words in order.", "words": ["the motion", "I am speaking", "against"], "answers": ["I am speaking against the motion"], "why": "I am speaking against the motion." },
             { "type": "order", "skill": "fluency", "topic": "debate", "prompt": "Put the words in order.", "words": ["you", "I urge", "to support it"], "answers": ["I urge you to support it"], "why": "I urge you to support it." },
             { "type": "truefalse", "skill": "reading", "passage": "Some people say phones distract us, but the school can make a rule: phones stay off in class.", "prompt": "The speaker suggests a rule for phones in class.", "answer": true, "why": "phones stay off in class." }
@@ -474,7 +474,7 @@
       ]
     },
     {
-      "no": 5, "title": "Telling a story", "titleTe": "కథ చెప్పడం",
+      "no": 5, "title": "Telling a story", "titleTe": "కథ చెప్పడం", "voicePrompt": "Tell a short story in one minute. Use once, suddenly and finally, and the past tense.", "voicePromptTe": "ఒక నిమిషంలో చిన్న కథ చెప్పండి. once, suddenly, finally, భూతకాలం వాడండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "story words", "prompt": "Word for a surprise:", "options": ["Suddenly", "Usually", "Every day"], "answer": 0, "why": "Suddenly.", "lesson": "S-L3-U5-L1" },
         { "type": "pick", "skill": "grammar", "topic": "past continuous", "prompt": "I ___ TV when the power went off.", "options": ["was watching", "watch", "am watching"], "answer": 0, "why": "was watching.", "lesson": "S-L3-U5-L2" },
@@ -578,7 +578,7 @@
           "say": ["I was cycling to school when my chain broke.", "I learned that small kindness can make a big difference."],
           "recap": ["Beginning, middle, end", "Past tenses, a feeling word, a surprise", "Voice change at Suddenly; pause before the end"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "A good story beginning:", "options": ["One day, I was walking home when ...", "The end.", "I learned that ..."], "answer": 0, "why": "Beginning." },
+            { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "A good story beginning:", "options": ["One day, I was walking home when ...", "The end, and I learned something.", "I learned that ..."], "answer": 0, "why": "Beginning." },
             { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "Where should you change your voice?", "options": ["at \"Suddenly\"", "at the full stop only", "never"], "answer": 0, "why": "At the surprise." },
             { "type": "pick", "skill": "fluency", "topic": "story", "prompt": "End with:", "options": ["I learned that ...", "One day ...", "Suddenly ..."], "answer": 0, "why": "The lesson." },
             { "type": "order", "skill": "fluency", "topic": "story", "prompt": "Put the words in order.", "words": ["started", "it", "to rain", "suddenly,"], "answers": ["suddenly, it started to rain", "suddenly it started to rain"], "why": "Suddenly, it started to rain." },
@@ -590,7 +590,7 @@
       ]
     },
     {
-      "no": 6, "title": "Interview and introduction", "titleTe": "ఇంటర్వ్యూ, పరిచయం",
+      "no": 6, "title": "Interview and introduction", "titleTe": "ఇంటర్వ్యూ, పరిచయం", "voicePrompt": "Answer the interview question \"Tell me about yourself\": your strengths, hobbies and future plans.", "voicePromptTe": "\"Tell me about yourself\" ప్రశ్నకు జవాబు ఇవ్వండి: మీ బలాలు, హాబీలు, భవిష్యత్ ప్రణాళికలు.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "interview", "prompt": "Something you are good at is a:", "options": ["strength", "weakness", "career"], "answer": 0, "why": "strength.", "lesson": "S-L3-U6-L1" },
         { "type": "pick", "skill": "grammar", "topic": "interview answers", "prompt": "Which is correct?", "options": ["I am Kiran.", "Myself Kiran.", "Me is Kiran."], "answer": 0, "why": "I am.", "lesson": "S-L3-U6-L2" },
@@ -694,7 +694,7 @@
           "say": ["My strengths are that I am curious and hardworking.", "My goal is to become a science teacher."],
           "recap": ["Name, place, strengths + example, hobbies, goal", "Remember points, not words", "Sit straight, smile, eye contact"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "Good start:", "options": ["Good morning, sir. I am Sneha.", "Myself Sneha, sir.", "Sneha me."], "answer": 0, "why": "Greet and I am ..." },
+            { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "Good start:", "options": ["Good morning, sir. I am Sneha.", "Myself Sneha, sir.", "Myself Sneha, sir. Good morning."], "answer": 0, "why": "Greet and I am ..." },
             { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "After a strength, give:", "options": ["an example", "your phone number", "a song"], "answer": 0, "why": "An example." },
             { "type": "pick", "skill": "fluency", "topic": "interview", "prompt": "Best way to prepare:", "options": ["Remember the five points.", "Memorise every word.", "Don't prepare."], "answer": 0, "why": "Remember points." },
             { "type": "order", "skill": "fluency", "topic": "interview", "prompt": "Put the words in order.", "words": ["to become", "my goal is", "a teacher"], "answers": ["my goal is to become a teacher"], "why": "My goal is to become a teacher." },
@@ -706,7 +706,7 @@
       ]
     },
     {
-      "no": 7, "title": "Environment and community", "titleTe": "పర్యావరణం, సమాజం",
+      "no": 7, "title": "Environment and community", "titleTe": "పర్యావరణం, సమాజం", "voicePrompt": "Make a short appeal to your village or town to save water. Give two ways to do it.", "voicePromptTe": "నీటిని ఆదా చేయమని మీ ఊరికి చిన్న విజ్ఞప్తి చేయండి. రెండు మార్గాలు చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "Using things again is:", "options": ["reuse", "pollute", "waste"], "answer": 0, "why": "reuse.", "lesson": "S-L3-U7-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "environment", "prompt": "\"drought\" in Telugu is:", "options": ["కరువు", "వరద", "వర్షం"], "answer": 0, "why": "drought = కరువు.", "lesson": "S-L3-U7-L1" },
@@ -810,7 +810,7 @@
           "say": ["Did you know that our school borewell almost dried up?", "Remember: Save water, save life!"],
           "recap": ["Attention, problem, three actions, slogan", "Please / Don't / Let's", "Stress action words; pause before the slogan"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Start an appeal with:", "options": ["Did you know that ...?", "Bye, everyone.", "I don't care."], "answer": 0, "why": "Attention." },
+            { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Start an appeal with:", "options": ["Did you know that ...?", "Bye, everyone.", "Bye, everyone. I don't really care."], "answer": 0, "why": "Attention." },
             { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Which is a slogan?", "options": ["Save water, save life!", "Water is a liquid.", "I drank water."], "answer": 0, "why": "Short and catchy." },
             { "type": "pick", "skill": "fluency", "topic": "appeal", "prompt": "Stress the:", "options": ["action words", "small words like the", "nothing"], "answer": 0, "why": "Action words." },
             { "type": "order", "skill": "fluency", "topic": "appeal", "prompt": "Put the words in order.", "words": ["turn off", "please", "the tap"], "answers": ["please turn off the tap"], "why": "Please turn off the tap." },
@@ -822,7 +822,7 @@
       ]
     },
     {
-      "no": 8, "title": "Presenting a topic", "titleTe": "అంశాన్ని ప్రదర్శించడం",
+      "no": 8, "title": "Presenting a topic", "titleTe": "అంశాన్ని ప్రదర్శించడం", "voicePrompt": "Give a two-minute talk on a topic you know well: introduce it, give two points with examples, and conclude.", "voicePromptTe": "మీకు బాగా తెలిసిన అంశంపై రెండు నిమిషాలు మాట్లాడండి: పరిచయం, ఉదాహరణలతో రెండు అంశాలు, ముగింపు.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To change to the next point:", "options": ["Let's move on to ...", "Good morning.", "Thank you."], "answer": 0, "why": "Let's move on.", "lesson": "S-L3-U8-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To end a talk:", "options": ["To conclude, ...", "Firstly, ...", "Today I'd like to ..."], "answer": 0, "why": "To conclude.", "lesson": "S-L3-U8-L1" },
@@ -852,7 +852,7 @@
           "recap": ["introduce, outline, point, example", "Let's move on to ...", "As you can see ..., To conclude, ..."],
           "exercises": [
             { "type": "match", "skill": "vocabulary", "topic": "presentation", "prompt": "Match the phrase to its job.", "pairs": [["Today I'd like to talk about", "introducing"], ["Let's move on to", "changing point"], ["To conclude", "ending"]], "why": "introducing, changing point, ending." },
-            { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To go to the next point, say:", "options": ["Let's move on to ...", "Stop now.", "Who cares?"], "answer": 0, "why": "Let's move on." },
+            { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "To go to the next point, say:", "options": ["Let's move on to ...", "Stop now. Who cares about the rest?", "Who cares?"], "answer": 0, "why": "Let's move on." },
             { "type": "pick", "skill": "vocabulary", "topic": "presentation", "prompt": "A list of the parts of a talk is an:", "options": ["outline", "ending", "audience"], "answer": 0, "why": "outline." },
             { "type": "pick", "skill": "listening", "topic": "presentation", "prompt": "Listen. Which phrase do you hear?", "options": ["To conclude", "To include", "To confuse"], "answer": 0, "why": "You heard \"To conclude\".", "say": "To conclude" },
             { "type": "type", "skill": "spelling", "topic": "presentation", "prompt": "Type the word: p r e s e n t a t _ o n", "answers": ["presentation"], "why": "p-r-e-s-e-n-t-a-t-i-o-n.", "allowSlip": false },
@@ -879,7 +879,7 @@
             { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "What comes first?", "options": ["Introduction", "Conclusion", "Questions"], "answer": 0, "why": "Introduction." },
             { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Each point needs:", "options": ["an example", "a song", "a new topic"], "answer": 0, "why": "An example." },
             { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Your notes should be:", "options": ["key words", "the full speech", "empty"], "answer": 0, "why": "Key words." },
-            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Last words of a presentation:", "options": ["Thank you. Any questions?", "Good morning.", "Firstly,"], "answer": 0, "why": "Thank you. Any questions?" },
+            { "type": "pick", "skill": "grammar", "topic": "outline", "prompt": "Last words of a presentation:", "options": ["Thank you. Any questions?", "Good morning.", "Good morning, everyone. Firstly,"], "answer": 0, "why": "Thank you. Any questions?" },
             { "type": "order", "skill": "grammar", "topic": "outline", "prompt": "Put the words in order.", "words": ["has", "my talk", "three parts"], "answers": ["my talk has three parts"], "why": "My talk has three parts." },
             { "type": "truefalse", "skill": "reading", "passage": "Point 3: relaxes the mind (e.g. before sleep)", "prompt": "The third point is about relaxing the mind.", "answer": true, "why": "relaxes the mind." }
           ],
@@ -926,7 +926,7 @@
           "say": ["My talk has three parts.", "Firstly, he grew up in Rameswaram.", "To conclude, his life shows that hard work can take us anywhere."],
           "recap": ["Introduction, three points, conclusion", "Practise twice with a timer", "Look around, use notes only to check, smile"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "Where should you look while speaking?", "options": ["at different parts of the room", "only at your notes", "at the ceiling"], "answer": 0, "why": "Look around." },
+            { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "Where should you look while speaking?", "options": ["at different parts of the room", "only at your notes", "only at your notes and the floor"], "answer": 0, "why": "Look around." },
             { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "How should you practise?", "options": ["twice, with a timer", "never", "only in your head once"], "answer": 0, "why": "Twice, timed." },
             { "type": "pick", "skill": "fluency", "topic": "presentation", "prompt": "Your notes are for:", "options": ["checking points", "reading every word", "hiding your face"], "answer": 0, "why": "Checking." },
             { "type": "order", "skill": "fluency", "topic": "presentation", "prompt": "Put the words in order.", "words": ["talk about", "today I'd like to", "Kabaddi"], "answers": ["today I'd like to talk about Kabaddi"], "why": "Today I'd like to talk about Kabaddi." },

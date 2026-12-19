@@ -47,7 +47,7 @@
      "options": [
       "Small steps every day lead to big results.",
       "Hard work is never easy.",
-      "Keep the school clean."
+      "Keep the school clean and green always."
      ],
      "answer": 0,
      "why": "Small steps every day lead to big results."
@@ -56,7 +56,7 @@
      "type": "pick",
      "prompt": "What did the school win?",
      "options": [
-      "a quiz",
+      "a science fair and a quiz contest",
       "a science fair",
       "the district kabaddi final"
      ],
@@ -69,7 +69,7 @@
      "options": [
       "read more books",
       "keep the corridors clean",
-      "come early"
+      "come early and read more books"
      ],
      "answer": 1,
      "why": "please keep the corridors clean"
@@ -352,7 +352,7 @@
      "type": "pick",
      "prompt": "What is Arjun's thought?",
      "options": [
-      "Plan your day.",
+      "Phones are bad for your eyes.",
       "Phones are bad.",
       "Time and tide wait for no man."
      ],
@@ -363,7 +363,7 @@
      "type": "pick",
      "prompt": "What example does he give?",
      "options": [
-      "sleeping late",
+      "sleeping late and missing the bus",
       "wasting the morning on the phone",
       "missing the bus"
      ],
@@ -684,7 +684,7 @@
      "prompt": "Where does the water go after the filter?",
      "options": [
       "the river",
-      "the roof",
+      "the roof and then the river",
       "an underground tank"
      ],
      "answer": 2,
@@ -695,7 +695,7 @@
      "prompt": "Why is it useful?",
      "options": [
       "water shortages every summer",
-      "floods",
+      "floods in the rainy season",
       "to grow rice"
      ],
      "answer": 0,
@@ -980,7 +980,7 @@
      "type": "pick",
      "prompt": "What is Harika's opinion?",
      "options": [
-      "reading is boring",
+      "books are expensive and boring",
       "books are expensive",
       "every school needs a library period"
      ],
@@ -1092,7 +1092,7 @@
      "options": [
       "the thick cloth is too hot",
       "they are costly",
-      "colours fade"
+      "the colours fade after one wash"
      ],
      "answer": 0,
      "why": "the thick cloth is too hot"
@@ -1101,7 +1101,7 @@
      "type": "pick",
      "prompt": "What does Kiran suggest?",
      "options": [
-      "a new colour",
+      "a new colour and a new shirt",
       "no uniforms at all",
       "a cotton uniform or a free-dress day"
      ],
@@ -1194,7 +1194,7 @@
      "type": "pick",
      "prompt": "How much is too much for Sana?",
      "options": [
-      "two pages",
+      "two pages of writing every day",
       "more than one hour a day",
       "any homework"
      ],
@@ -1282,7 +1282,7 @@
      "type": "pick",
      "prompt": "What is the motion?",
      "options": [
-      "phones are bad",
+      "schools need more computers and phones",
       "mobile phones should be allowed in school",
       "schools need computers"
      ],
@@ -1398,7 +1398,7 @@
      "options": [
       "Surveys are important.",
       "Phones should not be allowed in school.",
-      "Phones are useful."
+      "Phones are useful for learning."
      ],
      "answer": 1,
      "why": "Phones should not be allowed in school."
@@ -1409,7 +1409,7 @@
      "options": [
       "nobody uses phones",
       "half the students checked phones in class",
-      "phones are cheap"
+      "nobody uses phones in school at all"
      ],
      "answer": 1,
      "why": "half the students checked their phones"
@@ -1522,7 +1522,7 @@
      "type": "pick",
      "prompt": "What is Aakash's rebuttal?",
      "options": [
-      "phones break easily",
+      "tablets are expensive and break easily",
       "tablets are expensive",
       "one teacher cannot watch forty screens"
      ],
@@ -1603,7 +1603,7 @@
      "type": "pick",
      "prompt": "What is Sneha's first point?",
      "options": [
-      "phones are fun",
+      "phones are cheap and fun to use",
       "phones help in emergencies",
       "phones are cheap"
      ],
@@ -1615,7 +1615,7 @@
      "prompt": "How does she answer the distraction point?",
      "options": [
       "phones only in the computer period",
-      "ban games",
+      "ban all games and check every phone",
       "parents check phones"
      ],
      "answer": 0,
@@ -1627,7 +1627,7 @@
      "options": [
       "Any questions?",
       "I support the motion. Thank you.",
-      "Goodbye."
+      "Any questions? Goodbye, everyone."
      ],
      "answer": 1,
      "why": "I support the motion. Thank you."
@@ -1927,7 +1927,7 @@
      "options": [
       "waited at the same spot",
       "told the police",
-      "kept the money"
+      "told the police and kept the money"
      ],
      "answer": 0,
      "why": "Hari waited at the same spot"
@@ -1936,7 +1936,7 @@
      "type": "pick",
      "prompt": "How does the story end?",
      "options": [
-      "the shop closed",
+      "the shop closed and Hari went home",
       "the man became a regular customer",
       "Hari got a prize"
      ],
@@ -2018,7 +2018,7 @@
      "type": "pick",
      "prompt": "Where did Neha get lost?",
      "options": [
-      "at school",
+      "at a busy market near the school",
       "at the Tirupati temple",
       "at a market"
      ],
@@ -2128,7 +2128,7 @@
      "prompt": "What are Akhil's strengths?",
      "options": [
       "a good listener and on time",
-      "tall and strong",
+      "tall, strong and good at singing",
       "good at singing"
      ],
      "answer": 0,
@@ -2139,7 +2139,7 @@
      "prompt": "What is his weakness?",
      "options": [
       "he is late",
-      "he is shy",
+      "he is shy and sometimes late",
       "he takes on too much work"
      ],
      "answer": 2,
@@ -2149,7 +2149,7 @@
      "type": "pick",
      "prompt": "What did he win?",
      "options": [
-      "a quiz",
+      "a quiz and a running race at school",
       "a race",
       "the district under-15 chess tournament"
      ],
@@ -2234,7 +2234,7 @@
      "type": "pick",
      "prompt": "What was wrong with Bhanu's first answer?",
      "options": [
-      "it was rude",
+      "it was rude and much too long",
       "it was not a full answer",
       "it was too long"
      ],
@@ -2256,7 +2256,7 @@
      "type": "pick",
      "prompt": "Why does Bhanu want to be captain?",
      "options": [
-      "to win a prize",
+      "to win a prize and miss classes",
       "to help juniors practise",
       "to miss classes"
      ],
@@ -2363,7 +2363,7 @@
      "type": "pick",
      "prompt": "What will she do if two groups fight?",
      "options": [
-      "ignore it",
+      "ignore it and punish them both",
       "listen to both sides",
       "punish them"
      ],
@@ -2445,7 +2445,7 @@
      "options": [
       "goes to tuition",
       "helps his father in the shop",
-      "plays cricket"
+      "goes to tuition and plays cricket"
      ],
      "answer": 1,
      "why": "I also help my father in our shop"
@@ -2455,7 +2455,7 @@
      "prompt": "What did his team win?",
      "options": [
       "first prize in a quiz",
-      "a sports cup",
+      "first prize in a district quiz",
       "second prize in the science exhibition"
      ],
      "answer": 2,
@@ -2549,7 +2549,7 @@
      "prompt": "What are the three problems?",
      "options": [
       "air pollution, plastic waste, water shortage",
-      "floods, heat, noise",
+      "floods, heat and noise from traffic",
       "traffic, dust, crime"
      ],
      "answer": 0,
@@ -2570,7 +2570,7 @@
      "type": "pick",
      "prompt": "Why plant trees?",
      "options": [
-      "they look nice",
+      "they look nice and give fruit only",
       "they clean the air and give shade",
       "they give fruit only"
      ],
@@ -2646,7 +2646,7 @@
      "type": "pick",
      "prompt": "What does Swapna ask us to imagine?",
      "options": [
-      "a flood",
+      "a flood that closes all the roads",
       "a summer with no water",
       "a new tap"
      ],
@@ -2752,7 +2752,7 @@
      "prompt": "What did Ramapuram win?",
      "options": [
       "the district clean village award",
-      "a new school",
+      "a new school and a sports cup",
       "a sports cup"
      ],
      "answer": 0,
@@ -2865,7 +2865,7 @@
      "type": "pick",
      "prompt": "What can we reuse for plants?",
      "options": [
-      "soap water",
+      "soap water from washing clothes",
       "rainwater only",
       "water from washing vegetables"
      ],
@@ -2959,7 +2959,7 @@
      "options": [
       "Today I am going to talk about...",
       "For example...",
-      "Thank you."
+      "For example, thank you all."
      ],
      "answer": 0,
      "why": "Today I am going to talk about..."
@@ -2968,7 +2968,7 @@
      "type": "pick",
      "prompt": "Which phrase moves to the next point?",
      "options": [
-      "To conclude",
+      "For example, as I said before",
       "Any questions?",
       "Moving on to my second point"
      ],
@@ -3066,7 +3066,7 @@
      "prompt": "How will Vamsi start?",
      "options": [
       "with a question",
-      "with a joke",
+      "with a joke about his teacher",
       "with a story about a friend"
      ],
      "answer": 2,
@@ -3076,7 +3076,7 @@
      "type": "pick",
      "prompt": "What is his second point?",
      "options": [
-      "tell an adult",
+      "strong passwords for every app",
       "never share personal details",
       "strong passwords"
      ],
@@ -3088,7 +3088,7 @@
      "prompt": "What is his closing line?",
      "options": [
       "Think before you click.",
-      "Thank you.",
+      "Stay safe, everyone. Thank you.",
       "Stay safe."
      ],
      "answer": 0,
@@ -3268,7 +3268,7 @@
      "options": [
       "he crossed while using his phone",
       "he was riding fast",
-      "a bus broke down"
+      "he was riding his cycle very fast"
      ],
      "answer": 0,
      "why": "he crossed the road while using his phone"
@@ -3288,7 +3288,7 @@
      "type": "pick",
      "prompt": "What is his closing advice?",
      "options": [
-      "drive slowly",
+      "drive slowly and walk in groups",
       "walk in groups",
       "look, listen, and then cross"
      ],

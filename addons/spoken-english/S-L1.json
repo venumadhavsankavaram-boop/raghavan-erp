@@ -10,7 +10,7 @@
   ],
   "units": [
     {
-      "no": 1, "title": "About me", "titleTe": "నా గురించి",
+      "no": 1, "title": "About me", "titleTe": "నా గురించి", "voicePrompt": "Introduce yourself: your name, age, class, school and village or town.", "voicePromptTe": "మీ గురించి చెప్పండి: పేరు, వయస్సు, తరగతి, పాఠశాల, ఊరు.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "about me", "prompt": "\"village\" in Telugu is:", "options": ["గ్రామం", "పట్టణం", "పాఠశాల"], "answer": 0, "why": "village = గ్రామం.", "lesson": "S-L1-U1-L1" },
         { "type": "pick", "skill": "grammar", "topic": "i am", "prompt": "Which is correct?", "options": ["I am ten years old.", "I am ten years.", "I ten years old."], "answer": 0, "why": "ten years old.", "lesson": "S-L1-U1-L2" },
@@ -114,7 +114,7 @@
           "say": ["My name is Kiran.", "I am nine years old.", "I am in Class 4.", "I like cricket."],
           "recap": ["Name, age, class, likes", "Start with Hello / Good morning", "Speak slowly; look at the listener"],
           "exercises": [
-            { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "A good first sentence:", "options": ["Good morning. My name is Kiran.", "Kiran name my.", "I Kiran."], "answer": 0, "why": "Greet, then your name." },
+            { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "A good first sentence:", "options": ["Good morning. My name is Kiran.", "Kiran name my.", "My name. Kiran is good morning."], "answer": 0, "why": "Greet, then your name." },
             { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "Which is correct?", "options": ["I like cricket.", "I likes cricket.", "I liking cricket."], "answer": 0, "why": "I like." },
             { "type": "pick", "skill": "fluency", "topic": "introduce yourself", "prompt": "Which is NOT about you?", "options": ["The sky is blue.", "I am in Class 4.", "I am nine years old."], "answer": 0, "why": "That is not about you." },
             { "type": "order", "skill": "fluency", "topic": "introduce yourself", "prompt": "Put the words in order.", "words": ["name", "is", "my", "Kiran"], "answers": ["my name is Kiran"], "why": "My name is Kiran." },
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "no": 2, "title": "My family and home", "titleTe": "నా కుటుంబం, ఇల్లు",
+      "no": 2, "title": "My family and home", "titleTe": "నా కుటుంబం, ఇల్లు", "voicePrompt": "Talk about your family and your home. Say who lives with you and one room you like.", "voicePromptTe": "మీ కుటుంబం, ఇంటి గురించి చెప్పండి. మీతో ఎవరు ఉంటారు, మీకు నచ్చిన ఒక గది చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "home", "prompt": "We cook in the:", "options": ["kitchen", "bathroom", "bedroom"], "answer": 0, "why": "kitchen.", "lesson": "S-L1-U2-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "family", "prompt": "Your mother's brother is your:", "options": ["uncle", "cousin", "grandfather"], "answer": 0, "why": "uncle.", "lesson": "S-L1-U2-L1" },
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "no": 3, "title": "My daily routine", "titleTe": "నా దినచర్య",
+      "no": 3, "title": "My daily routine", "titleTe": "నా దినచర్య", "voicePrompt": "Tell your day from morning to night with times: \"I get up at six.\"", "voicePromptTe": "ఉదయం నుండి రాత్రి వరకు మీ రోజును సమయాలతో చెప్పండి: \"I get up at six.\"",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "routine", "prompt": "The first meal of the day is:", "options": ["breakfast", "dinner", "lunch"], "answer": 0, "why": "breakfast.", "lesson": "S-L1-U3-L1" },
         { "type": "pick", "skill": "grammar", "topic": "time", "prompt": "I go to school ___ eight.", "options": ["at", "in", "on"], "answer": 0, "why": "at + time.", "lesson": "S-L1-U3-L2" },
@@ -321,7 +321,7 @@
           "say": ["In the morning, she helps her mother.", "In the evening, she plays kho-kho."],
           "recap": ["Texts follow time order", "in the morning, in the evening, at night", "Look for times"],
           "exercises": [
-            { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "When does Sita wake up?", "options": ["at half past five", "at six", "at eight"], "answer": 0, "why": "half past five." },
+            { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "When does Sita wake up?", "options": ["at half past five", "at half past six in the evening", "at eight"], "answer": 0, "why": "half past five." },
             { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "What does she feed?", "options": ["the hens", "the cows", "the dog"], "answer": 0, "why": "the hens." },
             { "type": "pick", "skill": "reading", "topic": "routine", "prompt": "When does she play kho-kho?", "options": ["in the evening", "in the morning", "at night"], "answer": 0, "why": "In the evening." },
             { "type": "pick", "skill": "grammar", "topic": "routine", "prompt": "We say: ___ night.", "options": ["at", "in", "on"], "answer": 0, "why": "at night." },
@@ -358,12 +358,12 @@
       ]
     },
     {
-      "no": 4, "title": "Food and meals", "titleTe": "ఆహారం, భోజనాలు",
+      "no": 4, "title": "Food and meals", "titleTe": "ఆహారం, భోజనాలు", "voicePrompt": "Say what you eat for breakfast, lunch and dinner. Say one food you like and one you don't.", "voicePromptTe": "ఉదయం, మధ్యాహ్నం, రాత్రి ఏం తింటారో చెప్పండి. ఇష్టమైనది ఒకటి, ఇష్టం లేనిది ఒకటి చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "I want water. I am:", "options": ["thirsty", "hungry", "sleepy"], "answer": 0, "why": "thirsty.", "lesson": "S-L1-U4-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "food", "prompt": "\"curd\" in Telugu is:", "options": ["పెరుగు", "పాలు", "అన్నం"], "answer": 0, "why": "curd = పెరుగు.", "lesson": "S-L1-U4-L1" },
         { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Do you like rice? No, I ___.", "options": ["don't", "not", "doesn't"], "answer": 0, "why": "No, I don't.", "lesson": "S-L1-U4-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite request:", "options": ["May I have some rice, please?", "Rice give.", "I want rice now."], "answer": 0, "why": "May I ... please?", "lesson": "S-L1-U4-L2" },
+        { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite request:", "options": ["May I have some rice, please?", "I want rice. Give it to me now.", "I want rice now."], "answer": 0, "why": "May I ... please?", "lesson": "S-L1-U4-L2" },
         { "type": "pick", "skill": "grammar", "topic": "food", "prompt": "Wash your hands ___ you eat.", "options": ["before", "under", "on"], "answer": 0, "why": "before.", "lesson": "S-L1-U4-L3" },
         { "type": "pick", "skill": "fluency", "topic": "food", "prompt": "Which is correct?", "options": ["My favourite food is dosa.", "My favourite food dosa.", "I favourite dosa."], "answer": 0, "why": "My favourite food is ...", "lesson": "S-L1-U4-L4" }
       ],
@@ -414,7 +414,7 @@
           "exercises": [
             { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Do you like mangoes? Yes, I ___.", "options": ["do", "like", "am"], "answer": 0, "why": "Yes, I do." },
             { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Which is correct?", "options": ["I don't like okra.", "I not like okra.", "I doesn't like okra."], "answer": 0, "why": "I don't like." },
-            { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite way to ask:", "options": ["May I have some water, please?", "Give water.", "Water now."], "answer": 0, "why": "May I ... please?" },
+            { "type": "pick", "skill": "grammar", "topic": "some any", "prompt": "Polite way to ask:", "options": ["May I have some water, please?", "Give water.", "I want water. Give it to me now."], "answer": 0, "why": "May I ... please?" },
             { "type": "pick", "skill": "grammar", "topic": "like", "prompt": "Does Raju like upma?", "options": ["No, he doesn't.", "Yes, he does.", "Yes, he is."], "answer": 0, "why": "He says \"No, I don't.\"" },
             { "type": "order", "skill": "grammar", "topic": "like", "prompt": "Put the words in order.", "words": ["like", "I", "dosa"], "answers": ["I like dosa"], "why": "I like dosa." },
             { "type": "truefalse", "skill": "reading", "passage": "Raju: No, I don't. I like dosa.", "prompt": "Raju likes dosa.", "answer": true, "why": "He likes dosa." }
@@ -439,7 +439,7 @@
           "exercises": [
             { "type": "pick", "skill": "reading", "topic": "food", "prompt": "When do they eat lunch?", "options": ["at one o'clock", "at ten", "at four"], "answer": 0, "why": "one o'clock." },
             { "type": "pick", "skill": "reading", "topic": "food", "prompt": "What do they do first?", "options": ["wash their hands", "wash plates", "play"], "answer": 0, "why": "Wash hands." },
-            { "type": "pick", "skill": "reading", "topic": "food", "prompt": "What extra do they get on Fridays?", "options": ["an egg or a banana", "sweets", "ice cream"], "answer": 0, "why": "egg or banana." },
+            { "type": "pick", "skill": "reading", "topic": "food", "prompt": "What extra do they get on Fridays?", "options": ["an egg or a banana", "an apple or a glass of milk", "ice cream"], "answer": 0, "why": "egg or banana." },
             { "type": "pick", "skill": "grammar", "topic": "food", "prompt": "We wash our hands ___ we eat.", "options": ["before", "after", "under"], "answer": 0, "why": "before." },
             { "type": "dictation", "skill": "listening", "topic": "food", "prompt": "Listen and type.", "say": "We wash our hands", "answers": ["We wash our hands"], "why": "We wash our hands." },
             { "type": "truefalse", "skill": "reading", "passage": "After lunch, we wash our plates.", "prompt": "The children wash their plates after lunch.", "answer": true, "why": "They wash plates." }
@@ -474,7 +474,7 @@
       ]
     },
     {
-      "no": 5, "title": "My school day", "titleTe": "నా పాఠశాల రోజు",
+      "no": 5, "title": "My school day", "titleTe": "నా పాఠశాల రోజు", "voicePrompt": "Talk about your school day and your favourite subject. Say why you like it.", "voicePromptTe": "మీ పాఠశాల రోజు, ఇష్టమైన సబ్జెక్టు గురించి చెప్పండి. ఎందుకు ఇష్టమో చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "school", "prompt": "We play games in the:", "options": ["playground", "library", "office"], "answer": 0, "why": "playground.", "lesson": "S-L1-U5-L1" },
         { "type": "pick", "skill": "grammar", "topic": "because", "prompt": "I like Maths ___ it is easy.", "options": ["because", "but", "or"], "answer": 0, "why": "because.", "lesson": "S-L1-U5-L2" },
@@ -579,7 +579,7 @@
           "recap": ["School, class, subject, teacher", "Give a reason with because", "Smile and look at listeners"],
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which is correct?", "options": ["She helps us.", "She help us.", "She helping us."], "answer": 0, "why": "she helps." },
-            { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which gives a reason?", "options": ["because he is kind", "and he is", "he kind"], "answer": 0, "why": "because ..." },
+            { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "Which gives a reason?", "options": ["because he is kind", "and he is", "and he is my good friend"], "answer": 0, "why": "because ..." },
             { "type": "pick", "skill": "fluency", "topic": "favourite", "prompt": "My favourite teacher is Mr Rao because ___ is kind.", "options": ["he", "she", "it"], "answer": 0, "why": "Mr Rao: he." },
             { "type": "order", "skill": "fluency", "topic": "favourite", "prompt": "Put the words in order.", "words": ["love", "I", "school", "my"], "answers": ["I love my school"], "why": "I love my school." },
             { "type": "order", "skill": "fluency", "topic": "favourite", "prompt": "Put the words in order.", "words": ["in", "am", "I", "Class 5"], "answers": ["I am in Class 5"], "why": "I am in Class 5." },
@@ -590,7 +590,7 @@
       ]
     },
     {
-      "no": 6, "title": "Weather and seasons", "titleTe": "వాతావరణం, ఋతువులు",
+      "no": 6, "title": "Weather and seasons", "titleTe": "వాతావరణం, ఋతువులు", "voicePrompt": "Describe today's weather. Say what you wear and what you do in that weather.", "voicePromptTe": "ఈ రోజు వాతావరణం చెప్పండి. ఆ వాతావరణంలో ఏం వేసుకుంటారో, ఏం చేస్తారో చెప్పండి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "It is raining. Take your:", "options": ["umbrella", "sweater", "cap"], "answer": 0, "why": "umbrella.", "lesson": "S-L1-U6-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "weather", "prompt": "The cold season is:", "options": ["winter", "summer", "spring rain"], "answer": 0, "why": "winter.", "lesson": "S-L1-U6-L1" },
@@ -706,7 +706,7 @@
       ]
     },
     {
-      "no": 7, "title": "Festivals", "titleTe": "పండుగలు",
+      "no": 7, "title": "Festivals", "titleTe": "పండుగలు", "voicePrompt": "Talk about your favourite festival: when it is, what you wear, eat and do.", "voicePromptTe": "మీకు ఇష్టమైన పండుగ గురించి చెప్పండి: ఎప్పుడు, ఏం వేసుకుంటారు, ఏం తింటారు, ఏం చేస్తారు.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "On Diwali we light:", "options": ["lamps", "kites", "trees"], "answer": 0, "why": "lamps.", "lesson": "S-L1-U7-L1" },
         { "type": "pick", "skill": "vocabulary", "topic": "festivals", "prompt": "\"kite\" in Telugu is:", "options": ["గాలిపటం", "దీపం", "ముగ్గు"], "answer": 0, "why": "kite = గాలిపటం.", "lesson": "S-L1-U7-L1" },
@@ -786,7 +786,7 @@
           "recap": ["Find festival, food, people, actions", "In the morning, then, in the evening", "Friends share festivals"],
           "exercises": [
             { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Which festival is it?", "options": ["Eid", "Diwali", "Christmas"], "answer": 0, "why": "Eid." },
-            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Who makes sheer kurma?", "options": ["Salma's mother", "Ravi", "Mary"], "answer": 0, "why": "Her mother." },
+            { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Who makes sheer kurma?", "options": ["Salma's mother", "Mary's grandmother and Ravi", "Mary"], "answer": 0, "why": "Her mother." },
             { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "Sheer kurma is:", "options": ["a sweet dish", "a new dress", "a game"], "answer": 0, "why": "a sweet dish." },
             { "type": "pick", "skill": "reading", "topic": "festivals", "prompt": "When do her friends come?", "options": ["in the evening", "in the morning", "at night"], "answer": 0, "why": "In the evening." },
             { "type": "dictation", "skill": "listening", "topic": "festivals", "prompt": "Listen and type.", "say": "They share the sweets", "answers": ["They share the sweets"], "why": "share the sweets." },
@@ -812,7 +812,7 @@
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "Which is correct?", "options": ["My favourite festival is Diwali.", "My favourite festival Diwali is.", "Diwali favourite my festival."], "answer": 0, "why": "My favourite festival is ..." },
             { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "We celebrate it ___ January.", "options": ["in", "on", "at"], "answer": 0, "why": "in + month." },
-            { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "Which gives a reason?", "options": ["I like it because it is fun.", "I like it.", "It is January."], "answer": 0, "why": "because ..." },
+            { "type": "pick", "skill": "fluency", "topic": "festivals", "prompt": "Which gives a reason?", "options": ["I like it because it is fun.", "I like it and I like it a lot.", "It is January."], "answer": 0, "why": "because ..." },
             { "type": "order", "skill": "fluency", "topic": "festivals", "prompt": "Put the words in order.", "words": ["fly", "we", "kites"], "answers": ["we fly kites"], "why": "We fly kites." },
             { "type": "order", "skill": "fluency", "topic": "festivals", "prompt": "Put the words in order.", "words": ["like", "I", "it", "because it is fun"], "answers": ["I like it because it is fun"], "why": "I like it because it is fun." },
             { "type": "truefalse", "skill": "reading", "passage": "I like it because all my cousins come and we play together.", "prompt": "The child plays alone.", "answer": false, "why": "They play together with cousins." }
@@ -822,14 +822,14 @@
       ]
     },
     {
-      "no": 8, "title": "Asking for help", "titleTe": "సహాయం అడగడం",
+      "no": 8, "title": "Asking for help", "titleTe": "సహాయం అడగడం", "voicePrompt": "Ask politely for three things: to come in, to borrow a pencil and for help with a sum.", "voicePromptTe": "మూడు విషయాలు మర్యాదగా అడగండి: లోపలికి రావడానికి, పెన్సిల్ తీసుకోవడానికి, లెక్కలో సహాయానికి.",
       "testOut": [
         { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Someone helps you. You say:", "options": ["Thank you.", "Sorry.", "Excuse me."], "answer": 0, "why": "Thank you.", "lesson": "S-L1-U8-L1" },
-        { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry.", "Please."], "answer": 0, "why": "You're welcome.", "lesson": "S-L1-U8-L1" },
+        { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry, I am very sorry.", "Please."], "answer": 0, "why": "You're welcome.", "lesson": "S-L1-U8-L1" },
         { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Which is correct?", "options": ["May I go out?", "May I going out?", "May I to go out?"], "answer": 0, "why": "May I + verb.", "lesson": "S-L1-U8-L2" },
-        { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite request:", "options": ["Can you help me, please?", "Help me now.", "You help."], "answer": 0, "why": "Can you ..., please?", "lesson": "S-L1-U8-L2" },
-        { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, ask:", "options": ["a safe adult like a shopkeeper", "nobody", "a stranger in a car"], "answer": 0, "why": "A safe adult.", "lesson": "S-L1-U8-L3" },
-        { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "At the classroom door, say:", "options": ["May I come in, ma'am?", "I come.", "Open door."], "answer": 0, "why": "May I come in?", "lesson": "S-L1-U8-L4" }
+        { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite request:", "options": ["Can you help me, please?", "Help me now.", "You help me now. Do it."], "answer": 0, "why": "Can you ..., please?", "lesson": "S-L1-U8-L2" },
+        { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, ask:", "options": ["a safe adult like a shopkeeper", "any person walking on the road", "a stranger in a car"], "answer": 0, "why": "A safe adult.", "lesson": "S-L1-U8-L3" },
+        { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "At the classroom door, say:", "options": ["May I come in, ma'am?", "I am coming. Open the door.", "Open door."], "answer": 0, "why": "May I come in?", "lesson": "S-L1-U8-L4" }
       ],
       "lessons": [
         {
@@ -854,7 +854,7 @@
             { "type": "match", "skill": "vocabulary", "topic": "polite words", "prompt": "Match the word to when we say it.", "pairs": [["thank you", "when we get something"], ["sorry", "when we make a mistake"], ["please", "when we ask"]], "why": "thank you, sorry, please." },
             { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Someone gives you a pen. You say:", "options": ["Thank you.", "Sorry.", "Excuse me."], "answer": 0, "why": "Thank you." },
             { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "You step on a friend's foot. You say:", "options": ["Sorry.", "Thank you.", "You're welcome."], "answer": 0, "why": "Sorry." },
-            { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Your friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry.", "Please."], "answer": 0, "why": "You're welcome." },
+            { "type": "pick", "skill": "vocabulary", "topic": "polite words", "prompt": "Your friend says \"Thank you\". You say:", "options": ["You're welcome.", "Sorry, I am very sorry.", "Please."], "answer": 0, "why": "You're welcome." },
             { "type": "type", "skill": "spelling", "topic": "polite words", "prompt": "Type the word: p l e a _ e", "answers": ["please"], "why": "p-l-e-a-s-e.", "allowSlip": false },
             { "type": "truefalse", "skill": "reading", "passage": "Ravi: Excuse me, ma'am. May I drink water? Teacher: Yes, you may.", "prompt": "The teacher says no.", "answer": false, "why": "She says \"Yes, you may.\"" }
           ],
@@ -877,9 +877,9 @@
           "recap": ["May I + verb? (permission)", "Can you / Could you + verb, please? (help)", "No -ing, no to after May"],
           "exercises": [
             { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Which is correct?", "options": ["May I go to the toilet?", "May I going to the toilet?", "May I to go to the toilet?"], "answer": 0, "why": "May I + base verb." },
-            { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite way to ask:", "options": ["Can you help me, please?", "Help me.", "You help me now."], "answer": 0, "why": "Can you ..., please?" },
-            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Fix it: \"Give me pencil.\"", "options": ["Can you give me a pencil, please?", "Give pencil me.", "Pencil give."], "answer": 0, "why": "Polite question." },
-            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "To borrow something, ask:", "options": ["May I borrow your eraser?", "I take eraser.", "Eraser mine."], "answer": 0, "why": "May I borrow ...?" },
+            { "type": "pick", "skill": "grammar", "topic": "can you", "prompt": "Polite way to ask:", "options": ["Can you help me, please?", "You help me now. Do it fast.", "You help me now."], "answer": 0, "why": "Can you ..., please?" },
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "Fix it: \"Give me pencil.\"", "options": ["Can you give me a pencil, please?", "Give pencil me.", "You give me pencil. Give now."], "answer": 0, "why": "Polite question." },
+            { "type": "pick", "skill": "grammar", "topic": "may i", "prompt": "To borrow something, ask:", "options": ["May I borrow your eraser?", "I take eraser.", "I take your eraser for me now."], "answer": 0, "why": "May I borrow ...?" },
             { "type": "order", "skill": "grammar", "topic": "may i", "prompt": "Put the words in order.", "words": ["come", "may", "I", "in"], "answers": ["may I come in"], "why": "May I come in?" },
             { "type": "truefalse", "skill": "reading", "passage": "Anu: Excuse me, Ravi. May I borrow your eraser? Ravi: Yes, here you are.", "prompt": "Ravi gives Anu his eraser.", "answer": true, "why": "Here you are." }
           ],
@@ -902,9 +902,9 @@
           "recap": ["Find the problem and the helper", "If lost: stay, ask a safe adult", "Say your name and a phone number"],
           "exercises": [
             { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Where did Babu go?", "options": ["to the Sunday market", "to school", "to the temple"], "answer": 0, "why": "Sunday market." },
-            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Why did Babu stop?", "options": ["to look at the toys", "to eat", "to sleep"], "answer": 0, "why": "He looked at toys." },
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Why did Babu stop?", "options": ["to look at the toys", "to eat a big ice cream", "to sleep"], "answer": 0, "why": "He looked at toys." },
             { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "Who helped Babu?", "options": ["a shopkeeper", "a teacher", "a doctor"], "answer": 0, "why": "The shopkeeper at the fruit shop." },
-            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, you should:", "options": ["stay and ask a safe adult", "run away", "cry and hide"], "answer": 0, "why": "Stay and ask." },
+            { "type": "pick", "skill": "reading", "topic": "asking for help", "prompt": "If you are lost, you should:", "options": ["stay and ask a safe adult", "run away and hide behind a car", "cry and hide"], "answer": 0, "why": "Stay and ask." },
             { "type": "dictation", "skill": "listening", "topic": "asking for help", "prompt": "Listen and type.", "say": "Can you help me please", "answers": ["Can you help me please", "Can you help me, please", "Can you help me, please?"], "why": "Can you help me, please?" },
             { "type": "truefalse", "skill": "reading", "passage": "Babu was lost! He did not run. He went to a fruit shop.", "prompt": "Babu ran away.", "answer": false, "why": "He did not run." }
           ],
@@ -927,7 +927,7 @@
           "recap": ["May I come in?", "Sorry, I am late, because ...", "I don't understand. Can you explain again, please?"],
           "exercises": [
             { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You are at the classroom door. You say:", "options": ["May I come in, sir?", "I am coming.", "Open, sir."], "answer": 0, "why": "May I come in?" },
-            { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You did not understand. You say:", "options": ["Can you explain again, please?", "What?", "No."], "answer": 0, "why": "Polite request." },
+            { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You did not understand. You say:", "options": ["Can you explain again, please?", "What?", "What? Say it. Say it again."], "answer": 0, "why": "Polite request." },
             { "type": "pick", "skill": "fluency", "topic": "polite words", "prompt": "You are late. You say:", "options": ["Sorry, I am late.", "Thank you, I am late.", "Welcome, I am late."], "answer": 0, "why": "Sorry." },
             { "type": "order", "skill": "fluency", "topic": "polite words", "prompt": "Put the words in order.", "words": ["I", "late", "am", "sorry,"], "answers": ["sorry, I am late", "sorry I am late"], "why": "Sorry, I am late." },
             { "type": "order", "skill": "fluency", "topic": "polite words", "prompt": "Put the words in order.", "words": ["understand", "I", "don't"], "answers": ["I don't understand"], "why": "I don't understand." },

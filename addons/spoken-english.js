@@ -135,6 +135,10 @@ export const DEFAULT_SETTINGS = {
   readAloudReview: true,        // Read Out recordings also go to the mentor (off = the learner only practises and listens back)
   partsForStudents: true,       // students get the Talk Time and Pen It Down parts too (children still need a parent's consent to record)
   approvalBeforeNext: false,    // off = the learner can go on while the mentor checks; on = the next lesson waits for approval
+  includePrePrimary: false,     // off: Nursery, LKG, UKG and Baby Class are not part of the student course (not shown, not counted)
+  starterNoTyping: true,        // Starter level (Classes 1-2): tap letter or word tiles instead of typing, and write Pen It Down in the notebook
+  speakToComplete: true,        // a lesson with Talk Time counts as done only after the Talk Time recording is SENT (not yet approved).
+                                // Children without a parent's consent (or with voice notes or student parts off) finish on the quiz alone.
   writeMinWords: { T: 40, S: 15 },  // shortest Pen It Down answer (a lesson can ask for more)
   partNames: { listen: '', read: '', speak: '', write: '' },
   board: 'CBSE',                // the school's board for the student course links (CBSE, AP, TS ...); a per-school setting
@@ -151,6 +155,8 @@ const pick = (o, k) => (o && typeof o === 'object' ? o[k] : undefined);
 /** "7th Class" / "Class 10" -> 7 / 10. LKG, UKG, Nursery -> 0. */
 export function classNumber(name) { const m = /(\d{1,2})/.exec(String(name || '')); return m ? Number(m[1]) : 0; }
 /** The usual starting level for a class, before the placement test (class is only a guide). */
+/** Nursery, LKG, UKG, Baby Class, Pre-KG, Play school: no class number. They skip the course unless the school includes them. */
+export function isPrePrimary(name) { const n = String(name || ''); return classNumber(n) === 0 && /(nursery|lkg|ukg|\bkg\b|baby|pre[-\s]?k|pre[-\s]?primary|play)/i.test(n); }
 export function levelForClass(name) { const n = classNumber(name); return n >= 9 ? 'L3' : n >= 6 ? 'L2' : n >= 3 ? 'L1' : 'F'; }
 
 const idList = (v) => (Array.isArray(v) ? Array.from(new Set(v.map(x => clean(x, 191)).filter(Boolean))).slice(0, 500) : []);
@@ -174,6 +180,15 @@ export function teacherTakesCourse(person, settings) {
   return { takes: true, reason: '' };
 }
 
+/** "Use the recommended setup": every setting back to its recommended value, but the school's own choices stay
+    (open or not, approval, board, names, video, people lists, rubric and term dates). */
+export const KEEP_ON_RECOMMENDED = ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'board', 'levelNames', 'partNames', 'introVideo', 'englishTeacherIds', 'skipSubjects',
+  'skipStaffIds', 'includeStaffIds', 'voiceAssessorIds', 'rubric', 'termLabel', 'termStart', 'slotPeriod', 'includePrePrimary'];
+export function recommendedSettings(current) {
+  const cur = normalizeSettings(current || {}); const out = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  for (const k of KEEP_ON_RECOMMENDED) if (k in cur) out[k] = cur[k];
+  return normalizeSettings(out);
+}
 export function normalizeSettings(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
   const d = DEFAULT_SETTINGS;
@@ -205,7 +220,7 @@ export function normalizeSettings(raw) {
     rubric: normalizeRubric(s.rubric),
     growthOn: bool('growthOn'), growthWeight: intIn(s.growthWeight, 1, 50, d.growthWeight),
     reportMinStudents: intIn(s.reportMinStudents, 5, 500, d.reportMinStudents),
-    fourParts: bool('fourParts'), readAloudReview: bool('readAloudReview'), partsForStudents: bool('partsForStudents'), approvalBeforeNext: bool('approvalBeforeNext'),
+    fourParts: bool('fourParts'), readAloudReview: bool('readAloudReview'), partsForStudents: bool('partsForStudents'), approvalBeforeNext: bool('approvalBeforeNext'), speakToComplete: bool('speakToComplete'), starterNoTyping: bool('starterNoTyping'), includePrePrimary: bool('includePrePrimary'),
     writeMinWords: perLevel(s.writeMinWords, d.writeMinWords, 1, 400),
     board: Object.keys(BOARDS.boards).includes(String(s.board || '')) ? String(s.board) : (Object.keys(BOARDS.boards)[0] || 'CBSE'),
     levelNames: Object.fromEntries(['F', 'L1', 'L2', 'L3'].map(k => [k, clean((s.levelNames || {})[k], 30)])),
@@ -251,10 +266,11 @@ export function voiceLevelUp(markedAvgs, count, min) {
 }
 /** The speaking task for a unit: the unit's own voicePrompt if the content has one, otherwise one made from the unit and its speaking lesson. */
 export function voicePromptFor(unit, track) {
-  const u = unit || {}; if (u.voicePrompt) return { en: String(u.voicePrompt), te: String(u.voicePromptTe || ''), examples: [] };
+  const u = unit || {};
   const ls = u.lessons || [];
   const speakL = ls.slice().reverse().find(l => /^speak/i.test(String(l.title || '')) || l.skill === 'fluency') || ls[ls.length - 1] || {};
   const examples = (speakL.say || []).slice(0, 3);
+  if (u.voicePrompt) return { en: String(u.voicePrompt), te: String(u.voicePromptTe || ''), examples };
   const topic = String(speakL.title || u.title || '').replace(/^speak:\s*/i, '');
   return track === 'teacher'
     ? { en: `Record yourself speaking as you would in class about "${topic}". Say 4 to 6 sentences, clearly and at a steady pace.`, te: `"${topic}" గురించి తరగతిలో మాట్లాడినట్టు 4 నుండి 6 వాక్యాలు స్పష్టంగా రికార్డ్ చేయండి.`, examples }
@@ -294,6 +310,7 @@ export function lessonPartState(l, { listenDone = false, voice = {}, writing = n
   out.all = !vals.length ? (listenDone ? 'approved' : 'todo') : vals.every(v => v === 'approved') ? 'approved' : vals.some(v => v === 'returned') ? 'returned' : vals.every(v => v === 'approved' || v === 'waiting') ? 'waiting' : 'todo';
   return out;
 }
+export const NOTEBOOK_TEXT = '📓 Written in the notebook. Please check the notebook, then approve.';
 export const wordCount = (t) => (String(t || '').match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
 /** A Pen It Down answer: long enough, not too long, mostly English letters. */
 export function checkWriting(text, minWords) {
@@ -546,7 +563,19 @@ export function loadPlacement(dir) {
 }
 
 /** What the browser may see of an exercise: no answers, match pairs split and shuffled, order words shuffled. */
-export function publicItem(it) {
+/** Tiles for small children who cannot type yet: the letters of a one-word answer plus three extra letters, or the words of a phrase,
+    shuffled the same way every time. The answer is still marked on the server as typed text. */
+export function tilesFor(it) {
+  if (!it || (it.type !== 'type' && it.type !== 'dictation')) return null;
+  const ans = acceptedOf(it)[0]; if (!ans) return null;
+  if (/\s/.test(ans.trim())) return { kind: 'words', tiles: seededShuffle(ans.trim().split(/\s+/), 'tiles:' + it.id) };
+  if (ans.length > 14) return null;
+  const extra = []; let h = 2166136261; for (const ch of 'x:' + it.id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const abc = 'abcdefghijklmnopqrstuvwxyz';
+  while (extra.length < 3) { h = Math.imul(h ^ (h >>> 13), 2654435761) >>> 0; const ch = abc[(h >>> 8) % 26]; if (!ans.toLowerCase().includes(ch) && !extra.includes(ch)) extra.push(ch); }
+  return { kind: 'letters', tiles: seededShuffle([...ans.split(''), ...extra], 'tiles:' + it.id) };
+}
+export function publicItem(it, opts) {
   const o = { id: it.id, type: it.type, skill: it.skill, prompt: it.prompt || '', promptTe: it.promptTe || '', say: it.say || '', passage: it.passage || '', image: it.image || '', points: maxPoints(it) };
   if (it.type === 'pick') o.options = it.options.slice();
   if (it.type === 'truefalse') o.options = ['True', 'False'];
@@ -554,6 +583,7 @@ export function publicItem(it) {
   if (it.type === 'order') o.words = seededShuffle(it.words.slice(), it.id);
   if (it.type === 'dictation') o.say = it.say || acceptedOf(it)[0];
   if (it.hint) o.hint = it.hint;
+  if (opts && opts.tiles) { const t = tilesFor(it); if (t) o.tiles = t; }
   return o;
 }
 export function seededShuffle(arr, seed) {
@@ -564,14 +594,15 @@ export function seededShuffle(arr, seed) {
   if (a.length > 1 && a.every((x, i) => x === arr[i])) a.push(a.shift());
   return a;
 }
-export function publicLesson(l) {
+export function publicLesson(l, opts) {
+  const pi = (it) => publicItem(it, opts);
   return {
     id: l.id, unitId: l.unitId, course: l.course, no: l.no, title: l.title, titleTe: l.titleTe || '', skill: l.skill || '', topics: l.topics || [],
     goal: l.goal || '', goalTe: l.goalTe || '', explain: l.explain || '', explainTe: l.explainTe || '', examples: l.examples || [],
     words: l.words || [], passage: l.passage || '', passageTe: l.passageTe || '', say: l.say || [], recap: l.recap || [], recapTe: l.recapTe || [],
-    ready: l.ready !== false, exercises: (l.exercises || []).map(publicItem),
+    ready: l.ready !== false, exercises: (l.exercises || []).map(pi),
     parts: lessonParts(l),
-    listen: l.listen && Array.isArray(l.listen.lines) ? { intro: l.listen.intro || '', introTe: l.listen.introTe || '', lines: l.listen.lines.map(x => ({ who: clean(x.who, 40), text: clean(x.text, 600), te: clean(x.te, 600) })), items: (l.listen.items || []).map(publicItem) } : null,
+    listen: l.listen && Array.isArray(l.listen.lines) ? { intro: l.listen.intro || '', introTe: l.listen.introTe || '', lines: l.listen.lines.map(x => ({ who: clean(x.who, 40), text: clean(x.text, 600), te: clean(x.te, 600) })), items: (l.listen.items || []).map(pi) } : null,
     readAloud: l.readAloud ? { text: String(l.readAloud.text || ''), tips: l.readAloud.tips || [], tipsTe: l.readAloud.tipsTe || [] } : null,
     speak: l.speak ? { task: String(l.speak.task || ''), taskTe: l.speak.taskTe || '', hints: l.speak.hints || [], seconds: l.speak.seconds || null } : null,
     write: l.write ? { task: String(l.write.task || ''), taskTe: l.write.taskTe || '', hints: l.write.hints || [], minWords: l.write.minWords || null, model: l.write.model || '' } : null,
@@ -689,7 +720,8 @@ export function markSet(items, answers) {
 /* ---------- placement test by skill ---------- */
 /**
  * Every skill is tested level by level (two questions a level). A skill's starting level is the first level the learner did not
- * pass: passing Foundation and Level 1 grammar starts grammar at Level 2. Fluency needs a voice note (next phase) and is left out.
+ * pass: passing Foundation and Level 1 grammar starts grammar at Level 2. One slip (1 of 2 wrong at one level) is forgiven once per
+ * skill. Fluency is judged from voice notes and Talk Time, so it is left out here.
  * The suggested overall level is the level most skills landed on (the lower one on a tie). The teacher confirms it.
  */
 export function placementResult(items, answers, track) {
@@ -703,8 +735,13 @@ export function placementResult(items, answers, track) {
   });
   const skills = {};
   for (const sk of Object.keys(by)) {
-    let passed = 0;
-    for (const lv of LEVELS) { const b = by[sk][lv]; if (b && b.total && b.right === b.total) passed++; else break; }
+    let passed = 0, slip = false;   // one slip is forgiven once per skill: 1 of 2 wrong at a level still passes it the first time
+    for (const lv of LEVELS) {
+      const b = by[sk][lv]; if (!b || !b.total) break;
+      if (b.right === b.total) passed++;
+      else if (!slip && b.total >= 2 && b.right === b.total - 1) { slip = true; passed++; }
+      else break;
+    }
     const level = LEVELS[Math.min(passed, LEVELS.length - 1)];
     const tried = LEVELS.reduce((s, lv) => s + ((by[sk][lv] || {}).answered || 0), 0);
     const right = LEVELS.reduce((s, lv) => s + ((by[sk][lv] || {}).right || 0), 0);
@@ -1054,7 +1091,12 @@ export function installRoutes(app, d) {
     }
     const hidden = isHiddenFor(role, caps, settings) || (skipsCourse && !scope.classTeacherOf && !scope.english);
     if (hidden && !(opts && opts.peek)) { res.status(403).json({ error: 'Spoken English is not open yet.', notOpen: true }); return null; }
-    const kids = (role === 'Student' || role === 'Parent') ? await myStudents(req) : [];
+    let kids = (role === 'Student' || role === 'Parent') ? await myStudents(req) : [];
+    if (kids.length && !settings.includePrePrimary) {   // pre-primary children skip the course unless the school includes them
+      const keep = [];
+      for (const k of kids) { const r = await studentRow(String(k.id)); if (r && !isPrePrimary(r.class_name)) keep.push(k); }
+      kids = keep;
+    }
     return { role, settings, matrix, staffId, scope, audiences, caps, kids, hidden, skipsCourse };
   };
   const deny = (res, msg) => res.status(403).json({ error: msg || 'You do not have permission for this.' });
@@ -1229,7 +1271,7 @@ export function installRoutes(app, d) {
       if (c.hidden) return res.json({ hidden: true });
       return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: levelNamesFor(c.settings).en, levelNamesTe: levelNamesFor(c.settings).te, cefr: CEFR, canDo: CAN_DO, introVideo: videoEmbed(c.settings.introVideo), parts: PART_NAMES,
         boards: Object.fromEntries(Object.entries(BOARDS.boards).map(([k, b]) => [k, b.name])), board: BOARDS.boards[c.settings.board] || null,
-        capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin' });
+        capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin', recommended: c.caps.settings ? recommendedSettings(c.settings) : null });
     } catch (e) { return fail(res, e, 'settings'); }
   });
   app.put('/api/spoken/settings', async (req, res) => {
@@ -1313,7 +1355,8 @@ export function installRoutes(app, d) {
       const preview = c.caps.editContent || c.caps.reviewContent || c.caps.seeAll || c.caps.assign;
       if (!preview && !isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
       if (!preview && !c.caps.learn) return deny(res);
-      return res.json({ lesson: publicLesson(hit.l), unit: { id: hit.u.id, no: hit.u.no, title: hit.u.title, titleTe: hit.u.titleTe || '' }, course: hit.c.key });
+      const tiles = c.settings.starterNoTyping && hit.c.key === 'S-F';
+      return res.json({ lesson: publicLesson(hit.l, { tiles }), notebook: tiles, unit: { id: hit.u.id, no: hit.u.no, title: hit.u.title, titleTe: hit.u.titleTe || '' }, course: hit.c.key });
     } catch (e) { return fail(res, e, 'lesson'); }
   });
   app.get('/api/spoken/unit-check/:id', async (req, res) => {
@@ -1360,7 +1403,9 @@ export function installRoutes(app, d) {
       }
       const m = markSet(lessonItems(hit.l), b.answers);
       const tk = L.track === 'teacher' ? 'T' : (hit.c.key.slice(2) || 'F');
-      const passed = m.pct >= c.settings.minScore[tk];
+      const quizPassed = m.pct >= c.settings.minScore[tk];
+      const needSpeak = quizPassed && await speakStillNeeded(c, L, hit.l);
+      const passed = quizPassed && !needSpeak;   // the lesson is done only when the quiz is passed and (if needed) Talk Time is sent
       const id = 'sat_' + rnd(8);
       const seconds = intIn(Math.round(Number(b.seconds) || 0), 0, 7200, 0);
       await sql`INSERT INTO se_attempts (id, learner_id, kind, ref, course, points, max_points, pct, seconds, detail, by_user) VALUES (${id}, ${L.key}, 'lesson', ${hit.l.id}, ${hit.c.key}, ${m.points}, ${m.max}, ${m.pct}, ${seconds},
@@ -1372,7 +1417,7 @@ export function installRoutes(app, d) {
       else await sql`INSERT INTO se_progress (learner_id, lesson_id, course, best_pct, best_points, completed, completed_at, attempts, last_at) VALUES (${L.key}, ${hit.l.id}, ${hit.c.key}, ${best}, ${bestPts}, ${passed ? 1 : 0}, ${passed ? todayStr() : null}, 1, NOW())`;
       await recordMarks(L, m.results);
       const st = await learnerState(L, c);
-      return res.json({ ok: true, card: { outOf10: m.outOf10, pct: m.pct, points: m.points, max: m.max, passed, minScore: c.settings.minScore[tk], skill: hit.l.skill || '', strength: m.strength, fix: m.fix,
+      return res.json({ ok: true, card: { outOf10: m.outOf10, pct: m.pct, points: m.points, max: m.max, passed, quizPassed, needSpeak, lessonId: hit.l.id, minScore: c.settings.minScore[tk], skill: hit.l.skill || '', strength: m.strength, fix: m.fix,
         results: m.results, next: st.path[0] || null, best }, state: st });
     } catch (e) { return fail(res, e, 'attempt'); }
   });
@@ -1511,19 +1556,25 @@ export function installRoutes(app, d) {
       const c = await ctx(req, res); if (!c) return;
       const ct = await content(); const it = ct.itemIx.get(req.params.id);
       if (!it) return res.status(404).json({ error: 'Question not found.' });
-      return res.json({ item: publicItem(it) });
+      return res.json({ item: publicItem(it, { tiles: c.settings.starterNoTyping && String(it.id).startsWith('S-F-') }) });
     } catch (e) { return fail(res, e, 'item'); }
   });
 
   /* ---- classes, people and the school summary: every figure opens to the names behind it ---- */
+  /** Active students who take the course (pre-primary left out unless the school includes it). */
+  async function activeStudents(settings) {
+    const r = await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    return settings && settings.includePrePrimary ? r : r.filter(x => !isPrePrimary(x.class_name));
+  }
   async function studentsIn(className, section) {
     return section
       ? sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE class_name = ${className} AND section = ${section} AND deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`
       : sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE class_name = ${className} AND deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active') ORDER BY first_name`;
   }
   const myRooms = async (c) => {
-    if (c.caps.seeAll) { const r = await sql`SELECT DISTINCT class_name, section FROM students WHERE deleted_at IS NULL ORDER BY class_name, section`; return r.map(x => x.class_name + '|' + (x.section || '')); }
-    return c.caps.seeClass ? c.scope.rooms : [];
+    const pp = (room) => c.settings.includePrePrimary || !isPrePrimary(String(room).split('|')[0]);
+    if (c.caps.seeAll) { const r = await sql`SELECT DISTINCT class_name, section FROM students WHERE deleted_at IS NULL ORDER BY class_name, section`; return r.map(x => x.class_name + '|' + (x.section || '')).filter(pp); }
+    return c.caps.seeClass ? (c.scope.rooms || []).filter(pp) : [];
   };
   app.get('/api/spoken/classes', async (req, res) => {
     try {
@@ -1673,7 +1724,7 @@ export function installRoutes(app, d) {
       const staffN = takers.size;
       const learnersIn = learners.filter(l => l.kind !== 'T' || takers.has(l.id));
       learnersIn.forEach(l => { if (by[l.kind] && by[l.kind][l.level] != null) by[l.kind][l.level]++; if (!l.confirmed && l.placement) unconfirmed++; });
-      const studN = Number(((await sql`SELECT COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`)[0] || {}).n || 0);
+      const studN = (await activeStudents(c.settings)).length;
       const mist = await sql`SELECT learner_id, topic, misses, resolved FROM se_mistakes WHERE resolved = 0`;
       const per = {}; mist.forEach(m => { const k = m.learner_id + '|' + m.topic; per[k] = (per[k] || 0) + Number(m.misses); });
       const gapCount = {}; Object.entries(per).forEach(([k, n]) => { if (n >= 2) { const t = k.split('|').slice(1).join('|'); gapCount[t] = (gapCount[t] || 0) + 1; } });
@@ -1711,7 +1762,7 @@ export function installRoutes(app, d) {
       else if (f === 'active') keys = (await sql`SELECT DISTINCT learner_id FROM se_attempts WHERE at >= ${weekStart(todayStr())}`).map(r => r.learner_id);
       else if (f === 'teachers:notstarted' || f === 'students:notstarted') {
         const started = new Set((await sql`SELECT id FROM se_learners`).map(r => r.id));
-        const rows = f[0] === 't' ? (await staffCourseList(c.settings)).filter(x => x.takes) : await sql`SELECT id FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+        const rows = f[0] === 't' ? (await staffCourseList(c.settings)).filter(x => x.takes) : await activeStudents(c.settings);
         keys = rows.map(r => (f[0] === 't' ? 'T:' : 'S:') + r.id).filter(k => !started.has(k)).slice(0, 500);
         const out = [];
         for (const k of keys) { const L = await learner(k, false); if (L) out.push({ key: k, name: L.name, className: L.className, section: L.section, track: L.track, level: L.level, lessonsDone: 0, notStarted: true }); }
@@ -1872,6 +1923,14 @@ export function installRoutes(app, d) {
     return r ? { given: r.status === 'given', status: r.status, parentName: r.parent_name || '', relation: r.relation || '', method: r.method || '', note: r.note || '', by: r.by_name || '', at: iso(r.at) }
       : { given: false, status: 'none', parentName: '', relation: '', method: '', note: '', by: '', at: '' };
   }
+  /** True when this lesson still needs its Talk Time recording sent before it counts as done (setting speakToComplete).
+      Children without a parent's consent, or with voice notes or student parts switched off, finish on the quiz alone. */
+  async function speakStillNeeded(c, L, lesson) {
+    if (!c.settings.speakToComplete || !c.settings.fourParts || !c.settings.voiceOn || !lessonParts(lesson).includes('speak')) return false;
+    if (L.kind === 'S' && (!c.settings.partsForStudents || !(await consentOf(L.ref)).given)) return false;
+    const r = await sql`SELECT id FROM se_voice WHERE learner_id = ${L.key} AND unit_id = ${partRef(lesson.id, 'speak')} LIMIT 1`;
+    return !r.length;
+  }
   async function logVoice(voiceId, learnerKey, action, detail, req, role) {
     await sql`INSERT INTO se_voice_log (id, voice_id, learner_id, action, detail, by_name, by_role) VALUES (${sortableId('svl_')}, ${voiceId || null}, ${learnerKey || null}, ${action},
       ${detail ? String(detail).slice(0, 600) : null}, ${req ? who(req) : 'System'}, ${role || 'System'})`;
@@ -1918,7 +1977,7 @@ export function installRoutes(app, d) {
     const prompts = us.map(u => Object.assign({ unitId: u.id, no: u.no, title: u.title, titleTe: u.titleTe || '' }, voicePromptFor(u, L.track)));
     const open = us.find(u => !(units[u.id] && units[u.id].status === 'mastered') && (u.lessons || []).some(l => l.ready !== false && !(progress[l.id] && progress[l.id].completed)));
     return { on: set.voiceOn, needsConsent: L.kind === 'S', consent, minSeconds: set.voiceMinSeconds, maxSeconds: set.voiceMaxSeconds, perWeek: set.voicePerWeek,
-      thisWeek: rows.filter(r => iso(r.created_at).slice(0, 10) >= wk).length, total: rows.length,
+      thisWeek: rows.filter(r => !String(r.unit_id || '').includes('#') && iso(r.created_at).slice(0, 10) >= wk).length, total: rows.length,   // lesson-part recordings (Read Out, Talk Time) are not weekly voice notes
       markedAvgs: rows.filter(r => r.status === 'marked' && r.avg10 != null).map(r => Number(r.avg10) / 10),
       canRecord: !!(set.voiceOn && canLearnAs(c, L) && (L.kind !== 'S' || (consent && consent.given))),
       canConsent: L.kind === 'S' && (isFamily(c, L) || isOffice(c)), canDelete: isOffice(c),
@@ -2004,6 +2063,10 @@ export function installRoutes(app, d) {
         ${promptText}, ${a.mime}, ${a.bytes}, ${secs}, ${status}, ${retryOf}, ${who(req)})`;
       await sql`INSERT INTO se_voice_audio (voice_id, data) VALUES (${id}, ${String(b.audio)})`;
       if (retryOf) await sql`UPDATE se_voice SET status = 'retried' WHERE id = ${retryOf} AND status = 'returned'`;
+      if (part === 'speak') {   // the quiz was already passed: sending Talk Time now finishes the lesson
+        const tk = L.track === 'teacher' ? 'T' : (lhit.c.key.slice(2) || 'F');
+        await sql`UPDATE se_progress SET completed = 1, completed_at = COALESCE(completed_at, ${todayStr()}) WHERE learner_id = ${L.key} AND lesson_id = ${lhit.l.id} AND completed = 0 AND best_pct >= ${c.settings.minScore[tk]}`;
+      }
       await logVoice(id, L.key, 'recorded', part ? `${secs} seconds, ${c.settings.partNames[part] || PART_NAMES[part].en}, lesson ${lhit.l.id}` : `${secs} seconds, unit ${hit.u.no}`, req, c.role);
       return res.json({ ok: true, id });
     } catch (e) { return fail(res, e, 'voice save'); }
@@ -2172,7 +2235,8 @@ export function installRoutes(app, d) {
       const state = lessonPartState(hit.l, { listenDone: !!(pr[0] && Number(pr[0].completed)), voice: v, writing: w, readAloudReview: c.settings.readAloudReview });
       const wRow = w ? (await sql`SELECT * FROM se_writing WHERE id = ${w.id}`)[0] : null;
       return res.json({ state, read: v.read || null, speak: v.speak || null, writing: wRow ? writingOut(wRow, c, L) : null,
-        minWords: (hit.l.write && hit.l.write.minWords) || c.settings.writeMinWords[L.kind === 'T' ? 'T' : 'S'], readAloudReview: c.settings.readAloudReview });
+        minWords: (hit.l.write && hit.l.write.minWords) || c.settings.writeMinWords[L.kind === 'T' ? 'T' : 'S'], readAloudReview: c.settings.readAloudReview,
+        notebook: !!(c.settings.starterNoTyping && hit.c.key === 'S-F') });
     } catch (e) { return fail(res, e, 'lesson parts'); }
   });
 
@@ -2188,7 +2252,9 @@ export function installRoutes(app, d) {
       if (L.kind === 'S' && !c.settings.partsForStudents) return deny(res, 'The school has switched this part off for students.');
       if (!isReleased(ct, c.settings, hit.c.key)) return deny(res, 'This level is waiting for the Principal\'s review.');
       const minW = intIn(hit.l.write.minWords, 1, 400, c.settings.writeMinWords[L.kind === 'T' ? 'T' : 'S']);
-      const w = checkWriting(b.text, minW); if (!w.ok) return res.status(400).json({ error: w.error });
+      // Starter children may write in their notebook instead; the mentor checks the notebook and approves here
+      const notebook = b.notebook === true && c.settings.starterNoTyping && hit.c.key === 'S-F';
+      const w = notebook ? { ok: true, text: NOTEBOOK_TEXT, words: 0 } : checkWriting(b.text, minW); if (!w.ok) return res.status(400).json({ error: w.error });
       const prev = (await sql`SELECT id, status FROM se_writing WHERE learner_id = ${L.key} AND lesson_id = ${hit.l.id} ORDER BY created_at DESC LIMIT 1`)[0];
       if (prev && prev.status === 'waiting') return res.status(400).json({ error: 'Your answer is already with the mentor. Please wait for the check.' });
       if (prev && prev.status === 'approved') return res.status(400).json({ error: 'This answer is already approved.' });
@@ -2260,7 +2326,7 @@ export function installRoutes(app, d) {
         for (const r of subj) { if (!/english/i.test(String(r.name || ''))) continue; const ss = J(r.section_staff, {}) || {};
           for (const [sec, sids] of Object.entries(ss)) (Array.isArray(sids) ? sids : []).forEach(id => { const k = String(id); const a = rooms.get(k) || new Set(); a.add(r.class_name + '|' + sec); rooms.set(k, a); }); }
       }
-      const studs = rooms.size ? await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')` : [];
+      const studs = rooms.size ? await activeStudents(c.settings) : [];
       const people = {};
       for (const id of ids) {
         const p = pm.get('T:' + id) || { avg: null, done: 0 };
@@ -2290,8 +2356,7 @@ export function installRoutes(app, d) {
       const set = c.settings, minN = set.reportMinStudents;
       const t = todayStr(); const y = Number(t.slice(0, 4)) - (t.slice(5, 7) < '06' ? 1 : 0);
       const yearStart = set.termStart || (y + '-06-01');
-      const active = await sql`SELECT COUNT(*) AS n FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
-      const totalStudents = Number((active[0] || {}).n || 0);
+      const totalStudents = (await activeStudents(set)).length;
       const ls = await sql`SELECT id, level, confirmed, placed_at FROM se_learners WHERE kind = 'S'`;
       const prog = await sql`SELECT learner_id, SUM(completed) AS n, AVG(best_pct) AS a FROM se_progress WHERE learner_id LIKE 'S:%' GROUP BY learner_id`;
       const practising = prog.filter(r => Number(r.n || 0) > 0);

@@ -253,8 +253,11 @@
     if(part === 'write'){
       const w = d.writing;
       if(st === 'approved' || st === 'waiting'){ box.innerHTML = statusBox(st, w && w.comment) + (w ? `<div class="se-card" style="white-space:pre-wrap">${esc(w.text)}</div>` : ''); return; }
-      box.innerHTML = statusBox(st, w && w.comment) + `<textarea class="sem-text" id="semTxt" maxlength="6000" placeholder="${esc(tt('Write your answer here', 'మీ జవాబు ఇక్కడ రాయండి'))}" oninput="SEM.wc()">${esc(st === 'returned' && w ? w.text : '')}</textarea>
-        <div class="sem-wc" id="semWc"></div><button class="se-btn pri" id="semWSend" onclick="SEM.sendWrite()">📤 ${esc(tt('Send to my mentor', 'మెంటర్‌కు పంపండి'))}</button>`;
+      const nb = d.notebook ? `<div class="se-card" style="background:#fffbea"><p style="margin-top:0;font-weight:600">📓 ${esc(tt('Write it in your notebook. Then tap the button and show your notebook to your teacher.', 'మీ నోట్‌బుక్‌లో రాయండి. తర్వాత బటన్ నొక్కి మీ టీచర్‌కు నోట్‌బుక్ చూపించండి.'))}</p>
+        <button class="se-btn pri" id="semNb" onclick="SEM.sendNotebook()">📓 ${esc(tt('I wrote it in my notebook', 'నోట్‌బుక్‌లో రాశాను'))}</button></div>
+        <details><summary>${esc(tt('Or type it here', 'లేదా ఇక్కడ టైప్ చేయండి'))}</summary>` : '';
+      box.innerHTML = statusBox(st, w && w.comment) + nb + `<textarea class="sem-text" id="semTxt" maxlength="6000" placeholder="${esc(tt('Write your answer here', 'మీ జవాబు ఇక్కడ రాయండి'))}" oninput="SEM.wc()">${esc(st === 'returned' && w ? w.text : '')}</textarea>
+        <div class="sem-wc" id="semWc"></div><button class="se-btn pri" id="semWSend" onclick="SEM.sendWrite()">📤 ${esc(tt('Send to my mentor', 'మెంటర్‌కు పంపండి'))}</button>${d.notebook ? '</details>' : ''}`;
       wc(); return;
     }
     const v = d[part];
@@ -318,6 +321,12 @@
     catch(e){ toast(e.message); if(btn){ btn.disabled = false; btn.textContent = tt('Send to my mentor', 'మెంటర్‌కు పంపండి'); } }
   }
 
+  async function sendNotebook(){
+    const h = H(); if(!h) return; const btn = $('semNb'); if(btn) btn.disabled = true;
+    try{ await h.post('/api/spoken/writing', { learner: h.S.cur, lessonId: h.P.lesson.id, notebook: true }); toast(tt('Done! Show your notebook to your teacher.', 'పూర్తయింది! మీ టీచర్‌కు నోట్‌బుక్ చూపించండి.')); loadPart('write'); }
+    catch(e){ toast(e.message); if(btn) btn.disabled = false; }
+  }
+
   /* ======================= the mentor: Pen It Down answers waiting ======================= */
   const WQ = { rows: {} };
   async function writingQueue(){
@@ -340,6 +349,6 @@
     catch(e){ toast(e.message); }
   }
 
-  window.SEM = { picture, howTo, guideSay, howBtn, videoHtml, dialogueHtml, playDlg, stopDlg, toggleText, partBadges, partStep, recStart, recStop, recSend, cleanup, wc, sendWrite, writingQueue, markWrite, markWriteSave, SCENE_NAMES, GUIDES, css,
+  window.SEM = { picture, howTo, guideSay, howBtn, videoHtml, dialogueHtml, playDlg, stopDlg, toggleText, partBadges, partStep, recStart, recStop, recSend, cleanup, wc, sendWrite, sendNotebook, writingQueue, markWrite, markWriteSave, SCENE_NAMES, GUIDES, css,
     PT_ICON, PT_NAME, pn };
 })();

@@ -388,7 +388,7 @@
      "type": "pick",
      "prompt": "When will Mohan collect them?",
      "options": [
-      "tomorrow",
+      "tomorrow, before the first period",
       "before lunch",
       "after the fifth period"
      ],
@@ -804,7 +804,7 @@
      "type": "pick",
      "prompt": "Where should she put the photocopy?",
      "options": [
-      "in her bag",
+      "on the notice board, in the staffroom",
       "on the notice board",
       "on the table near the blackboard"
      ],
@@ -1980,7 +1980,7 @@
      "type": "pick",
      "prompt": "What kind of students is the book for?",
      "options": [
-      "the best readers",
+      "the best readers in Class 10",
       "Class 10 students",
       "students who don't like reading"
      ],
@@ -2004,7 +2004,7 @@
      "options": [
       "the book that the librarian showed",
       "a dictionary",
-      "the comic"
+      "the comic and a big dictionary"
      ],
      "answer": 0,
      "why": "this is the book that the Class 7 children borrowed most"
@@ -2427,7 +2427,7 @@
      "type": "pick",
      "prompt": "What is the next step?",
      "options": [
-      "move the front rows",
+      "move the front rows and ask fewer questions",
       "ask fewer questions",
       "give thinking time and pick names from all rows"
      ],
@@ -2534,7 +2534,7 @@
      "type": "pick",
      "prompt": "What can the parents do?",
      "options": [
-      "buy more books",
+      "buy more books and send her to tuition",
       "ask her to read her homework aloud",
       "send her to tuition"
      ],
@@ -2621,7 +2621,7 @@
      "options": [
       "good sleep helps children learn and feel happy",
       "tests are important",
-      "phones are bad"
+      "tests are important and phones are bad"
      ],
      "answer": 0,
      "why": "Sleep is food for your brain."
@@ -2642,7 +2642,7 @@
      "prompt": "What should children do tonight?",
      "options": [
       "study until late",
-      "drink milk",
+      "study until late and drink milk",
       "switch off screens one hour before bed"
      ],
      "answer": 2,
@@ -3174,7 +3174,7 @@
      "prompt": "Why does the register show zero?",
      "options": [
       "the project was poor",
-      "he copied it",
+      "he copied it from a friend's project",
       "the project is missing in the register"
      ],
      "answer": 2,
@@ -3185,7 +3185,7 @@
      "prompt": "What will the teacher do?",
      "options": [
       "check the staffroom and call by five",
-      "ask the Principal",
+      "ask the Principal for a new project",
       "give a new project"
      ],
      "answer": 0,
@@ -3281,7 +3281,7 @@
      "type": "pick",
      "prompt": "What is today's thought?",
      "options": [
-      "work hard",
+      "never give up and work hard always",
       "small steps every day",
       "never give up"
      ],
@@ -3383,7 +3383,7 @@
      "prompt": "What was good in Pooja's answer?",
      "options": [
       "she gave a real example",
-      "it was long",
+      "her handwriting and its length",
       "her handwriting"
      ],
      "answer": 0,
@@ -3404,7 +3404,7 @@
      "type": "pick",
      "prompt": "How does the teacher check she understands?",
      "options": [
-      "he gives a test",
+      "he writes the whole answer for her",
       "he asks her to say it in her own words",
       "he writes it for her"
      ],

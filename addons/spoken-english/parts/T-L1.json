@@ -164,7 +164,7 @@
      "options": [
       "in the school",
       "in the room with the cook",
-      "in the pool"
+      "in the pool behind the school"
      ],
      "answer": 1,
      "why": "He is in the room with the cook."
@@ -257,7 +257,7 @@
      "type": "pick",
      "prompt": "Where is Anil's village?",
      "options": [
-      "to the east",
+      "near the river, to the east",
       "near the river",
       "to the west of the town"
      ],
@@ -385,7 +385,7 @@
      "type": "pick",
      "prompt": "Who reads at the end?",
      "options": [
-      "only Ravi",
+      "only Ravi and Asha, not the others",
       "only Asha",
       "everyone together"
      ],
@@ -686,7 +686,7 @@
      "options": [
       "the syllabus",
       "the attendance and the certificates",
-      "the exams"
+      "the syllabus and the term exams"
      ],
      "answer": 1,
      "why": "finish the attendance and the certificates"
@@ -697,7 +697,7 @@
      "options": [
       "the exam dates",
       "only the English syllabus",
-      "everything"
+      "the exam dates and every syllabus"
      ],
      "answer": 1,
      "why": "Only the English syllabus."
@@ -897,7 +897,7 @@
      "prompt": "Which words are strong in \"Open your books at page twenty\"?",
      "options": [
       "open, books, page, twenty",
-      "your, at",
+      "your, at, and only the small words",
       "all the same"
      ],
      "answer": 0,
@@ -1306,7 +1306,7 @@
      "options": [
       "a parent",
       "the education officer",
-      "the MLA"
+      "a parent and the local MLA"
      ],
      "answer": 1,
      "why": "The education officer visited our school"
@@ -1453,7 +1453,7 @@
    "taskTe": "ఈ వారం చెప్పిన ఒక పాఠం నివేదిక 60-80 పదాలలో రాయండి.",
    "hints": [
     "Topic, what you did, what children did, result.",
-    "Underline nothing: just check each verb."
+    "Check that each verb is in the past tense."
    ],
    "model": "On Tuesday I taught Class 6 a lesson on simple machines. First I brought a pulley and a lever to class. The children saw how they work. Then they drew pictures and wrote two examples from home. Most of them understood quickly. Three students made a lever with a ruler and a pencil.",
    "minWords": 50
@@ -1517,7 +1517,7 @@
      "type": "pick",
      "prompt": "What will Ravi do?",
      "options": [
-      "make posters",
+      "make posters and invite parents",
       "ask for the bigger hall",
       "invite parents"
      ],
@@ -2167,7 +2167,7 @@
      "type": "pick",
      "prompt": "What is after lunch?",
      "options": [
-      "games",
+      "games and then maths homework",
       "social studies",
       "maths"
      ],
@@ -2380,7 +2380,7 @@
      "prompt": "What does he never miss?",
      "options": [
       "the bus",
-      "lunch",
+      "the school bus in the morning",
       "his evening walk"
      ],
      "answer": 2,
@@ -2798,7 +2798,7 @@
      "options": [
       "lesson plans",
       "attendance registers",
-      "mark lists"
+      "lesson plans and mark lists"
      ],
      "answer": 1,
      "why": "bring your attendance registers"
@@ -3222,7 +3222,7 @@
      "type": "pick",
      "prompt": "Why keep it short?",
      "options": [
-      "to save paper",
+      "to save paper and follow the rule",
       "because of the rule",
       "so parents read it on the phone"
      ],
@@ -3322,7 +3322,7 @@
      "options": [
       "multiplication tables",
       "handwriting",
-      "spelling"
+      "handwriting and spelling of names"
      ],
      "answer": 0,
      "why": "practise her multiplication tables"
