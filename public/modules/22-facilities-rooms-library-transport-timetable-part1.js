@@ -198,13 +198,11 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
     if(!toRead.length) return;
     let pending = toRead.length;
     toRead.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = evt => {
-        hwAttachments.push({ name: file.name, dataUrl: evt.target.result, size: file.size });
+      readAttachmentSmart(file, dataUrl => {
+        hwAttachments.push({ name: file.name, dataUrl, size: file.size });
         pending--;
         if(pending === 0) renderHwAttachmentPreview();
-      };
-      reader.readAsDataURL(file);
+      });
     });
   }
   function renderHwAttachmentPreview(){

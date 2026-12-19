@@ -507,13 +507,11 @@ let myProfileTab = 'notifications';
     if(!toRead.length) return;
     let pending = toRead.length;
     toRead.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = evt => {
-        submissionAttachments.push({ name: file.name, dataUrl: evt.target.result, size: file.size });
+      readAttachmentSmart(file, dataUrl => {
+        submissionAttachments.push({ name: file.name, dataUrl, size: file.size });
         pending--;
         if(pending === 0) renderSubmissionAttachmentPreview();
-      };
-      reader.readAsDataURL(file);
+      });
     });
   }
   function renderSubmissionAttachmentPreview(){

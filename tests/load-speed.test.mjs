@@ -10,8 +10,17 @@ test('school info is revalidated by the server instead of re-sent', () => {
   const h = server.slice(server.indexOf('async function handleSchoolInfo'));
   assert.match(h.slice(0, 600), /Cache-Control', 'no-cache'/);
 });
-test('website photos are not downloaded for parents, children, drivers and helpers', () => {
-  assert.match(comms, /\['Parent', 'Student', 'Driver', 'Helper'\]\.includes\(gRole\) \? \[\]/);
+test('website photos load only when the website pages open, for everybody', () => {
+  const loadComms = comms.slice(comms.indexOf('async function loadComms'), comms.indexOf('function noticeTypeByName'));
+  assert.ok(!/storageGet\(WEBSITE_GALLERY_KEY/.test(loadComms), 'sign-in must not fetch the gallery');
+  assert.match(comms, /async function ensureGalleryLoaded/); assert.match(comms, /await ensureGalleryLoaded\(\)/);
+  assert.match(r('public/modules/20f-website-content.js'), /await ensureGalleryLoaded\(\)/, 'the website overview counts photos, so it loads them first');
+});
+test('homework and submission photos are shrunk before they are stored', () => {
+  const auth = r('public/modules/01-sidebar-search-validation-auth.js');
+  assert.match(auth, /function readAttachmentSmart/); assert.match(auth, /maxDim = 1600/); assert.match(auth, /out\.length < original\.length \? out : original/, 'never makes a file bigger');
+  assert.match(r('public/modules/22-facilities-rooms-library-transport-timetable-part1.js'), /readAttachmentSmart\(file/);
+  assert.match(r('public/modules/25-student-parent-portal-intro.js'), /readAttachmentSmart\(file/);
 });
 test('homework list carries links, not the 5 MB files; a file route serves them safely; edits keep the stored file', () => {
   assert.match(server, /function hwAttachmentLinks/); assert.match(server, /attachments: hwAttachmentLinks\(r\)/);

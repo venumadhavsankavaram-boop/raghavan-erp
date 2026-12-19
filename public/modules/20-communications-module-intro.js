@@ -9,13 +9,18 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   const NOTICE_TYPES_KEY = "notice-types";
   OBJECT_BACKED_KEYS[NOTICE_TYPES_KEY] = '/api/kv/' + NOTICE_TYPES_KEY;
   let noticeTypes = [];
+  let websiteGalleryLoaded = false;
+  async function ensureGalleryLoaded(){
+    if(websiteGalleryLoaded) return;
+    websiteGallery = await storageGet(WEBSITE_GALLERY_KEY, []);
+    websiteGalleryLoaded = true;
+  }
   async function loadComms(){
     commsMessages = await storageGet(COMMS_MESSAGES_KEY, []);
     admissionInquiries = await storageGet(ADMISSION_INQUIRIES_KEY, []);
-    // Website photos (about 650 KB) are only ever shown on the Admin website pages; parents, children, drivers and
-    // helpers cannot open them, so they no longer download them at sign-in.
-    const gRole = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.role : '';
-    websiteGallery = ['Parent', 'Student', 'Driver', 'Helper'].includes(gRole) ? [] : await storageGet(WEBSITE_GALLERY_KEY, []);
+    // Website photos (about 650 KB, and growing with every photo added) are only shown on the website pages,
+    // so nobody downloads them at sign-in any more: they load the first time those pages are opened.
+    websiteGallery = []; websiteGalleryLoaded = false;
     noticeTypes = await storageGet(NOTICE_TYPES_KEY, [
       { name:'Announcement', icon:'📣', body:'' },
       { name:'Circular', icon:'📋', body:'' },
@@ -70,8 +75,11 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   function initWebsiteInquiriesView(){
     refreshAdmissionInquiries().then(() => renderAdmissionInquiries(document.getElementById('websiteInquiriesBody')));
   }
-  function initWebsiteGalleryView(){
+  async function initWebsiteGalleryView(){
     galleryUploadData = '';
+    const body = document.getElementById('websiteGalleryBody');
+    if(!websiteGalleryLoaded && body) body.innerHTML = '<div class="empty-state"><b>Loading photos…</b></div>';
+    try{ await ensureGalleryLoaded(); }catch(e){}
     renderWebsiteGallery(document.getElementById('websiteGalleryBody'));
   }
   function initNoticeBoardView(){

@@ -427,6 +427,38 @@ let sbPreSearchCollapse = null;
   // and re-encodes as JPEG at the given quality; looks the same on screen,
   // a fraction of the size on disk. Falls back to the untouched original if
   // canvas re-encoding fails for any reason (e.g. a corrupt image).
+  // Homework and submission attachments: a phone photo is 3-5 MB, and every one of them is stored in the
+  // database and downloaded each time someone opens it. Pictures are shrunk the same way as website photos
+  // (longest side 1600 px, JPEG) — they read the same on a phone and are about a tenth of the size. PDFs
+  // and other files, GIFs and anything that fails to re-encode are kept exactly as they were.
+  function readAttachmentSmart(file, done){
+    const reader = new FileReader();
+    reader.onload = evt => {
+      const original = evt.target.result;
+      if(!/^image\/(jpeg|png|webp)$/i.test(file.type || '')){ done(original); return; }
+      const img = new Image();
+      img.onload = () => {
+        try{
+          let { width, height } = img;
+          const maxDim = 1600;
+          if(width > maxDim || height > maxDim){
+            if(width >= height){ height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          const out = canvas.toDataURL('image/jpeg', 0.82);
+          done(out.length < original.length ? out : original);
+        }catch(err){ done(original); }
+      };
+      img.onerror = () => done(original);
+      img.src = original;
+    };
+    reader.readAsDataURL(file);
+  }
   function readAndCompressImage(e, onLoaded, opts){
     opts = opts || {};
     const maxDim = opts.maxDim || 1600;

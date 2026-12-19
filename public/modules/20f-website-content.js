@@ -544,7 +544,7 @@ Email: {{email}}` }
     if(tab === 'overview' || TAB_CONTENT[tab]){
       const paneId = tab === 'overview' ? 'webPaneOverview' : 'webPaneContent';
       showEl(paneId, true); byId(paneId).innerHTML = loading;
-      if(tab === 'overview'){ try{ if(typeof refreshAdmissionInquiries === 'function') await refreshAdmissionInquiries(); }catch(e){} }
+      if(tab === 'overview'){ try{ if(typeof refreshAdmissionInquiries === 'function') await refreshAdmissionInquiries(); }catch(e){} try{ if(typeof ensureGalleryLoaded === 'function') await ensureGalleryLoaded(); }catch(e){} }
       await ensureContent(force);
       if(my !== webSeq) return;
       if(tab === 'overview'){ paintOverview(); paintTabs(); return; }
