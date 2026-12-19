@@ -131,7 +131,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
             <td>${h.subject}</td>
             <td>${h.title}${(h.attachments||[]).map(a => `<br><a href="${a.dataUrl}" target="_blank" rel="noopener" class="pill" style="text-decoration:none; font-size:0.68rem;">📎 ${a.name}</a>`).join('')}</td>
             <td>${h.assignedDate||'—'}</td>
-            <td>${h.dueDate ? `<span style="${overdue?'color:var(--magenta); font-weight:600;':''}">${h.dueDate}${overdue?' (overdue)':''}</span>` : '—'}</td>
+            <td data-hwdue="${h.id}" data-due="${h.dueDate||''}">${h.dueDate ? `<span>${h.dueDate}</span>` : '—'}</td>
             <td style="white-space:nowrap;"><button class="btn-edit-text" data-hwmark="${h.id}" onclick="openHomeworkMarks('${h.id}')">✔ Mark</button> · <button class="btn-edit-text" onclick="openHomeworkRoster('${h.id}')">Roster</button></td>
             ${canEdit ? `<td style="white-space:nowrap;"><button class="btn-edit-text" onclick="openHomeworkModal('${h.id}')">Edit</button> · <button class="btn-danger-text" onclick="deleteHomework('${h.id}')">Delete</button></td>` : ''}
           </tr>`;

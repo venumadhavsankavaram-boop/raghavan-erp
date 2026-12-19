@@ -300,7 +300,7 @@ let myProfileTab = 'notifications';
     const today = new Date().toISOString().slice(0,10);
     const myHomework = homeworkItems.filter(relevantTo).sort((a,b) => (a.dueDate||'9999-99-99').localeCompare(b.dueDate||'9999-99-99'));
     const homeworkHtml = myHomework.length ? myHomework.map(h => {
-      const overdue = h.dueDate && h.dueDate < today;
+      const overdue = typeof hwIsOverdue === 'function' ? hwIsOverdue(h, today, (typeof mySubmissions !== 'undefined' ? mySubmissions : []).some(x => x.homeworkId === h.id)) : (h.dueDate && h.dueDate < today);
       const staff = h.staffId ? staffList.find(st => st.id===h.staffId) : null;
       return `
         <div class="profile-card" style="margin-bottom:12px; ${overdue?'border-left:4px solid var(--magenta);':''}">

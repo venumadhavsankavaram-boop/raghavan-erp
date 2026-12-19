@@ -82,7 +82,7 @@ async function pmHero(){
   const today = localDateStr(new Date()); const week = new Date(); week.setDate(week.getDate() + 7); const weekStr = localDateStr(week);
   const hw = homeworkItems.filter(h => h.className === s.className && (!h.section || h.section === s.section));
   const due = hw.filter(h => h.dueDate && h.dueDate >= today && h.dueDate <= weekStr).length;
-  const over = hw.filter(h => h.dueDate && h.dueDate < today).length;
+  const over = hw.filter(h => typeof hwIsOverdue === 'function' ? hwIsOverdue(h, today, (typeof mySubmissions !== 'undefined' ? mySubmissions : []).some(x => x.homeworkId === h.id)) : (h.dueDate && h.dueDate < today)).length;
   const fresh = computeMyNotifications(s).filter(it => it.date > (currentUser.lastNotificationSeenAt || '')).length;
   const ct = staffList.find(st => st.classTeacherClass === s.className && st.classTeacherSection === s.section && staffIsActive(st));
   const stat = (ic, v, l, tone, tab) => `<button type="button" class="pm-stat pm-t-${tone}" onclick="switchMyProfileTab('${tab}')" aria-label="${pmEsc(l)}: ${pmEsc(v)}">${pmIcon(ic, 18)}<b>${pmEsc(v)}</b><span>${pmEsc(l)}</span></button>`;
@@ -146,10 +146,12 @@ function pmRenderHomework(body, s){
   // One card per DAY, with a compact row per subject. Tap a row to open details.
   const dayLabel = d => { const n = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5); if(n === 0) return 'Today'; if(n === 1) return 'Tomorrow'; return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }); };
   const groups = [];
-  const overdue = hw.filter(h => h.dueDate && h.dueDate < today); if(overdue.length) groups.push(['Overdue', 'bad', overdue]);
+  const isOver = h => typeof hwIsOverdue === 'function' ? hwIsOverdue(h, today, !!subFor(h.id)) : (h.dueDate && h.dueDate < today);
+  const overdue = hw.filter(isOver); if(overdue.length) groups.push(['Overdue', 'bad', overdue]);
   const byDay = {}; hw.filter(h => h.dueDate && h.dueDate >= today).forEach(h => { (byDay[h.dueDate] = byDay[h.dueDate] || []).push(h); });
   Object.keys(byDay).sort().forEach(d => groups.push([dayLabel(d), d === today ? 'warn' : d <= soonStr ? 'warn' : 'info', byDay[d]]));
   const nodue = hw.filter(h => !h.dueDate); if(nodue.length) groups.push(['No due date', 'mute', nodue]);
+  const earlier = hw.filter(h => h.dueDate && h.dueDate < today && !isOver(h)).sort((a, b) => b.dueDate.localeCompare(a.dueDate)).slice(0, 15); if(earlier.length) groups.push(['Earlier homework', 'mute', earlier]);
   const row = (h, tone) => {
     const st = pmStaffById(h.staffId); const sub = subFor(h.id);
     const stat = sub ? (sub.status === 'reviewed' ? pmPill('ok', 'Reviewed', 'check') : sub.status === 'resubmit' ? pmPill('bad', 'Resubmit', 'alert') : pmPill('ok', 'Submitted', 'check')) : '';
@@ -163,7 +165,7 @@ function pmRenderHomework(body, s){
   };
   const sumPill = (n, txt, tone) => n ? `<span class="pm-sum pm-b-${tone}"><b>${n}</b>${txt}</span>` : '';
   const todayN = hw.filter(h => h.dueDate === today).length, overN = overdue.length;
-  const strip = hw.length ? `<div class="pm-sums">${sumPill(overN, 'overdue', 'bad')}${sumPill(todayN, 'due today', 'warn')}${sumPill(hw.length - overN - todayN, 'later', 'info')}</div>` : '';
+  const strip = hw.length ? `<div class="pm-sums">${sumPill(overN, 'overdue', 'bad')}${sumPill(todayN, 'due today', 'warn')}${sumPill(hw.filter(h => h.dueDate && h.dueDate > today).length, 'later', 'info')}</div>` : '';
   const hwHtml = groups.length ? strip + `<div class="pm-days">${groups.map(([n, t, list]) => `<section class="pm-day pm-b-${t}"><h3 class="pm-day-h">${n}<em>${list.length === 1 ? '1 subject' : list.length + ' subjects'}</em></h3>${list.map(h => row(h, t)).join('')}</section>`).join('')}</div>`
     : `<div class="pm-empty">${pmIcon('book', 28)}<b>No homework right now</b>New homework will show up here automatically.</div>`;
   const mySyl = syllabusTopics.filter(relevantTo); const by = {};

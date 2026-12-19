@@ -152,7 +152,7 @@ export function installRoutes(app, deps) {
       const totalFor = (h) => sc.filter(r => r.class_name === h.class_name && (!h.section || r.section === h.section)).reduce((a, r) => a + Number(r.n), 0);
       const counts = {}; mine.forEach(h => { counts[h.id] = { marked: mc[h.id] || 0, total: totalFor(h) }; });
       const unmarked = mine.filter(h => (h.due_date || h.assigned_date) <= today && !(mc[h.id] > 0) && totalFor(h) > 0)
-        .map(h => ({ id: h.id, className: h.class_name, section: h.section || '', subject: h.subject, title: h.title, dueDate: h.due_date || '' }));
+        .map(h => ({ id: h.id, className: h.class_name, section: h.section || '', subject: h.subject, title: h.title, dueDate: h.due_date || '', staffId: h.staff_id || '' }));
       let repeat = [];
       if (!scope) {
         const from = dayStr(new Date(Date.now() - REPEAT_WINDOW_DAYS * 864e5));

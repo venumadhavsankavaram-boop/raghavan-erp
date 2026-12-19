@@ -86,11 +86,22 @@
       const c = summary.counts[b.getAttribute('data-hwmark')];
       if(c) b.textContent = `✔ Mark (${c.marked}/${c.total})`;
     });
+    // Red "not marked" only while the teacher has not checked it; once checked it turns green. Older than the look-back: plain date.
+    const todayStr = (typeof localDateStr === 'function') ? localDateStr(new Date()) : new Date().toISOString().slice(0,10);
+    body.querySelectorAll('[data-hwdue]').forEach(td => {
+      const due = td.getAttribute('data-due'); if(!due) return;
+      const c = summary.counts[td.getAttribute('data-hwdue')];
+      if(!c) return;
+      if(c.marked > 0) td.innerHTML = `<span>${esc(due)}</span> <span style="color:var(--success-ink,#1a7f4b); font-size:.78rem;">✔ Checked (${c.marked}/${c.total})</span>`;
+      else if(due < todayStr && c.total > 0) td.innerHTML = `<span style="color:var(--magenta); font-weight:600;">${esc(due)} (not marked)</span>`;
+    });
     const host = body.querySelector('#hwSummaryBanner'); if(!host) return;
     const parts = [];
     if(summary.unmarked && summary.unmarked.length){
-      parts.push(`<div class="hwm-box"><b>⚠ Not marked yet (${summary.unmarked.length})</b>` + summary.unmarked.slice(0, 8).map(u =>
-        `<button type="button" onclick="openHomeworkMarks('${esc(u.id)}')">${esc(u.className)}${u.section ? ' ' + esc(u.section) : ''} · ${esc(u.subject)} — ${esc(u.title)}${u.dueDate ? ' (due ' + esc(u.dueDate) + ')' : ''}</button>`).join('') +
+      const sl = (typeof staffList !== 'undefined') ? staffList : [];
+      const who = u => { if(!(typeof currentUser !== 'undefined' && currentUser && ['Admin','Principal'].includes(currentUser.role)) || !u.staffId) return ''; const t = sl.find(x => x.id === u.staffId); return t ? ' — ' + esc(((t.firstName||'') + ' ' + (t.lastName||'')).trim()) : ''; };
+      parts.push(`<div class="hwm-box"><b>⚠ Marking is due on the due date — not marked yet (${summary.unmarked.length})</b>` + summary.unmarked.slice(0, 8).map(u =>
+        `<button type="button" onclick="openHomeworkMarks('${esc(u.id)}')">${esc(u.className)}${u.section ? ' ' + esc(u.section) : ''} · ${esc(u.subject)} — ${esc(u.title)}${u.dueDate ? ' (due ' + esc(u.dueDate) + ')' : ''}${who(u)}</button>`).join('') +
         (summary.unmarked.length > 8 ? `<div class="hwm-count">…and ${summary.unmarked.length - 8} more</div>` : '') + `</div>`);
     }
     if(summary.repeat && summary.repeat.length){
@@ -202,6 +213,15 @@
       const arr = await r.json(); mine = {}; arr.forEach(x => { mine[x.homeworkId] = x; });
     }catch(e){ /* keep what we had */ }
   }
+  // A homework counts as "overdue" for a parent only when it was due in the last 7 days and nobody has closed it
+  // (teacher mark, or "My child finished"). Older or closed ones move to "Earlier homework".
+  window.hwParentClosed = function(id){ const m = mine[id]; return !!(m && (m.status || m.parentFinishedAt)); };
+  window.hwIsOverdue = function(h, today, submitted){
+    if(!h.dueDate || h.dueDate >= today) return false;
+    if(submitted || window.hwParentClosed(h.id)) return false;
+    const lim = new Date(today + 'T00:00:00'); lim.setDate(lim.getDate() - 7);
+    return h.dueDate >= (typeof localDateStr === 'function' ? localDateStr(lim) : lim.toISOString().slice(0,10));
+  };
   window.hwPillHtml = function(id){
     const m = mine[id]; if(!m || !m.status) return '';
     if(typeof pmPill !== 'function') return '';
