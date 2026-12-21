@@ -140,4 +140,11 @@ test('the screen asks the server for the minimal list only after it is drawn, an
   assert.ok(/render\(\);\s*await loadDir\(\);/.test(src));
   assert.ok(src.includes("fetch('/api/scouts/students'") && src.includes('isMgr() || !myUnits().length'));
 });
+test('only leaders see the action buttons and message box; only children in a unit get the portal card', () => {
+  const src = rd('public/modules/90-scouts-guides.js');
+  assert.ok(src.includes("function messageCard(u){\n    if(!canEdit(u)) return '';"));
+  assert.ok(src.includes('if(ed) h += `<div class="sg-act">'));
+  assert.ok(src.includes("['Student', 'Parent'].indexOf(role()) < 0) return;") && src.includes('if(!kids.length) return;'));
+  assert.ok(src.includes("(isMgr() || myUnits().length)"), 'menu button only for managers and unit leaders');
+});
 done('scouts-guides');
