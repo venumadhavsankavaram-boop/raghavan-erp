@@ -31,7 +31,16 @@
   const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : (s || ''); };
   const stName = s => s ? (((s.firstName || '') + ' ' + (s.lastName || '')).trim() || '(no name)') : '(removed student)';
   const live = x => (typeof isActive === 'function') ? isActive(x) : (!x.status || String(x.status).toLowerCase() === 'active');
-  const stList = () => (typeof students !== 'undefined' && Array.isArray(students)) ? students : [];
+  /* A teacher only has the students of the classes they teach. For a unit leader the server also sends a minimal list (name, class, section) of the
+     whole school, loaded only when this screen opens. The normal student record always wins; the minimal one only fills the gaps. */
+  let DIR = [], dirFor = '', dirAt = 0, dirMerged = null, dirBase = null;
+  const baseStudents = () => (typeof students !== 'undefined' && Array.isArray(students)) ? students : [];
+  const stList = () => {
+    const base = baseStudents(); if(!DIR.length) return base;
+    if(dirMerged && dirBase === base && dirMerged.n === DIR.length) return dirMerged.list;
+    const have = new Set(base.map(x => x.id)); const list = base.concat(DIR.filter(x => !have.has(x.id)));
+    dirMerged = { n: DIR.length, list: list }; dirBase = base; return list;
+  };
   const staffs = () => (typeof staffList !== 'undefined' && Array.isArray(staffList)) ? staffList : [];
   const toast = m => { if(typeof showToast === 'function') showToast(m); };
 
@@ -43,6 +52,8 @@
     return {
       /* Not every school has Scouts & Guides. Off for a new school; a school that already has units keeps it on until the Admin switches it off. */
       enabled: typeof d.enabled === 'boolean' ? d.enabled : units.length > 0,
+      /* Unit leaders may pick students from any class (name, class, section only). On unless the Admin switches it off. */
+      leaderPickAll: d.leaderPickAll !== false,
       units: units, activities: Array.isArray(d.activities) ? d.activities : [],
       awards: Array.isArray(d.awards) ? d.awards : [],
       ids: (d.ids && typeof d.ids === 'object' && !Array.isArray(d.ids)) ? d.ids : {},
@@ -145,6 +156,14 @@
     .sg-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
     .sg-unit{border:1px solid var(--border,#e4e1f0);border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#f6f4ff,#fff);cursor:pointer;transition:box-shadow .15s}
     .sg-unit:hover,.sg-unit.on{box-shadow:0 0 0 2px var(--navy,#211a4e)} .sg-unit b{display:block;font-size:1rem;color:var(--navy,#211a4e)} .sg-unit small{display:block;color:var(--ink-soft,#5b5a73);margin-top:3px}
+    .sg-unit{border-top:6px solid var(--uc,#b8860b)} .sg-unit .sg-pill{background:var(--uc,#b8860b);color:var(--uct,#fff)}
+    .sg-hero{border-radius:16px;padding:14px 18px;margin:0 0 12px;background:var(--uc,#b8860b);color:var(--uct,#fff);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .sg-hero b{font-size:1.1rem;display:block} .sg-hero small{opacity:.9}
+    .sg-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+    .sg-act button{border:0;border-radius:14px;padding:12px 10px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#211a4e);border:2px solid var(--uc,#b8860b);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px}
+    .sg-act button i{font-style:normal;font-size:1.4rem} .sg-act button:hover,.sg-act button:focus-visible{background:var(--uc,#b8860b);color:var(--uct,#fff);outline:none}
+    .sg-chip{display:inline-block;padding:3px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--uc,#b8860b);color:var(--uct,#fff)}
+    .sg-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin:4px 0 8px}.sg-bar>span{display:block;height:100%;background:var(--uc,#b8860b)}
     .sg-pill{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:rgba(24,143,134,.14);color:#0e6f68;margin-bottom:6px}
     .sg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px} .sg-row .f-field{min-width:150px;flex:1 1 150px}
     .sg-table{width:100%;border-collapse:collapse;font-size:.86rem} .sg-table th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft,#5b5a73);padding:8px 10px;border-bottom:1px solid var(--border,#e4e1f0)}
@@ -184,6 +203,9 @@
   }
   const kpi = (l, v, n) => (typeof sfKpi === 'function') ? sfKpi(l, v, 'plain', n) : `<div class="sg-card"><b>${v}</b> ${l}</div>`;
   const btn = (kind, label, fn) => (typeof sfBtn === 'function') ? sfBtn(kind, '', label, fn) : `<button type="button" class="btn btn-primary" onclick="${fn}">${label}</button>`;
+  /* One colour per kind of unit, used on the leader screen and in the parent's card. */
+  const UC = { Cubs: ['#f2b705', '#3b2f00'], Bulbuls: ['#4aa8e8', '#06263f'], Scouts: ['#5b6b2e', '#ffffff'], Guides: ['#1f3a8a', '#ffffff'], Rovers: ['#8b1e3f', '#ffffff'], Rangers: ['#8b1e3f', '#ffffff'] };
+  const ucStyle = kind => { const c = UC[kind] || ['#b8860b', '#ffffff']; return '--uc:' + c[0] + ';--uct:' + c[1] + ';'; };
   const leaderName = u => { const s = staffs().find(x => x.id === u.leaderStaffId); return s ? ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || '' : ''; };
   const idReqOf = sid => (D.idRequests || []).find(r => r.studentId === sid && statusOf(r) === 'pending') || null;
   const canDelItem = x => isAdmin() || (statusOf(x) !== 'approved' && (!x.by || x.by === me().id));
@@ -207,13 +229,81 @@
       h += `<div class="sg-empty">${isMgr() ? 'No units yet. Create the first unit above.' : 'You are not the leader of any unit yet. Ask the Admin to assign you as a unit leader.'}</div>`;
       return h + offCard();
     }
-    h += `<div class="sg-card"><h3>Units</h3><p class="sg-sub">Click a unit to manage its members.</p><div class="sg-units">${list.map(u => `<div class="sg-unit ${u.id === selUnit ? 'on' : ''}" onclick="sgPick('${esc(u.id)}')"><span class="sg-pill">${esc(u.kind)}</span><b>${esc(u.name)}</b><small>Leader: ${esc(leaderName(u) || 'not assigned')}</small><small>${(u.members || []).length} member${(u.members || []).length === 1 ? '' : 's'}</small></div>`).join('')}</div></div>`;
+    h += `<div class="sg-card"><h3>Units</h3><p class="sg-sub">Click a unit to manage its members.</p><div class="sg-units">${list.map(u => `<div class="sg-unit ${u.id === selUnit ? 'on' : ''}" style="${ucStyle(u.kind)}" onclick="sgPick('${esc(u.id)}')"><span class="sg-pill">${esc(u.kind)}</span><b>${esc(u.name)}</b><small>Leader: ${esc(leaderName(u) || 'not assigned')}</small><small>${(u.members || []).length} member${(u.members || []).length === 1 ? '' : 's'}</small></div>`).join('')}</div></div>`;
     const u = list.find(x => x.id === selUnit);
-    if(u) h += memberPanel(u);
+    if(u) h += actionBar(u) + memberPanel(u) + messageCard(u);
     return h + offCard();
   }
-  const offCard = () => role() === 'Admin' ? `<div class="sg-card"><h3>Switch off Scouts &amp; Guides</h3><p class="sg-sub">Only for a school that does not run Scouts &amp; Guides. It hides the menu item and the website card. Saved units and records are kept.</p><div class="sg-actions">${btn('soft', 'Switch off', "sgConfirmOff()")}</div></div>` : '';
+  const pickCard = () => role() === 'Admin' ? `<div class="sg-card"><h3>Unit leaders: pick students from any class</h3><p class="sg-sub">A teacher normally sees only the students of the classes they teach. With this ON, a unit leader or assistant (not other teachers) can also see every student's <b>name, class and section only</b> - no phone numbers, parents, health or fees - to add them to their own unit. It works only while Scouts &amp; Guides is on.</p><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" ${D.leaderPickAll !== false ? 'checked' : ''} onchange="sgSetPickAll(this.checked)"> <b>${D.leaderPickAll !== false ? 'ON' : 'OFF'}</b></label></div>` : '';
+  window.sgSetPickAll = async v => {
+    if(role() !== 'Admin') return;
+    D.leaderPickAll = !!v;
+    if(await save(v ? 'Unit leaders can now pick students from any class' : 'Unit leaders can no longer pick students from other classes')) render();
+  };
+  const offCard = () => pickCard() + (role() === 'Admin' ? `<div class="sg-card"><h3>Switch off Scouts &amp; Guides</h3><p class="sg-sub">Only for a school that does not run Scouts &amp; Guides. It hides the menu item and the website card. Saved units and records are kept.</p><div class="sg-actions">${btn('soft', 'Switch off', "sgConfirmOff()")}</div></div>` : '');
   window.sgConfirmOff = () => { if(window.confirm('Switch off Scouts & Guides for this school? Saved records are kept.')) window.sgSetEnabled(false); };
+  function actionBar(u){
+    const n = (u.members || []).length, ed = canEdit(u);
+    let h = `<div style="${ucStyle(u.kind)}"><div class="sg-hero"><div><b>${esc(u.kind)} · ${esc(u.name)}</b><small>${n} member${n === 1 ? '' : 's'}${leaderName(u) ? ' · Leader: ' + esc(leaderName(u)) : ''}</small></div></div>`;
+    if(ed) h += `<div class="sg-act"><button type="button" onclick="sgJump('add')"><i>➕</i>Add students</button><button type="button" onclick="sgGo('activities')"><i>📋</i>Take attendance</button><button type="button" onclick="sgGo('badges')"><i>🏅</i>Award badge</button><button type="button" onclick="sgJump('msg')"><i>💬</i>Message parents</button></div>`;
+    return h + '</div>';
+  }
+  window.sgGo = t => { tab = t; render(); };
+  window.sgJump = w => { const el = w === 'msg' ? $('sgMsgTitle') : $('sgPool'); if(el && el.scrollIntoView){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if(w === 'msg') el.focus(); } };
+
+  /* ---------- message to the parents of a unit (waits for the Admin / Principal before it reaches anyone) ---------- */
+  function messageCard(u){
+    if(!canEdit(u)) return '';
+    const n = (u.members || []).length;
+    const mgr = MGR_ROLES.indexOf(role()) >= 0;
+    return `<div class="sg-card"><h3>Message to parents of ${esc(u.name)}</h3>
+      <p class="sg-sub">Goes to the parents of the ${n} member${n === 1 ? '' : 's'} of this unit only (any class), as a notification on their phone and in their portal. ${mgr ? 'It is sent straight away.' : '<b>It is checked first: the Admin or Principal must approve it before any parent receives it.</b>'}</p>
+      <div class="f-field"><label>Title</label><input class="input" id="sgMsgTitle" maxlength="120" placeholder="e.g. Scouts meeting on Saturday"></div>
+      <div class="f-field"><label>Message</label><textarea class="input" id="sgMsgBody" rows="3" maxlength="1000" placeholder="Write a short, clear message"></textarea></div>
+      <div class="sg-actions">${btn('primary', mgr ? 'Send to parents' : 'Send for approval', "sgSendMsg('" + esc(u.id) + "')")}</div></div>`;
+  }
+  window.sgSendMsg = async unitId => {
+    const t = ($('sgMsgTitle') || {}).value || '', b = ($('sgMsgBody') || {}).value || '';
+    if(!t.trim() || !b.trim()){ toast('Please write a title and a message.'); return; }
+    if(busy) return; busy = true;
+    try{
+      const r = await fetch('/api/scouts/notify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, typeof actorHeaders === 'function' ? actorHeaders() : {}), body: JSON.stringify({ unitId: unitId, title: t.trim(), body: b.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if(!r.ok){ toast(j.error || 'Could not send. Please try again.'); }
+      else if(j.held){ toast('Sent to the Admin / Principal for approval. Parents get it after it is approved.'); $('sgMsgTitle').value = ''; $('sgMsgBody').value = ''; }
+      else { toast('Sent to ' + j.notified + ' parent login' + (j.notified === 1 ? '' : 's') + (j.studentsWithoutLogin ? ' (' + j.studentsWithoutLogin + ' children have no login yet)' : '') + '.'); $('sgMsgTitle').value = ''; $('sgMsgBody').value = ''; }
+    }catch(e){ toast('Could not send. Please try again.'); }
+    busy = false;
+  };
+
+  /* ---------- Student / Parent portal: the child's own unit, meetings and badges (read-only, approved entries only) ---------- */
+  const css0 = () => { css(); return ''; };
+  async function portalCard(body){
+    if(!body || ['Student', 'Parent'].indexOf(role()) < 0) return;
+    const old = $('sgPortal'); if(old) old.remove();
+    let j; try{ const r = await fetch('/api/scouts/my-child', { headers: typeof actorHeaders === 'function' ? actorHeaders() : {} }); if(!r.ok) return; j = await r.json(); }catch(e){ return; }
+    const kids = (j && Array.isArray(j.kids)) ? j.kids : []; if(!kids.length) return;
+    const box = document.createElement('div'); box.id = 'sgPortal'; box.style.cssText = 'margin:0 0 14px;';
+    box.innerHTML = css0() + kids.map(k => `<section style="${ucStyle(k.unit.kind)}background:#fff;border:1px solid #e4e1f0;border-top:8px solid var(--uc);border-radius:14px;padding:12px 14px;margin-bottom:10px;color:#222;">
+      <div style="font-weight:700;font-size:1.05rem;"><span class="sg-chip">⚜️ ${esc(k.unit.kind)}</span> ${esc(k.unit.name)}</div>
+      <div style="opacity:.8;margin:2px 0 8px;">${kids.length > 1 ? esc(k.name) + ' · ' : ''}${k.unit.leader ? 'Leader: ' + esc(k.unit.leader) : ''}${k.bsgId ? ' · BSG ID: ' + esc(k.bsgId) : ''}</div>
+      <div><b>Meetings attended:</b> ${k.attendance.present} of ${k.attendance.total}${k.attendance.total ? ' (' + k.attendance.pct + '%)' : ''}</div><div class="sg-bar"><span style="width:${k.attendance.pct}%"></span></div>
+      ${k.badges.length ? `<div style="margin-top:6px;"><b>Badges &amp; levels:</b> ${k.badges.map(b => `<span class="sg-chip">🏅 ${esc(b.level)}</span>`).join('')}</div>` : ''}
+      ${k.activities.length ? `<div style="margin-top:6px;"><b>Recent meetings &amp; events</b><ul style="margin:4px 0 0 18px;padding:0;">${k.activities.slice(0, 4).map(a => `<li>${esc(fmtDate(a.date))} - ${esc(a.title)}${a.place ? ' (' + esc(a.place) + ')' : ''} - ${a.present ? '✅ present' : 'absent'}</li>`).join('')}</ul></div>` : ''}
+    </section>`).join('');
+    body.insertBefore(box, body.firstChild);
+  }
+  (function wrapPortal(){
+    const tryWrap = () => {
+      if(typeof window.renderMyProfileBody !== 'function'){ if(typeof setTimeout === 'function') setTimeout(tryWrap, 1500); return; }
+      if(window.renderMyProfileBody.__sg) return;
+      const o = window.renderMyProfileBody;
+      window.renderMyProfileBody = async function(){ const r = await o.apply(this, arguments); try{ await portalCard($('myProfileBody')); }catch(e){} return r; };
+      window.renderMyProfileBody.__sg = true;
+    };
+    tryWrap();
+  })();
+
   function memberPanel(u){
     const members = (u.members || []).map(id => stList().find(s => s.id === id) || { id: id, firstName: '(removed student)' });
     members.sort((a, b) => stName(a).localeCompare(stName(b)));
@@ -587,6 +677,16 @@
     if(!isMgr() && !myUnits().length){ const v = $('sgBody'); if(v){ v.innerHTML = '<div class="sg-empty">Scouts &amp; Guides is only for unit leaders. Ask the Admin to assign you as a leader.</div>'; } return; }
     if(!selUnit){ const l = visibleUnits(); if(l.length === 1) selUnit = l[0].id; }
     render();
+    await loadDir();   /* after the screen is shown, so opening is never slower */
+  }
+  async function loadDir(){
+    try{
+      if(!D || !D.enabled || D.leaderPickAll === false || isMgr() || !myUnits().length) { if(DIR.length){ DIR = []; } return; }
+      if(DIR.length && Date.now() - dirAt < 5 * 60 * 1000) return;
+      const r = await fetch('/api/scouts/students', { headers: typeof actorHeaders === 'function' ? actorHeaders() : {} });
+      if(!r.ok) return; const j = await r.json(); if(!Array.isArray(j)) return;
+      DIR = j; dirAt = Date.now(); render();
+    }catch(e){}
   }
   window.initScoutsView = open;
 })();

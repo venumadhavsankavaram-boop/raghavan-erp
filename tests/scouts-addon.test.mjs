@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { test, done } from './helpers.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
-const { ADDON, checkWrite, websiteSummary } = await import(path.join(root, 'addons/scouts-guides.js'));
+const { ADDON, checkWrite, websiteSummary, directoryAllowed, directoryRow, childView, mayMessageUnit, unitMemberIds, messageText } = await import(path.join(root, 'addons/scouts-guides.js'));
 const srv = rd('server.js');
 
 console.log('The add-on file');
@@ -149,4 +149,68 @@ test('the page leaves the add-on script tag out when the school does not have it
   assert.ok(!off.includes('scouts') && off.includes('modules/01-a.js?v=B1') && off.includes('modules/91-b.js?v=B1'));
   assert.ok(on.includes('modules/90-scouts-guides.js?v=B1') && on.split('\n').length === 4);
 });
+
+console.log('Unit leaders may pick students from any class (minimal list)');
+const LD = (x) => Object.assign({ enabled: true, units: [{ id: 'u1', leaderStaffId: 'st1', assistStaffIds: ['st2'], members: [] }] }, x || {});
+test('a leader and an assistant may fetch the list; another teacher may not', () => {
+  assert.equal(directoryAllowed('Teacher', 'st1', LD()), true);
+  assert.equal(directoryAllowed('Teacher', 'st2', LD()), true);
+  assert.equal(directoryAllowed('Teacher', 'st9', LD()), false);
+  assert.equal(directoryAllowed('Teacher', null, LD()), false);
+});
+test('Parent, Student, Accountant never get it; Admin/Principal do not need it', () => { ['Parent', 'Student', 'Accountant', 'Office Assistant', 'Admin', 'Principal'].forEach(r => assert.equal(directoryAllowed(r, 'st1', LD()), false, r)); });
+test('closed when Scouts & Guides is off or the Admin switched the option off; ON by default', () => {
+  assert.equal(directoryAllowed('Teacher', 'st1', LD({ enabled: false })), false);
+  assert.equal(directoryAllowed('Teacher', 'st1', LD({ leaderPickAll: false })), false);
+  assert.equal(directoryAllowed('Teacher', 'st1', LD({ leaderPickAll: true })), true);
+});
+test('only name, class, section, id and status leave the server', () => {
+  const row = directoryRow({ id: 'a', first_name: 'A', last_name: 'B', class_name: '2', section: 'A', status: 'Active', extra: { fatherPhone: '1' }, phone: '9', admission_no: '5' });
+  assert.deepEqual(Object.keys(row).sort(), ['className', 'firstName', 'id', 'lastName', 'section', 'status']);
+});
+test('only the Admin can switch the option; leaders still add members normally', () => {
+  const prev = LD(); const next = JSON.parse(JSON.stringify(prev)); next.leaderPickAll = false;
+  refused(checkWrite('Teacher', prev, next), 'Only the Admin');
+  assert.equal(checkWrite('Admin', prev, next), null);
+  const n2 = JSON.parse(JSON.stringify(prev)); n2.units[0].members = ['s1', 's2'];
+  assert.equal(checkWrite('Teacher', prev, n2), null);
+  const off = LD({ leaderPickAll: false }); const same = JSON.parse(JSON.stringify(off)); same.units[0].members = ['s1'];
+  assert.equal(checkWrite('Teacher', off, same), null);
+});
+test('the route is wired, outside sign-in, and selects only the minimal columns', () => {
+  assert.ok(srv.includes("app.get('/api/scouts/students'") && srv.includes('scoutsAddon.directoryAllowed') && srv.includes('SELECT id, first_name, last_name, class_name, section, status FROM students'));
+  assert.ok(!/api\/scouts\/students/.test(rd('public/modules/01-sidebar-search-validation-auth.js')));
+});
+
+console.log('Bridge to the Student / Parent login and the leaders\' messages');
+const BD = () => ({ enabled: true, ids: { s1: 'BSG1', s2: 'BSG2' }, units: [{ id: 'u1', kind: 'Cubs', name: 'Cubs A', leaderStaffId: 'st1', members: ['s1', 's3'] }, { id: 'u2', kind: 'Scouts', name: 'Scouts B', leaderStaffId: 'st2', members: ['s2'] }],
+  activities: [{ id: 'a1', unitId: 'u1', date: '2026-12-01', title: 'Meet', status: 'approved', present: ['s1'], notes: 'private note' }, { id: 'a2', unitId: 'u1', date: '2026-12-08', title: 'Pending one', status: 'pending', present: ['s1'] }, { id: 'a3', unitId: 'u1', date: '2026-12-09', title: 'Old', present: [] }, { id: 'a4', unitId: 'u2', date: '2026-12-09', title: 'Other unit', status: 'approved', present: ['s2'] }],
+  awards: [{ id: 'w1', studentId: 's1', level: 'Pravesh', date: '2026-12-02', status: 'approved' }, { id: 'w2', studentId: 's1', level: 'Not yet', date: '2026-12-03', status: 'pending' }, { id: 'w3', studentId: 's3', level: 'Other child', status: 'approved' }] });
+test('a family sees only their own child: approved meetings and badges, with presence, never pending entries or other children', () => {
+  const v = childView(BD(), 's1', 'Paul');
+  assert.equal(v.unit.name, 'Cubs A'); assert.equal(v.unit.leader, 'Paul'); assert.equal(v.bsgId, 'BSG1');
+  assert.deepEqual(v.activities.map(a => a.id), ['a3', 'a1']);
+  assert.equal(v.attendance.present, 1); assert.equal(v.attendance.total, 2);
+  assert.deepEqual(v.badges.map(b => b.level), ['Pravesh']);
+  const txt = JSON.stringify(v); assert.ok(!txt.includes('private note') && !txt.includes('Other child') && !txt.includes('s3') && !txt.includes('Other unit'));
+});
+test('no card when the child is in no unit or Scouts & Guides is off', () => { assert.equal(childView(BD(), 'zz', ''), null); const d = BD(); d.enabled = false; assert.equal(childView(d, 's1', ''), null); });
+test('only the unit\'s own leader, Admin or Principal may message a unit; other teachers and families never', () => {
+  assert.equal(mayMessageUnit('Teacher', 'st1', BD(), 'u1'), true);
+  assert.equal(mayMessageUnit('Teacher', 'st1', BD(), 'u2'), false);
+  assert.equal(mayMessageUnit('Teacher', 'st9', BD(), 'u1'), false);
+  assert.equal(mayMessageUnit('Admin', '', BD(), 'u1'), true); assert.equal(mayMessageUnit('Principal', '', BD(), 'u2'), true);
+  ['Parent', 'Student', 'Accountant'].forEach(r => assert.equal(mayMessageUnit(r, 'st1', BD(), 'u1'), false));
+  const off = BD(); off.enabled = false; assert.equal(mayMessageUnit('Admin', '', off, 'u1'), false);
+});
+test('recipients are the unit\'s members as the server holds them', () => { assert.deepEqual(unitMemberIds(BD(), 'u1'), ['s1', 's3']); assert.deepEqual(unitMemberIds(BD(), 'nope'), []); });
+test('message text is capped and carries the unit name', () => { const m = messageText('Hi', 'x'.repeat(5000), 'Cubs A'); assert.ok(m.title.includes('Cubs A: Hi') && m.body.length === 2000); });
+test('a leader\'s message always waits for approval; the routes are wired and read-only for families', () => {
+  const i = srv.indexOf("app.post('/api/scouts/notify'"); const blk = srv.slice(i, i + 4200);
+  assert.ok(blk.includes('!req.__approvedReplay && !MANAGEMENT_ROLES.includes(req.authUser.role)') && blk.includes('storeHeld(') && blk.includes('res.status(202)'));
+  assert.ok(blk.indexOf('storeHeld(') < blk.indexOf('sendPushToUser('), 'approval comes before any family is notified');
+  assert.ok(blk.includes('mayMessageUnit') && blk.includes('unitMemberIds'));
+  assert.ok(srv.includes("app.get('/api/scouts/my-child'") && srv.includes('PARENT_LOGIN_ROLES.includes(req.authUser.role)'));
+});
+
 done('scouts-addon');

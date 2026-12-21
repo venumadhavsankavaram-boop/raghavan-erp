@@ -128,4 +128,16 @@ test('the server refuses a non-Admin who approves, edits approved records, or ch
   for (const t of ['New entries must wait for the Admin to approve them.', 'Only the Admin can change an approved record.', 'Only the Admin can delete an approved record.', "['ids', 'levels', 'leaders', 'registrations']", 'Only the Admin can switch Scouts & Guides on or off.']) assert.ok(ad.includes(t), t);
 });
 test('the website counts only approved activities and badges', () => { assert.ok(fs.readFileSync(new URL('../addons/scouts-guides.js', import.meta.url), 'utf8').includes("(!a.status || a.status === 'approved')"));  });
+console.log('Leaders picking students from any class');
+test('the option is ON by default and only an explicit OFF turns it off', () => {
+  assert.equal(SG.normalise({}).leaderPickAll, true);
+  assert.equal(SG.normalise({ units: [{ id: 'u' }] }).leaderPickAll, true);
+  assert.equal(SG.normalise({ leaderPickAll: false }).leaderPickAll, false);
+  assert.equal(SG.normalise({ leaderPickAll: true }).leaderPickAll, true);
+});
+test('the screen asks the server for the minimal list only after it is drawn, and only for leaders', () => {
+  const src = rd('public/modules/90-scouts-guides.js');
+  assert.ok(/render\(\);\s*await loadDir\(\);/.test(src));
+  assert.ok(src.includes("fetch('/api/scouts/students'") && src.includes('isMgr() || !myUnits().length'));
+});
 done('scouts-guides');

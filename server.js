@@ -7313,6 +7313,81 @@ async function biometricCheckPerm(req, action) {
   if (action === 'view') return defaults.includes('staff') || defaults.includes('attendance');
   return ['Principal', 'Office Assistant'].includes(role);
 }
+// Scouts & Guides: a minimal student list (name, class, section) for unit leaders, who otherwise only see the classes they teach.
+// Loaded only when the Scouts screen is opened - never at sign-in. Rules live in addons/scouts-guides.js (directoryAllowed).
+app.get('/api/scouts/students', async (req, res) => {
+  try {
+    if (!addonOn(scoutsAddon.ADDON.id)) return res.status(403).json({ error: "Scouts & Guides isn't included in your school's plan.", planRestricted: true });
+    if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });
+    const kv = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'scouts-guides'}`;
+    let d = kv.length ? kv[0].value : {}; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { d = {}; } }
+    const me = await getMyStaffRow(req.authUser.id);
+    if (!scoutsAddon.directoryAllowed(req.authUser.role, me ? me.id : null, d)) return res.status(403).json({ error: 'Only unit leaders can pick students from other classes.' });
+    const rows = await sql`SELECT id, first_name, last_name, class_name, section, status FROM students WHERE deleted_at IS NULL`;
+    return res.status(200).json(rows.map(scoutsAddon.directoryRow));
+  } catch (e) { console.error('scouts students error:', e); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Scouts & Guides -> Student/Parent login: the child's own unit, meetings (present or not) and approved badges. Read-only.
+app.get('/api/scouts/my-child', async (req, res) => {
+  try {
+    if (!addonOn(scoutsAddon.ADDON.id)) return res.status(200).json({ kids: [] });
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can see this.' });
+    const urow = await sql`SELECT linked_student_id, sibling_ids FROM users WHERE id = ${req.authUser.id}`;
+    if (!urow.length) return res.status(200).json({ kids: [] });
+    const ids = new Set(); if (urow[0].linked_student_id) ids.add(String(urow[0].linked_student_id));
+    if (await siblingsEnabled()) parseSibs(urow[0].sibling_ids).forEach(x => ids.add(String(x)));
+    if (!ids.size) return res.status(200).json({ kids: [] });
+    const kv = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'scouts-guides'}`;
+    let d = kv.length ? kv[0].value : {}; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { d = {}; } }
+    const kids = [];
+    for (const id of ids) {
+      const unit = (Array.isArray(d.units) ? d.units : []).find(u => u && Array.isArray(u.members) && u.members.indexOf(id) >= 0);
+      if (!unit) continue;
+      let leader = ''; if (unit.leaderStaffId) { const sr = await sql`SELECT first_name, last_name FROM staff WHERE id = ${unit.leaderStaffId}`; if (sr.length) leader = `${sr[0].first_name || ''} ${sr[0].last_name || ''}`.trim(); }
+      const v = scoutsAddon.childView(d, id, leader); if (!v) continue;
+      const st = await sql`SELECT first_name, last_name FROM students WHERE id = ${id} AND deleted_at IS NULL`; if (!st.length) continue;
+      kids.push(Object.assign({ studentId: id, name: `${st[0].first_name || ''} ${st[0].last_name || ''}`.trim() }, v));
+    }
+    return res.status(200).json({ kids });
+  } catch (e) { console.error('scouts my-child error:', e); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Scouts & Guides -> a leader's message to the parents of their own unit's members. The server works out the members itself.
+// It goes through the same "messages need approval" rule and the same bell + phone notification as every other notice.
+app.post('/api/scouts/notify', async (req, res) => {
+  try {
+    if (!addonOn(scoutsAddon.ADDON.id)) return res.status(403).json({ error: "Scouts & Guides isn't included in your school's plan.", planRestricted: true });
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const b = req.body || {};
+    const title = String(b.title || '').trim(), text = String(b.body || '').trim();
+    if (!title || !text) return res.status(400).json({ error: 'Please write a title and a message.' });
+    const kv = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'scouts-guides'}`;
+    let d = kv.length ? kv[0].value : {}; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { d = {}; } }
+    const me = await getMyStaffRow(req.authUser.id);
+    const unitId = String(b.unitId || '');
+    if (!scoutsAddon.mayMessageUnit(req.authUser.role, me ? me.id : null, d, unitId)) return res.status(403).json({ error: 'Only the unit leader, the Admin or the Principal can message this unit\'s parents.' });
+    const ids = scoutsAddon.unitMemberIds(d, unitId);
+    if (!ids.length) return res.status(400).json({ error: 'This unit has no members yet.' });
+    const unit = d.units.find(u => u.id === unitId);
+    // A check before it reaches any family: a leader's message ALWAYS waits for the Admin or Principal (whatever the general
+    // "messages need approval" setting says). Approving it replays this same request as the leader, so the same rules run again.
+    const summary = `Scouts & Guides - ${unit.name}: ${title.slice(0, 100)}`;
+    if (!req.__approvedReplay && !MANAGEMENT_ROLES.includes(req.authUser.role)) {
+      const id = await storeHeld(req, 'notice', req.path, summary, text, ids.length, { method: req.method, path: req.path, body: { unitId, title, body: text } });
+      return res.status(202).json({ held: true, id, message: 'Not sent yet. It is waiting for the Admin or Principal to approve.' });
+    }
+    if (await holdMessage(req, res, 'notice', summary, ids.length)) return;
+    const msg = scoutsAddon.messageText(title, text, unit.name);
+    const userIds = new Set();
+    const ph = ids.map((_, i) => `$${i + 1}`).join(', ');
+    (await sql.query(`SELECT id FROM users WHERE linked_student_id IN (${ph}) AND deleted_at IS NULL`, ids)).forEach(r => userIds.add(r.id));
+    (await familyUserIdsFor(ids)).forEach(x => userIds.add(x));
+    const covered = await studentsWithLogin(ids);
+    let notified = 0;
+    for (const uid of userIds) { await sendPushToUser(uid, { title: msg.title, body: msg.body, tag: 'scouts', url: '/' }); notified++; }
+    auditNote(req.authUser.name, req.authUser.role, 'MESSAGE', 'scouts-guides', unitId, `message to parents of ${unit.name}: ${notified} logins`, req);
+    return res.status(200).json({ ok: true, notified, members: ids.length, studentsWithoutLogin: ids.filter(id => !covered.has(String(id))).length });
+  } catch (e) { console.error('scouts notify error:', e); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 biometricAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, checkPerm: biometricCheckPerm, attendanceIsSingle, crypto, log: console.error, sendPush: sendPushToUser, staffUserId: getStaffUserId, once: insertNotificationEventIfNew });
 // The students a signed-in parent/student login covers (the child linked to the login, plus brothers/sisters on a family login).
 async function appraisalMyStudents(req) {
