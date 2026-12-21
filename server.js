@@ -7368,10 +7368,10 @@ app.post('/api/scouts/notify', async (req, res) => {
     const ids = scoutsAddon.unitMemberIds(d, unitId);
     if (!ids.length) return res.status(400).json({ error: 'This unit has no members yet.' });
     const unit = d.units.find(u => u.id === unitId);
-    // A check before it reaches any family: a leader's message ALWAYS waits for the Admin or Principal (whatever the general
-    // "messages need approval" setting says). Approving it replays this same request as the leader, so the same rules run again.
+    // A check before it reaches any family: a leader's message waits for the Admin or Principal (the Admin's matrix decides; ON by
+    // default, whatever the general "messages need approval" setting says). Approving it replays this same request as the leader, so the same rules run again.
     const summary = `Scouts & Guides - ${unit.name}: ${title.slice(0, 100)}`;
-    if (!req.__approvedReplay && !MANAGEMENT_ROLES.includes(req.authUser.role)) {
+    if (!req.__approvedReplay && scoutsAddon.messageNeedsApproval(req.authUser.role, d)) {
       const id = await storeHeld(req, 'notice', req.path, summary, text, ids.length, { method: req.method, path: req.path, body: { unitId, title, body: text } });
       return res.status(202).json({ held: true, id, message: 'Not sent yet. It is waiting for the Admin or Principal to approve.' });
     }

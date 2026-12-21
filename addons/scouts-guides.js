@@ -16,7 +16,11 @@ export const ADDON = {
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 const byId = (arr) => { const m = new Map(); (Array.isArray(arr) ? arr : []).forEach(x => { if (x && x.id) m.set(x.id, x); }); return m; };
 // "Unit leaders may pick students from any class" - ON unless the Admin switched it off (so existing schools get it automatically).
-const pickAllOn = (d) => !(d && d.leaderPickAll === false);
+// The Admin's permission switches for this add-on (Roles & Permissions -> "Scouts & Guides: who can do what"). Every one is ON unless the Admin
+// switches it off, so existing schools get the full, safe behaviour automatically. Only the Admin can change them (see checkWrite).
+export const PERM_KEYS = ['leaderPickAll', 'portalShow', 'portalMeetings', 'portalBadges', 'principalMessageDirect', 'leaderMessageApproval'];
+export const permOn = (d, k) => !(d && d[k] === false);
+const pickAllOn = (d) => permOn(d, 'leaderPickAll');
 const isOn = (d) => typeof d.enabled === 'boolean' ? d.enabled : (Array.isArray(d.units) && d.units.length > 0);
 
 /**
@@ -31,7 +35,7 @@ export function checkWrite(role, prev, next) {
   if (!next || typeof next !== 'object' || Array.isArray(next)) return { status: 400, error: 'Invalid data.' };
   const deny = (error) => ({ status: 403, error });
   if (isOn(prev) !== isOn(next)) return deny('Only the Admin can switch Scouts & Guides on or off.');
-  if (pickAllOn(prev) !== pickAllOn(next)) return deny('Only the Admin can change who may pick students from any class.');
+  for (const k of PERM_KEYS) if (permOn(prev, k) !== permOn(next, k)) return deny('Only the Admin can change the Scouts & Guides permissions.');
   for (const f of ['ids', 'levels', 'leaders', 'registrations']) {
     const dflt = f === 'ids' ? {} : [];
     if (!same(prev[f] === undefined ? dflt : prev[f], next[f] === undefined ? dflt : next[f])) {
@@ -107,7 +111,7 @@ const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
  */
 export function childView(d, studentId, leaderName) {
   d = d && typeof d === 'object' ? d : {};
-  if (!isOn(d) || !studentId) return null;
+  if (!isOn(d) || !studentId || !permOn(d, 'portalShow')) return null;
   const unit = (Array.isArray(d.units) ? d.units : []).find(u => u && Array.isArray(u.members) && u.members.indexOf(studentId) >= 0);
   if (!unit) return null;
   const acts = (Array.isArray(d.activities) ? d.activities : []).filter(a => a && a.unitId === unit.id && ok(a))
@@ -119,9 +123,9 @@ export function childView(d, studentId, leaderName) {
   return {
     unit: { kind: clip(unit.kind, 20), name: clip(unit.name, 80), leader: clip(leaderName, 80) },
     bsgId: bsg,
-    attendance: { present: present, total: acts.length, pct: acts.length ? Math.round(present / acts.length * 100) : 0 },
-    activities: acts.slice(0, 8).map(a => ({ id: a.id, date: clip(a.date, 10), toDate: clip(a.toDate, 10), type: clip(a.type, 30), title: clip(a.title, 120), place: clip(a.place, 120), level: clip(a.level, 30), present: Array.isArray(a.present) && a.present.indexOf(studentId) >= 0 })),
-    badges: badges.slice(0, 20).map(a => ({ date: clip(a.date, 10), level: clip(a.level, 80), stage: clip(a.stage, 40), certNo: clip(a.certNo, 40) })),
+    attendance: permOn(d, 'portalMeetings') ? { present: present, total: acts.length, pct: acts.length ? Math.round(present / acts.length * 100) : 0 } : { present: 0, total: 0, pct: 0, hidden: true },
+    activities: (!permOn(d, 'portalMeetings') ? [] : acts).slice(0, 8).map(a => ({ id: a.id, date: clip(a.date, 10), toDate: clip(a.toDate, 10), type: clip(a.type, 30), title: clip(a.title, 120), place: clip(a.place, 120), level: clip(a.level, 30), present: Array.isArray(a.present) && a.present.indexOf(studentId) >= 0 })),
+    badges: (!permOn(d, 'portalBadges') ? [] : badges).slice(0, 20).map(a => ({ date: clip(a.date, 10), level: clip(a.level, 80), stage: clip(a.stage, 40), certNo: clip(a.certNo, 40) })),
   };
 }
 
@@ -141,4 +145,11 @@ export function unitMemberIds(d, unitId) {
 }
 export function messageText(title, body, unitName) {
   return { title: clip('⚜️ ' + (unitName ? unitName + ': ' : '') + String(title || '').trim(), 200), body: clip(String(body || '').trim(), 2000) };
+}
+
+/** Does this sender's message wait for the Admin / Principal first? The Admin decides (matrix); a leader's message waits unless the Admin switched that off. */
+export function messageNeedsApproval(role, d) {
+  if (role === 'Admin') return false;
+  if (role === 'Principal') return !permOn(d, 'principalMessageDirect');
+  return permOn(d, 'leaderMessageApproval');
 }

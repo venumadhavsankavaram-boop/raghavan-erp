@@ -53,7 +53,8 @@
       /* Not every school has Scouts & Guides. Off for a new school; a school that already has units keeps it on until the Admin switches it off. */
       enabled: typeof d.enabled === 'boolean' ? d.enabled : units.length > 0,
       /* Unit leaders may pick students from any class (name, class, section only). On unless the Admin switches it off. */
-      leaderPickAll: d.leaderPickAll !== false,
+      leaderPickAll: d.leaderPickAll !== false, portalShow: d.portalShow !== false, portalMeetings: d.portalMeetings !== false, portalBadges: d.portalBadges !== false,
+      principalMessageDirect: d.principalMessageDirect !== false, leaderMessageApproval: d.leaderMessageApproval !== false,
       units: units, activities: Array.isArray(d.activities) ? d.activities : [],
       awards: Array.isArray(d.awards) ? d.awards : [],
       ids: (d.ids && typeof d.ids === 'object' && !Array.isArray(d.ids)) ? d.ids : {},
@@ -234,12 +235,46 @@
     if(u) h += actionBar(u) + memberPanel(u) + messageCard(u);
     return h + offCard();
   }
-  const pickCard = () => role() === 'Admin' ? `<div class="sg-card"><h3>Unit leaders: pick students from any class</h3><p class="sg-sub">A teacher normally sees only the students of the classes they teach. With this ON, a unit leader or assistant (not other teachers) can also see every student's <b>name, class and section only</b> - no phone numbers, parents, health or fees - to add them to their own unit. It works only while Scouts &amp; Guides is on.</p><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" ${D.leaderPickAll !== false ? 'checked' : ''} onchange="sgSetPickAll(this.checked)"> <b>${D.leaderPickAll !== false ? 'ON' : 'OFF'}</b></label></div>` : '';
-  window.sgSetPickAll = async v => {
-    if(role() !== 'Admin') return;
-    D.leaderPickAll = !!v;
-    if(await save(v ? 'Unit leaders can now pick students from any class' : 'Unit leaders can no longer pick students from other classes')) render();
+  /* ---------- Roles & Permissions: who can do what in Scouts & Guides (the Admin edits; the Principal sees it) ---------- */
+  const MX = [   /* [switch key or null (fixed), what, Admin, Principal, Unit leader, Parent / Student] - a string is a fixed rule, a switch key makes that cell editable */
+    ['', 'Switch Scouts & Guides on/off; create units; choose leaders', 'Yes', 'Create units / leaders (not on/off)', 'No', 'No'],
+    ['', 'Add or remove students in a unit', 'Yes', 'Yes', 'Own unit', 'No'],
+    ['leaderPickAll', 'Pick students from ANY class (name, class, section only)', 'Yes', 'Yes', 'switch', 'No'],
+    ['', 'Log meetings, attendance and badge tests', 'Yes - saved at once', 'Yes - waits for Admin', 'Own unit - waits for Admin', 'No'],
+    ['', 'Approve meetings, badges and BSG ID requests', 'Yes', 'No', 'No', 'No'],
+    ['leaderMessageApproval', 'Message the parents of a unit: leader\'s message must be approved first', 'Sends at once', 'Sends at once (see next row)', 'switch', 'No'],
+    ['principalMessageDirect', 'Principal\'s message to unit parents goes out at once (OFF = Admin approves first)', 'Sends at once', 'switch', 'No', 'No'],
+    ['portalShow', 'Parent / Student portal shows the child\'s Scouts & Guides card', '-', '-', '-', 'switch'],
+    ['portalMeetings', '...with meetings and attendance', '-', '-', '-', 'switch'],
+    ['portalBadges', '...with badges and levels', '-', '-', '-', 'switch']
+  ];
+  function matrixHtml(editable){
+    const cell = (k, txt) => txt === 'switch' ? (k ? `<label style="display:flex;gap:6px;align-items:center;justify-content:center;cursor:${editable ? 'pointer' : 'default'};"><input type="checkbox" ${D[k] !== false ? 'checked' : ''} ${editable ? '' : 'disabled'} onchange="sgSetPerm('${k}',this.checked)"><b>${D[k] !== false ? 'ON' : 'OFF'}</b></label>` : '') : esc(txt);
+    const rows = MX.map(r => `<tr><td>${esc(r[1])}</td>${[2, 3, 4, 5].map(i => `<td style="text-align:center;">${r[i] === 'switch' ? cell(r[0], 'switch') : esc(r[i])}</td>`).join('')}</tr>`).join('');
+    return `<div class="sg-card" style="overflow:hidden;"><h3>⚜️ Scouts &amp; Guides: who can do what</h3><p class="sg-sub">${editable ? 'Switch the options below ON or OFF. They apply at once to leaders, parents and students.' : 'Only the Admin can change these options. You can see them here.'} Messages from a leader always show the Admin / Principal what will be sent before any parent receives it (while the approval option is ON). A leader can only message the parents of the unit they lead.</p>
+      <div class="sg-table-wrap" style="overflow-x:auto;"><table class="sg-table"><thead><tr><th style="min-width:240px;">Action</th><th>Admin</th><th>Principal</th><th>Unit leader</th><th>Parent / Student</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  const pickCard = () => (role() === 'Admin' || role() === 'Principal') ? matrixHtml(role() === 'Admin') : '';
+  window.sgSetPerm = async (k, v) => {
+    if(role() !== 'Admin' || ['leaderPickAll', 'portalShow', 'portalMeetings', 'portalBadges', 'principalMessageDirect', 'leaderMessageApproval'].indexOf(k) < 0) return;
+    D[k] = !!v;
+    if(await save('Saved')) render();
   };
+  /* The same matrix on the Roles & Permissions page, where every other permission lives. */
+  function rolesCard(){
+    const host = $('rolesPermissionsBody'); if(!host || $('sgRolesCard')) return;
+    if(role() !== 'Admin' || !D || !D.enabled) return;
+    css(); const card = document.createElement('div'); card.id = 'sgRolesCard'; card.style.cssText = 'margin:18px 0;';
+    card.innerHTML = matrixHtml(true); host.appendChild(card);
+  }
+  (function watchRoles(){
+    const go = () => {
+      const v = $('view-rolespermissions'); if(!v){ if(typeof setTimeout === 'function') setTimeout(go, 1500); return; }
+      let tm = null;
+      new MutationObserver(() => { if(typeof setTimeout !== 'function') return; clearTimeout(tm); tm = setTimeout(async () => { if(v.style.display !== 'none' && !$('sgRolesCard')){ try{ await load(); rolesCard(); }catch(e){} } }, 400); }).observe(v, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    };
+    if(typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') go();
+  })();
   const offCard = () => pickCard() + (role() === 'Admin' ? `<div class="sg-card"><h3>Switch off Scouts &amp; Guides</h3><p class="sg-sub">Only for a school that does not run Scouts &amp; Guides. It hides the menu item and the website card. Saved units and records are kept.</p><div class="sg-actions">${btn('soft', 'Switch off', "sgConfirmOff()")}</div></div>` : '');
   window.sgConfirmOff = () => { if(window.confirm('Switch off Scouts & Guides for this school? Saved records are kept.')) window.sgSetEnabled(false); };
   function actionBar(u){
@@ -255,7 +290,7 @@
   function messageCard(u){
     if(!canEdit(u)) return '';
     const n = (u.members || []).length;
-    const mgr = MGR_ROLES.indexOf(role()) >= 0;
+    const mgr = role() === 'Admin' || (role() === 'Principal' ? D.principalMessageDirect !== false : D.leaderMessageApproval === false);
     return `<div class="sg-card"><h3>Message to parents of ${esc(u.name)}</h3>
       <p class="sg-sub">Goes to the parents of the ${n} member${n === 1 ? '' : 's'} of this unit only (any class), as a notification on their phone and in their portal. ${mgr ? 'It is sent straight away.' : '<b>It is checked first: the Admin or Principal must approve it before any parent receives it.</b>'}</p>
       <div class="f-field"><label>Title</label><input class="input" id="sgMsgTitle" maxlength="120" placeholder="e.g. Scouts meeting on Saturday"></div>

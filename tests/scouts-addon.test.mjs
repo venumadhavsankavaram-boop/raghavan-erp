@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { test, done } from './helpers.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
-const { ADDON, checkWrite, websiteSummary, directoryAllowed, directoryRow, childView, mayMessageUnit, unitMemberIds, messageText } = await import(path.join(root, 'addons/scouts-guides.js'));
+const { ADDON, checkWrite, websiteSummary, directoryAllowed, directoryRow, childView, mayMessageUnit, unitMemberIds, messageText, messageNeedsApproval, permOn, PERM_KEYS } = await import(path.join(root, 'addons/scouts-guides.js'));
 const srv = rd('server.js');
 
 console.log('The add-on file');
@@ -205,12 +205,29 @@ test('only the unit\'s own leader, Admin or Principal may message a unit; other 
 });
 test('recipients are the unit\'s members as the server holds them', () => { assert.deepEqual(unitMemberIds(BD(), 'u1'), ['s1', 's3']); assert.deepEqual(unitMemberIds(BD(), 'nope'), []); });
 test('message text is capped and carries the unit name', () => { const m = messageText('Hi', 'x'.repeat(5000), 'Cubs A'); assert.ok(m.title.includes('Cubs A: Hi') && m.body.length === 2000); });
-test('a leader\'s message always waits for approval; the routes are wired and read-only for families', () => {
+test('a leader\'s message waits for approval; the routes are wired and read-only for families', () => {
   const i = srv.indexOf("app.post('/api/scouts/notify'"); const blk = srv.slice(i, i + 4200);
-  assert.ok(blk.includes('!req.__approvedReplay && !MANAGEMENT_ROLES.includes(req.authUser.role)') && blk.includes('storeHeld(') && blk.includes('res.status(202)'));
+  assert.ok(blk.includes('!req.__approvedReplay && scoutsAddon.messageNeedsApproval(req.authUser.role, d)') && blk.includes('storeHeld(') && blk.includes('res.status(202)'));
   assert.ok(blk.indexOf('storeHeld(') < blk.indexOf('sendPushToUser('), 'approval comes before any family is notified');
   assert.ok(blk.includes('mayMessageUnit') && blk.includes('unitMemberIds'));
   assert.ok(srv.includes("app.get('/api/scouts/my-child'") && srv.includes('PARENT_LOGIN_ROLES.includes(req.authUser.role)'));
 });
+
+console.log('Admin\'s permission matrix');
+test('every switch is ON unless the Admin turns it OFF', () => { PERM_KEYS.forEach(k => { assert.equal(permOn({}, k), true); assert.equal(permOn({ [k]: false }, k), false); assert.equal(permOn({ [k]: true }, k), true); }); });
+test('only the Admin can change any switch', () => {
+  PERM_KEYS.forEach(k => { const prev = BD(); const next = JSON.parse(JSON.stringify(prev)); next[k] = false; refused(checkWrite('Teacher', prev, next), 'Only the Admin'); refused(checkWrite('Principal', prev, next), 'Only the Admin'); assert.equal(checkWrite('Admin', prev, next), null); });
+});
+test('messages: leader waits by default, Principal goes straight, Admin always; the Admin can change both', () => {
+  assert.equal(messageNeedsApproval('Teacher', {}), true); assert.equal(messageNeedsApproval('Principal', {}), false); assert.equal(messageNeedsApproval('Admin', { leaderMessageApproval: false }), false);
+  assert.equal(messageNeedsApproval('Teacher', { leaderMessageApproval: false }), false);
+  assert.equal(messageNeedsApproval('Principal', { principalMessageDirect: false }), true);
+});
+test('parent card switches hide the whole card, the meetings or the badges', () => {
+  assert.equal(childView(Object.assign(BD(), { portalShow: false }), 's1', ''), null);
+  const m = childView(Object.assign(BD(), { portalMeetings: false }), 's1', ''); assert.equal(m.activities.length, 0); assert.equal(m.attendance.total, 0); assert.equal(m.badges.length, 1);
+  const b = childView(Object.assign(BD(), { portalBadges: false }), 's1', ''); assert.equal(b.badges.length, 0); assert.equal(b.activities.length, 2);
+});
+test('the notify route follows the matrix', () => { assert.ok(srv.includes('scoutsAddon.messageNeedsApproval(req.authUser.role, d)')); });
 
 done('scouts-addon');
