@@ -9184,12 +9184,22 @@ async function handleHomeworkItems(req, res) {
       : [];
     hwListCacheClear();
     if (req.method === 'POST') {
-      await sql`
-        INSERT INTO homework_items (id, class_name, section, subject, title, description, assigned_date, due_date, staff_id, attachments, allow_finished, allow_submit)
-        VALUES (${b.id}, ${b.className || ''}, ${b.section || ''}, ${b.subject || ''}, ${b.title || ''}, ${b.description || ''},
-                ${b.assignedDate || null}, ${b.dueDate || null}, ${b.staffId || null}, ${JSON.stringify(attachments)}::jsonb,
-                ${b.allowFinished === undefined ? 1 : hwMarks.flag(b.allowFinished)}, ${hwMarks.flag(b.allowSubmit)})
-      `;
+      // A repeated save of the same homework (double tap, slow network retry) must not fail or alert parents twice:
+      // if this id is already stored, answer OK and do nothing more.
+      const already = await sql`SELECT 1 FROM homework_items WHERE id = ${b.id} LIMIT 1`;
+      if (already.length) return res.status(200).json({ ok: true, duplicate: true });
+      try {
+        await sql`
+          INSERT INTO homework_items (id, class_name, section, subject, title, description, assigned_date, due_date, staff_id, attachments, allow_finished, allow_submit)
+          VALUES (${b.id}, ${b.className || ''}, ${b.section || ''}, ${b.subject || ''}, ${b.title || ''}, ${b.description || ''},
+                  ${b.assignedDate || null}, ${b.dueDate || null}, ${b.staffId || null}, ${JSON.stringify(attachments)}::jsonb,
+                  ${b.allowFinished === undefined ? 1 : hwMarks.flag(b.allowFinished)}, ${hwMarks.flag(b.allowSubmit)})
+        `;
+      } catch (e) {
+        // Two saves arrived at the same moment: the other one won. Same answer as above, no second alert.
+        if (e && (e.code === 'ER_DUP_ENTRY' || e.errno === 1062)) return res.status(200).json({ ok: true, duplicate: true });
+        throw e;
+      }
       notifyHomeworkAssigned({ className: b.className, section: b.section, subject: b.subject, title: b.title, dueDate: b.dueDate })
         .catch(err => console.error('homework notification failed:', err));
       return res.status(201).json({ ok: true });

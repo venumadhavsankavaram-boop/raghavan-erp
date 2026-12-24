@@ -105,6 +105,32 @@
     };
   });
 
+  /* ---- one tap, one save ----
+     A second tap on Save while the first save is still running used to save the same thing twice (a double homework,
+     a double staff or user record). Each of these save buttons now locks until its save has finished; a second tap does
+     nothing. A form that fails its own checks unlocks again at once, so it can be corrected and saved. */
+  ['saveHomework', 'saveSyllabusTopic', 'saveExtraFeeAssignment', 'saveExamTypeModal', 'saveSubjectModal',
+   'saveBulkSubjectModal', 'saveExam', 'saveMasterSubject', 'saveStaff', 'saveUser', 'saveWizard'].forEach(n => {
+    if(typeof window[n] !== 'function' || window[n].__oneTap) return;
+    const o = window[n]; let running = false;
+    const wrapped = function(e){
+      if(e && e.preventDefault) e.preventDefault();
+      if(running) return false;
+      running = true;
+      const form = e && e.target && e.target.closest ? e.target.closest('form') : null;
+      const btns = form ? Array.from(form.querySelectorAll('button[type="submit"], button:not([type])')).filter(b => !b.disabled) : [];
+      btns.forEach(b => { b.disabled = true; });
+      const release = () => { running = false; btns.forEach(b => { b.disabled = false; }); };
+      let r;
+      try { r = o.apply(this, arguments); }
+      catch(err){ release(); throw err; }
+      Promise.resolve(r).then(release, release);
+      return r;
+    };
+    wrapped.__oneTap = true;
+    window[n] = wrapped;
+  });
+
   /* ---- sidebar numbers ---- */
   function recount(){
     try {
