@@ -1874,6 +1874,20 @@ app.get('/api/website-extras', async (req, res) => {
         out.policies[k] = { title: String(p.title || '').slice(0, 120), body: String(p.body).slice(0, 20000), updated: /^\d{4}-\d{2}-\d{2}$/.test(String(p.updated || '')) ? p.updated : '' };
       }
     });
+    // Sports section: OFF unless the school ticked it. Only short plain text leaves here (caps keep a mistake from making the reply huge);
+    // the photos come from the gallery (category 'sports'), not from here.
+    {
+      const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+      const on = ((x.visible || {}).sports === true);
+      out.visible = Object.assign({}, out.visible || {}, { sports: on });
+      if (on) {
+        const si = x.sportsInfo || {};
+        out.sports = {
+          intro: clip(si.intro, 600), games: clip(si.games, 400), facilities: clip(si.facilities, 400),
+          items: vis(x.sports).slice(0, 60).map(i => ({ id: clip(i.id, 40), title: clip(i.title, 140), sport: clip(i.sport, 60), year: clip(i.year, 20), level: clip(i.level, 40), detail: clip(i.detail, 400) })).filter(i => i.title)
+        };
+      }
+    }
     res.set('Cache-Control', 'public, max-age=60');
     return res.status(200).json(out);
   } catch (err) {

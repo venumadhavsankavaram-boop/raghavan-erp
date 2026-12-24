@@ -18,6 +18,11 @@
     { k:'downloads', vis:'Show the download buttons on the website', visKey:'explore', one:'download', icon:'📥', title:'Downloads & Forms', hint:'Forms, syllabus or calendar files people can download. Paste the link to the file (https://…). Shown as buttons under Facilities.',
       fields:[['title','Button name (e.g. Academic Calendar)','text'],['url','Link to the file (https://…)','text']] },
   ];
+  /* Sports (public website section). Items are stored under wcData.sports, general text under wcData.sportsInfo, the on/off switch is visible.sports
+     (OFF until the school ticks it). Photos are the Website Gallery photos in the "Sports" category. */
+  const SPORTS_SEC = { k:'sports', one:'sports result', icon:'🏆', title:'Sports results & events', hint:'Matches, tournaments, sports day and medals. Only add what really happened.',
+    fields:[['title','Result or event (e.g. Kabaddi district runners-up)','text'],['sport','Sport (e.g. Kabaddi)','text'],['year','Year','text'],['level','Level (School / Mandal / District / State / National)','text'],['detail','Details (optional)','area']] };
+  const SPORTS_INFO_MAX = { intro:600, games:400, facilities:400 };
   /* Policy pages (Privacy, Terms, Fee/Refund, Admission). Written in the ERP, shown on the public site only when ticked.
      Starter drafts use simple formatting: "## Heading", "- bullet", blank line between paragraphs.
      {{school}} {{phone}} {{email}} {{address}} are filled in by the website. [[FILL IN: ...]] marks what the school must write itself. */
@@ -104,7 +109,8 @@ Email: {{email}}` }
     try{ const r = await fetch(KEY, { credentials:'same-origin' }); wcLoadOk = r.ok; wcData = r.ok ? await r.json() : {}; }catch(e){ wcLoadOk = false; wcData = {}; }
     wcData = wcData || {};
     SECTIONS.forEach(s => { if(!Array.isArray(wcData[s.k])) wcData[s.k] = []; });
-    ['admission','ratio','recognition','transport','academics','results','scouts','visible','policies'].forEach(k => { wcData[k] = wcData[k] || {}; });
+    if(!Array.isArray(wcData.sports)) wcData.sports = [];
+    ['admission','ratio','recognition','transport','academics','results','scouts','sportsInfo','visible','policies'].forEach(k => { wcData[k] = wcData[k] || {}; });
   }
   const vis = (k, label) => `<label class="wc-show wc-vis"><input type="checkbox" ${(wcData.visible || {})[k] !== false ? 'checked' : ''} onchange="wcVis('${k}',this.checked)"> 👁 ${label}</label>`;
   window.wcVis = (k, v) => { wcData.visible = wcData.visible || {}; wcData.visible[k] = !!v; };
@@ -174,6 +180,7 @@ Email: {{email}}` }
     { k:'home', icon:'🎯', label:'Home & Banner', perm:'websitegallery' },
     { k:'pages', icon:'📄', label:'Pages', perm:'websitegallery' },
     { k:'people', icon:'🏆', label:'Alumni & Awards', perm:'websitegallery' },
+    { k:'sports', icon:'🏅', label:'Sports', perm:'websitegallery' },
     { k:'policies', icon:'📜', label:'Policies', perm:'websitegallery' },
     { k:'gallery', icon:'🖼️', label:'Gallery', perm:'websitegallery' },
     { k:'notices', icon:'📌', label:'Notices', perm:'noticeboard' },
@@ -275,6 +282,25 @@ Email: {{email}}` }
           <div class="f-field full"><label>Description (optional)</label><textarea rows="3" oninput="wcSetKey('scouts','detail',this.value)" placeholder="Standard wording is used when this is empty">${E(wcData.scouts.detail)}</textarea></div>
         </div>
       </section>`,
+    sports: () => `<section class="sf-card cm-post">
+        <h3 class="cm-h">🏅 Sports on the website</h3>
+        <p class="cm-sub">Adds a <b>Sports</b> section to the website with your games, facilities, results and photos. It stays hidden until you tick the box below and write something. Write only what the school really has.</p>
+        <label class="wc-show wc-vis"><input type="checkbox" ${(wcData.visible || {}).sports === true ? 'checked' : ''} onchange="wcVis('sports',this.checked)"> 👁 Show the Sports section on the website</label>
+        <div class="form-grid">
+          <div class="f-field full"><label>Short introduction (optional)</label><textarea rows="3" maxlength="${SPORTS_INFO_MAX.intro}" oninput="wcSetKey('sportsInfo','intro',this.value)" placeholder="e.g. Sports build fitness, teamwork and confidence. Every child plays.">${E(wcData.sportsInfo.intro)}</textarea></div>
+          <div class="f-field full"><label>Games played (separate with commas)</label><input type="text" maxlength="${SPORTS_INFO_MAX.games}" value="${E(wcData.sportsInfo.games)}" oninput="wcSetKey('sportsInfo','games',this.value)" placeholder="Kabaddi, Kho-Kho, Cricket, Volleyball, Athletics"></div>
+          <div class="f-field full"><label>Ground and facilities (optional)</label><input type="text" maxlength="${SPORTS_INFO_MAX.facilities}" value="${E(wcData.sportsInfo.facilities)}" oninput="wcSetKey('sportsInfo','facilities',this.value)" placeholder="e.g. Playground, trained PET teacher, sports day every year"></div>
+        </div>
+      </section>`,
+    sportsPhotos: () => {
+      const list = (typeof websiteGallery !== 'undefined' && Array.isArray(websiteGallery)) ? websiteGallery.filter(g => g && g.category === 'sports') : [];
+      return `<section class="sf-card cm-post">
+        <h3 class="cm-h">📷 Sports photos <span class="iv-count">${list.length}</span></h3>
+        <p class="cm-sub">Photos come from the <b>Gallery</b> tab. Choose the category <b>Sports</b> when you add a photo and it appears in the website Sports section and in the website Gallery.</p>
+        ${list.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;">${list.slice(0, 12).map(g => `<img src="${E(g.dataUrl)}" alt="${E(g.caption)}" title="${E(g.caption)}" style="width:84px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">`).join('')}</div>` : '<div class="empty-state"><b>No sports photos yet</b>Add one in the Gallery tab.</div>'}
+        <button type="button" class="sf-btn sf-btn--soft" onclick="webGo('gallery')">🖼️ Add or manage photos in Gallery</button>
+      </section>`;
+    },
     academics: () => `<section class="sf-card cm-post">
         <h3 class="cm-h">📚 What is taught (optional)</h3>
         <p class="cm-sub">Leave blank to use the standard text. One point per line; replaces the list on that stage's card.</p>
@@ -288,6 +314,7 @@ Email: {{email}}` }
     home: { title: 'Home & Banner', blurb: 'What visitors see first: the recognition strip, the admissions banner, the results tile and the "At a glance" numbers.', cards: () => [BLOCKS.recognition(), BLOCKS.admission(), BLOCKS.results(), BLOCKS.glance()] },
     pages: { title: 'Pages', blurb: 'The text and facilities cards inside the website: what is taught, vehicles, Scouts &amp; Guides, safety and download buttons.', cards: () => [BLOCKS.academics(), BLOCKS.transport(), BLOCKS.scouts(), SEC('safety'), SEC('downloads')] },
     people: { title: 'Alumni & Achievements', blurb: 'Pride of the school. Only add what really happened.', cards: () => [alumniPendingHtml(), SEC('alumni'), SEC('achievements')] },
+    sports: { title: 'Sports', blurb: 'Show the school sports on the website: games, results, events and photos.', cards: () => [BLOCKS.sports(), sectionHtml(SPORTS_SEC), BLOCKS.sportsPhotos()] },
     policies: { title: 'Policies', blurb: '', cards: () => [policyHtml()] }
   };
   function saveBar(){
@@ -354,6 +381,12 @@ Email: {{email}}` }
     add('pages','📚','What is taught', v('academics') ? 'live' : 'off', v('academics') ? (custom ? `Your own text for ${custom} stage${custom > 1 ? 's' : ''}` : 'Standard text') : 'Hidden');
     add('pages','📍','Vehicle facility', v('transport') ? 'live' : 'off', v('transport') ? (tr.gps ? 'Shown, GPS enabled' : 'Shown') : 'Hidden');
     add('pages','⚜️','Scouts & Guides', v('scouts') ? 'live' : 'off', v('scouts') ? 'Shown' : 'Hidden');
+    { const sOn = (wcData.visible || {}).sports === true, sInfo = wcData.sportsInfo || {};
+      const sItems = (wcData.sports || []).filter(i => i && i.show !== false).length;
+      const sPhotos = (typeof websiteGallery !== 'undefined' && Array.isArray(websiteGallery)) ? websiteGallery.filter(g => g && g.category === 'sports').length : 0;
+      const sHas = !!(String(sInfo.intro || '').trim() || String(sInfo.games || '').trim() || String(sInfo.facilities || '').trim() || sItems || sPhotos);
+      if(sOn && !sHas){ add('sports','🏅','Sports','todo','Switched on, but nothing written or uploaded yet'); todo.push({ tab:'sports', text:'The Sports section is switched on but has no text or photos.' }); }
+      else add('sports','🏅','Sports', sOn ? 'live' : 'off', sOn ? `${sItems} result${sItems === 1 ? '' : 's'}, ${sPhotos} photo${sPhotos === 1 ? '' : 's'}` : 'Hidden (switch on in the Sports tab)'); }
     SECTIONS.forEach(s => {
       const n = (wcData[s.k] || []).filter(i => i && i.show !== false).length;
       const page = (s.k === 'alumni' || s.k === 'achievements') ? 'people' : 'pages';
@@ -544,7 +577,8 @@ Email: {{email}}` }
     if(tab === 'overview' || TAB_CONTENT[tab]){
       const paneId = tab === 'overview' ? 'webPaneOverview' : 'webPaneContent';
       showEl(paneId, true); byId(paneId).innerHTML = loading;
-      if(tab === 'overview'){ try{ if(typeof refreshAdmissionInquiries === 'function') await refreshAdmissionInquiries(); }catch(e){} try{ if(typeof ensureGalleryLoaded === 'function') await ensureGalleryLoaded(); }catch(e){} }
+      if(tab === 'overview'){ try{ if(typeof refreshAdmissionInquiries === 'function') await refreshAdmissionInquiries(); }catch(e){} }
+      if(tab === 'overview' || tab === 'sports'){ try{ if(typeof ensureGalleryLoaded === 'function') await ensureGalleryLoaded(); }catch(e){} }
       await ensureContent(force);
       if(my !== webSeq) return;
       if(tab === 'overview'){ paintOverview(); paintTabs(); return; }

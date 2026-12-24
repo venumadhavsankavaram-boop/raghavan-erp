@@ -562,7 +562,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
   }
 
   /* --- Website Gallery: photos shown on the public site's Gallery section --- */
-  const GALLERY_CATEGORIES = { campus:'Campus', event:'Events & Celebrations', trip:'Educational Trips', achieve:'Achievements & Results' };
+  const GALLERY_CATEGORIES = { campus:'Campus', event:'Events & Celebrations', trip:'Educational Trips', achieve:'Achievements & Results', sports:'Sports' };
   let galleryUploadData = '';
   function onGalleryPhotoSelected(e){
     // Resized/compressed (not the raw upload) — see readAndCompressImage's
