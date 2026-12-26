@@ -13,7 +13,7 @@ test('every Staff screen is a member of the Staff hub', () => {
   const m = /id: 'staffhub'[^\n]*/.exec(nav); assert.ok(m, 'hub missing');
   staffViews.forEach(v => assert.ok(m[0].includes("'" + v + "'"), v + ' lost'));
 });
-test('each Staff screen's sidebar button still exists', () => {
+test('every Staff sidebar button still exists', () => {
   staffViews.forEach(v => { assert.match(html, new RegExp("switchView\\('" + v + "'\\)")); });
 });
 const ids = JSON.parse(/ACCT_TABS = (\[[^\]]+\])/.exec(comm)[1].replace(/'/g, '"'));
