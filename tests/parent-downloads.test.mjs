@@ -53,4 +53,9 @@ test('screen: the code is added to the copy itself, and printing is not opened f
   assert.ok(ui.includes('footerHtml(code') && ui.includes("replace(/<\\/body>/i"));
   assert.ok(ui.includes('fr.contentWindow.print()'));
 });
+test('screen: the Marks Download button is re-painted when another module redraws the tab', () => {
+  const a = ui.indexOf('function wrapMarks');
+  assert.ok(ui.includes('function paintMarksButtons'));
+  assert.ok(ui.slice(a, a + 1200).includes('MutationObserver'), 'a one-time paint is wiped by the later redraw in 44-exam-release.js');
+});
 done();

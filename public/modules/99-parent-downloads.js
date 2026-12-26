@@ -106,20 +106,27 @@
     };
   }
   /* ---- Marks tab: a Download button next to "View Marks Card" ---- */
+  function paintMarksButtons(body){
+    body.querySelectorAll('button[onclick^="printMyReportCard("]').forEach(b => {
+      if(b.dataset.pdl) return; b.dataset.pdl = '1';
+      const m = /printMyReportCard\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if(!m) return;
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'btn btn-ghost btn-sm'; d.style.marginLeft = '6px'; d.textContent = '⬇️ Download';
+      d.onclick = () => downloadMarks(m[1]);
+      b.insertAdjacentElement('afterend', d);
+    });
+  }
   function wrapMarks(){
     if(typeof renderMyMarksTab !== 'function') return;
     const orig = renderMyMarksTab;
     renderMyMarksTab = function(body, s){
       const r = orig.apply(this, arguments);
-      if(isParent() && body) load().then(st => {
-        if(!st.marks) return;
-        body.querySelectorAll('button[onclick^="printMyReportCard("]').forEach(b => {
-          if(b.dataset.pdl) return; b.dataset.pdl = '1';
-          const m = /printMyReportCard\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if(!m) return;
-          const d = document.createElement('button'); d.type = 'button'; d.className = 'btn btn-ghost btn-sm'; d.style.marginLeft = '6px'; d.textContent = '⬇️ Download';
-          d.onclick = () => downloadMarks(m[1]);
-          b.insertAdjacentElement('afterend', d);
-        });
+      // Other modules re-draw this tab a moment later (exam release, revised marks), which wipes anything added
+      // right after the first draw. So watch the tab and paint the buttons again whenever it changes.
+      if(isParent() && body && !body.__pdlMarksWatch) load().then(st => {
+        if(!st.marks || body.__pdlMarksWatch) return; body.__pdlMarksWatch = true;
+        const run = () => paintMarksButtons(body);
+        new MutationObserver(run).observe(body, { childList: true, subtree: true });
+        run();
       });
       return r;
     };
