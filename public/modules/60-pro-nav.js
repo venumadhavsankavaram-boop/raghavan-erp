@@ -10,6 +10,7 @@
     { id: 'home', label: 'Dashboard', members: [['dashboard', 'Overview'], ['insights', 'Smart Insights']] },
     { id: 'comms', label: 'Messages & Notices', members: [['announcements', 'Announcements'], ['noticeboard', 'Notice Board'], ['inbox', 'Inbox']] }
   ];
+  window.__pnHubs = HUBS; // read by 99-nav-quick.js (sub-items in the sidebar, quick-jump)
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const navOf = view => $(`.sb-link[onclick*="switchView('${view}')"]`);

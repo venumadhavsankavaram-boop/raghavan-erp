@@ -1,0 +1,13 @@
+import fs from 'fs';
+const r = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const js = r('public/modules/99-nav-quick.js'), html = r('public/index.html'), pro = r('public/modules/60-pro-nav.js');
+let pass = 0, fail = 0;
+const t = (n, ok) => { console.log((ok ? '  ok   ' : '  FAIL ') + n); ok ? pass++ : fail++; };
+t('script is loaded after pro-nav', html.indexOf('99-nav-quick.js') > html.indexOf('60-pro-nav.js') && html.includes('modules/99-nav-quick.js'));
+t('pro-nav shares its screen groups', pro.includes('window.__pnHubs = HUBS'));
+t('Ctrl+K and / open quick jump', js.includes("'k'") && js.includes("e.key === '/'"));
+t('one section open at a time, shift keeps others', js.includes('keepOnly') && js.includes('e.shiftKey'));
+t('sub-screens listed under grouped entries', js.includes('qn-sub') && js.includes('renderSubs'));
+t('recent screens kept', js.includes('qn-recent-v1'));
+t('presentation only: no saving to the server', !/fetch\(|storageSet|XMLHttpRequest/.test(js));
+console.log(`nav-quick: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
