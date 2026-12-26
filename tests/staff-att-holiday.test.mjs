@@ -1,0 +1,10 @@
+import fs from 'fs';
+const js = fs.readFileSync(new URL('../public/modules/09-fees-subtabs.js', import.meta.url), 'utf8');
+let pass = 0, fail = 0;
+const t = (n, ok) => { console.log((ok ? '  ok   ' : '  FAIL ') + n); ok ? pass++ : fail++; };
+const mark = js.slice(js.indexOf('async function renderStaffAttMark'), js.indexOf('function changeStaffAttDate'));
+t('mark screen shows a holiday notice instead of the staff list', mark.includes('holidayFor(staffAttMarkDate)') && mark.includes('staff attendance is not taken'));
+t('"mark anyway" exists for staff who worked', mark.includes('staffAttMarkAnyway'));
+t('saving on a holiday is blocked unless marked anyway', /async function saveStaffAttendance\(\)\{\s*if\(typeof holidayFor === 'function' && holidayFor\(staffAttMarkDate\) && !staffAttHolidayOverride/.test(js));
+t('staff report lists holidays in the period', js.includes('Holidays in this period (not counted)'));
+console.log(`staff-att-holiday: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

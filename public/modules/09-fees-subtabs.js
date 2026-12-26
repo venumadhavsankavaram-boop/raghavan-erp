@@ -316,6 +316,23 @@ const ATTENDANCE_KEY = "attendance-records";
   }
   async function renderStaffAttMark(body){
     if(attIsSingleSession(staffAttMarkDate)) staffAttMarkSession = 'Morning';
+    /* A holiday is a day off for staff too: say so instead of showing a "Present" list. "Mark anyway" is for staff who really worked (special duty). */
+    const hol = (typeof holidayFor === 'function') ? holidayFor(staffAttMarkDate) : null;
+    if(hol && !staffAttHolidayOverride[staffAttMarkDate]){
+      const nice = (() => { try{ return new Date(staffAttMarkDate + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' }); }catch(e){ return staffAttMarkDate; } })();
+      const kind = hol.auto ? 'Weekly off' : (hol.type || 'Holiday');
+      body.innerHTML = `
+        <div class="ms-toolbar"><div class="ms-toolbar-left">
+          <input type="date" class="input" id="staffAttDateInput" value="${staffAttMarkDate}" onchange="changeStaffAttDate(this.value)" style="max-width:200px;">
+        </div></div>
+        <div class="empty-state" style="border:1.5px solid rgba(232,200,116,.7);background:rgba(232,200,116,.14);border-radius:16px;padding:26px 20px;">
+          <div style="font-size:2rem">🎉</div>
+          <b style="font-size:1.1rem">${escapeHtml(hol.name || 'Holiday')} — ${escapeHtml(kind)}</b>
+          <p style="margin:6px 0 0;color:var(--ink-soft)">${escapeHtml(nice)} is a holiday, so staff attendance is not taken and nobody is counted absent or present for this day (reports and payroll skip it).</p>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="staffAttMarkAnyway()">Some staff worked today — mark attendance anyway</button>
+        </div>`;
+      return;
+    }
     const list = filteredStaffForAttendance();
     /* Biometric add-on: punch times for this day (if the school has it). Never blocks the table if it fails. */
     let bio = null;
@@ -386,6 +403,8 @@ const ATTENDANCE_KEY = "attendance-records";
       <div style="margin-top:16px;"><button class="btn btn-primary" onclick="saveStaffAttendance()">Save Attendance</button></div>
     `;
   }
+  let staffAttHolidayOverride = {};
+  function staffAttMarkAnyway(){ staffAttHolidayOverride[staffAttMarkDate] = true; renderStaffAttendanceContent(); }
   function changeStaffAttDate(val){ staffAttMarkDate = val; staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent(); }
   function changeStaffAttSession(val){ staffAttMarkSession = val; staffPendingMarks = {}; staffPendingDuty = {}; renderStaffAttendanceContent(); }
   function setStaffAttStatus(staffId, status){ if(staffAttIsLocked(staffId)) return; staffPendingMarks[staffId] = status; staffPendingDuty[staffId] = ''; renderStaffAttendanceContent(); }
@@ -402,6 +421,7 @@ const ATTENDANCE_KEY = "attendance-records";
     renderStaffAttendanceContent();
   }
   async function saveStaffAttendance(){
+    if(typeof holidayFor === 'function' && holidayFor(staffAttMarkDate) && !staffAttHolidayOverride[staffAttMarkDate]){ showToast('That day is a holiday - staff attendance is not taken.'); return; }
     if(attIsSingleSession(staffAttMarkDate)) staffAttMarkSession = 'Morning';
     await ensureDataLoaded('staffAttendanceRecords', loadStaffAttendance);
     let staffLockedSkipped = 0;
@@ -500,6 +520,7 @@ const ATTENDANCE_KEY = "attendance-records";
         </div>
         <div><button class="btn btn-ghost btn-sm" onclick="downloadStaffAttendanceExcel()">📥 Excel</button> <button class="btn btn-ghost btn-sm" onclick="downloadStaffAttendancePDF()">📄 PDF</button></div>
       </div>
+      ${(() => { const hs = holidays.filter(h => h.date >= rf && h.date <= rt).sort((x, y) => x.date < y.date ? -1 : 1); if(!hs.length) return ''; const shown = hs.slice(0, 12).map(h => escapeHtml(h.date.slice(8) + '/' + h.date.slice(5, 7) + ' ' + (h.name || 'Holiday'))).join(' · '); return `<p style="font-size:0.78rem;margin:0 0 8px;color:var(--ink-soft)">🎉 <b>Holidays in this period (not counted):</b> ${shown}${hs.length > 12 ? ' · +' + (hs.length - 12) + ' more' : ''}</p>`; })()}
       <div class="att-legend">
         <span><span class="dot2" style="background:var(--teal);"></span>Present</span>
         <span><span class="dot2" style="background:var(--gold);"></span>Late (counts as present)</span>
