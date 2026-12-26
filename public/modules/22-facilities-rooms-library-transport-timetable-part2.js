@@ -226,15 +226,15 @@
       </div>
       <div class="dash-section-title"><div><h3>Recent Sales</h3></div></div>
       <div class="table-wrap" style="margin-bottom:28px;">
-        <table><thead><tr><th>Date</th><th>Item</th><th>Buyer</th><th>Qty</th><th>Amount</th><th>Paid</th><th>Mode</th><th>Sold By</th><th></th></tr></thead>
+        <table><thead><tr><th>Date</th><th>Bill</th><th>Item</th><th>Buyer</th><th>Qty</th><th>Amount</th><th>Paid</th><th>Mode</th><th>Sold By</th><th></th></tr></thead>
         <tbody>
         ${recent.length ? recent.map(s => {
           const st = s.studentId ? students.find(x=>x.id===s.studentId) : null;
           const buyer = st ? st.lastName+' '+st.firstName : (s.buyerName||s.buyerType);
           const alreadyReturned = returnedQtyForSale(s.id);
           const returnable = s.qty - alreadyReturned;
-          return `<tr><td>${s.date}</td><td>${s.itemName}${alreadyReturned>0?` <span class="pill" style="font-size:0.62rem; background:rgba(203,154,46,0.18); color:#8a6a1f;">${alreadyReturned} returned</span>`:''}</td><td>${buyer}</td><td>${s.qty}</td><td>${fmtMoney(s.totalAmount)}</td><td>${fmtMoney(s.paidAmount||0)}</td><td>${s.mode||'—'}</td><td>${s.soldBy||'—'}</td><td>${canReturn && returnable>0 ? `<button class="btn-edit-text" onclick="openInventoryReturnModal('${s.id}')">Return</button>` : (returnable<=0 ? '<span style="color:var(--ink-soft); font-size:0.76rem;">Fully returned</span>' : '')}</td></tr>`;
-        }).join('') : `<tr><td colspan="9"><div class="empty-state"><b>No sales yet</b></div></td></tr>`}
+          return `<tr><td>${s.date}</td><td>${escapeHtml(s.billNo||'—')}</td><td>${s.itemName}${alreadyReturned>0?` <span class="pill" style="font-size:0.62rem; background:rgba(203,154,46,0.18); color:#8a6a1f;">${alreadyReturned} returned</span>`:''}</td><td>${buyer}</td><td>${s.qty}</td><td>${fmtMoney(s.totalAmount)}</td><td>${fmtMoney(s.paidAmount||0)}</td><td>${s.mode||'—'}</td><td>${s.soldBy||'—'}</td><td>${canReturn && returnable>0 ? `<button class="btn-edit-text" onclick="openInventoryReturnModal('${s.id}')">Return</button>` : (returnable<=0 ? '<span style="color:var(--ink-soft); font-size:0.76rem;">Fully returned</span>' : '')}</td></tr>`;
+        }).join('') : `<tr><td colspan="10"><div class="empty-state"><b>No sales yet</b></div></td></tr>`}
         </tbody></table>
       </div>
       <div class="dash-section-title"><div><h3>Returns Log</h3></div></div>

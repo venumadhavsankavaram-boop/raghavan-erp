@@ -9456,6 +9456,26 @@ async function backupTableNames() {
   `;
   return rows.map(r => String(r.table_name || r.TABLE_NAME)).filter(n => /^[A-Za-z0-9_]+$/.test(n) && !BACKUP_SKIP_TABLES.includes(n));
 }
+// POST /api/client-error — a screen in someone's browser hit an unexpected error. Recorded in the same
+// "Server problems" list (route "BROWSER ..."), with the same throttled Admin alert. Signed-in users only
+// (the whole /api is behind login), and capped per user so a looping page cannot flood the log.
+const clientErrHits = new Map();
+app.post('/api/client-error', (req, res) => {
+  if (!req.authUser) return res.status(401).json({ error: 'Sign in first.' });
+  const key = String(req.authUser.id || req.authUser.name || 'x');
+  const t = Date.now();
+  const hits = (clientErrHits.get(key) || []).filter(x => t - x < 3600000);
+  if (hits.length >= 20) return res.status(204).end();
+  hits.push(t); clientErrHits.set(key, hits);
+  if (clientErrHits.size > 500) for (const [k, v] of clientErrHits) if (!v.length || t - v[v.length - 1] > 3600000) clientErrHits.delete(k);
+  const b = req.body || {};
+  const clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, 200);
+  const where = clean(b.page || '/').split('?')[0];
+  const file = clean(b.file).split('/').pop();
+  const msg = (req.authUser.role || 'user') + ' screen error: ' + clean(b.message) + (file ? ' (' + file + (b.line ? ':' + Number(b.line) : '') + ')' : '');
+  recordServerProblem({ method: 'BROWSER', path: where }, 500, msg).catch(() => {});
+  return res.status(204).end();
+});
 app.get('/api/error-log', async (req, res) => {
   if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can see server problems.' });
   return res.status(200).json({ errors: await loadServerErrors() });
