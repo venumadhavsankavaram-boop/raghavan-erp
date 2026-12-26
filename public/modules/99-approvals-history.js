@@ -216,8 +216,21 @@
     paintDecided(body);
   }
 
+  /* Roles & Permissions row "Approvals centre: Decided list". Admin and Principal always; any other role follows its saved tick,
+     and a role that has no saved choice yet keeps the list (it only ever shows decisions that role is allowed to approve). */
+  function canSeeDecided(){
+    try{
+      if(typeof currentUser === 'undefined' || !currentUser) return false;
+      if(['Admin','Principal'].includes(currentUser.role)) return true;
+      const ov = (typeof findRoleOverride === 'function') ? findRoleOverride(currentUser.role) : null;
+      if(ov && ov.permissions && ov.permissions.approvals_decided !== undefined) return !!ov.permissions.approvals_decided.view;
+      return true;
+    }catch(e){ return true; }
+  }
+
   function ensureTabs(){
     const body = document.getElementById('approvalsCenterBody'); if(!body) return;
+    if(!canSeeDecided()){ tab = 'waiting'; const old = document.getElementById('approvalsTabs'); if(old) old.remove(); return; }
     let bar = document.getElementById('approvalsTabs');
     if(!bar){
       bar = document.createElement('div'); bar.id = 'approvalsTabs';
@@ -231,6 +244,7 @@
   }
 
   function switchTab(t){
+    if(t === 'decided' && !canSeeDecided()) t = 'waiting';
     tab = t; ensureTabs();
     if(t === 'decided') renderDecided(); else origRender();
   }

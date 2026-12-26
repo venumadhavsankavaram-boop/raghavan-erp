@@ -132,5 +132,12 @@ test('phone Sign out button exists, is shown on phones only and asks before sign
   const m = fs.readFileSync(path.join(root, 'public/modules/99-phone-signout.js'), 'utf8');
   assert.match(m, /showConfirmDialog\('Sign out of the ERP on this phone\?'\)[\s\S]*logout\(\)/);
 });
+test('Roles & Permissions has an "Approvals centre: Decided list" row, on for Admin and Principal, and the Decided tab follows it', () => {
+  const rp = fs.readFileSync(path.join(root, 'public/modules/02-roles-permissions.js'), 'utf8');
+  const sb = fs.readFileSync(path.join(root, 'public/modules/01-sidebar-search-validation-auth.js'), 'utf8');
+  assert.match(rp, /key:'approvals_decided'/);
+  assert.match(sb, /Admin: \[[^\]]*'approvals_decided'/); assert.match(sb, /Principal: \[[^\]]*'approvals_decided'/);
+  assert.match(src, /function canSeeDecided\(\)/); assert.match(src, /ov\.permissions\.approvals_decided\.view/);
+});
 for (const [n, f] of queue) { try { await f(); passed++; } catch (e) { failed++; console.log('FAIL', n, '-', e.message); } }
 console.log(`approvals-history: ${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

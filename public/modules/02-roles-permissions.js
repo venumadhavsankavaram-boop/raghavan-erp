@@ -22,6 +22,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'dashboard_attendance_trend', label:'Attendance trend (last 6 months)', icon:'📋', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
     { key:'dashboard_payments', label:'Recent payment history', icon:'🧾', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
 
+    { key:'approvals_decided', label:'Approvals centre: Decided list (View = read what was approved or rejected, who decided and when). Approving leave, deletions, refunds and fee discounts stays Admin / Principal only', icon:'✅', category:'Overview', isNew:true, viewOnly:true },
     { key:'admissions',  label:'Manage Student',     icon:'🎓', category:'Academics' },
     { key:'attendance',  label:'Manage Attendance',  icon:'📋', category:'Academics' },
     { key:'attendance_reports',     label:'Attendance Reports',  icon:'📊', category:'Academics', parent:'attendance', isNew:true },
