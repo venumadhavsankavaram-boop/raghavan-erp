@@ -9,5 +9,6 @@ t('Ctrl+K and / open quick jump', js.includes("'k'") && js.includes("e.key === '
 t('one section open at a time, shift keeps others', js.includes('keepOnly') && js.includes('e.shiftKey'));
 t('sub-screens listed under grouped entries', js.includes('qn-sub') && js.includes('renderSubs'));
 t('recent screens kept', js.includes('qn-recent-v1'));
+t('Approvals one tap from the menu', js.includes('qnApprovals') && js.includes('openApprovalsCenter'));
 t('presentation only: no saving to the server', !/fetch\(|storageSet|XMLHttpRequest/.test(js));
 console.log(`nav-quick: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

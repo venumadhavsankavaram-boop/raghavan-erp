@@ -53,6 +53,10 @@
     #qnPal li.on{background:#eeecfb}
     #qnPal .foot{padding:8px 16px;border-top:1px solid #e6e4f0;font-size:.74rem;color:#8a88a0}
     #qnPal .none{padding:18px;text-align:center;color:#8a88a0}
+    .qn-appr{display:none;align-items:center;gap:10px;width:calc(100% - 4px);margin:8px 2px 2px;padding:10px 12px;border:1px solid rgba(232,200,116,.45);background:rgba(232,200,116,.12);color:#fff;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-align:left}
+    .qn-appr:hover{background:rgba(232,200,116,.22)}
+    .qn-appr .qn-n{margin-left:auto;min-width:22px;height:22px;border-radius:999px;background:#e5484d;color:#fff;font-size:.74rem;display:none;align-items:center;justify-content:center;padding:0 6px}
+    .qn-appr small{display:block;font-weight:400;font-size:.7rem;color:rgba(255,255,255,.6)}
     @media (max-width:820px){.qn-kbd{display:none}}
     `;
     document.head.appendChild(s);
@@ -131,6 +135,8 @@
       out.push({ v, label: memberLabel(v), sec: sectionOf(v) });
     });
     hubs().forEach(h => h.members.forEach(m => { if(!seen.has(m[0]) && canSee(m[0])){ seen.add(m[0]); out.push({ v: m[0], label: m[1], sec: sectionOf(m[0]) }); } }));
+    const bell = document.getElementById('approvalsBellBtn');
+    if(bell && bell.style.display !== 'none') out.unshift({ v: '__approvals', label: 'Approvals (waiting and decided)', sec: 'Account' });
     return out;
   }
   function scorePal(it, q){
@@ -167,16 +173,42 @@
     pal.input.value = ''; palSel = 0; drawPal(); pal.el.classList.add('open'); setTimeout(() => pal.input.focus(), 0);
   }
   function closePal(){ if(pal) pal.el.classList.remove('open'); }
-  function go(i){ const it = palItems[i]; if(!it) return; closePal(); if(typeof switchView === 'function') switchView(it.v); }
+  function go(i){ const it = palItems[i]; if(!it) return; closePal(); if(it.v === '__approvals'){ if(typeof openApprovalsCenter === 'function') openApprovalsCenter(); return; } if(typeof switchView === 'function') switchView(it.v); }
   function onKey(e){
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
     if((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k'){ e.preventDefault(); openPal(); }
     else if(e.key === '/' && !typing && !e.ctrlKey && !e.metaKey){ e.preventDefault(); openPal(); }
   }
 
+  /* Approvals: was hidden inside the account menu - now one tap from the top of the menu */
+  function syncApprovals(){
+    const bell = document.getElementById('approvalsBellBtn'); const wrap = $('.sb-nav-scroll'); if(!wrap) return;
+    let b = document.getElementById('qnApprovals');
+    const allowed = !!bell && bell.style.display !== 'none';
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.id = 'qnApprovals'; b.className = 'qn-appr';
+      b.innerHTML = '<span>🔔</span><span>Approvals<small>Waiting and decided</small></span><span class="qn-n" id="qnApprN"></span>';
+      b.onclick = () => { if(typeof openApprovalsCenter === 'function') openApprovalsCenter(); };
+      const anchor = $('#sbSearchEmpty'); if(anchor) anchor.insertAdjacentElement('afterend', b); else wrap.insertBefore(b, wrap.firstChild);
+    }
+    let d = document.getElementById('qnDecided');
+    if(!d){
+      d = document.createElement('button'); d.type = 'button'; d.id = 'qnDecided'; d.className = 'qn-appr';
+      d.innerHTML = '<span>✅</span><span>Approved &amp; rejected<small>Read what was decided</small></span>';
+      d.onclick = () => { if(typeof openApprovalsCenter === 'function'){ openApprovalsCenter(); setTimeout(() => { const t = document.getElementById('apTabDecided'); if(t) t.click(); }, 150); } };
+      b.insertAdjacentElement('afterend', d);
+      d.style.marginTop = '4px';
+    }
+    d.style.display = allowed && !searching() ? 'flex' : 'none';
+    b.style.display = allowed && !searching() ? 'flex' : 'none';
+    const n = document.getElementById('approvalsBellBadge'), c = document.getElementById('qnApprN');
+    const cnt = n && n.style.display !== 'none' ? (n.textContent || '').trim() : '';
+    if(c){ c.textContent = cnt; c.style.display = cnt ? 'flex' : 'none'; }
+  }
+
   function refresh(view){
     if(view) curView = String(view);
-    try{ css(); renderSubs(); renderRecent(); followActive(); }catch(err){ console.warn('nav-quick', err); }
+    try{ css(); renderSubs(); renderRecent(); followActive(); syncApprovals(); }catch(err){ console.warn('nav-quick', err); }
   }
   function install(){
     if(typeof window.switchView !== 'function' || window.__qnWrapped) return false;
@@ -196,10 +228,11 @@
     const inp = $('#sbModuleSearch');
     if(inp){
       inp.placeholder = 'Jump to a module…  Ctrl+K';
-      inp.addEventListener('input', () => { renderRecent(); if(!searching()) followActive(); });
+      inp.addEventListener('input', () => { renderRecent(); syncApprovals(); if(!searching()) followActive(); });
     }
     // permissions are applied after sign-in: re-check a few times
     let n = 0; const iv = setInterval(() => { n++; refresh(); if(n > 12) clearInterval(iv); }, 900);
+    setInterval(() => { try{ syncApprovals(); }catch(e){} }, 3000);
   }
   window.__qn = { refresh, allScreens, openPal, closePal, loadRecent, pushRecent, keepOnly };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
