@@ -6,7 +6,10 @@
   'use strict';
   const HUBS = [
     { id: 'access', label: 'Users & Access', members: [['usersroles', 'Users & Roles'], ['studentparentlogins', 'Student/Parent Logins'], ['rolespermissions', 'Roles & Permissions'], ['privacyconsent', 'Privacy & Consent']] },
-    { id: 'setup', label: 'School Setup', members: [['schoolprofile', 'School Profile'], ['classessetup', 'Classes'], ['academicyear', 'Academic Year'], ['feestructuresetup', 'Fee Structure'], ['refundpolicy', 'Refund Policy']] },
+    { id: 'setup', label: 'School Setup', members: [['schoolprofile', 'School Profile'], ['classessetup', 'Classes'], ['academicyear', 'Academic Year'], ['feestructuresetup', 'Fee Structure'], ['refundpolicy', 'Refund Policy'], ['appearance', 'Appearance']] },
+    { id: 'students', label: 'Students', members: [['admissions', 'Students'], ['parentdesk', 'Parent Desk'], ['admretention', 'Admissions & Retention'], ['promotransfer', 'Promotion & Transfer']] },
+    { id: 'exams', label: 'Exams & Results', members: [['exams', 'Exams'], ['result', 'Results'], ['examplans', 'Exam Plans'], ['onlineexams', 'Online Exams']] },
+    { id: 'learning', label: 'Learning', members: [['syllabus', 'Syllabus & Homework'], ['material', 'Study Material']] },
     { id: 'staffhub', label: 'Staff', members: [['staffdirectory', 'Directory'], ['staffdepts', 'Departments'], ['staffidcards', 'ID Cards'], ['staffpayroll', 'Payroll'], ['staffattendance', 'Attendance'], ['staffreports', 'Reports'], ['staffappraisal', 'Appraisal'], ['staffactivity', 'Activity']] },
     { id: 'home', label: 'Dashboard', members: [['dashboard', 'Overview'], ['insights', 'Smart Insights']] },
     { id: 'comms', label: 'Messages & Notices', members: [['announcements', 'Announcements'], ['noticeboard', 'Notice Board'], ['inbox', 'Inbox']] }
@@ -67,6 +70,18 @@
     });
   }
 
+  /* Some screens redraw their whole page a moment after opening and wipe the tab bar: put it back (once per redraw). */
+  let wMo = null, wView = null, wT = null;
+  function watchView(v){
+    if(wView === v) return;
+    if(wMo) wMo.disconnect();
+    wView = v;
+    wMo = new MutationObserver(() => {
+      clearTimeout(wT);
+      wT = setTimeout(() => { try{ if(wView && getComputedStyle(wView).display !== 'none' && !wView.querySelector('.pn-hub')) syncView(curView); }catch(e){} }, 150);
+    });
+    wMo.observe(v, { childList: true, subtree: true });
+  }
   function syncView(view){
     curView = view || curView;
     HUBS.forEach(h => {
@@ -78,6 +93,7 @@
       h.members.forEach(m => { const old = $('#pnHub-' + h.id + '-' + m[0]); if(old && (m[0] !== curView || vis.length < 2)) old.remove(); });
       if(!inHub || vis.length < 2) return;
       const v = document.getElementById('view-' + curView) || (/^staff/.test(curView) ? document.getElementById('view-staff') : null); if(!v) return; /* the Staff pages all share one container, view-staff */
+      watchView(v);
       let bar = $('#pnHub-' + h.id + '-' + curView);
       const sig = vis.map(m => m[0]).join(',');
       if(bar && bar.dataset.sig === sig) { $$('button', bar).forEach(b => b.classList.toggle('on', b.dataset.v === curView)); return; }

@@ -36,4 +36,10 @@ test('the hub tab bar finds the shared Staff container (view-staff), which has n
   assert.match(nav, /document\.getElementById\('view-staff'\)/);
   assert.match(html, /id="view-staff"/);
 });
+test('Academics hubs: Students, Exams & Results, Learning keep every old screen as a member', () => {
+  const need = { students: ['admissions','parentdesk','admretention','promotransfer'], exams: ['exams','result','examplans','onlineexams'], learning: ['syllabus','material'] };
+  Object.keys(need).forEach(h => { const m = new RegExp("id: '" + h + "'[^\\n]*").exec(nav); assert.ok(m, h + ' hub missing'); need[h].forEach(v => assert.ok(m[0].includes("'" + v + "'"), v + ' lost from ' + h)); });
+  assert.match(/id: 'setup'[^\n]*/.exec(nav)[0], /'appearance'/);
+});
+test('a screen that redraws itself gets its tab bar back', () => { assert.match(nav, /function watchView/); assert.match(nav, /watchView\(v\);/); });
 done();
