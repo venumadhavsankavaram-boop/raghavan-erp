@@ -160,7 +160,10 @@ function dayVerdictCore(punches, pattern, rules, single, opts) {
     out.times.aIn = kept[0]; out.times.aOut = kept.length > 1 ? kept[kept.length - 1] : null;
     return out;
   }
-  if (pattern === 'stays') {   // eats lunch at school and often punches only ONCE: one punch before lunch ends = present for the whole day
+  // A "stays" person who really punches the whole round (in, out for lunch, back in, out = 4 or more punches, some of them in the lunch break)
+  // is judged like a regular person, so the lunch Out / Afternoon In show instead of being thrown away.
+  const staysButPunchesAll = pattern === 'stays' && kept.length >= 4 && mins.some(m => m >= lf && m < lt);
+  if (pattern === 'stays' && !staysButPunchesAll) {   // eats lunch at school and often punches only ONCE: one punch before lunch ends = present for the whole day
     // (the Afternoon only counts once lunch is over, so nobody is marked for an afternoon that has not started). A later punch after lunch is the Out.
     const fm = mins[0], came = fm < lt;
     const afternoonStarted = !!o.past || (typeof o.nowMin === 'number' && o.nowMin >= lt);

@@ -174,6 +174,26 @@ await t('settling-in days: no Late and no flags, presence still counts', () => {
   const w = B.dayVerdict(H(['09:40', '12:35', '13:50', '15:00']), 'staff', {}, false, { past: true });
   assert.equal(w.late, true); assert.ok(w.flags.length >= 1);
 });
+await t('a "stays" helper who punches all four times (in, lunch out, back in, out) shows every time correctly', () => {
+  const D = (hm) => new Date('2026-12-26T' + hm + ':00+05:30');
+  const R = B.DEFAULT_RULES;
+  const four = ['08:33', '12:33', '13:11', '16:17'].map(D);   // the real punches of the two Aya staff on 26 Dec 2026
+  const v = B.dayVerdict(four, 'stays', R, false, { past: true });
+  assert.deepEqual([v.morning, v.afternoon, v.late, v.check, v.flags.length], [true, true, false, false, 0]);
+  assert.equal(v.times.mIn.getTime(), D('08:33').getTime()); assert.equal(v.times.mOut.getTime(), D('12:33').getTime());
+  assert.equal(v.times.aIn.getTime(), D('13:11').getTime()); assert.equal(v.times.aOut.getTime(), D('16:17').getTime());
+  // the same four punches under the regular pattern give the same answer
+  const reg = B.dayVerdict(four, 'staff', R, false, { past: true });
+  assert.deepEqual([reg.times.mOut.getTime(), reg.times.aIn.getTime()], [v.times.mOut.getTime(), v.times.aIn.getTime()]);
+  // a real "stays" person with fewer punches is unchanged (one punch, or in + evening out)
+  const one = B.dayVerdict([D('08:45')], 'stays', R, false, { past: true });
+  assert.equal(one.times.mOut, null); assert.equal(one.times.aIn, null);
+  const two = B.dayVerdict([D('08:45'), D('16:35')], 'stays', R, false, { past: true });
+  assert.equal(two.times.mOut, null); assert.equal(two.times.aOut.getTime(), D('16:35').getTime());
+  // four punches that are not a lunch round trip (all in the morning) are not turned into one
+  const odd = B.dayVerdict(['08:30', '08:50', '09:30', '10:30'].map(D), 'stays', R, false, { past: true });
+  assert.equal(odd.times.aIn, null);
+});
 await t('part-time patterns are accepted and kept', () => {
   assert.equal(B.patternFor('afternoon', 'Teacher'), 'afternoon'); assert.equal(B.patternFor('morning', 'Teacher'), 'morning'); assert.ok(B.PATTERNS.includes('morning') && B.PATTERNS.includes('afternoon'));
 });
