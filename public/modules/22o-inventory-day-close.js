@@ -13,6 +13,8 @@ function ivNextBillNo(dateStr){
   const prefix = 'B' + yr + '-';
   let max = 0;
   inventorySales.forEach(s => { if(s.billNo && String(s.billNo).indexOf(prefix) === 0){ const n = Number(String(s.billNo).slice(prefix.length)) || 0; if(n > max) max = n; } });
+  // A removed test bill keeps its number reserved, so a number is never used twice.
+  (typeof inventoryReservedBills !== 'undefined' ? inventoryReservedBills : []).forEach(r => { if(r && r.billNo && String(r.billNo).indexOf(prefix) === 0){ const n = Number(String(r.billNo).slice(prefix.length)) || 0; if(n > max) max = n; } });
   return prefix + String(max + 1).padStart(6, '0');
 }
 function ivIdTime(id){ const m = /_(\d{12,})/.exec(String(id || '')); return m ? Number(m[1]) : 0; }

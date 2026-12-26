@@ -313,13 +313,15 @@ function salaryDisbursementData(monthStr){
   const INVENTORY_VENDOR_RETURNS_KEY = "inventory-vendor-returns";
   const INVENTORY_PURCHASES_KEY = "inventory-purchases";
   [INVENTORY_ITEMS_KEY, INVENTORY_SALES_KEY, INVENTORY_RETURNS_KEY, INVENTORY_VENDOR_RETURNS_KEY, INVENTORY_PURCHASES_KEY].forEach(k => { OBJECT_BACKED_KEYS[k] = '/api/kv/' + k; });
-  let inventoryItems = [], inventorySales = [], inventoryReturns = [], inventoryVendorReturns = [], inventoryPurchases = [];
+  OBJECT_BACKED_KEYS['inventory-reserved-bills'] = '/api/kv/inventory-reserved-bills';
+  let inventoryItems = [], inventorySales = [], inventoryReturns = [], inventoryVendorReturns = [], inventoryPurchases = [], inventoryReservedBills = [];
   async function loadInventory(){
     inventoryItems = await storageGet(INVENTORY_ITEMS_KEY, []);
     inventorySales = await storageGet(INVENTORY_SALES_KEY, []);
     inventoryReturns = await storageGet(INVENTORY_RETURNS_KEY, []);
     inventoryVendorReturns = await storageGet(INVENTORY_VENDOR_RETURNS_KEY, []);
     inventoryPurchases = await storageGet(INVENTORY_PURCHASES_KEY, []);
+    try{ inventoryReservedBills = await storageGet('inventory-reserved-bills', []); }catch(e){ inventoryReservedBills = []; }
   }
   // How much of a sale line has already been returned — always derived from the
   // returns log itself, never stored back onto the original sale, so the sale

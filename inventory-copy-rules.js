@@ -184,3 +184,29 @@ export function describeItemChanges(before, after) {
   }
   return out.slice(0, 12).join('; ');
 }
+
+// ---- Removing a TEST bill ------------------------------------------------------------------------------------------------------
+// A bill that was sold and then fully returned in the same breath (a test) nets to nothing: no cash, no stock, no fee. Only then may the Admin
+// remove it, so no figure anywhere changes. The bill NUMBER stays reserved (never reused) and a full copy is kept. Pure function, no database.
+export function checkRemoveTestBill({ role, impersonated, billNo, sales, returns, collections, closings, reason }) {
+  if (role !== 'Admin' || impersonated) return { status: 403, error: 'Only the Admin can remove a test bill.' };
+  const no = String(billNo || '').trim();
+  if (!/^B\d{4}-\d{6}$/.test(no)) return { status: 400, error: 'That is not a bill number.' };
+  if (String(reason || '').trim().length < 5) return { status: 400, error: 'Please write a short reason (at least 5 letters).' };
+  const mine = list(sales).filter(s => s && s.billNo === no);
+  if (!mine.length) return { status: 404, error: 'Bill not found.' };
+  const saleIds = mine.map(s => s.id);
+  const rets = list(returns).filter(r => saleIds.includes(r.saleId));
+  for (const s of mine) {
+    if (s.studentId) return { status: 409, error: 'This bill is linked to a student\'s fees, so it cannot be removed here.' };
+    const mr = rets.filter(r => r.saleId === s.id);
+    const qty = mr.reduce((a, r) => a + (Number(r.qty) || 0), 0);
+    const refunded = mr.reduce((a, r) => a + (Number(r.refundAmount) || 0), 0);
+    if (qty !== Number(s.qty)) return { status: 409, error: 'This bill has not been fully returned, so it is a real sale and cannot be removed.' };
+    if (Math.abs(refunded - (Number(s.paidAmount) || 0)) > 0.005) return { status: 409, error: 'The refund does not match the amount paid, so it cannot be removed.' };
+    if (mr.some(r => r.condition !== 'Resellable')) return { status: 409, error: 'A returned item was not resellable, so stock would change. It cannot be removed.' };
+    if (list(collections).some(c => c.saleId === s.id)) return { status: 409, error: 'A balance was collected on this bill, so it cannot be removed.' };
+    if (list(closings).some(c => c.date >= s.date)) return { status: 409, error: 'The day was already closed, so this bill cannot be removed.' };
+  }
+  return { saleIds, returnIds: rets.map(r => r.id), sales: mine, returns: rets };
+}

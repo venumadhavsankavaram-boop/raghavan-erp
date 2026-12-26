@@ -1732,11 +1732,11 @@ async function handleKv(req, res, key) {
     const refused = scoutsAddon.checkWrite(req.authUser.role, prev, req.body);
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
-  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-sales', 'inventory-returns', 'inventory-collections', 'inventory-closings', 'inventory-year-closings'].includes(key)) {
+  if (req.method === 'PUT' && ['inventory-teacher-issues', 'inventory-editions', 'inventory-baseline', 'inventory-adjustments', 'inventory-policy', 'inventory-vendor-returns', 'inventory-reserved-bills', 'inventory-sales', 'inventory-returns', 'inventory-collections', 'inventory-closings', 'inventory-year-closings'].includes(key)) {
     // Approvals and stock-proof records are enforced here, not in the browser. The rules live in inventory-copy-rules.js.
     const role = req.authUser ? req.authUser.role : '';
     let refused = null;
-    if (['inventory-editions', 'inventory-baseline', 'inventory-policy', 'inventory-vendor-returns'].includes(key)) refused = copyRules.checkAdminOnlyWrite(role);
+    if (['inventory-editions', 'inventory-baseline', 'inventory-policy', 'inventory-vendor-returns', 'inventory-reserved-bills'].includes(key)) refused = copyRules.checkAdminOnlyWrite(role);
     else if (key === 'inventory-year-closings') {
       // A year closing is Admin only and add-only: a closed year can never be edited or removed, even by the Admin.
       const pr = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
@@ -2704,6 +2704,7 @@ const KV_KEY_TO_MODULE = {
   'inventory-editions': ['inventory'],
   'inventory-policy': ['inventory'],
   'inventory-collections': ['inventory'],
+  'inventory-reserved-bills': ['inventory'],
   'inventory-closings': ['inventory'],
   'inventory-year-closings': ['inventory'],
   'inventory-baseline': ['inventory'],
@@ -9186,6 +9187,26 @@ app.put('/api/fee-reminders/settings', async (req, res) => {
     auditNote(req.authUser.name, req.authUser.role, 'FEE_REMINDER_SETTING', 'fee-reminders', 'settings', (v.enabled ? 'switched ON' : 'switched OFF') + ' WhatsApp fee reminders and saved the message', clientIp(req));
     res.json({ ok: true, settings: v });
   } catch (e) { console.error('fee reminders settings', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Remove a TEST bill (Admin only): a bill that was fully returned nets to nothing; its number stays reserved and a full copy is kept ----------
+app.post('/api/inventory/remove-test-bill', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rd = async (k) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : []; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = []; } } return Array.isArray(v) ? v : []; };
+    const [sales, returns, collections, closings, reserved] = await Promise.all([rd('inventory-sales'), rd('inventory-returns'), rd('inventory-collections'), rd('inventory-closings'), rd('inventory-reserved-bills')]);
+    const b = req.body || {};
+    const out = copyRules.checkRemoveTestBill({ role: req.authUser.role, impersonated: !!req.authUser.impersonatedBy, billNo: b.billNo, reason: b.reason, sales, returns, collections, closings });
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const keepSales = sales.filter(s => !out.saleIds.includes(s.id));
+    const keepReturns = returns.filter(r => !out.returnIds.includes(r.id));
+    const entry = { billNo: String(b.billNo).trim(), removedAt: new Date().toISOString(), removedBy: req.authUser.name, reason: String(b.reason).trim().slice(0, 300), copy: { sales: out.sales, returns: out.returns } };
+    await kvWrite('inventory-reserved-bills', reserved.concat([entry]));   // the copy is saved FIRST, so nothing is ever lost
+    await kvWrite('inventory-sales', keepSales);
+    await kvWrite('inventory-returns', keepReturns);
+    auditNote(req.authUser.name, req.authUser.role, 'INVENTORY_TEST_BILL_REMOVED', 'inventory-sales', entry.billNo, `removed test bill ${entry.billNo} (${out.sales.length} sale line, ${out.returns.length} return); fully returned, nets to zero; number stays reserved. Reason: ${entry.reason}`, clientIp(req));
+    res.json({ ok: true, removedSales: out.saleIds.length, removedReturns: out.returnIds.length });
+  } catch (e) { console.error('remove test bill', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 app.post('/api/concerns', async (req, res) => {
