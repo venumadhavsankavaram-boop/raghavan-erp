@@ -53,10 +53,8 @@
     #qnPal li.on{background:#eeecfb}
     #qnPal .foot{padding:8px 16px;border-top:1px solid #e6e4f0;font-size:.74rem;color:#8a88a0}
     #qnPal .none{padding:18px;text-align:center;color:#8a88a0}
-    .qn-appr{display:none;align-items:center;gap:10px;width:calc(100% - 4px);margin:8px 2px 2px;padding:10px 12px;border:1px solid rgba(232,200,116,.45);background:rgba(232,200,116,.12);color:#fff;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-align:left}
-    .qn-appr:hover{background:rgba(232,200,116,.22)}
-    .qn-appr .qn-n{margin-left:auto;min-width:22px;height:22px;border-radius:999px;background:#e5484d;color:#fff;font-size:.74rem;display:none;align-items:center;justify-content:center;padding:0 6px}
-    .qn-appr small{display:block;font-weight:400;font-size:.7rem;color:rgba(255,255,255,.6)}
+    .sb-chip{position:relative}
+    .qn-chipbadge{position:absolute;top:6px;right:34px;min-width:20px;height:20px;border-radius:999px;background:#e5484d;color:#fff;font-size:.7rem;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2px #211a4e}
     @media (max-width:820px){.qn-kbd{display:none}}
     `;
     document.head.appendChild(s);
@@ -180,30 +178,18 @@
     else if(e.key === '/' && !typing && !e.ctrlKey && !e.metaKey){ e.preventDefault(); openPal(); }
   }
 
-  /* Approvals: was hidden inside the account menu - now one tap from the top of the menu */
+  /* Approvals stay in the profile (account) menu. Only a small red number on the profile chip says something is waiting. */
   function syncApprovals(){
-    const bell = document.getElementById('approvalsBellBtn'); const wrap = $('.sb-nav-scroll'); if(!wrap) return;
-    let b = document.getElementById('qnApprovals');
-    const allowed = !!bell && bell.style.display !== 'none';
+    const chip = document.getElementById('sbChip'); if(!chip) return;
+    let b = document.getElementById('qnChipBadge');
     if(!b){
-      b = document.createElement('button'); b.type = 'button'; b.id = 'qnApprovals'; b.className = 'qn-appr';
-      b.innerHTML = '<span>🔔</span><span>Approvals<small>Waiting and decided</small></span><span class="qn-n" id="qnApprN"></span>';
-      b.onclick = () => { if(typeof openApprovalsCenter === 'function') openApprovalsCenter(); };
-      const anchor = $('#sbSearchEmpty'); if(anchor) anchor.insertAdjacentElement('afterend', b); else wrap.insertBefore(b, wrap.firstChild);
+      b = document.createElement('span'); b.id = 'qnChipBadge'; b.className = 'qn-chipbadge'; b.setAttribute('aria-label', 'Approvals waiting');
+      chip.appendChild(b);
     }
-    let d = document.getElementById('qnDecided');
-    if(!d){
-      d = document.createElement('button'); d.type = 'button'; d.id = 'qnDecided'; d.className = 'qn-appr';
-      d.innerHTML = '<span>✅</span><span>Approved &amp; rejected<small>Read what was decided</small></span>';
-      d.onclick = () => { if(typeof openApprovalsCenter === 'function'){ openApprovalsCenter(); setTimeout(() => { const t = document.getElementById('apTabDecided'); if(t) t.click(); }, 150); } };
-      b.insertAdjacentElement('afterend', d);
-      d.style.marginTop = '4px';
-    }
-    d.style.display = allowed && !searching() ? 'flex' : 'none';
-    b.style.display = allowed && !searching() ? 'flex' : 'none';
-    const n = document.getElementById('approvalsBellBadge'), c = document.getElementById('qnApprN');
-    const cnt = n && n.style.display !== 'none' ? (n.textContent || '').trim() : '';
-    if(c){ c.textContent = cnt; c.style.display = cnt ? 'flex' : 'none'; }
+    const bell = document.getElementById('approvalsBellBtn'), n = document.getElementById('approvalsBellBadge');
+    const allowed = !!bell && bell.style.display !== 'none';
+    const cnt = allowed && n && n.style.display !== 'none' ? (n.textContent || '').trim() : '';
+    b.textContent = cnt; b.style.display = cnt ? 'flex' : 'none';
   }
 
   function refresh(view){
