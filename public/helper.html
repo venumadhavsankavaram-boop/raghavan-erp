@@ -37,12 +37,14 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 .fld input,.fld select{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);margin-top:4px;min-height:48px}
 .chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}.chk input{width:22px;height:22px}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--chip)}
+.hdr-actions{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 </style>
 </head>
 <body>
 <header>
   <div><h1 id="who">My duties</h1><div class="sub" id="when"></div></div>
-  <button class="link" id="refresh" type="button">Refresh</button>
+  <div class="hdr-actions"><button class="link" id="refresh" type="button">Refresh</button><button class="link" id="signout" type="button">Sign out</button></div>
 </header>
 <div id="err" class="err" hidden></div>
 <main id="out"><div class="msg">Loading…</div></main>
@@ -138,6 +140,17 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
   document.getElementById('refresh').addEventListener('click', function(){ load(); lvLoad(); });
   setInterval(function(){ if(!document.hidden && !sending && !kind) { load(); if(!lv.busy && !(document.getElementById('lvWhy')||{}).value) lvLoad(); } }, 120000);
   load(); lvLoad();
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('signout'); if(!b) return;
+  b.addEventListener('click',function(){
+    if(!window.confirm('Sign out of the ERP on this phone?')) return;
+    b.disabled=true;
+    try{ sessionStorage.clear(); }catch(e){}
+    fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(function(){ location.replace('/'); });
+  });
 })();
 </script>
 </body>

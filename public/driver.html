@@ -46,12 +46,14 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
 .mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;min-height:40px}
 .stophead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tick{color:var(--go);font-weight:700;font-size:.85rem}
+.hdr-actions{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 </style>
 </head>
 <body>
 <header>
   <div><h1 id="who">My bus trips</h1><div class="sub" id="when"></div></div>
-  <button class="link" id="refresh" type="button">Refresh</button>
+  <div class="hdr-actions"><button class="link" id="refresh" type="button">Refresh</button><button class="link" id="signout" type="button">Sign out</button></div>
 </header>
 <div id="err" class="err" hidden></div>
 <main id="out"><div class="msg">Loading…</div></main>
@@ -134,6 +136,17 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
   document.getElementById('refresh').addEventListener('click', load);
   setInterval(function(){ if(!document.hidden) load(); }, 60000);
   load();
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('signout'); if(!b) return;
+  b.addEventListener('click',function(){
+    if(!window.confirm('Sign out of the ERP on this phone?')) return;
+    b.disabled=true;
+    try{ sessionStorage.clear(); }catch(e){}
+    fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(function(){ location.replace('/'); });
+  });
 })();
 </script>
 </body>
