@@ -29,7 +29,7 @@ test('the link is wa.me with the text encoded', () => {
 });
 test('the client sends nothing by itself: it only opens WhatsApp', () => assert.ok(!/api\.whatsapp|graph\.facebook|Authorization/i.test(client)));
 
-const block = server.slice(server.indexOf("// ---------- Fee reminders (WhatsApp click-to-send)"), server.indexOf("app.post('/api/concerns'"));
+const block = server.slice(server.indexOf("// ---------- Fee reminders (WhatsApp click-to-send)"), server.indexOf("// ---------- Parent downloads"));
 test('parents and students are refused by the server', () => assert.equal((block.match(/PARENT_LOGIN_ROLES\.includes\(req\.authUser\.role\)\) return res\.status\(403\)/g) || []).length, 2, 'count'));
 test('reading needs Manage Fee view; logging needs Manage Fee create', () => {
   assert.match(block, /checkModuleAccess\(req, res, \['managefee'\], true\)/);

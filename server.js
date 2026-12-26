@@ -30,6 +30,7 @@ import * as copyRules from './inventory-copy-rules.js';
 import * as refundRules from './fee-refund-rules.js';
 import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
+import * as pdlRules from './parent-download-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
@@ -491,6 +492,13 @@ async function ensureSchema() {
   )`;
   await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
   await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
+  // Parent downloads: every receipt / marks-card copy a parent takes gets a code; the office can look the code up. See parent-download-rules.js.
+  await sql`CREATE TABLE IF NOT EXISTS parent_download_log (
+    id VARCHAR(16) PRIMARY KEY, check_code VARCHAR(12) NOT NULL, kind VARCHAR(12) NOT NULL, student_id VARCHAR(191) NOT NULL,
+    ref VARCHAR(191) NOT NULL, user_id VARCHAR(191), user_name VARCHAR(191), created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`;
+  await createIndexIfMissing('idx_pdl_student', 'parent_download_log', 'student_id');
+  await createIndexIfMissing('idx_pdl_user', 'parent_download_log', 'user_id');
   // Fee reminders: a log of every WhatsApp reminder the office opened, so the same parent is not reminded twice by mistake.
   await sql`CREATE TABLE IF NOT EXISTS fee_reminder_log (
     id VARCHAR(191) PRIMARY KEY,
@@ -9209,6 +9217,68 @@ app.post('/api/inventory/remove-test-bill', async (req, res) => {
   } catch (e) { console.error('remove test bill', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
+// ---------- Parent downloads (receipt copy / marks-card copy) ----------
+async function pdlSettings() {
+  const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'parent-download-settings'}`;
+  let v = rows.length ? rows[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  return pdlRules.settingsFrom(v);
+}
+app.get('/api/parent-downloads/settings', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    return res.status(200).json({ settings: await pdlSettings(), canSwitch: req.authUser.role === 'Admin' });
+  } catch (err) { console.error('parent-downloads settings get error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/parent-downloads/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const cur = await pdlSettings(), b = req.body || {};
+    const next = pdlRules.settingsFrom({ receipt: b.receipt === undefined ? cur.receipt : !!b.receipt, marks: b.marks === undefined ? cur.marks : !!b.marks });
+    await kvWrite('parent-download-settings', next);
+    auditNote(req.authUser.name, req.authUser.role, 'PARENT_DOWNLOAD_SETTING', 'parent-downloads', null, 'receipt=' + next.receipt + ', marks=' + next.marks, clientIp(req));
+    return res.status(200).json({ ok: true, settings: next });
+  } catch (err) { console.error('parent-downloads settings put error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// The parent asks for a code BEFORE the page shows the copy; the server re-checks everything itself.
+app.post('/api/parent-downloads/issue', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can download its own copy.' });
+    const student = await getLinkedStudent(req.authUser.id);   // always the caller's own child
+    const b = req.body || {}, kind = String(b.kind || ''), ref = typeof b.ref === 'string' ? b.ref.trim() : '';
+    let receiptRows = [], hasResults = false;
+    if (student && ref && ref.length <= pdlRules.REF_MAX) {
+      if (kind === 'receipt') receiptRows = await sql`SELECT student_id, voided FROM payments WHERE receipt_no = ${ref}`;
+      if (kind === 'marks') hasResults = (await sql`SELECT id FROM exam_results WHERE exam_id = ${ref} AND student_id = ${student.id} LIMIT 1`).length > 0;
+    }
+    const issuedToday = student ? Number((await sql`SELECT COUNT(*) AS n FROM parent_download_log WHERE user_id = ${req.authUser.id} AND created_at >= ${new Date(Date.now() - 24 * 3600 * 1000).toISOString()}`)[0].n) : 0;
+    const out = pdlRules.checkIssue({ role: req.authUser.role, kind, ref, linkedStudentId: student && student.id, settings: await pdlSettings(), receiptRows, examHasResultsForStudent: hasResults, issuedToday });
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const id = crypto.randomBytes(4).toString('hex').toUpperCase(), check = crypto.randomBytes(3).toString('hex').toUpperCase();
+    await sql`INSERT INTO parent_download_log (id, check_code, kind, student_id, ref, user_id, user_name) VALUES (${id}, ${check}, ${kind}, ${student.id}, ${out.ref}, ${req.authUser.id}, ${req.authUser.name || ''})`;
+    auditNote(req.authUser.name, req.authUser.role, 'PARENT_DOWNLOAD', 'parent-downloads', id, kind + ' ' + out.ref, clientIp(req));
+    return res.status(200).json({ ok: true, code: pdlRules.codeText(id, check), date: new Date().toISOString() });
+  } catch (err) { console.error('parent-downloads issue error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Staff: type the code printed on a copy to see what the school's records say.
+app.get('/api/parent-downloads/verify', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Not allowed.' });
+    const pc = pdlRules.parseCode(req.query.code);
+    if (!pc) return res.status(400).json({ error: 'That does not look like a download code (DL-XXXXXXXX-XXXXXX).' });
+    const rows = await sql`SELECT * FROM parent_download_log WHERE id = ${pc.id}`;
+    if (!rows.length || String(rows[0].check_code).toUpperCase() !== pc.check) return res.status(404).json({ found: false, error: 'No such download. This copy was not taken from the school portal.' });
+    const r = rows[0];
+    if (!(await checkModuleAccess(req, res, r.kind === 'receipt' ? ['managefee'] : ['result', 'exams'], true))) return;   // a receipt shows money: fee people only
+    const st = (await sql`SELECT first_name, last_name, class_name, section FROM students WHERE id = ${r.student_id}`)[0] || {};
+    const out = { found: true, kind: r.kind, ref: r.ref, takenOn: r.created_at, takenBy: r.user_name, student: ((st.first_name || '') + ' ' + (st.last_name || '')).trim(), className: st.class_name, section: st.section };
+    if (r.kind === 'receipt') {
+      const lines = await sql`SELECT amount, discount, voided, date, category FROM payments WHERE receipt_no = ${r.ref}`;
+      out.receipt = { date: (lines[0] || {}).date || null, liveTotal: lines.filter(x => !x.voided).reduce((n, x) => n + Number(x.amount || 0), 0), cancelled: lines.length > 0 && lines.every(x => !!x.voided && Number(x.voided) !== 0), lines: lines.length };
+    }
+    return res.status(200).json(out);
+  } catch (err) { console.error('parent-downloads verify error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 app.post('/api/concerns', async (req, res) => {
   try {
     if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
