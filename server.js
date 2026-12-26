@@ -27,6 +27,8 @@ import webpush from 'web-push';
 import { startVendorReporting, reportVendorError, isAccessSuspended, getModuleAccess, addonOn } from './vendor-reporting.js';
 import * as scoutsAddon from './addons/scouts-guides.js';
 import * as copyRules from './inventory-copy-rules.js';
+import * as refundRules from './fee-refund-rules.js';
+import * as payrollRules from './payroll-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
@@ -1736,6 +1738,24 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && key === 'fee-refunds' && req.authUser) {
+    // Refund rules are enforced here, not in the browser. The rules live in fee-refund-rules.js.
+    const rd = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
+    const prev = await rd('fee-refunds', []);
+    const policy = await rd('refund-policy', {});
+    const ids = refundRules.refundPaymentIds(req.body);
+    const payments = {};
+    for (let i = 0; i < ids.length; i += 200) {
+      const part = ids.slice(i, i + 200);
+      const rows = await sql.query('SELECT id, amount, voided FROM payments WHERE id IN (' + part.map((_, j) => '$' + (j + 1)).join(',') + ')', part);
+      rows.forEach(r => { payments[String(r.id)] = { amount: Number(r.amount), voided: !!r.voided && Number(r.voided) !== 0 }; });
+    }
+    const ov = await getRoleOverride(req.authUser.role);
+    const canApprove = req.authUser.role === 'Admin' || (ov && ov.managefee_refunds !== undefined ? !!ov.managefee_refunds.approve : req.authUser.role === 'Principal');
+    const lim = Number(policy && policy.principalLimit);
+    const refused = refundRules.checkRefundsWrite({ name: req.authUser.name, role: req.authUser.role }, Array.isArray(prev) ? prev : [], req.body, { payments, canApprove, principalLimit: isFinite(lim) && lim >= 0 ? lim : 10000 });
+    if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'REFUND_BLOCKED', 'fee-refunds', null, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
+  }
   if (req.method === 'PUT' && key === 'transport-boardings') {
     // Boarding marks are written by the driver page only. Anyone else may read them; only the Admin may correct them.
     const refused = copyRules.checkAdminOnlyWrite(req.authUser ? req.authUser.role : '');
@@ -2911,6 +2931,28 @@ async function checkPaymentRules(body) {
   return null;
 }
 
+// What changed on a receipt (before -> after), written to the audit log so a changed or removed payment always leaves a trail.
+const PAYMENT_TRAIL_COLS = ['receipt_no','student_id','category','mode','amount','discount','instalment','date','note','voided','void_type','void_reason','extra_fee_id','ref','cheque_status','collected_by'];
+function paymentTrail(oldRow, newRow) {
+  const show = v => (v === null || v === undefined || v === '') ? '-' : String(v).slice(0, 40);
+  const parts = [];
+  for (const c of PAYMENT_TRAIL_COLS) {
+    const a = oldRow ? oldRow[c] : undefined, b = newRow ? newRow[c] : undefined;
+    const na = (c === 'amount' || c === 'discount') ? Number(a) || 0 : (c === 'voided' ? (Number(a) ? 1 : 0) : (a == null ? '' : String(a)));
+    const nb = (c === 'amount' || c === 'discount') ? Number(b) || 0 : (c === 'voided' ? (Number(b) ? 1 : 0) : (b == null ? '' : String(b)));
+    if (!newRow) parts.push(c + '=' + show(a)); else if (na !== nb) parts.push(c + ' ' + show(a) + ' -> ' + show(b));
+  }
+  return parts.join('; ').slice(0, 880);
+}
+// Money already refunded (or waiting for approval) against one receipt, from the refunds list.
+async function liveRefundsOnPayment(paymentId) {
+  try {
+    const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'fee-refunds'`;
+    let v = r.length ? r[0].value : []; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = []; } }
+    let t = 0; (Array.isArray(v) ? v : []).forEach(x => { if (x && (x.status === 'pending' || x.status === 'processed')) (x.lines || []).forEach(l => { if (l && String(l.paymentId) === String(paymentId)) t += Number(l.amount) || 0; }); });
+    return t;
+  } catch (_) { return 0; }
+}
 async function handleSimple(req, res, config, resourceName) {
   const { table, fields } = config;
   if (req.method === 'GET') {
@@ -2999,9 +3041,24 @@ async function handleSimple(req, res, config, resourceName) {
           if (broken) return res.status(409).json(broken);
         }
       }
+      let payBefore = null;
+      if (table === 'payments') {
+        const pr = await sql.query(`SELECT * FROM payments WHERE id = $1`, [body.id]);
+        payBefore = pr[0] || null;
+        // A receipt cannot be edited to less than what has already been (or is about to be) refunded on it.
+        if (payBefore && Number(body.amount) < Number(payBefore.amount)) {
+          const refunded = await liveRefundsOnPayment(body.id);
+          if (refunded > Number(body.amount) + 0.001) return res.status(409).json({ error: 'Rs ' + refunded + ' has been refunded (or is waiting for approval) on this receipt, so its amount cannot be lowered below that.', code: 'RULE', rule: 'BELOW_REFUNDED' });
+        }
+      }
       const setClause = cols.filter(c => c !== 'id').map((c, i) => `${c} = $${i + 2}`).join(', ');
       const updateVals = [body.id, ...fields.filter(f => f.col !== 'id').map(f => (body[f.app] === undefined ? null : body[f.app]))];
       await sql.query(`UPDATE ${table} SET ${setClause} WHERE id = $1`, updateVals);
+      if (table === 'payments' && payBefore && req.authUser) {
+        const after = {}; fields.forEach(f => { after[f.col] = body[f.app] === undefined ? null : body[f.app]; });
+        const diff = paymentTrail(payBefore, after);
+        if (diff) auditNote(req.authUser.name, req.authUser.role, 'PAYMENT_CHANGE', 'payments', body.id, 'receipt ' + (payBefore.receipt_no || '-') + ': ' + diff, clientIp(req));
+      }
       notifyAfterResourceWrite(resourceName, body, 'PUT');
       return res.status(200).json({ ok: true });
     }
@@ -3009,6 +3066,11 @@ async function handleSimple(req, res, config, resourceName) {
   if (req.method === 'DELETE') {
     const { id } = req.query;
     if (!id) return res.status(400).json({ error: 'Missing id.' });
+    if (table === 'payments') {
+      // A removed receipt is never silent: its full details go into the audit log first.
+      const pr = await sql.query(`SELECT * FROM payments WHERE id = $1`, [id]);
+      if (pr[0] && req.authUser) auditNote(req.authUser.name, req.authUser.role, 'PAYMENT_REMOVED', 'payments', id, 'receipt ' + (pr[0].receipt_no || '-') + ' removed: ' + paymentTrail(pr[0], null), clientIp(req));
+    }
     await sql.query(`DELETE FROM ${table} WHERE id = $1`, [id]);
     return res.status(200).json({ ok: true });
   }
@@ -3331,6 +3393,15 @@ async function handleHybrid(req, res, config) {
     if (!body.id) return res.status(400).json({ error: 'Missing id.' });
     if (table === 'staff') await staffMediaKeepStored(body);
     if (table === 'students') await studentMediaKeepStored(body);
+    if (table === 'staff_payroll' && req.authUser) {
+      // Salary rules are enforced here, not in the browser. The rules live in payroll-rules.js.
+      const pr = req.method === 'PUT' ? await sql.query(`SELECT * FROM staff_payroll WHERE id = $1`, [body.id]) : [];
+      const prevRec = pr[0] ? hybridToAppShape(pr[0], core) : null;
+      const ov = await getRoleOverride(req.authUser.role);
+      const canApprove = ov && ov.staff !== undefined ? !!ov.staff.approve : false;
+      const refused = payrollRules.checkPayrollWrite({ role: req.authUser.role }, prevRec, body, { canApprove });
+      if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'PAYROLL_BLOCKED', 'staff-payroll', body.id, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
+    }
     const { coreVals, extra } = splitCoreExtra(body, core);
     const cols = core.map(f => f.col);
     const vals = core.map(f => coreVals[f.app]);
@@ -3382,6 +3453,11 @@ async function handleHybrid(req, res, config) {
     }
     const { id } = req.query;
     if (!id) return res.status(400).json({ error: 'Missing id.' });
+    if (table === 'staff_payroll') {
+      const pr = await sql.query(`SELECT * FROM staff_payroll WHERE id = $1`, [id]);
+      const refused = pr[0] ? payrollRules.checkPayrollRemove(hybridToAppShape(pr[0], core)) : null;
+      if (refused) { try { if (req.authUser) auditNote(req.authUser.name, req.authUser.role, 'PAYROLL_BLOCKED', 'staff-payroll', id, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
+    }
     if (softDelete) {
       await sql.query(`UPDATE ${table} SET deleted_at = now() WHERE id = $1`, [id]);
     } else {
