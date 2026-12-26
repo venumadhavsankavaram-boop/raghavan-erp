@@ -9,8 +9,9 @@
   var lastSetup = 'structure';
   function q(id) { return document.getElementById(id); }
   function inject() {
-    var bar = document.querySelector('.mf-tabs');
-    if (!bar || q('mftab-setup')) return !!q('mftab-setup');
+    var anchor = q('mftab-fees'), bar = anchor && anchor.parentNode;   /* Manage Fee's own bar - other screens (Smart Insights) have .mf-tabs too */
+    if (!bar) return false;
+    if (bar.querySelector('#mftab-setup')) return true;
     var st = document.createElement('style');
     st.textContent = '.mf-tab.mf-grouped{display:none !important}.mf-tabs .mf-tab-danger{margin-left:0 !important}' +
       '.mf-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 18px;padding:8px 10px;background:#F7F3EA;border-radius:14px;align-items:center}' +
@@ -34,7 +35,7 @@
     var cur = (typeof feeTab !== 'undefined') ? feeTab : '';
     var acc = accessible(), inSetup = SETUP.indexOf(cur) >= 0;
     if (inSetup) lastSetup = cur;
-    var sb = q('mftab-setup'); if (!sb) return;
+    var sb = document.querySelector('#mftab-fees') && document.querySelector('#mftab-fees').parentNode.querySelector('#mftab-setup'); if (!sb) return;
     sb.style.display = acc.length ? '' : 'none';
     sb.classList.toggle('active', inSetup);
     var row = q('mfSetupRow');
