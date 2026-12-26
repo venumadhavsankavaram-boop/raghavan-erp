@@ -8,7 +8,7 @@ let passed = 0, failed = 0; const queue = [];
 const test = (n, f) => queue.push([n, f]);
 const done = async label => { for (const [n, f] of queue) { try { await f(); passed++; console.log('  ok   ' + n); } catch (e) { failed++; process.exitCode = 1; console.error('  FAIL ' + n + '\n       ' + e.message); } } console.log('\n' + label + ': ' + passed + ' passed' + (failed ? ', ' + failed + ' FAILED' : '')); };
 const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'server.js'), 'utf8');
-const block = src.slice(src.indexOf('// ---------- Inbox alerts:'), src.indexOf("app.post('/api/concerns'"));
+const block = src.slice(src.indexOf('// ---------- Inbox alerts:'), Math.min(src.indexOf("app.get('/api/student-leave-notes'") > 0 ? src.indexOf("app.get('/api/student-leave-notes'") : Infinity, src.indexOf("app.post('/api/concerns'")));
 assert.ok(block.length > 400, 'inbox alert block found');
 function make(staffExtra) {
   const pushes = [], roleCalls = [];

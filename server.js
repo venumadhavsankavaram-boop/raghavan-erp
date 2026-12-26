@@ -29,6 +29,7 @@ import * as scoutsAddon from './addons/scouts-guides.js';
 import * as copyRules from './inventory-copy-rules.js';
 import * as refundRules from './fee-refund-rules.js';
 import * as payrollRules from './payroll-rules.js';
+import * as leaveRules from './student-leave-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
@@ -480,6 +481,16 @@ async function ensureSchema() {
   await addColumnIfMissing('staff_leave_requests', 'last_part VARCHAR(12)');
   await createIndexIfMissing('idx_staff_leave_requests_staff_id', 'staff_leave_requests', 'staff_id');
   await createIndexIfMissing('idx_staff_leave_requests_status', 'staff_leave_requests', 'status');
+  // Parent leave notes: a parent tells the school their child will be away; the class teacher / Principal / Admin answers. See student-leave-rules.js.
+  await sql`CREATE TABLE IF NOT EXISTS student_leave_notes (
+    id VARCHAR(191) PRIMARY KEY, student_id VARCHAR(191), student_name TEXT, class_name VARCHAR(191), section VARCHAR(191),
+    from_date VARCHAR(32), to_date VARCHAR(32), days INT, reason TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT ('Pending'),
+    requested_by VARCHAR(191), requested_by_name TEXT, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_by TEXT, decided_by_name TEXT, decided_at DATETIME, decision_note TEXT
+  )`;
+  await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
+  await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
   await sql`CREATE TABLE IF NOT EXISTS admission_inquiries (
     id VARCHAR(191) PRIMARY KEY, parent_name TEXT, parent_email TEXT, parent_phone TEXT, student_name TEXT,
     applying_grade TEXT, notes TEXT, submitted_date TEXT, status VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -9004,6 +9015,115 @@ async function notifyInboxRecipient(rec, payload) {
   } catch (e) { console.error('inbox notify failed', e); }
 }
 function inboxWho(student) { return (student.first_name + ' ' + (student.last_name || '')).trim() + (student.class_name ? ' (' + student.class_name + (student.section ? '-' + student.section : '') + ')' : ''); }
+
+// ---------- Parent leave notes ----------
+// A parent (or student) login may only ever touch the notes of its OWN linked child. Staff see notes by the scope in
+// leaveAccess(): Admin and Principal see all, a class teacher sees their own class, and anyone else only if the Admin ticked
+// "Parent Leave Notes" for their role in Roles & Permissions. Every rule lives in student-leave-rules.js.
+async function leaveSettings() {
+  const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'student-leave-settings'}`;
+  let v = rows.length ? rows[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  return leaveRules.settingsFrom(v);
+}
+function shapeLeaveNote(r) {
+  return { id: r.id, studentId: r.student_id, studentName: r.student_name, className: r.class_name, section: r.section,
+    fromDate: r.from_date, toDate: r.to_date, days: Number(r.days) || 0, reason: r.reason, status: r.status,
+    requestedBy: r.requested_by, requestedByName: r.requested_by_name, requestedAt: r.requested_at,
+    decidedByName: r.decided_by_name, decidedAt: r.decided_at, decisionNote: r.decision_note };
+}
+async function leaveAccessFor(req) {
+  const user = req.authUser;
+  const ov = await getRoleOverride(user.role);
+  const scope = user.role === 'Teacher' ? await getTeacherScope(user.id) : { classTeacherOf: null };
+  const classTeacherOf = scope.classTeacherOf || null;
+  return { classTeacherOf, access: leaveRules.leaveAccess({ role: user.role, override: ov ? ov.inbox_leave : undefined, classTeacherOf }) };
+}
+async function classTeacherStaffOf(className, section) {
+  const rows = await sql`SELECT id, first_name, last_name, extra FROM staff`;
+  for (const r of rows) {
+    let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (_) { ex = null; } }
+    if (ex && ex.classTeacherClass === className && ex.classTeacherSection === section) return { id: r.id, name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim() };
+  }
+  return null;
+}
+app.get('/api/student-leave-notes', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const settings = await leaveSettings();
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      const student = await getLinkedStudent(req.authUser.id);
+      if (!student) return res.status(200).json({ settings, scope: 'self', notes: [], linked: false });
+      const rows = await sql`SELECT * FROM student_leave_notes WHERE student_id = ${student.id} ORDER BY requested_at DESC LIMIT 100`;
+      return res.status(200).json({ settings, scope: 'self', linked: true, notes: rows.map(shapeLeaveNote) });
+    }
+    const { access, classTeacherOf } = await leaveAccessFor(req);
+    if (access.scope === 'none') return res.status(200).json({ settings, scope: 'none', canApprove: false, notes: [] });
+    const rows = access.scope === 'class'
+      ? await sql`SELECT * FROM student_leave_notes WHERE class_name = ${classTeacherOf.className} AND section = ${classTeacherOf.section} ORDER BY requested_at DESC LIMIT 300`
+      : await sql`SELECT * FROM student_leave_notes ORDER BY requested_at DESC LIMIT 300`;
+    return res.status(200).json({ settings, scope: access.scope, canApprove: access.canApprove, canSwitch: req.authUser.role === 'Admin', notes: rows.map(shapeLeaveNote) });
+  } catch (err) { console.error('student-leave-notes get error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/student-leave-notes', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can send a leave note.' });
+    const student = await getLinkedStudent(req.authUser.id);   // always the caller's own child, never what the request body says
+    if (!student) return res.status(400).json({ error: 'This login is not linked to a student record yet — ask your Admin.' });
+    const settings = await leaveSettings();
+    const mine = (await sql`SELECT from_date, to_date, status FROM student_leave_notes WHERE student_id = ${student.id} AND status IN ('Pending','Approved')`)
+      .map(r => ({ fromDate: r.from_date, toDate: r.to_date, status: r.status }));
+    const out = leaveRules.checkNewNote(req.body, leaveRules.istToday(), settings, mine);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const n = out.note, id = 'slv_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const studentName = ((student.first_name || '') + ' ' + (student.last_name || '')).trim();
+    await sql`INSERT INTO student_leave_notes (id, student_id, student_name, class_name, section, from_date, to_date, days, reason, requested_by, requested_by_name)
+      VALUES (${id}, ${student.id}, ${studentName}, ${student.class_name}, ${student.section}, ${n.fromDate}, ${n.toDate}, ${n.days}, ${n.reason}, ${req.authUser.id}, ${req.authUser.name || ''})`;
+    auditNote(req.authUser.name, req.authUser.role, 'LEAVE_NOTE_SENT', 'student-leave-notes', id, studentName + ' ' + n.fromDate + ' to ' + n.toDate, clientIp(req));
+    const span = n.fromDate === n.toDate ? n.fromDate : n.fromDate + ' to ' + n.toDate;
+    const payload = { title: 'Leave note from a parent', body: inboxWho(student) + ' — ' + span + '. ' + n.reason.slice(0, 120), tag: 'student-leave-note', url: '/' };
+    const ct = await classTeacherStaffOf(student.class_name, student.section);
+    if (ct) notifyInboxRecipient({ recipientType: 'class_teacher', recipientStaffId: ct.id, recipientName: ct.name }, payload);
+    else notifyUsersByRole(MANAGEMENT_ROLES, payload).catch(e => console.error('leave note notify failed', e));
+    return res.status(201).json({ ok: true, id });
+  } catch (err) { console.error('student-leave-notes create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/student-leave-notes/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const cur = await leaveSettings(), b = req.body || {};
+    const next = leaveRules.settingsFrom({ enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, maxDays: b.maxDays === undefined ? cur.maxDays : b.maxDays });
+    await kvWrite('student-leave-settings', next);
+    auditNote(req.authUser.name, req.authUser.role, 'LEAVE_NOTES_SETTING', 'student-leave-notes', null, 'enabled=' + next.enabled + ', maxDays=' + next.maxDays, clientIp(req));
+    return res.status(200).json({ ok: true, settings: next });
+  } catch (err) { console.error('student-leave-notes settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/student-leave-notes/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rows = await sql`SELECT * FROM student_leave_notes WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Leave note not found.' });
+    const row = rows[0], note = shapeLeaveNote(row), b = req.body || {};
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      const me = await getLinkedStudent(req.authUser.id);
+      if (!me || me.id !== row.student_id) return res.status(403).json({ error: 'You can only withdraw your own leave notes.' });
+      const c = leaveRules.checkCancel(note, req.authUser.id); if (c.error) return res.status(c.status).json({ error: c.error });
+      if (!b.cancel) return res.status(400).json({ error: 'Nothing to change.' });
+      await sql`UPDATE student_leave_notes SET status = 'Withdrawn', decided_at = CURRENT_TIMESTAMP WHERE id = ${row.id} AND status = 'Pending'`;
+      auditNote(req.authUser.name, req.authUser.role, 'LEAVE_NOTE_WITHDRAWN', 'student-leave-notes', row.id, row.student_name, clientIp(req));
+      return res.status(200).json({ ok: true });
+    }
+    const { access, classTeacherOf } = await leaveAccessFor(req);
+    const d = leaveRules.checkDecision(access, note, classTeacherOf, b.decision, b.note);
+    if (d.error) return res.status(d.status).json({ error: d.error });
+    const text = String(b.note || '').trim().slice(0, 300) || null;
+    await sql`UPDATE student_leave_notes SET status = ${d.status}, decided_by = ${req.authUser.id}, decided_by_name = ${req.authUser.name || ''}, decided_at = CURRENT_TIMESTAMP, decision_note = ${text} WHERE id = ${row.id} AND status = 'Pending'`;
+    const after = await sql`SELECT decided_by FROM student_leave_notes WHERE id = ${row.id}`;
+    if (!after.length || String(after[0].decided_by) !== String(req.authUser.id)) return res.status(409).json({ error: 'This note was just answered by someone else.' });
+    auditNote(req.authUser.name, req.authUser.role, 'LEAVE_NOTE_' + d.status.toUpperCase(), 'student-leave-notes', row.id, row.student_name + ' ' + row.from_date + ' to ' + row.to_date, clientIp(req));
+    if (row.requested_by) sendPushToUser(row.requested_by, { title: 'Leave note ' + d.status.toLowerCase(), body: row.student_name + ' (' + row.from_date + (row.to_date !== row.from_date ? ' to ' + row.to_date : '') + ')' + (text ? ': ' + text : ''), tag: 'student-leave-answer', url: '/' }).catch(() => {});
+    return res.status(200).json({ ok: true, status: d.status });
+  } catch (err) { console.error('student-leave-notes update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 
 app.post('/api/concerns', async (req, res) => {
   try {
