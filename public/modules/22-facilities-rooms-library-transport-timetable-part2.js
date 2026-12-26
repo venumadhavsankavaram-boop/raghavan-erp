@@ -161,6 +161,7 @@
     if(!await showConfirmDialog('Approve this stock change? It will be applied immediately.')) return;
     await applyInventoryItemSave(a.payload);
     a.status = 'Approved';
+    a.decidedBy = currentUser.name; a.decidedAt = new Date().toISOString();
     await storageSet(PENDING_APPROVALS_KEY, pendingApprovals);
     renderInventoryBody();
     showToast('Approved and applied.', 'burst');
@@ -171,6 +172,7 @@
     if(!a) return;
     if(!await showConfirmDialog('Reject this request? It will not be applied.')) return;
     a.status = 'Rejected';
+    a.decidedBy = currentUser.name; a.decidedAt = new Date().toISOString();
     await storageSet(PENDING_APPROVALS_KEY, pendingApprovals);
     renderInventoryBody();
     showToast('Request rejected.', 'burst');
