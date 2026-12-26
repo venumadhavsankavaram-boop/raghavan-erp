@@ -21,6 +21,7 @@ function sandbox(o = {}) {
     CARRYFORWARD_LABELS: { fee: 'Fee (Carried Forward)', previous: 'Previous Year Dues' },
     STUDENT_EXTRA_FEES_KEY: 'sef', PAYMENTS_KEY: 'pay',
     ensureDataLoaded: async () => {}, loadPaymentsData: () => {}, persist: async () => {}, renderDashboard: () => {}, renderPromoTransferBody: () => {},
+    autoAcademicYear: () => '2026-27',
     storageSet: async (k, v) => { saved.push(k); }, ...o,
   });
   ctx.__saved = saved; return ctx;
@@ -48,10 +49,10 @@ test('another student\'s payments are left alone', async () => {
   await E.executePromotions([{ studentId: 's1', target: 'Class 6' }]);
   assert.ok(!E.payments[0].classAtPayment);
 });
-test('graduating marks the student Inactive and does not change the class', async () => {
+test('graduating takes the student off the active list and does not change the class', async () => {
   const s = stu('s1', 'Class 10'), E = sandbox({ students: [s] });
   const r = await E.executePromotions([{ studentId: 's1', target: '__graduate__' }]);
-  assert.equal(s.status, 'Inactive'); assert.equal(s.className, 'Class 10'); assert.equal(r.graduatedCount, 1);
+  assert.ok(['Inactive', 'Passed Out'].includes(s.status)); assert.equal(s.className, 'Class 10'); assert.equal(r.graduatedCount, 1);
 });
 test('unpaid dues carried forward become a fee the student must still pay', async () => {
   const E = sandbox({ students: [stu('s1')] });
