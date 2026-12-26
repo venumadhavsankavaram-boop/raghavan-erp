@@ -97,7 +97,7 @@
   function enhanceTabs(){
     $$('.mf-tabs').forEach(row => {
       if(row.offsetParent === null) return;
-      const tabs = Array.from(row.children).filter(b => b.tagName === 'BUTTON' && !b.classList.contains('px-more-btn') && b.style.display !== 'none'); /* tabs another script hid (e.g. fee tabs this role may not open) are not ours: never count, show or re-hide them, or two scripts fight and the row flickers */
+      const tabs = Array.from(row.children).filter(b => b.tagName === 'BUTTON' && !b.classList.contains('px-more-btn') && !b.classList.contains('mf-grouped') && !b.classList.contains('act-grouped') && b.style.display !== 'none'); /* tabs the Fee / Accounting grouping moved under Fee Setup / Advanced are not counted */ /* tabs another script hid (e.g. fee tabs this role may not open) are not ours: never count, show or re-hide them, or two scripts fight and the row flickers */
       if(tabs.length < 9){ tabs.forEach(b => b.classList.remove('px-tab-off')); const w = row.querySelector('.px-more-wrap'); if(w) w.remove(); return; }
       const act = tabs.findIndex(b => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true');
       const KEEP = 5; const keep = new Set(tabs.slice(0, KEEP)); if(act >= 0) keep.add(tabs[act]);
@@ -113,7 +113,7 @@
       row.appendChild(wrap);
       const menu = wrap.querySelector('.px-menu');
       menu.innerHTML = rest.map((b, i) => `<button type="button" data-i="${i}">${esc(b.textContent.trim())}</button>`).join('');
-      wrap.querySelector('.px-more-btn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+      wrap.querySelector('.px-more-btn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; if(!menu.hidden){ menu.style.left = ''; menu.style.right = ''; const r = menu.getBoundingClientRect(), sb = document.querySelector('.sidebar'), edge = sb ? sb.getBoundingClientRect().right : 0; if(r.left < edge + 8){ menu.style.left = '0'; menu.style.right = 'auto'; } } };
       menu.onclick = e => { const x = e.target.closest('[data-i]'); if(!x) return; menu.hidden = true; rest[+x.dataset.i].click(); };
     });
   }

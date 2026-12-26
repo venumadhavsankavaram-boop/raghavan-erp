@@ -27,4 +27,9 @@ test('Accounting: grouping respects the existing access rule and never un-hides 
 });
 test('Accounting: Daily Collections / Voucher Register stay on the main bar (Admin-only rule untouched)', () => assert.ok(!adv.includes('dailycollections') && !adv.includes('voucherregister')));
 test('script is loaded and the cache version moved on', () => { assert.match(html, /99-accounting-tabs-group\.js/); });
+const pro = rd('modules/59-pro-ui.js');
+test('the old "More" overflow ignores tabs the grouping moved away, and its menu never opens under the sidebar', () => {
+  assert.match(pro, /!b\.classList\.contains\('act-grouped'\)/); assert.match(pro, /!b\.classList\.contains\('mf-grouped'\)/);
+  assert.match(pro, /r\.left < edge \+ 8/);
+});
 done();
