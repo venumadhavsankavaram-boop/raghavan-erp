@@ -95,7 +95,7 @@ test('a parent may withdraw only their own waiting note', () => {
 });
 
 // ---- wiring (static: the server file must keep these guarantees)
-const block = server.slice(server.indexOf("app.get('/api/student-leave-notes'"), server.indexOf("app.post('/api/concerns'"));
+const block = server.slice(server.indexOf("app.get('/api/student-leave-notes'"), server.indexOf("// ---------- Fee reminders (WhatsApp click-to-send)"));
 test('the child always comes from the login, never from the request body', () => {
   assert.match(block, /getLinkedStudent\(req\.authUser\.id\)/);
   assert.ok(!/req\.body\.studentId|b\.studentId/.test(block));

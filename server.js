@@ -491,6 +491,17 @@ async function ensureSchema() {
   )`;
   await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
   await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
+  // Fee reminders: a log of every WhatsApp reminder the office opened, so the same parent is not reminded twice by mistake.
+  await sql`CREATE TABLE IF NOT EXISTS fee_reminder_log (
+    id VARCHAR(191) PRIMARY KEY,
+    student_id VARCHAR(191) NOT NULL,
+    amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+    channel VARCHAR(20) NOT NULL DEFAULT 'whatsapp',
+    sent_by VARCHAR(191),
+    sent_by_name VARCHAR(191),
+    sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`;
+  await createIndexIfMissing('idx_fee_reminder_student', 'fee_reminder_log', 'student_id');
   await sql`CREATE TABLE IF NOT EXISTS admission_inquiries (
     id VARCHAR(191) PRIMARY KEY, parent_name TEXT, parent_email TEXT, parent_phone TEXT, student_name TEXT,
     applying_grade TEXT, notes TEXT, submitted_date TEXT, status VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -9123,6 +9134,58 @@ app.put('/api/student-leave-notes/:id', async (req, res) => {
     if (row.requested_by) sendPushToUser(row.requested_by, { title: 'Leave note ' + d.status.toLowerCase(), body: row.student_name + ' (' + row.from_date + (row.to_date !== row.from_date ? ' to ' + row.to_date : '') + ')' + (text ? ': ' + text : ''), tag: 'student-leave-answer', url: '/' }).catch(() => {});
     return res.status(200).json({ ok: true, status: d.status });
   } catch (err) { console.error('student-leave-notes update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Fee reminders (WhatsApp click-to-send): the app only opens WhatsApp with a ready message; a person taps Send ----------
+const FEE_REMINDER_DEFAULT = { enabled: true, template: 'Dear Parent, this is a gentle reminder from {school}. A fee of {amount} is pending for {student} ({class}). Kindly pay at the earliest. If already paid, please ignore this message. Thank you.' };
+async function feeReminderSettings() {
+  const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'fee-reminder-settings'}`;
+  let v = rows.length ? rows[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  v = v && typeof v === 'object' ? v : {};
+  const t = typeof v.template === 'string' && v.template.trim().length >= 10 && v.template.length <= 600 ? v.template : FEE_REMINDER_DEFAULT.template;
+  return { enabled: v.enabled !== false, template: t };
+}
+app.get('/api/fee-reminders', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Not available.' });
+    if (!(await checkModuleAccess(req, res, ['managefee'], true))) return;
+    const settings = await feeReminderSettings();
+    const rows = await sql`SELECT student_id, MAX(sent_at) AS last_at, COUNT(*) AS times FROM fee_reminder_log GROUP BY student_id`;
+    const last = {}; rows.forEach(r => { last[r.student_id] = { at: r.last_at, times: Number(r.times) || 0 }; });
+    res.json({ settings, last, canSwitch: req.authUser.role === 'Admin' && !req.authUser.impersonatedBy });
+  } catch (e) { console.error('fee reminders get', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/fee-reminders', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Not available.' });
+    if (!(await checkModuleAccess(req, res, ['managefee'], false))) return;
+    const settings = await feeReminderSettings();
+    if (!settings.enabled) return res.status(403).json({ error: 'WhatsApp reminders are switched off by the Admin.' });
+    const b = req.body || {};
+    const amount = Number(b.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) return res.status(400).json({ error: 'The amount is not valid.' });
+    const stu = await sql`SELECT id, first_name, last_name FROM students WHERE id = ${String(b.studentId || '')} LIMIT 1`;
+    if (!stu.length) return res.status(404).json({ error: 'Student not found.' });
+    const id = 'fr_' + crypto.randomBytes(8).toString('hex');
+    await sql`INSERT INTO fee_reminder_log (id, student_id, amount, channel, sent_by, sent_by_name) VALUES (${id}, ${stu[0].id}, ${amount}, 'whatsapp', ${req.authUser.id}, ${req.authUser.name})`;
+    auditNote(req.authUser.name, req.authUser.role, 'FEE_REMINDER_OPENED', 'fee-reminders', stu[0].id, `opened a WhatsApp fee reminder for ${(stu[0].first_name + ' ' + (stu[0].last_name || '')).trim()}, amount ${amount}`, clientIp(req));
+    res.json({ ok: true });
+  } catch (e) { console.error('fee reminders post', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/fee-reminders/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const b = req.body || {};
+    const template = String(b.template == null ? '' : b.template).trim();
+    if (template.length < 10 || template.length > 600) return res.status(400).json({ error: 'The message must be between 10 and 600 characters.' });
+    if (!template.includes('{amount}')) return res.status(400).json({ error: 'The message must include {amount}, so the parent sees what is due.' });
+    const v = { enabled: b.enabled !== false, template };
+    await kvWrite('fee-reminder-settings', v);
+    auditNote(req.authUser.name, req.authUser.role, 'FEE_REMINDER_SETTING', 'fee-reminders', 'settings', (v.enabled ? 'switched ON' : 'switched OFF') + ' WhatsApp fee reminders and saved the message', clientIp(req));
+    res.json({ ok: true, settings: v });
+  } catch (e) { console.error('fee reminders settings', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 app.post('/api/concerns', async (req, res) => {
