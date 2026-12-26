@@ -77,7 +77,7 @@
       // tab bar on the open screen
       h.members.forEach(m => { const old = $('#pnHub-' + h.id + '-' + m[0]); if(old && (m[0] !== curView || vis.length < 2)) old.remove(); });
       if(!inHub || vis.length < 2) return;
-      const v = document.getElementById('view-' + curView); if(!v) return;
+      const v = document.getElementById('view-' + curView) || (/^staff/.test(curView) ? document.getElementById('view-staff') : null); if(!v) return; /* the Staff pages all share one container, view-staff */
       let bar = $('#pnHub-' + h.id + '-' + curView);
       const sig = vis.map(m => m[0]).join(',');
       if(bar && bar.dataset.sig === sig) { $$('button', bar).forEach(b => b.classList.toggle('on', b.dataset.v === curView)); return; }

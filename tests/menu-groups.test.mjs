@@ -32,4 +32,8 @@ test('the old "More" overflow ignores tabs the grouping moved away, and its menu
   assert.match(pro, /!b\.classList\.contains\('act-grouped'\)/); assert.match(pro, /!b\.classList\.contains\('mf-grouped'\)/);
   assert.match(pro, /r\.left < edge \+ 8/);
 });
+test('the hub tab bar finds the shared Staff container (view-staff), which has no per-tab view', () => {
+  assert.match(nav, /document\.getElementById\('view-staff'\)/);
+  assert.match(html, /id="view-staff"/);
+});
 done();
