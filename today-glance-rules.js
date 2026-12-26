@@ -1,0 +1,81 @@
+// "Today at a glance" for the Admin / Principal dashboard - pure rules, no database.
+// Everything here only SUMMARISES records that already exist; it never writes anything.
+
+export const MAX_LIST = 40;   // names / receipts sent back per tile (the full records stay on their own screens)
+
+export function isoDay(v) { const s = String(v == null ? '' : v).slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+
+// Can the signed-in role see this card? Admin always; Principal unless the Admin unticked "Today at a glance" for the role.
+export function canSeeGlance({ role, impersonated, override }) {
+  if (role === 'Admin') return true;
+  if (role !== 'Principal') return false;
+  if (override && typeof override === 'object' && override.dashboard_today !== undefined) return !!override.dashboard_today.view;
+  return true;
+}
+
+// Is `day` a school day? workingDays are JS getDay() numbers (0 = Sunday); holidays = [{date, name}]
+export function schoolDay(day, workingDays, holidays) {
+  const wd = Array.isArray(workingDays) && workingDays.length ? workingDays.map(Number) : [1, 2, 3, 4, 5, 6];
+  const dow = new Date(day + 'T12:00:00Z').getUTCDay();
+  const hol = (holidays || []).find(h => isoDay(h.date) === day);
+  if (hol) return { open: false, reason: 'Holiday' + (hol.name ? ': ' + hol.name : '') };
+  if (!wd.includes(dow)) return { open: false, reason: 'Not a working day' };
+  return { open: true, reason: '' };
+}
+
+// students: active students [{id, class_name, section}], recs: today's attendance rows [{student_id, status}]
+export function studentsToday(students, recs) {
+  const by = new Map(); (recs || []).forEach(r => by.set(r.student_id, String(r.status || '')));
+  const classes = new Map();
+  (students || []).forEach(st => {
+    const k = st.class_name + '|' + st.section;
+    const c = classes.get(k) || { label: st.class_name + '-' + st.section, total: 0, marked: 0, present: 0, absent: 0 };
+    c.total++;
+    if (by.has(st.id)) { c.marked++; const v = by.get(st.id); if (v === 'Present' || v === 'Late') c.present++; else if (v === 'Absent') c.absent++; }
+    classes.set(k, c);
+  });
+  const all = [...classes.values()];
+  const done = all.filter(c => c.marked > 0);
+  const present = done.reduce((a, c) => a + c.present, 0), absent = done.reduce((a, c) => a + c.absent, 0);
+  const counted = done.reduce((a, c) => a + c.total, 0);
+  return {
+    classesTotal: all.length, classesMarked: done.length, strengthMarked: counted, present, absent,
+    pct: counted ? Math.round(present * 100 / counted) : null,
+    unmarked: all.filter(c => c.marked === 0).map(c => c.label).sort().slice(0, MAX_LIST),
+    unmarkedCount: all.filter(c => c.marked === 0).length,
+  };
+}
+
+// staff: active staff [{id, name}], recs: today's rows [{staff_id, status}], leaves: approved leave rows covering today [{staff_id}]
+export function staffToday(staff, recs, leaves) {
+  const present = new Set(), absent = new Set(), onLeave = new Set((leaves || []).map(l => String(l.staff_id)));
+  (recs || []).forEach(r => { const id = String(r.staff_id); const s = String(r.status || ''); if (s === 'Present' || s === 'Late' || s === 'Half Day') present.add(id); else if (s === 'Absent') absent.add(id); });
+  let p = 0, a = 0, l = 0; const notMarked = [];
+  (staff || []).forEach(s => {
+    const id = String(s.id);
+    if (present.has(id)) p++;
+    else if (onLeave.has(id)) l++;
+    else if (absent.has(id)) a++;
+    else notMarked.push(s.name || id);
+  });
+  return { total: (staff || []).length, present: p, absent: a, onLeave: l, notMarkedCount: notMarked.length, notMarked: notMarked.sort().slice(0, MAX_LIST) };
+}
+
+// payments: rows {receipt_no, student_name, amount, mode, voided, date}
+export function feesToday(payments, day) {
+  const by = new Map(); let total = 0;
+  (payments || []).forEach(p => {
+    if (isoDay(p.date) !== day) return;
+    if (p.voided && Number(p.voided) !== 0) return;
+    const amt = Number(p.amount) || 0; total += amt;
+    const k = p.receipt_no || ('id:' + (p.id || by.size));
+    const e = by.get(k) || { receiptNo: p.receipt_no || '', student: p.student_name || '', amount: 0, mode: p.mode || '' };
+    e.amount += amt; by.set(k, e);
+  });
+  const list = [...by.values()].sort((a, b) => b.amount - a.amount);
+  return { total: Math.round(total * 100) / 100, receipts: list.length, list: list.slice(0, MAX_LIST) };
+}
+
+export function glanceFrom({ day, school, students, staff, fees, waiting }) {
+  return { day, school, students, staff, fees, waiting };
+}

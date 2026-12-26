@@ -1,0 +1,57 @@
+// "Today at a glance" (Admin / Principal dashboard): pure summaries + route / permission guards.   Run:  node tests/today-glance.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test, done } from './helpers.mjs';
+import * as g from '../today-glance-rules.js';
+const server = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+const ui = fs.readFileSync(new URL('../public/modules/99-today-glance.js', import.meta.url), 'utf8');
+const roles = fs.readFileSync(new URL('../public/modules/02-roles-permissions.js', import.meta.url), 'utf8');
+console.log('Today at a glance');
+test('who can see it: Admin always, Principal unless unticked, nobody else', () => {
+  assert.equal(g.canSeeGlance({ role: 'Admin' }), true);
+  assert.equal(g.canSeeGlance({ role: 'Principal' }), true);
+  assert.equal(g.canSeeGlance({ role: 'Principal', override: { dashboard_today: { view: false } } }), false);
+  assert.equal(g.canSeeGlance({ role: 'Principal', override: { dashboard: { view: true } } }), true);
+  for (const r of ['Teacher', 'Accountant', 'Parent', 'Student', 'Office Assistant']) assert.equal(g.canSeeGlance({ role: r }), false);
+});
+test('school day: working days, holidays', () => {
+  assert.equal(g.schoolDay('2026-12-28', [1, 2, 3, 4, 5, 6], []).open, true);          // Monday
+  assert.equal(g.schoolDay('2026-12-27', [1, 2, 3, 4, 5, 6], []).open, false);         // Sunday
+  const h = g.schoolDay('2026-12-28', [1, 2, 3, 4, 5, 6], [{ date: '2026-12-28', name: 'Strike' }]); assert.equal(h.open, false); assert.match(h.reason, /Strike/);
+  assert.equal(g.schoolDay('2026-12-28', undefined, null).open, true);
+});
+const studs = [1, 2, 3, 4].map(i => ({ id: 's' + i, class_name: '10th', section: 'A' })).concat([{ id: 's5', class_name: '9th', section: 'B' }, { id: 's6', class_name: '9th', section: 'B' }]);
+test('students: only marked classes count; unmarked classes are named', () => {
+  const r = g.studentsToday(studs, [{ student_id: 's1', status: 'Present' }, { student_id: 's2', status: 'Late' }, { student_id: 's3', status: 'Absent' }]);
+  assert.equal(r.classesTotal, 2); assert.equal(r.classesMarked, 1); assert.equal(r.strengthMarked, 4); assert.equal(r.present, 2); assert.equal(r.absent, 1); assert.equal(r.pct, 50);
+  assert.deepEqual(r.unmarked, ['9th-B']); assert.equal(r.unmarkedCount, 1);
+});
+test('students: nothing marked gives no percentage, not a fake 0%', () => { const r = g.studentsToday(studs, []); assert.equal(r.pct, null); assert.equal(r.classesMarked, 0); assert.equal(r.unmarkedCount, 2); });
+const staff = [{ id: 't1', name: 'Anil' }, { id: 't2', name: 'Bala' }, { id: 't3', name: 'Chitra' }, { id: 't4', name: 'Deepa' }];
+test('staff: present, on approved leave, absent and not marked are kept apart', () => {
+  const r = g.staffToday(staff, [{ staff_id: 't1', status: 'Present' }, { staff_id: 't3', status: 'Absent' }], [{ staff_id: 't2' }]);
+  assert.equal(r.total, 4); assert.equal(r.present, 1); assert.equal(r.onLeave, 1); assert.equal(r.absent, 1); assert.equal(r.notMarkedCount, 1); assert.deepEqual(r.notMarked, ['Deepa']);
+});
+test('staff: a morning + afternoon record for one person counts the person once', () => {
+  const r = g.staffToday(staff, [{ staff_id: 't1', status: 'Present' }, { staff_id: 't1', status: 'Present' }], []); assert.equal(r.present, 1);
+});
+test('fees: cancelled receipts and other days are left out; lines of one receipt are one receipt', () => {
+  const pays = [
+    { receipt_no: 'R1', student_name: 'A', amount: 1000, mode: 'Cash', voided: 0, date: '2026-12-28' },
+    { receipt_no: 'R1', student_name: 'A', amount: 500, mode: 'Cash', voided: 0, date: '2026-12-28' },
+    { receipt_no: 'R2', student_name: 'B', amount: 700, mode: 'UPI', voided: 1, date: '2026-12-28' },
+    { receipt_no: 'R3', student_name: 'C', amount: 300, mode: 'Cash', voided: 0, date: '2026-12-27' },
+    { receipt_no: 'R4', student_name: 'D', amount: 200, mode: 'UPI', voided: false, date: '2026-12-28' }];
+  const r = g.feesToday(pays, '2026-12-28'); assert.equal(r.total, 1700); assert.equal(r.receipts, 2); assert.equal(r.list[0].receiptNo, 'R1'); assert.equal(r.list[0].amount, 1500);
+});
+test('lists are capped', () => { const many = Array.from({ length: 100 }, (_, i) => ({ receipt_no: 'R' + i, amount: 1, voided: 0, date: '2026-12-28' })); const r = g.feesToday(many, '2026-12-28'); assert.equal(r.receipts, 100); assert.equal(r.list.length, g.MAX_LIST); });
+test('server: route is read-only, signed-in, and uses the role rule', () => {
+  const i = server.indexOf("app.get('/api/today-glance'"); const blk = server.slice(i, server.indexOf("// ---------- Parent downloads (receipt copy", i));
+  assert.ok(blk.includes('canSeeGlance') && blk.includes("getRoleOverride('Principal')"));
+  assert.ok(!/INSERT|UPDATE|DELETE/.test(blk.replace(/UPDATE_/g, '')), 'a summary must never write');
+});
+test('screen: card hides itself for roles without the dashboard tick, and the tick exists in Roles & Permissions', () => {
+  assert.ok(ui.includes("canDashboardSection('dashboard_today')"));
+  assert.ok(roles.includes("key:'dashboard_today'") && roles.includes("'dashboard_today','dashboard_headcount'"));
+});
+done();

@@ -5,6 +5,7 @@
 
 function dashSectionKey(el){
   if(!el || !el.classList) return null;
+  if(el.id === 'glanceCard') return 'dashboard_today';
   if(el.classList.contains('strength-hero-wrap')) return 'dashboard_headcount';
   if(el.classList.contains('qa-grid')) return 'dashboard_quickaccess';
   if(el.classList.contains('dash-hero-stats')) return 'dashboard_fee_totals';

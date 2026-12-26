@@ -12,6 +12,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   const PERMISSION_MODULES = [
     { key:'dashboard',   label:'Dashboard',          icon:'📊', category:'Overview' },
     { key:'insights',    label:'Smart Insights',     icon:'💡', category:'Overview' },
+    { key:'dashboard_today', label:'Today at a glance (attendance, staff, fees today, waiting for you)', icon:'☀️', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
     { key:'dashboard_headcount', label:'Live Headcount card (total strength, boys / girls)', icon:'👥', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
     { key:'dashboard_quickaccess', label:'Quick Access shortcuts', icon:'⚡', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
     { key:'dashboard_fee_totals', label:'Fee totals (expected, collected, discount, receivable)', icon:'💰', category:'Overview', parent:'dashboard', isNew:true, viewOnly:true },
@@ -395,7 +396,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   // admin can choose exactly which parts of the Dashboard each role sees. A role with no
   // saved choice for a section follows its Dashboard permission (nothing changes for
   // existing roles until an admin edits them).
-  const DASHBOARD_SUBMODULE_KEYS = ['dashboard_headcount','dashboard_quickaccess','dashboard_fee_totals','dashboard_fee_overview','dashboard_fee_category','dashboard_students','dashboard_fee_trend','dashboard_attendance_trend','dashboard_payments'];
+  const DASHBOARD_SUBMODULE_KEYS = ['dashboard_today','dashboard_headcount','dashboard_quickaccess','dashboard_fee_totals','dashboard_fee_overview','dashboard_fee_category','dashboard_students','dashboard_fee_trend','dashboard_attendance_trend','dashboard_payments'];
   function canDashboardSection(key){ return canSub(key, 'dashboard', 'view'); }
   const MANAGEFEE_SUBMODULE_KEYS = ['managefee_collection','managefee_refunds','managefee_reports','managefee_structure','managefee_types','managefee_discounts','managefee_extra','managefee_late','managefee_defaulters','managefee_kpi_collected','managefee_kpi_outstanding','managefee_kpi_billed','managefee_kpi_overdue'];
   function getManageFeeTabAccess(role, moduleKey, action){

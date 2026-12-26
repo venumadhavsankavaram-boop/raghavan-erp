@@ -22,7 +22,8 @@
       d.style.cssText = 'border-left:6px solid #d63a5a;margin:0 0 14px;';
       d.innerHTML = '<div style="font-weight:700;margin-bottom:8px">🔔 Needs your attention</div><div style="display:flex;gap:8px;flex-wrap:wrap">' + items.map(i =>
         `<button class="btn btn-secondary btn-sm" onclick="switchView('${i.go}')"><b>${i.n}</b> ${i.t}${i.late ? ` <span style="color:#d63a5a">· ${i.late} waiting over a day</span>` : ''}</button>`).join('') + '</div>';
-      const top = v.querySelector('.topbar'); if(top) top.insertAdjacentElement('afterend', d); else v.insertBefore(d, v.firstChild);
+      const anchor = $('glanceCard') || $('pnHub-home-dashboard') || v.querySelector('.topbar');   // under "Today at a glance" when that is shown
+      if(anchor) anchor.insertAdjacentElement('afterend', d); else v.insertBefore(d, v.firstChild);
     }catch(e){}
   }
   window.refreshAttentionCard = card;

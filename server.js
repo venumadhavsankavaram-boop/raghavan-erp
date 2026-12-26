@@ -31,6 +31,7 @@ import * as refundRules from './fee-refund-rules.js';
 import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
 import * as pdlRules from './parent-download-rules.js';
+import * as glanceRules from './today-glance-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
@@ -9217,6 +9218,37 @@ app.post('/api/inventory/remove-test-bill', async (req, res) => {
   } catch (e) { console.error('remove test bill', e); res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
+// ---------- Today at a glance (Admin / Principal dashboard) ----------
+// Read-only summary of what is already recorded for today. Every tile hands back the records behind its number (names / receipts) so the screen can show them.
+app.get('/api/today-glance', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const ov = req.authUser.role === 'Principal' ? await getRoleOverride('Principal') : null;
+    if (!glanceRules.canSeeGlance({ role: req.authUser.role, override: ov })) return res.status(403).json({ error: 'Only the Admin or Principal can see this.' });
+    const day = todayInSchoolTz();
+    let wd = [1, 2, 3, 4, 5, 6];
+    try { const r = await sql`SELECT working_days FROM attendance_settings WHERE id = 1`; if (r.length) { let v = r[0].working_days; if (typeof v === 'string') v = JSON.parse(v); if (Array.isArray(v) && v.length) wd = v.map(Number); } } catch (e) {}
+    const hols = await sql`SELECT date, name FROM holidays WHERE date = ${day}`.catch(() => []);
+    const school = glanceRules.schoolDay(day, wd, hols);
+    const studs = await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    const recs = await sql`SELECT student_id, status FROM attendance_records WHERE date = ${day}`;
+    const staffRows = await sql`SELECT id, first_name, last_name FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    const srecs = await sql`SELECT staff_id, status FROM staff_attendance_records WHERE date = ${day}`;
+    const leaves = await sql`SELECT staff_id FROM staff_leave_requests WHERE status = 'Approved' AND from_date <= ${day} AND to_date >= ${day}`;
+    const pays = await sql`SELECT id, receipt_no, student_name, amount, mode, voided, date FROM payments WHERE date = ${day}`;
+    const att = await attentionCounts();
+    let leaveNotes = 0, staffLeave = 0;
+    try { leaveNotes = Number((await sql`SELECT COUNT(*) AS c FROM student_leave_notes WHERE status = 'Pending'`)[0].c) || 0; } catch (e) {}
+    try { staffLeave = Number((await sql`SELECT COUNT(*) AS c FROM staff_leave_requests WHERE status = 'Pending'`)[0].c) || 0; } catch (e) {}
+    return res.status(200).json(glanceRules.glanceFrom({
+      day, school,
+      students: glanceRules.studentsToday(studs, recs),
+      staff: glanceRules.staffToday(staffRows.map(r => ({ id: r.id, name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim() })), srecs, leaves),
+      fees: glanceRules.feesToday(pays, day),
+      waiting: { parentLeaveNotes: leaveNotes, staffLeave, approvals: (att.approvals || 0) + (att.heldMessages || 0) + (att.upi || 0) },
+    }));
+  } catch (err) { console.error('today-glance error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 // ---------- Parent downloads (receipt copy / marks-card copy) ----------
 async function pdlSettings() {
   const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'parent-download-settings'}`;
