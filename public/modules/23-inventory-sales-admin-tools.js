@@ -314,7 +314,7 @@ const PENDING_APPROVALS_KEY = "pending-approvals";
           <td>${a.type==='promote' ? 'Promotion' : a.type==='section' ? 'Change Section' : 'Transfer'}</td>
           <td>${a.requestedBy} <span class="pill" style="font-size:0.62rem;">${a.requestedByRole}</span></td>
           <td>${a.requestDate}</td>
-          <td style="max-width:220px;">${a.explanation}</td>
+          <td style="max-width:220px;">${escapeHtml(a.explanation)}</td>
           <td style="max-width:260px;">${approvalDetailSummary(a)}</td>
           <td>${a.status==='Pending' ? '<span class="balance-tag due">Pending</span>' : a.status==='Approved' ? '<span class="pill">Approved</span>' : '<span class="balance-tag due">Rejected</span>'}</td>
           ${isAdmin ? `<td>${a.status==='Pending' ? `<button class="btn-edit-text" onclick="approveRequest('${a.id}')">Approve</button>&nbsp;·&nbsp;<button class="btn-danger-text" onclick="rejectRequest('${a.id}')">Reject</button>` : ''}</td>` : ''}

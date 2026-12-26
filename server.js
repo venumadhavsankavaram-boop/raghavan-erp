@@ -137,6 +137,13 @@ function saveServerErrorsSoon() {
 function errRouteOf(req) {
   return req.method + ' ' + String(req.path || '').replace(/\/[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*/g, '/:id').slice(0, 80);
 }
+// A missed error must not silently kill the server or go unnoticed: log it and raise the same "ERP problem" alert.
+process.on('unhandledRejection', (reason) => {
+  try { console.error('unhandledRejection:', reason); recordServerProblem({ method: 'BACKGROUND', path: '/server' }, 500, 'Background error: ' + String((reason && reason.message) || reason)).catch(() => {}); } catch (_) { /* never throw from here */ }
+});
+process.on('uncaughtException', (err) => {
+  try { console.error('uncaughtException:', err); recordServerProblem({ method: 'BACKGROUND', path: '/server' }, 500, 'Server error: ' + String((err && err.message) || err)).catch(() => {}); } catch (_) { /* never throw from here */ }
+});
 async function recordServerProblem(req, status, message) {
   try {
     const list = await loadServerErrors();
@@ -1669,6 +1676,11 @@ async function handleKv(req, res, key) {
   if (ADMIN_ONLY_KV_KEYS.includes(key) && (!req.authUser || req.authUser.role !== 'Admin')) {
     return res.status(403).json({ error: 'Admin access required.' });
   }
+  // Settings that control money and security can only be CHANGED by the Admin, and a Student/Parent login can never write to the shared store.
+  if ((req.method === 'PUT' || req.method === 'DELETE') && req.authUser) {
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'This login can only view information.' });
+    if (PROTECTED_KV_WRITE_KEYS.includes(key) && req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this setting.' });
+  }
   // See PARENT_SHARED_REFERENCE_KV_KEYS above — same reasoning as the main
   // dispatcher's PARENT_SHARED_REFERENCE_RESOURCES: a Student/Parent login
   // reading shared reference data (right now, the late-fee policy) needs no
@@ -1806,7 +1818,7 @@ app.get('/api/kv-batch', async (req, res) => {
       const parentShared = req.authUser && ((PARENT_LOGIN_ROLES.includes(req.authUser.role) && PARENT_SHARED_REFERENCE_KV_KEYS.includes(key)) || teacherReadsTimetable(req, key));
       if (KV_KEY_TO_MODULE[key]) {
         if (!(await checkPlanModuleAccess(req, quiet, KV_KEY_TO_MODULE[key]))) continue;
-        if (!parentShared && !(await checkModuleAccess(req, quiet, KV_KEY_TO_MODULE[key]))) continue;
+        if (!parentShared && !(await checkModuleAccess(req, quiet, KV_KEY_TO_MODULE[key], true))) continue;
       }
       allowed.push(key);
     }
@@ -2694,19 +2706,43 @@ const KV_KEY_TO_MODULE = {
   // client), enforced directly in handleKv below, not through this table.
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
+// Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
 // for that module wins, otherwise fall back to the role's built-in default.
 // Sends the 403 itself on failure so call sites can just `if (!ok) return;`.
-async function checkModuleAccess(req, res, moduleKeys) {
+async function checkModuleAccess(req, res, moduleKeys, viewOnly) {
   if (!req.authUser) return true; // unauthenticated (public) routes have nothing to check
   if (req.authUser.role === 'Admin') return true; // Admin is always the ceiling — never restricted
   const override = await getRoleOverride(req.authUser.role);
   const defaults = SERVER_ROLE_VIEWS[req.authUser.role] || [];
-  const ok = moduleKeys.some(key => (override && override[key] !== undefined) ? !!override[key].view : defaults.includes(key));
+  let ok = moduleKeys.some(key => (override && override[key] !== undefined) ? !!override[key].view : defaults.includes(key));
+  // A role with CUSTOM ticks (Roles & Permissions) is also held to the action it is using: create / edit / delete. Built-in roles with no custom ticks keep full access to what they can see.
+  if (ok && override && !viewOnly) {
+    const need = permActionsFor(req.method);
+    if (need) {
+      const good = moduleKeys.some(key => {
+        if (override[key] === undefined) return !!defaults.includes(key);
+        return permKeyGroup(override, key).some(k => need.some(a => !!(override[k] && override[k][a])));
+      });
+      if (!good) { res.status(403).json({ error: 'Your role is not allowed to do this action. Ask the Admin to tick it in Roles & Permissions.' }); return false; }
+    }
+  }
   if (!ok) res.status(403).json({ error: 'You do not have permission to access this.' });
   return ok;
+}
+// POST needs Create (or Edit: some saves post an edited record), PUT needs Edit or Approve, DELETE needs Delete. GET/others are only "view".
+function permActionsFor(method) {
+  if (method === 'POST') return ['create', 'edit'];
+  if (method === 'PUT' || method === 'PATCH') return ['edit', 'approve', 'create'];
+  if (method === 'DELETE') return ['delete'];
+  return null;
+}
+// A module's own ticks, plus its sub-pages (managefee_collection, accounting_journal ...): ticking a sub-page is enough, same as on screen.
+function permKeyGroup(override, key) {
+  return Object.keys(override).filter(k => k === key || k.startsWith(key + '_'));
 }
 
 // ---------- Plan/Modules gating (billing-driven — separate from Roles & Permissions above) ----------
@@ -10832,6 +10868,10 @@ app.all('/api/:resource', async (req, res) => {
     // they're assigned to teach — see getTeacherScope above — never the
     // rest of the school's roster, and never a write (adding/editing a
     // student still goes through the normal 'admissions' permission).
+    // A Teacher login may read staff attendance and the holiday list but never change them (staff attendance feeds payroll).
+    if (req.authUser && req.authUser.role === 'Teacher' && ['staff-attendance', 'holidays'].includes(resource) && req.method !== 'GET') {
+      return res.status(403).json({ error: 'Only the office can change staff attendance and holidays.' });
+    }
     if (resource === 'students' && req.method === 'GET' && req.authUser && req.authUser.role === 'Teacher') {
       const scope = await getTeacherScope(req.authUser.id);
       const pairs = [];

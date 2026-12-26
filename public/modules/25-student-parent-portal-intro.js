@@ -424,7 +424,7 @@ let myProfileTab = 'notifications';
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
           <div>
             <span class="pill" style="font-size:0.6rem;">${recipientLabelFor(c)}</span>
-            <p style="font-size:0.85rem; white-space:pre-wrap; margin:6px 0 2px;">${c.message}</p>
+            <p style="font-size:0.85rem; white-space:pre-wrap; margin:6px 0 2px;">${escapeHtml(c.message)}</p>
             <p style="font-size:0.7rem; color:var(--ink-soft); margin:0;">${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}</p>
           </div>
           <span class="pill" style="${c.status==='open' ? '' : 'background:rgba(19,145,127,0.15); color:var(--teal);'}">${c.status==='open' ? 'Awaiting reply' : 'Solved'+(c.resolvedAt ? ' on '+new Date(c.resolvedAt).toLocaleDateString() : '')}</span>
@@ -675,7 +675,7 @@ let myProfileTab = 'notifications';
           <div>
             <span class="pill" style="font-size:0.62rem;">${recipientLabelFor(c)}</span>
             <h4 style="margin:6px 0 2px;">${c.studentName} — ${c.className}, Section ${c.section}</h4>
-            <p style="font-size:0.85rem; white-space:pre-wrap; margin:4px 0;">${c.message}</p>
+            <p style="font-size:0.85rem; white-space:pre-wrap; margin:4px 0;">${escapeHtml(c.message)}</p>
             <p style="font-size:0.72rem; color:var(--ink-soft); margin:0;">${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}</p>
           </div>
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">

@@ -146,7 +146,7 @@
           <td class="name-cell">${a.payload.name}</td>
           <td>${a.requestedBy} <span class="pill" style="font-size:0.62rem;">${a.requestedByRole}</span></td>
           <td>${a.requestDate}</td>
-          <td style="max-width:200px;">${a.explanation}</td>
+          <td style="max-width:200px;">${escapeHtml(a.explanation)}</td>
           <td>${typeof approvalDetailSummary === 'function' ? approvalDetailSummary(a) : (a.payload.editingId?'Edit':'New') + ' — Qty: ' + a.payload.quantity + ', ' + fmtMoney(a.payload.sellingPrice)}</td>
           <td>${a.status==='Pending'?'<span class="balance-tag due">Pending</span>':a.status==='Approved'?'<span class="pill">Approved</span>':'<span class="balance-tag due">Rejected</span>'}</td>
           ${isAdmin ? `<td>${a.status==='Pending'?`<button class="btn-edit-text" onclick="approveInventoryRequest('${a.id}')">Approve</button>&nbsp;·&nbsp;<button class="btn-danger-text" onclick="rejectInventoryRequest('${a.id}')">Reject</button>`:''}</td>` : ''}

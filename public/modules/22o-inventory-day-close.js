@@ -37,7 +37,7 @@ function ivAfterClose(date){
   inventoryReturns.filter(r => r.date === date && ivIdTime(r.id) > t).forEach(r => out.push('Return: ' + r.itemName));
   return out;
 }
-function ivBuyerName(s){ const st = s.studentId ? (typeof students !== 'undefined' ? students : []).find(x => x.id === s.studentId) : null; return st ? st.lastName + ' ' + st.firstName : (s.buyerName || s.buyerType || ''); }
+function ivDayCloseBuyerName(s){ const st = s.studentId ? (typeof students !== 'undefined' ? students : []).find(x => x.id === s.studentId) : null; return st ? st.lastName + ' ' + st.firstName : (s.buyerName || s.buyerType || ''); }
 
 let ivDcDate = '';
 function renderInventoryDayCloseTab(body){
@@ -55,7 +55,7 @@ function renderInventoryDayCloseTab(body){
     <div style="margin-bottom:14px;"><button class="btn btn-ghost btn-sm" onclick="switchInventoryTab('stockoverview')">← Back to Stock Overview</button></div>
     <div class="dash-section-title"><div><span class="eyebrow-sm">Money owed to the school</span><h3>Collect balance (staff and other buyers)</h3></div></div>
     <div class="table-wrap" style="margin-bottom:6px;"><table><thead><tr><th>Date</th><th>Bill</th><th>Buyer</th><th>Item</th><th>Net amount</th><th>Paid</th><th>Due</th><th></th></tr></thead><tbody>
-      ${dues.length ? dues.map(l => `<tr><td>${ivEsc(l.sale.date)}</td><td>${ivEsc(l.sale.billNo || '—')}</td><td class="name-cell">${ivEsc(ivBuyerName(l.sale))}</td><td>${ivEsc(l.sale.itemName)} × ${l.sale.qty}</td><td>${fmtMoney(l.netValue)}</td><td>${fmtMoney(l.paidNet)}</td><td><b>${fmtMoney(l.due)}</b></td><td><a href="#" onclick="event.preventDefault(); ivOpenCollect('${l.sale.id}')">Collect</a></td></tr>`).join('') : '<tr><td colspan="8"><div class="empty-state"><b>No staff or other buyer owes anything</b></div></td></tr>'}
+      ${dues.length ? dues.map(l => `<tr><td>${ivEsc(l.sale.date)}</td><td>${ivEsc(l.sale.billNo || '—')}</td><td class="name-cell">${ivEsc(ivDayCloseBuyerName(l.sale))}</td><td>${ivEsc(l.sale.itemName)} × ${l.sale.qty}</td><td>${fmtMoney(l.netValue)}</td><td>${fmtMoney(l.paidNet)}</td><td><b>${fmtMoney(l.due)}</b></td><td><a href="#" onclick="event.preventDefault(); ivOpenCollect('${l.sale.id}')">Collect</a></td></tr>`).join('') : '<tr><td colspan="8"><div class="empty-state"><b>No staff or other buyer owes anything</b></div></td></tr>'}
     </tbody></table></div>
     <p style="font-size:0.8rem;color:var(--ink-soft);margin-bottom:22px;">${stuDue.length ? `${stuDue.length} student sale${stuDue.length === 1 ? '' : 's'} still unpaid (${fmtMoney(ivR2(stuDue.reduce((a, l) => a + l.due, 0)))}) — students pay in <a href="#" onclick="event.preventDefault(); ivDrill('due')">Manage Fee (see records)</a>.` : 'No student balances pending.'}</p>
 
@@ -82,7 +82,7 @@ function renderInventoryDayCloseTab(body){
 
     <div class="dash-section-title"><div><span class="eyebrow-sm">Numbered bills</span><h3>Recent bills</h3></div></div>
     <div class="table-wrap"><table><thead><tr><th>Bill no.</th><th>Date</th><th>Buyer</th><th>Items</th><th>Total</th><th></th></tr></thead><tbody>
-      ${billList.length ? billList.map(b => { const ss = bills[b]; return `<tr><td>${ivEsc(b)}</td><td>${ivEsc(ss[0].date)}</td><td class="name-cell">${ivEsc(ivBuyerName(ss[0]))}</td><td>${ss.map(s => ivEsc(s.itemName) + ' × ' + s.qty).join(', ')}</td><td>${fmtMoney(ivR2(ss.reduce((a, s) => a + (Number(s.totalAmount) || 0), 0)))}</td><td><a href="#" onclick="event.preventDefault(); ivPrintBill('${ivEsc(b)}')">Print</a></td></tr>`; }).join('') : '<tr><td colspan="6"><div class="empty-state"><b>Bills appear here for every new sale</b></div></td></tr>'}
+      ${billList.length ? billList.map(b => { const ss = bills[b]; return `<tr><td>${ivEsc(b)}</td><td>${ivEsc(ss[0].date)}</td><td class="name-cell">${ivEsc(ivDayCloseBuyerName(ss[0]))}</td><td>${ss.map(s => ivEsc(s.itemName) + ' × ' + s.qty).join(', ')}</td><td>${fmtMoney(ivR2(ss.reduce((a, s) => a + (Number(s.totalAmount) || 0), 0)))}</td><td><a href="#" onclick="event.preventDefault(); ivPrintBill('${ivEsc(b)}')">Print</a></td></tr>`; }).join('') : '<tr><td colspan="6"><div class="empty-state"><b>Bills appear here for every new sale</b></div></td></tr>'}
     </tbody></table></div>`;
 }
 
@@ -91,7 +91,7 @@ function ivOpenCollect(saleId){
   const l = ivCalcMoney().lines.find(x => x.sale.id === saleId);
   if(!l || l.due <= 0 || l.sale.buyerType === 'Student') return;
   ivpOpenModal(`
-    <h4>Collect balance — ${ivEsc(ivBuyerName(l.sale))}</h4>
+    <h4>Collect balance — ${ivEsc(ivDayCloseBuyerName(l.sale))}</h4>
     <p style="font-size:0.8rem;color:var(--ink-soft);margin:4px 0 12px;">${ivEsc(l.sale.itemName)} × ${l.sale.qty}${l.sale.billNo ? ' · bill ' + ivEsc(l.sale.billNo) : ''} · due <b>${fmtMoney(l.due)}</b></p>
     <input type="hidden" id="colSale" value="${l.sale.id}">
     <div class="f-field" style="margin-bottom:10px;"><label>Amount received (₹, up to ${l.due})</label><input type="number" id="colAmt" min="0.01" max="${l.due}" step="0.01" value="${l.due}"></div>
@@ -105,7 +105,7 @@ async function ivSubmitCollect(){
   if(!l || l.sale.buyerType === 'Student') return;
   const amt = ivR2(Number(document.getElementById('colAmt').value));
   if(!(amt > 0) || amt > l.due + 0.001){ showToast(`Enter an amount between 0.01 and ${l.due}.`); return; }
-  const rec = { id: 'icol_' + Date.now() + '_' + saleId.slice(-6), saleId, billNo: l.sale.billNo || '', buyer: ivBuyerName(l.sale), itemName: l.sale.itemName, amount: amt, mode: document.getElementById('colMode').value, note: document.getElementById('colNote').value.trim(), date: new Date().toISOString().slice(0, 10), by: currentUser.name };
+  const rec = { id: 'icol_' + Date.now() + '_' + saleId.slice(-6), saleId, billNo: l.sale.billNo || '', buyer: ivDayCloseBuyerName(l.sale), itemName: l.sale.itemName, amount: amt, mode: document.getElementById('colMode').value, note: document.getElementById('colNote').value.trim(), date: new Date().toISOString().slice(0, 10), by: currentUser.name };
   inventoryCollections.push(rec);
   if(!await saveKeySafely(INVENTORY_COLLECTIONS_KEY, inventoryCollections, 'The payment')){ warnPartialAndReload('The payment was not saved. Reloading the latest data — please check before repeating it.'); return; }
   ivpCloseModal(); renderInventoryBody(); showToast(`Received ${fmtMoney(amt)}.`, 'burst');
@@ -132,7 +132,7 @@ function ivPrintBill(billNo){
   const w = window.open('', '_blank');
   if(!w){ showToast('Allow pop-ups to print the bill.'); return; }
   w.document.write(`<html><head><title>Bill ${ivEsc(billNo)}</title><style>body{font-family:Arial,sans-serif;padding:30px;max-width:620px;margin:auto}h2{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{padding:7px;border:1px solid #999;text-align:left}</style></head><body>
-    <h2>${ivEsc(school)}</h2><div>Bill no. <b>${ivEsc(billNo)}</b> · ${ivEsc(ss[0].date)}</div><div>Buyer: ${ivEsc(ivBuyerName(ss[0]))}</div>
+    <h2>${ivEsc(school)}</h2><div>Bill no. <b>${ivEsc(billNo)}</b> · ${ivEsc(ss[0].date)}</div><div>Buyer: ${ivEsc(ivDayCloseBuyerName(ss[0]))}</div>
     <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Discount</th><th>Amount</th></tr>${ss.map(s => `<tr><td>${ivEsc(s.itemName)}</td><td>${s.qty}</td><td>${ivEsc(s.unitPrice)}</td><td>${ivEsc(s.discount || 0)}</td><td>${ivEsc(s.totalAmount)}</td></tr>`).join('')}
     <tr><td colspan="4"><b>Total</b></td><td><b>${total}</b></td></tr><tr><td colspan="4">Paid at sale (${ivEsc(ss[0].mode || '')})</td><td>${paid}</td></tr></table>
     <p style="font-size:12px">Served by ${ivEsc(ss[0].soldBy || '')}. Later payments and returns are shown in the school records.</p></body></html>`);
