@@ -29,4 +29,7 @@ test('the grouping loads after the fee screen it wraps (other wrappers chain saf
   const a = html.indexOf('modules/99-fee-tabs-group.js');
   assert.ok(a > html.indexOf('modules/07-manage-fee-module.js'));
 });
+test("the Fee Setup button is built on Manage Fee's own bar, not the first .mf-tabs on the page", () => {
+  assert.match(mod, /q\('mftab-fees'\)/); assert.ok(!/document\.querySelector\('\.mf-tabs'\)/.test(mod));
+});
 done('fee tabs group');
