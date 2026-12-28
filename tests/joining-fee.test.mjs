@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { test, done } from './helpers.mjs';
 const src = fs.readFileSync(new URL('../public/modules/04c-joining-fee.js', import.meta.url), 'utf8');
 const pure = src.slice(0, src.indexOf('/* ---------- 2. Adapter over the app'));
-const L = vm.runInContext(pure + '\n;({ jfPolicy, jfPlan, jfSnapshot, jfOverride, jfFactor, jfAmount })', vm.createContext({ OBJECT_BACKED_KEYS: {} }));
+const L = vm.runInContext(pure + '\n;({ jfPolicy, jfPlan, jfSnapshot, jfOverride, jfFactor, jfAmount, jfAdjust })', vm.createContext({ OBJECT_BACKED_KEYS: {} }));
 const AY = '2026-2027';
 console.log('Mid-year joining fee');
 test('policy ships OFF with the agreed defaults', () => {
@@ -59,6 +59,14 @@ test('a July-to-April school (10 months): 28 Dec joiner pays Jan-Apr = 4 of 10',
   assert.equal(L.jfAmount(10000, L.jfFactor(sn, AY, 'fee')), 4000);
   assert.equal(L.jfOverride(sn, 99, 'x', 'a', 't').months, 10);
 });
+test('Admin can type an exact Tuition amount; it wins over months, only this year, and can be cleared', () => {
+  const sn = L.jfSnapshot({}, '2026-09-20', AY, 'a', 't');
+  const o = L.jfOverride(sn, 8, 'Agreed with parent', 'Admin', 't2', '4500');
+  assert.equal(L.jfAdjust(o, AY, 'fee', 30000), 4500); assert.equal(L.jfAdjust(o, AY, 'bus', 6000), 4000);
+  assert.equal(L.jfAdjust(o, '2027-2028', 'fee', 30000), 30000);
+  const c = L.jfOverride(o, 8, 'back to months', 'Admin', 't3', ''); assert.equal(L.jfAdjust(c, AY, 'fee', 30000), 20000);
+  assert.equal(L.jfAdjust(L.jfOverride(sn, 8, 'x', 'a', 't', '-5'), AY, 'fee', 100), 0);
+});
 test('the screens, totals, reports and reminders all use the rule', () => {
   const rd = f => fs.readFileSync(new URL('../public/modules/' + f, import.meta.url), 'utf8');
   assert.ok(rd('04-finance-data-layer.js').match(/joinFeeAdjust/g).length >= 4);
@@ -67,7 +75,7 @@ test('the screens, totals, reports and reminders all use the rule', () => {
   assert.match(rd('07b-student-fees-ui.js'), /jfBannerHtml/); assert.match(rd('04b-fee-schedule-panel.js'), /jfSettingsHtml/);
   assert.match(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /04c-joining-fee\.js/); assert.match(rd('02-roles-permissions.js'), /managefee_joining/);
   const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-  assert.match(srv, /jf\.jfFactor\(snap, ctx\.ay, 'fee'\)/); assert.match(srv, /'joining-fee-policy': \['managefee'\]/);
+  assert.match(srv, /jf\.jfAdjust\(snap, ctx\.ay, 'fee'/); assert.match(srv, /'joining-fee-policy': \['managefee'\]/);
 });
 test('the import path never stamps a joiner', () => {
   assert.doesNotMatch(fs.readFileSync(new URL('../public/modules/26b-student-import-v2.js', import.meta.url), 'utf8'), /jfStampNewAdmission|joinFee/);

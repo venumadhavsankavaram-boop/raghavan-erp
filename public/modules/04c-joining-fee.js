@@ -57,10 +57,12 @@ function jfSnapshot(policy, joinISO, ay, who, atISO){
   return { ay, joinDate: joinISO, months: pl.months, yearMonths: pl.yearMonths, fromMonth: pl.fromMonth, heads: { ...P.heads }, cutoffDay: P.cutoffDay, nextMonth: pl.nextMonth, by: who || '', at: atISO || '' };
 }
 // Admin override: a new number of months, with a reason. The original figure stays on the record.
-function jfOverride(snap, months, reason, who, atISO){
+function jfOverride(snap, months, reason, who, atISO, fixedFee){
   if(!snap) return null;
   const m = jfClamp(months, 0, jfClamp(snap.yearMonths, 1, 12, 12), snap.months);
-  return { ...snap, originalMonths: snap.originalMonths !== undefined ? snap.originalMonths : snap.months, months: m, overridden: true, overrideReason: String(reason || '').slice(0, 200), overrideBy: who || '', overrideAt: atISO || '' };
+  const fixed = { ...(snap.fixed || {}) };
+  if(fixedFee === '' || fixedFee === null || fixedFee === undefined || !Number.isFinite(Number(fixedFee))) delete fixed.fee; else fixed.fee = Math.max(0, Math.round(Number(fixedFee)));
+  return { ...snap, fixed, originalMonths: snap.originalMonths !== undefined ? snap.originalMonths : snap.months, months: m, overridden: true, overrideReason: String(reason || '').slice(0, 200), overrideBy: who || '', overrideAt: atISO || '' };
 }
 // Share of the year this child is billed for a fee head (1 = the full year).
 function jfFactor(snap, ay, head){
@@ -68,6 +70,12 @@ function jfFactor(snap, ay, head){
   if(!snap.heads || snap.heads[head] !== true) return 1;
   const ym = jfClamp(snap.yearMonths, 1, 12, 12), m = jfClamp(snap.months, 0, ym, ym);
   return m / ym;
+}
+// What this child is billed for a head: an exact amount the Admin typed (fixed), else the months share. Never throws.
+function jfAdjust(snap, ay, head, amount){
+  if(snap && typeof snap === 'object' && snap.ay === ay && snap.heads && snap.heads[head] === true && snap.fixed && snap.fixed[head] !== undefined && snap.fixed[head] !== null && snap.fixed[head] !== '' && Number.isFinite(Number(snap.fixed[head])))
+    return Math.max(0, Math.round(Number(snap.fixed[head])));
+  return jfAmount(amount, jfFactor(snap, ay, head));
 }
 function jfAmount(amount, factor){ const a = Number(amount) || 0; return factor >= 1 ? a : Math.round(a * factor); }
 
@@ -77,7 +85,7 @@ async function loadJoiningFeePolicy(){ joiningFeePolicy = jfPolicy(await storage
 
 // What the fee screens, reports and totals use. Never throws; 1 means "no change".
 function joinFeeFactor(s, head){ try{ return jfFactor(s && s.joinFee, currentAcademicYearValue, head); }catch(e){ return 1; } }
-function joinFeeAdjust(s, head, amount){ return jfAmount(amount, joinFeeFactor(s, head)); }
+function joinFeeAdjust(s, head, amount){ try{ return jfAdjust(s && s.joinFee, currentAcademicYearValue, head, amount); }catch(e){ return Number(amount) || 0; } }
 
 // Called when a NEW student is admitted (never on import or edit). Returns the snapshot or null.
 function jfStampNewAdmission(data){
@@ -98,10 +106,11 @@ function jfBannerHtml(s){
   const heads = JF_HEADS.filter(h => sn.heads && sn.heads[h]).map(h => ({ fee: 'Tuition', bus: 'Bus', hostel: 'Hostel' }[h]));
   const note = sn.months <= 0 ? 'Nothing is billed for the rest of this year.'
     : 'Billed from <b>' + escapeHtml(jfMonthLabel(sn.fromMonth)) + '</b> — <b>' + sn.months + ' of ' + (sn.yearMonths || 12) + ' months</b> of ' + heads.join(', ') + '.';
-  const why = sn.overridden ? ' Changed by ' + escapeHtml(sn.overrideBy || '') + ' from ' + sn.originalMonths + ' months: ' + escapeHtml(sn.overrideReason || '') + '.'
-    : ' Joined ' + escapeHtml(fmtISODate(sn.joinDate)) + (sn.nextMonth ? ' (after the ' + sn.cutoffDay + 'th, so billing starts next month).' : ' (on or before the ' + sn.cutoffDay + 'th, so this month counts).');
+  const fx = sn.fixed && sn.fixed.fee !== undefined ? ' Tuition set to ₹' + Number(sn.fixed.fee).toLocaleString('en-IN') + ' by the Admin.' : '';
+  const why = fx + (sn.overridden ? ' Changed by ' + escapeHtml(sn.overrideBy || '') + ' from ' + sn.originalMonths + ' months: ' + escapeHtml(sn.overrideReason || '') + '.'
+    : ' Joined ' + escapeHtml(fmtISODate(sn.joinDate)) + (sn.nextMonth ? ' (after the ' + sn.cutoffDay + 'th, so billing starts next month).' : ' (on or before the ' + sn.cutoffDay + 'th, so this month counts).'));
   return '<div class="sf-kpi sf-kpi--plain" style="margin:0 0 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;"><div><span>Joined during the year</span><b style="font-size:1rem;">' + note + '</b><small>' + why + ' One-time fees (admission, books) are not reduced.</small></div>' +
-    (jfCanChange() ? '<button type="button" class="btn btn-ghost btn-sm" onclick="jfOpenChange(\'' + escapeHtml(s.id) + '\')">Change months</button>' : '') + '</div>';
+    (jfCanChange() ? '<button type="button" class="btn btn-ghost btn-sm" onclick="jfOpenChange(\'' + escapeHtml(s.id) + '\')">Change months / amount</button>' : '') + '</div>';
 }
 function jfOpenChange(sid){
   if(!jfCanChange()){ showToast("You don't have permission to change this."); return; }
@@ -112,14 +121,15 @@ function jfOpenChange(sid){
     '<div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:12px;">Tuition, bus and hostel are billed for this many months (yearly amount × months ÷ ' + ymax + '). Fees already collected are never changed.</div>' +
     '<input type="hidden" id="jfSid" value="' + escapeHtml(sid) + '">' +
     '<div class="f-field" style="margin-bottom:10px;"><label>Months billed</label><select id="jfMonths">' + opts + '</select></div>' +
+    '<div class="f-field" style="margin-bottom:10px;"><label>Or type the exact Tuition amount (₹) — leave empty to use the months</label><input type="number" min="0" id="jfFixed" value="' + (s.joinFee.fixed && s.joinFee.fixed.fee !== undefined ? s.joinFee.fixed.fee : '') + '" placeholder="For example: 4000"></div>' +
     '<div class="f-field" style="margin-bottom:10px;"><label>Reason (required)</label><input type="text" id="jfReason" maxlength="200" placeholder="For example: transfer student, school agreed full year"></div>' +
     '<div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-ghost" onclick="rfCloseModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="jfSaveChange()">Save</button></div>');
 }
 async function jfSaveChange(){
-  const sid = document.getElementById('jfSid').value, reason = document.getElementById('jfReason').value.trim(), months = document.getElementById('jfMonths').value;
+  const sid = document.getElementById('jfSid').value, reason = document.getElementById('jfReason').value.trim(), months = document.getElementById('jfMonths').value, fixedFee = document.getElementById('jfFixed').value;
   if(!reason){ showToast('Please write the reason.'); return; }
   const s = students.find(x => x.id === sid); if(!s || !s.joinFee || !jfCanChange()) return;
-  s.joinFee = jfOverride(s.joinFee, months, reason, currentUser.name, new Date().toISOString());
+  s.joinFee = jfOverride(s.joinFee, months, reason, currentUser.name, new Date().toISOString(), fixedFee);
   await persist();
   rfCloseModal(); showToast('Months billed updated.');
   if(typeof renderFeeBody === 'function') renderFeeBody();

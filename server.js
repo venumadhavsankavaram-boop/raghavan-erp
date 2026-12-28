@@ -5782,7 +5782,7 @@ function joiningFeeLogic() {
     const src = fs.readFileSync(path.join(__dirname, 'public', 'modules', '04c-joining-fee.js'), 'utf8');
     const pure = src.slice(0, src.indexOf('/* ---------- 2. Adapter over the app'));
     const ctx = vm.createContext({ OBJECT_BACKED_KEYS: {} });
-    _joinFee = vm.runInContext(pure + '\n;({ jfFactor, jfAmount })', ctx);
+    _joinFee = vm.runInContext(pure + '\n;({ jfFactor, jfAmount, jfAdjust })', ctx);
   }
   return _joinFee;
 }
@@ -5820,7 +5820,7 @@ function studentInstallments(student, ctx, today) {
     if (stop) busExpected = Number(stop.fare) || 0;
   }
   const jf = joiningFeeLogic(), snap = extra.joinFee;
-  const expected = { fee: jf.jfAmount(Number(struct.fee) || 0, jf.jfFactor(snap, ctx.ay, 'fee')), bus: jf.jfAmount(busExpected, jf.jfFactor(snap, ctx.ay, 'bus')) };
+  const expected = { fee: jf.jfAdjust(snap, ctx.ay, 'fee', Number(struct.fee) || 0), bus: jf.jfAdjust(snap, ctx.ay, 'bus', busExpected) };
   const collected = { fee: 0, bus: 0 }, discount = { fee: 0, bus: 0 };
   (ctx.payments[student.id] || []).forEach(p => {
     if (expected[p.category] === undefined) return;
