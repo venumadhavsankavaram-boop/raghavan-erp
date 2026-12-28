@@ -49,6 +49,16 @@ test('Admin override keeps the original months and the reason', () => {
   assert.equal(o.months, 10); assert.equal(o.originalMonths, 8); assert.equal(o.overridden, true);
   assert.equal(L.jfOverride(o, 6, 'again', 'Admin', 't3').originalMonths, 8);
 });
+test('a July-to-April school (10 months): 28 Dec joiner pays Jan-Apr = 4 of 10', () => {
+  const P = { startMonth: 7, afterMonth: 8, yearMonths: 10 };
+  const p = L.jfPlan(P, '2026-12-28', AY); assert.equal(p.months, 4); assert.equal(p.fromMonth, '2027-01');
+  assert.equal(L.jfPlan(P, '2026-12-10', AY).months, 5);
+  assert.equal(L.jfPlan(P, '2026-08-30', AY).applies, false); assert.equal(L.jfPlan(P, '2026-06-20', AY).applies, false);
+  assert.equal(L.jfPlan(P, '2027-04-20', AY).months, 0);
+  const sn = L.jfSnapshot(P, '2026-12-28', AY, 'a', 't');
+  assert.equal(L.jfAmount(10000, L.jfFactor(sn, AY, 'fee')), 4000);
+  assert.equal(L.jfOverride(sn, 99, 'x', 'a', 't').months, 10);
+});
 test('the screens, totals, reports and reminders all use the rule', () => {
   const rd = f => fs.readFileSync(new URL('../public/modules/' + f, import.meta.url), 'utf8');
   assert.ok(rd('04-finance-data-layer.js').match(/joinFeeAdjust/g).length >= 4);

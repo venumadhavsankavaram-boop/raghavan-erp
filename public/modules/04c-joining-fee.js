@@ -29,6 +29,7 @@ function jfPolicy(p){
     on: p.on === true,                                   // ships OFF: a school turns it on knowingly
     startMonth: jfClamp(p.startMonth, 1, 12, 6),         // the academic year starts in June
     afterMonth: jfClamp(p.afterMonth, 1, 12, 8),         // joined up to the end of this month (August) = full year
+    yearMonths: jfClamp(p.yearMonths, 1, 12, 12),        // how many months the yearly fee is shared over (a school that bills June–March uses 10)
     cutoffDay: jfClamp(p.cutoffDay, 1, 28, 15),          // on/before this day = from this month, after = from next month
     heads: { fee: h.fee !== false, bus: h.bus !== false, hostel: h.hostel !== false },
   };
@@ -45,28 +46,28 @@ function jfPlan(policy, joinISO, ay){
   if(idx > 11) return { applies: false, months: 12, reason: 'after-year' };
   const cutIdx = (P.afterMonth - P.startMonth + 12) % 12;
   if(idx <= cutIdx) return { applies: false, months: 12, reason: 'full-year' };
-  const nextMonth = d > P.cutoffDay, fromIdx = idx + (nextMonth ? 1 : 0), months = Math.max(0, 12 - fromIdx);
+  const nextMonth = d > P.cutoffDay, fromIdx = idx + (nextMonth ? 1 : 0), months = Math.max(0, P.yearMonths - fromIdx);
   const abs = base + fromIdx, fy = Math.floor(abs / 12), fm = (abs % 12) + 1;
-  return { applies: true, months, nextMonth, fromMonth: months > 0 ? fy + '-' + String(fm).padStart(2, '0') : '', joinISO };
+  return { applies: true, months, yearMonths: P.yearMonths, nextMonth, fromMonth: months > 0 ? fy + '-' + String(fm).padStart(2, '0') : '', joinISO };
 }
 // The record kept on the student. null when the full year applies.
 function jfSnapshot(policy, joinISO, ay, who, atISO){
   const P = jfPolicy(policy), pl = jfPlan(P, joinISO, ay);
   if(!pl.applies) return null;
-  return { ay, joinDate: joinISO, months: pl.months, fromMonth: pl.fromMonth, heads: { ...P.heads }, cutoffDay: P.cutoffDay, nextMonth: pl.nextMonth, by: who || '', at: atISO || '' };
+  return { ay, joinDate: joinISO, months: pl.months, yearMonths: pl.yearMonths, fromMonth: pl.fromMonth, heads: { ...P.heads }, cutoffDay: P.cutoffDay, nextMonth: pl.nextMonth, by: who || '', at: atISO || '' };
 }
 // Admin override: a new number of months, with a reason. The original figure stays on the record.
 function jfOverride(snap, months, reason, who, atISO){
   if(!snap) return null;
-  const m = jfClamp(months, 0, 12, snap.months);
+  const m = jfClamp(months, 0, jfClamp(snap.yearMonths, 1, 12, 12), snap.months);
   return { ...snap, originalMonths: snap.originalMonths !== undefined ? snap.originalMonths : snap.months, months: m, overridden: true, overrideReason: String(reason || '').slice(0, 200), overrideBy: who || '', overrideAt: atISO || '' };
 }
 // Share of the year this child is billed for a fee head (1 = the full year).
 function jfFactor(snap, ay, head){
   if(!snap || typeof snap !== 'object' || snap.ay !== ay) return 1;
   if(!snap.heads || snap.heads[head] !== true) return 1;
-  const m = jfClamp(snap.months, 0, 12, 12);
-  return m / 12;
+  const ym = jfClamp(snap.yearMonths, 1, 12, 12), m = jfClamp(snap.months, 0, ym, ym);
+  return m / ym;
 }
 function jfAmount(amount, factor){ const a = Number(amount) || 0; return factor >= 1 ? a : Math.round(a * factor); }
 
@@ -96,7 +97,7 @@ function jfBannerHtml(s){
   if(!sn || sn.ay !== currentAcademicYearValue) return '';
   const heads = JF_HEADS.filter(h => sn.heads && sn.heads[h]).map(h => ({ fee: 'Tuition', bus: 'Bus', hostel: 'Hostel' }[h]));
   const note = sn.months <= 0 ? 'Nothing is billed for the rest of this year.'
-    : 'Billed from <b>' + escapeHtml(jfMonthLabel(sn.fromMonth)) + '</b> — <b>' + sn.months + ' of 12 months</b> of ' + heads.join(', ') + '.';
+    : 'Billed from <b>' + escapeHtml(jfMonthLabel(sn.fromMonth)) + '</b> — <b>' + sn.months + ' of ' + (sn.yearMonths || 12) + ' months</b> of ' + heads.join(', ') + '.';
   const why = sn.overridden ? ' Changed by ' + escapeHtml(sn.overrideBy || '') + ' from ' + sn.originalMonths + ' months: ' + escapeHtml(sn.overrideReason || '') + '.'
     : ' Joined ' + escapeHtml(fmtISODate(sn.joinDate)) + (sn.nextMonth ? ' (after the ' + sn.cutoffDay + 'th, so billing starts next month).' : ' (on or before the ' + sn.cutoffDay + 'th, so this month counts).');
   return '<div class="sf-kpi sf-kpi--plain" style="margin:0 0 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;"><div><span>Joined during the year</span><b style="font-size:1rem;">' + note + '</b><small>' + why + ' One-time fees (admission, books) are not reduced.</small></div>' +
@@ -105,9 +106,10 @@ function jfBannerHtml(s){
 function jfOpenChange(sid){
   if(!jfCanChange()){ showToast("You don't have permission to change this."); return; }
   const s = students.find(x => x.id === sid); if(!s || !s.joinFee) return;
-  const opts = [...Array(13).keys()].map(m => '<option value="' + m + '"' + (m === s.joinFee.months ? ' selected' : '') + '>' + m + ' month' + (m === 1 ? '' : 's') + '</option>').join('');
+  const ymax = s.joinFee.yearMonths || 12;
+  const opts = [...Array(ymax + 1).keys()].map(m => '<option value="' + m + '"' + (m === s.joinFee.months ? ' selected' : '') + '>' + m + ' month' + (m === 1 ? '' : 's') + '</option>').join('');
   rfOpenModal('<h3 style="margin:0 0 6px;">Months billed — ' + escapeHtml(rfStudentName(sid)) + '</h3>' +
-    '<div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:12px;">Tuition, bus and hostel are billed for this many months (annual amount × months ÷ 12). Fees already collected are never changed.</div>' +
+    '<div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:12px;">Tuition, bus and hostel are billed for this many months (yearly amount × months ÷ ' + ymax + '). Fees already collected are never changed.</div>' +
     '<input type="hidden" id="jfSid" value="' + escapeHtml(sid) + '">' +
     '<div class="f-field" style="margin-bottom:10px;"><label>Months billed</label><select id="jfMonths">' + opts + '</select></div>' +
     '<div class="f-field" style="margin-bottom:10px;"><label>Reason (required)</label><input type="text" id="jfReason" maxlength="200" placeholder="For example: transfer student, school agreed full year"></div>' +
@@ -133,6 +135,7 @@ function jfSettingsHtml(){
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">' +
     '<label class="sf-field"><span>Academic year starts in</span><select id="jfStart"' + dis + '>' + monthOpts(P.startMonth) + '</select></label>' +
     '<label class="sf-field"><span>Joined up to the end of … pays the full year</span><select id="jfAfter"' + dis + '>' + monthOpts(P.afterMonth) + '</select></label>' +
+    '<label class="sf-field"><span>Months the yearly fee is shared over (June–March school = 10)</span><input type="number" min="1" max="12" id="jfYm" value="' + P.yearMonths + '"' + dis + '></label>' +
     '<label class="sf-field"><span>Joined on or before this day = this month counts</span><input type="number" min="1" max="28" id="jfCut" value="' + P.cutoffDay + '"' + dis + '></label></div>' +
     '<div style="margin-top:10px;font-size:.88rem;">Reduced heads: ' + JF_HEADS.map(h => '<label style="margin-right:14px;"><input type="checkbox" id="jfH_' + h + '"' + (P.heads[h] ? ' checked' : '') + dis + '> ' + ({ fee: 'Tuition', bus: 'Bus', hostel: 'Hostel' }[h]) + '</label>').join('') + '</div>' +
     '<p style="font-size:.82rem;margin:10px 0 0;opacity:.8;">Admission fee, books and other one-time fees are never reduced. A child who joins after the cut-off day is billed from the next month.</p>' +
@@ -141,7 +144,7 @@ function jfSettingsHtml(){
 async function jfSavePolicy(){
   if(!jfCanChange()){ showToast("You don't have permission to change this."); return; }
   const g = id => document.getElementById(id);
-  const next = jfPolicy({ on: g('jfOn').checked, startMonth: g('jfStart').value, afterMonth: g('jfAfter').value, cutoffDay: g('jfCut').value, heads: { fee: g('jfH_fee').checked, bus: g('jfH_bus').checked, hostel: g('jfH_hostel').checked } });
+  const next = jfPolicy({ on: g('jfOn').checked, startMonth: g('jfStart').value, afterMonth: g('jfAfter').value, cutoffDay: g('jfCut').value, yearMonths: g('jfYm').value, heads: { fee: g('jfH_fee').checked, bus: g('jfH_bus').checked, hostel: g('jfH_hostel').checked } });
   const ok = await storageSet(JOINING_FEE_KEY, next);
   if(ok === false){ showToast('Could not save. Please try again.'); return; }
   joiningFeePolicy = next; showToast('Saved. New mid-year joiners will follow this rule.');
