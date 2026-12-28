@@ -238,6 +238,40 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
+// ---------- Cross-site request guard ----------
+// A page on another website must not be able to make a signed-in person's browser change ERP data (the cookie is SameSite=Lax already; this is a
+// second lock). For every request that changes something (POST / PUT / PATCH / DELETE to /api): the browser itself says where the request came from.
+// Same site, or no browser involved (the biometric bridge, Razorpay, curl) = allowed. Another website = refused. The public website forms are exempt.
+// The Admin can switch it off (Configuration) if some unusual setup gets blocked.
+// CSRF-GUARD-START
+let csrfGuardEnabled = true;
+function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (_) { return ''; } }
+function csrfBlocked(req) {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return false;
+  if (!String(req.path || '').startsWith('/api/')) return false;
+  if (WEBSITE_CORS_RULES[req.path]) return false;                 // the school website's own forms are meant to come from another origin
+  if (!/(^|;\s*)sid=/.test(String(req.headers.cookie || ''))) return false;   // no ERP sign-in cookie sent = nothing a forged page could borrow (key-based vendor / bridge / webhook calls)
+  const sfs = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  if (sfs === 'same-origin' || sfs === 'none') return false;       // modern browsers: the request really came from this site (or from the person typing)
+  if (sfs === 'cross-site') return true;                           // modern browsers: it came from another website
+  const origin = req.headers.origin;
+  if (!origin) return false;                                       // no browser origin = not a browser form post (bridge, webhook, scripts)
+  if (origin === 'null') return true;                              // a sandboxed / data: page posting from nowhere
+  const oh = hostOf(origin);
+  if (!oh) return false;
+  const mine = [req.headers.host, req.headers['x-forwarded-host']].filter(Boolean).map(h => String(h).split(',')[0].trim().toLowerCase());
+  return !mine.includes(oh);                                       // same-site subdomain or older browser: the Origin must be this very site
+}
+// CSRF-GUARD-END
+const csrfBlockSeen = new Map();
+app.use((req, res, next) => {
+  if (!csrfGuardEnabled || !csrfBlocked(req)) return next();
+  const ip = (req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : '') || req.socket.remoteAddress || '';
+  const last = csrfBlockSeen.get(ip) || 0;
+  if (Date.now() - last > 60 * 1000) { csrfBlockSeen.set(ip, Date.now()); try { auditNote('(unknown)', '-', 'NOTE', 'CSRF_BLOCKED', req.path, `blocked ${req.method} ${req.path} from ${req.headers.origin || req.headers['sec-fetch-site'] || 'another site'}`, ip); } catch (_) {} }
+  if (csrfBlockSeen.size > 2000) csrfBlockSeen.clear();
+  return res.status(403).json({ error: 'This request came from another website, so it was blocked for your safety.', code: 'cross_site_blocked' });
+});
 
 // Express sets an ETag on every JSON response by default. Without an explicit
 // Cache-Control telling it otherwise, a browser (mobile Safari/Chrome in
@@ -2785,7 +2819,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant', 'csrf-guard'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -7709,6 +7743,11 @@ async function refreshPasswordPolicy() {
 }
 setInterval(refreshPasswordPolicy, 30 * 1000).unref();
 setTimeout(refreshPasswordPolicy, 3000).unref();
+async function refreshCsrfGuard() {
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'csrf-guard'`; let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } } csrfGuardEnabled = !(v && v.on === false); } catch (_) { /* keep the safe default: ON */ }
+}
+setInterval(refreshCsrfGuard, 30 * 1000).unref();
+setTimeout(refreshCsrfGuard, 3000).unref();
 setInterval(refreshLoginThrottle, 30 * 1000).unref();
 setTimeout(refreshLoginThrottle, 3000).unref();
 // Sweep stale entries periodically so this Map doesn't grow unbounded over
@@ -8356,6 +8395,24 @@ app.post('/api/account/2fa/accountant', async (req, res) => {
     await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'twofa_accountant_allowed' : 'twofa_accountant_stopped'}, ${req.authUser.id})`.catch(() => {});
     return res.status(200).json({ ok: true, on });
   } catch (err) { console.error('2fa accountant switch error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Admin: read / switch the cross-site request guard (ships ON).
+app.get('/api/account/csrf-guard/policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Admin access required.' });
+    await refreshCsrfGuard();
+    return res.status(200).json({ on: csrfGuardEnabled });
+  } catch (err) { console.error('csrf guard policy error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/account/csrf-guard/policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Admin access required.' });
+    const on = !!(req.body && req.body.on);
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('csrf-guard', ${JSON.stringify({ on })}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    csrfGuardEnabled = on;
+    await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'csrf_guard_on' : 'csrf_guard_off'}, ${req.authUser.id})`.catch(() => {});
+    return res.status(200).json({ ok: true, on });
+  } catch (err) { console.error('csrf guard save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.post('/api/account/2fa/reset', async (req, res) => {
   try {
