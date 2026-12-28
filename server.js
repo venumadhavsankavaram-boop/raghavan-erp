@@ -2785,7 +2785,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -7619,10 +7619,16 @@ spokenAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStu
 // Password rules. Staff with real power (Admin / Principal) need 8+ characters; everyone else 6+.
 // Obvious choices are refused. Existing passwords are not touched — this applies when one is set or changed.
 const COMMON_PASSWORDS = new Set(['password', 'password1', 'passw0rd', 'qwerty', 'qwerty123', 'abc123', 'abcd1234', 'admin', 'admin123', 'admin@123', 'welcome', 'welcome1', 'school', 'school123', 'letmein', 'iloveyou', 'india123', '123456', '1234567', '12345678', '123456789', '1234567890', '111111', '000000', '12341234']);
+// Stricter rule for the logins that handle money or power: 8+ characters with at least one letter AND one number. Parents, students, teachers and
+// other staff keep the lighter rule above. Admin can switch the stricter rule off (Configuration). Sign-in itself is never checked against this.
+const STRICT_PASSWORD_ROLES = ['Admin', 'Principal', 'Accountant', 'Office Assistant'];
+let strictStaffPasswords = true;
 function passwordProblem(pw, role) {
   const p = String(pw || '');
-  const min = (role === 'Admin' || role === 'Principal') ? 8 : 6;
+  const strict = strictStaffPasswords && STRICT_PASSWORD_ROLES.includes(role);
+  const min = (strict || role === 'Admin' || role === 'Principal') ? 8 : 6;
   if (p.length < min) return `Password must be at least ${min} characters.`;
+  if (strict && !(/[A-Za-z]/.test(p) && /[0-9]/.test(p))) return 'For this login the password needs at least one letter and one number, for example Sunrise2027.';
   if (p.length > 100) return 'Password is too long.';
   if (/^(.)\1+$/.test(p)) return 'Choose a password that is not one repeated character.';
   if (COMMON_PASSWORDS.has(p.toLowerCase())) return 'That password is too easy to guess. Choose a different one.';
@@ -7698,6 +7704,11 @@ let loginThrottleEnabled = true;
 async function refreshLoginThrottle() {
   try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'login-throttle'`; let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } } loginThrottleEnabled = !(v && v.on === false); } catch (_) { /* keep the safe default: ON */ }
 }
+async function refreshPasswordPolicy() {
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'password-policy'`; let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } } strictStaffPasswords = !(v && v.strict === false); } catch (_) { /* keep the safe default: stricter rule ON */ }
+}
+setInterval(refreshPasswordPolicy, 30 * 1000).unref();
+setTimeout(refreshPasswordPolicy, 3000).unref();
 setInterval(refreshLoginThrottle, 30 * 1000).unref();
 setTimeout(refreshLoginThrottle, 3000).unref();
 // Sweep stale entries periodically so this Map doesn't grow unbounded over
@@ -8306,6 +8317,24 @@ app.post('/api/account/login-throttle/policy', async (req, res) => {
     await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'login_throttle_on' : 'login_throttle_off'}, ${req.authUser.id})`.catch(() => {});
     return res.status(200).json({ ok: true, on });
   } catch (err) { console.error('login throttle save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Admin: read / switch the stricter staff password rule (8+ characters with a letter and a number for Admin, Principal, Accountant, Office Assistant).
+app.get('/api/account/password-policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Admin access required.' });
+    await refreshPasswordPolicy();
+    return res.status(200).json({ strict: strictStaffPasswords, roles: STRICT_PASSWORD_ROLES });
+  } catch (err) { console.error('password policy error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/account/password-policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Admin access required.' });
+    const strict = !!(req.body && req.body.strict);
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('password-policy', ${JSON.stringify({ strict })}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    strictStaffPasswords = strict;
+    await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${strict ? 'password_policy_strict_on' : 'password_policy_strict_off'}, ${req.authUser.id})`.catch(() => {});
+    return res.status(200).json({ ok: true, strict });
+  } catch (err) { console.error('password policy save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.post('/api/account/2fa/reset', async (req, res) => {
   try {
