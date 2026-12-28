@@ -1,3 +1,13 @@
+// Loads every module's data. If a page file did not arrive (weak signal, or the server restarting while the page loaded), the loader is missing:
+// reload once by ourselves instead of showing "loadAllAppData is not defined"; a second failure shows a plain message.
+async function runLoadAllAppData(){
+  if(typeof loadAllAppData === 'function'){ try{ sessionStorage.removeItem('rgv_boot_retry'); }catch(e){} return loadAllAppData(); }
+  let tried = false;
+  try{ tried = sessionStorage.getItem('rgv_boot_retry') === '1'; sessionStorage.setItem('rgv_boot_retry', '1'); }catch(e){}
+  if(!tried){ location.reload(); await new Promise(function(){}); }
+  throw new Error('The page did not finish loading. Please check your signal and refresh.');
+}
+
 const CUSTOM_ROLES_KEY = "custom-roles";
   // Categories mirror the sidebar's own section headers (Overview/Academics/
   // Communication/Finance/Staff/Facilities/Reports/Configuration) so the
@@ -653,7 +663,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
       if(u.mustSetup2fa && !u.impersonating){ loginLoaderStop(); hideLoginScreen(); await showForcedTwofaSetup(); location.reload(); return; }
       loginLoaderStart('Restoring your session…', 0);
       loginLoaderStage('Loading students, fees and records…', 0, true);
-      try{ await loadAllAppData(); } finally { loginLoaderStop(); }
+      try{ await runLoadAllAppData(); } finally { loginLoaderStop(); }
       hideLoginScreen();
       applyRolePermissions();
       initSbSectionsCollapseState();
@@ -851,7 +861,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     // this time every request is authenticated and gets the actual data.
     loginLoaderStage('Loading students, fees and records…', 0, true);
     try{
-      await loadAllAppData();
+      await runLoadAllAppData();
       loginLoaderStage('Almost ready…', 96);
       await loginLoaderDone();
     }finally{
