@@ -14,6 +14,7 @@ function sandbox(o = {}) {
     ['08e-fee-pro-rules.js', ['fpLateAmount']],
     ['23-inventory-sales-admin-tools.js', ['executePromotions']],
   ], {
+    joinFeeAdjust: (s, h, a) => a,
     CATS: { fee: 'Tuition Fee', bus: 'Bus Fee', stock: 'Stock', hostel: 'Hostel' },
     classFeeStructure: { 'Class 5': { fee: 30000, bus: 0, stock: 0 }, 'Class 6': { fee: 35000, bus: 0, stock: 0 } },
     students: [], payments: [], studentDiscounts: [], studentExtraFees: [], feeRefunds: [], transportRoutes: [], hostelRooms: [],

@@ -357,14 +357,14 @@ const SETTINGS_KEY = "finance-settings";
 
       let expected = 0;
       if(c === 'hostel'){
-        expected = activeStudents.filter(s => s.isBoarder==='Yes').reduce((sum,s) => sum + studentHostelFee(s), 0);
+        expected = activeStudents.filter(s => s.isBoarder==='Yes').reduce((sum,s) => sum + joinFeeAdjust(s, c, studentHostelFee(s)), 0);
       }else if(c === 'bus'){
-        expected = activeStudents.reduce((sum,s) => sum + studentBusExpected(s), 0);
+        expected = activeStudents.reduce((sum,s) => sum + joinFeeAdjust(s, c, studentBusExpected(s)), 0);
       }else{
         CLASS_LEVELS.forEach(cls => {
           const rate = Number(classStruct(cls)[c]) || 0;
           if(rate <= 0) return;
-          expected += rate * activeStudents.filter(s => s.className===cls).length;
+          expected += activeStudents.filter(s => s.className===cls).reduce((sum,s) => sum + joinFeeAdjust(s, c, rate), 0);
         });
       }
       // Approved "Discount Card" entries (studentDiscounts, granted in Manage
@@ -381,9 +381,9 @@ const SETTINGS_KEY = "finance-settings";
         activeStudents.forEach(s => {
           const approved = studentDiscounts.filter(d => d.studentId===s.id && d.status==='Approved' && d.appliesTo===c);
           if(!approved.length) return;
-          const catExpectedForStudent = c==='hostel' ? (s.isBoarder==='Yes' ? studentHostelFee(s) : 0)
+          const catExpectedForStudent = joinFeeAdjust(s, c, c==='hostel' ? (s.isBoarder==='Yes' ? studentHostelFee(s) : 0)
             : c==='bus' ? studentBusExpected(s)
-            : Number(classStruct(s.className)[c]) || 0;
+            : Number(classStruct(s.className)[c]) || 0);
           approved.forEach(d => {
             discount += d.mode === 'percentage' ? Math.round(catExpectedForStudent * (Number(d.value)||0) / 100) : (Number(d.value)||0);
           });
@@ -419,6 +419,7 @@ const SETTINGS_KEY = "finance-settings";
       }else{
         expected = Number(classStruct(s.className)[c]) || 0;
       }
+      expected = joinFeeAdjust(s, c, expected);   // child who joined during the year: only the months left (see 04c-joining-fee.js)
       const approvedDiscounts = studentDiscounts.filter(d => d.studentId===s.id && d.status==='Approved' && d.appliesTo===c);
       approvedDiscounts.forEach(d => {
         discount += d.mode === 'percentage' ? Math.round(expected * (Number(d.value)||0) / 100) : (Number(d.value)||0);

@@ -93,6 +93,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
 
     { key:'managefee',   label:'Manage Fee',         icon:'💰', category:'Finance' },
     { key:'managefee_collection', label:'Fee Collection & Receipts', icon:'💳', category:'Finance', parent:'managefee', isNew:true },
+    { key:'managefee_joining',    label:'Mid-year joiners (Edit = change the rule and the months billed for a child who joined during the year)', icon:'📅', category:'Finance', parent:'managefee', isNew:true },
     { key:'managefee_refunds',    label:'Fee Refunds (Create = request · Approve = approve/reject · Delete = cancel requests · Print = vouchers)', icon:'💸', category:'Finance', parent:'managefee', isNew:true },
     { key:'managefee_reports',    label:'Reports & Day Book (Approve = close/reopen day · Print = export)', icon:'📊', category:'Finance', parent:'managefee', isNew:true },
     { key:'managefee_structure',  label:'Fee Structure',             icon:'🏗️', category:'Finance', parent:'managefee', isNew:true },
@@ -409,7 +410,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   // existing roles until an admin edits them).
   const DASHBOARD_SUBMODULE_KEYS = ['dashboard_today','dashboard_office_today','dashboard_headcount','dashboard_quickaccess','dashboard_fee_totals','dashboard_fee_overview','dashboard_fee_category','dashboard_students','dashboard_fee_trend','dashboard_attendance_trend','dashboard_payments'];
   function canDashboardSection(key){ return canSub(key, 'dashboard', 'view'); }
-  const MANAGEFEE_SUBMODULE_KEYS = ['managefee_collection','managefee_refunds','managefee_reports','managefee_structure','managefee_types','managefee_discounts','managefee_extra','managefee_late','managefee_defaulters','managefee_kpi_collected','managefee_kpi_outstanding','managefee_kpi_billed','managefee_kpi_overdue'];
+  const MANAGEFEE_SUBMODULE_KEYS = ['managefee_collection','managefee_refunds','managefee_joining','managefee_reports','managefee_structure','managefee_types','managefee_discounts','managefee_extra','managefee_late','managefee_defaulters','managefee_kpi_collected','managefee_kpi_outstanding','managefee_kpi_billed','managefee_kpi_overdue'];
   function getManageFeeTabAccess(role, moduleKey, action){
     if(moduleKey === 'managefee_refunds') return refundPermFor(role, action || 'view');
     return getSubModuleAccess(role, moduleKey, 'managefee', action);
@@ -497,6 +498,8 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     if(roleName !== 'Admin' && roleName !== 'Principal' && p.managefee_refunds){
       p.managefee_refunds.approve = false;
     }
+    // Changing how a mid-year joiner is billed is never granted by default except to Admin (it can be given in Roles & Permissions).
+    if(roleName !== 'Admin' && p.managefee_joining){ PERMISSION_ACTIONS.forEach(a => { if(a !== 'view') p.managefee_joining[a] = false; }); }
     if(roleName !== 'Admin' && roleName !== 'Principal' && p.managefee_reports){
       p.managefee_reports.approve = false;
     }

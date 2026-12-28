@@ -10,7 +10,7 @@ function sandbox(o = {}) {
     CATS: { fee: 'Tuition Fee', bus: 'Bus Fee', stock: 'Stock', hostel: 'Hostel' },
     classFeeStructure: { 'Class 5': { fee: 30000, bus: 6000, stock: 2000 } },
     payments: [], studentDiscounts: [], studentExtraFees: [], feeRefunds: [], transportRoutes: [], hostelRooms: [],
-    financeSettings: { hostel: 0 }, _rfCache: null, ...o,
+    financeSettings: { hostel: 0 }, _rfCache: null, joinFeeAdjust: (s, h, a) => a, ...o,
   });
 }
 const stu = { id: 's1', className: 'Class 5', needsTransport: 'No', isBoarder: 'No' };
@@ -92,5 +92,15 @@ test('hostel fee applies only to boarders', () => {
 test('unpaid extra fees add to the family receivable, paid ones to collected', () => {
   const f = sandbox({ studentExtraFees: [{ studentId: 's1', amount: 500, paid: false }, { studentId: 's1', amount: 300, paid: true }] }).computeStudentFinance(stu);
   assert.equal(f.totals.receivable, 30000 + 2000 + 500); assert.equal(f.totals.collected, 300);
+});
+test('a mid-year joiner is billed only the months left; stock is untouched; others unchanged', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../public/modules/04c-joining-fee.js', import.meta.url), 'utf8');
+  const L = (await import('node:vm')).runInContext(src.slice(0, src.indexOf('/* ---------- 2. Adapter')) + '\n;({ jfFactor, jfAmount })', (await import('node:vm')).createContext({ OBJECT_BACKED_KEYS: {} }));
+  const adj = (s, h, a) => L.jfAmount(a, L.jfFactor(s.joinFee, '2026-2027', h));
+  const joiner = { ...stu, joinFee: { ay: '2026-2027', months: 8, heads: { fee: true, bus: true, hostel: true } } };
+  const f = sandbox({ joinFeeAdjust: adj }).computeStudentFinance(joiner);
+  assert.equal(f.perCat.fee.expected, 20000); assert.equal(f.perCat.stock.expected, 2000);
+  assert.equal(sandbox({ joinFeeAdjust: adj }).computeStudentFinance(stu).perCat.fee.expected, 30000);
 });
 done('fee balances');

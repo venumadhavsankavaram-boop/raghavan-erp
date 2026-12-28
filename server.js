@@ -2770,6 +2770,7 @@ const KV_KEY_TO_MODULE = {
   'late-fee-settings': ['managefee'],
   // Per-fee-head remittance schedule (Yearly / Terms / Monthly) per academic year.
   'fee-schedule': ['managefee'],
+  'joining-fee-policy': ['managefee'],
   'receipt-settings': ['managefee'],
   // Fee refund requests (request → approval → credit note) and the refund policy.
   'fee-refunds': ['managefee'],
@@ -5774,6 +5775,17 @@ function feeScheduleLogic() {
   }
   return _feeSched;
 }
+// The mid-year joining rule (public/modules/04c-joining-fee.js, section 1): a child who joined during the year is reminded only for the months billed.
+let _joinFee = null;
+function joiningFeeLogic() {
+  if (!_joinFee) {
+    const src = fs.readFileSync(path.join(__dirname, 'public', 'modules', '04c-joining-fee.js'), 'utf8');
+    const pure = src.slice(0, src.indexOf('/* ---------- 2. Adapter over the app'));
+    const ctx = vm.createContext({ OBJECT_BACKED_KEYS: {} });
+    _joinFee = vm.runInContext(pure + '\n;({ jfFactor, jfAmount })', ctx);
+  }
+  return _joinFee;
+}
 const REMINDER_DEFAULTS = { enabled: true, leadDays: 3, repeatEveryDays: 7, repeatMax: 0, sendHour: 9 };
 async function readReminderSettings() {
   try {
@@ -5807,7 +5819,8 @@ function studentInstallments(student, ctx, today) {
     const stop = route ? (route.stops || []).find(st => st.id === extra.transportStopId) : null;
     if (stop) busExpected = Number(stop.fare) || 0;
   }
-  const expected = { fee: Number(struct.fee) || 0, bus: busExpected };
+  const jf = joiningFeeLogic(), snap = extra.joinFee;
+  const expected = { fee: jf.jfAmount(Number(struct.fee) || 0, jf.jfFactor(snap, ctx.ay, 'fee')), bus: jf.jfAmount(busExpected, jf.jfFactor(snap, ctx.ay, 'bus')) };
   const collected = { fee: 0, bus: 0 }, discount = { fee: 0, bus: 0 };
   (ctx.payments[student.id] || []).forEach(p => {
     if (expected[p.category] === undefined) return;
@@ -5845,7 +5858,7 @@ async function loadReminderContext() {
   let ay = js(ayRows); if (ay && typeof ay === 'object') ay = ay.value || ay.year || ay.name || '';
   if (!ay || !allSched[ay]) { const keys = Object.keys(allSched).sort(); ay = keys.length ? keys[keys.length - 1] : ''; }
   const late = js(lateRows) || {};
-  return { struct, discounts: group(discRows), payments: group(payRows), routes: js(routeRows) || [], schedule: allSched[ay] || {}, fallbackDue: late.dueDate || '' };
+  return { struct, discounts: group(discRows), payments: group(payRows), routes: js(routeRows) || [], schedule: allSched[ay] || {}, fallbackDue: late.dueDate || '', ay };
 }
 // Decides who should get which message today. Does not send anything.
 async function planFeeReminders(settings, today) {

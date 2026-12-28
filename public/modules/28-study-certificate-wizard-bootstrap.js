@@ -476,6 +476,7 @@ const WIZARD_TABS = ['new','parent','previous','transport'];
       }
       data.id = 'stu_' + Date.now();
       data.admissionNo = nextAdmissionNo();
+      { const jf = (typeof jfStampNewAdmission === 'function') ? jfStampNewAdmission(data) : null; if(jf) data.joinFee = jf; }   // joined during the year: bill only the months left
       students.push(data);
       if(data.isNewAdmission){
         const admissionAmt = Number(classStruct(data.className).admission) || 0;
@@ -520,7 +521,7 @@ const WIZARD_TABS = ['new','parent','previous','transport'];
     try{ kvPrefetch(); }catch(e){}
     return Promise.all([
       loadClassLevels(), loadSectionLevels(), loadClassSectionOverrides(),
-      loadSchoolInfo(), loadFinance(), loadFeeExtras(), loadFeeSchedule(), loadAttendance(),
+      loadSchoolInfo(), loadFinance(), loadFeeExtras(), loadFeeSchedule(), loadJoiningFeePolicy(), loadAttendance(),
       loadExams(), loadRooms(), loadExamHallTickets(),
       loadExamRoomConfigs(), loadExamHolidays(), loadReportTemplates(),
       loadAdmitCardTemplates(), loadExamCoScholastic(),

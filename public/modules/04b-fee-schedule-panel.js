@@ -188,7 +188,8 @@ function renderFeeSchedulePanel(){
       </div>
       <div id="fschPreview"></div>
       ${dis ? '' : `<div class="fsch-actions" id="fschStatus"></div>`}
-    </div>`;
+    </div>
+    <div style="margin-top:24px;">${typeof jfSettingsHtml === 'function' ? jfSettingsHtml() : ''}</div>`;
   schedRefresh();
 }
 

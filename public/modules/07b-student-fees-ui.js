@@ -352,7 +352,7 @@ function renderStudentLedger(body){
       </div>
       <div class="sf-hero-state">${sfBadge(sum.state)}<b>${fmtMoney(totals.receivable)}</b><small>outstanding</small></div>
       <div class="profile-actions">${actions}</div>
-    </section>`;
+    </section>${typeof jfBannerHtml === 'function' ? jfBannerHtml(s) : ''}`;
 
   // The Single Student / Family toggle plus the household summary and its
   // Collect Family Fees button — only shown once this student has a sibling.

@@ -42,6 +42,7 @@
       if(c === 'hostel') expected = s.isBoarder === 'Yes' ? num(studentHostelFee(s)) : 0;
       else if(c === 'bus') expected = num(studentBusExpected(s));
       else expected = num((classStruct(s.className) || {})[c]);
+      expected = joinFeeAdjust(s, c, expected);
       studentDiscounts.filter(d => d.studentId === s.id && d.status === 'Approved' && d.appliesTo === c).forEach(d => {
         discount += d.mode === 'percentage' ? Math.round(expected * num(d.value) / 100) : num(d.value);
       });
