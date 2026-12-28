@@ -32,6 +32,7 @@ import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
+import * as conflictRules from './edit-conflict-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as biometricAddon from './addons/biometric.js';
@@ -1690,6 +1691,16 @@ async function approvalsChanged(before, after, actor) {
     if (!now.has(id) && old.status === 'Pending') await sql`UPDATE user_notifications SET read_at = now() WHERE read_at IS NULL AND type = 'approval' AND url = ${'/?approval=' + encodeURIComponent(id)}`;
   }
 }
+// Simultaneous-edit protection (see edit-conflict-rules.js): saves of one key are queued, and the switch is read at most every 30 seconds.
+const kvPutLock = conflictRules.makeKeyLock();
+let _editGuardCache = { at: 0, on: true };
+async function editGuardOn() {
+  if (Date.now() - _editGuardCache.at < 30000) return _editGuardCache.on;
+  let on = true;
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'edit-conflict-guard'`; on = conflictRules.guardEnabled(r.length ? r[0].value : null); } catch (_) { on = true; }
+  _editGuardCache = { at: Date.now(), on };
+  return on;
+}
 async function handleKv(req, res, key) {
   if (!key) return res.status(400).json({ error: 'Missing key.' });
   if ((key === 'consol-report-config' || key === 'consol-final-marks') && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the consolidated report settings and final marks.' });
@@ -1732,6 +1743,7 @@ async function handleKv(req, res, key) {
   }
   if (req.method === 'GET') {
     const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+    res.setHeader('X-Kv-Rev', conflictRules.revOf(rows.length ? rows[0].value : {}));   // see edit-conflict-rules.js
     return res.status(200).json(await parentScopedKvValue(req, key, rows.length ? rows[0].value : {}));
   }
   if (req.method === 'PUT' && addonForKv(key) === scoutsAddon.ADDON && req.authUser && req.authUser.role !== 'Admin') {
@@ -1836,21 +1848,33 @@ async function handleKv(req, res, key) {
   if (req.method === 'PUT') {
     const value = req.body;
     const json = JSON.stringify(value === undefined ? {} : value);
-    let summary = null, beforeVal = null;
-    try {
-      const prev = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
-      let before = prev.length ? prev[0].value : {}; if (typeof before === 'string') { try { before = JSON.parse(before); } catch (_) {} }
-      beforeVal = before;
-      summary = kvChangeSummary(before, value === undefined ? {} : value);
-      if (key === 'inventory-items' && summary) { const d = copyRules.describeItemChanges(before, value); if (d) summary += ' | ' + d; }
-    } catch (_) { summary = 'updated'; }
-    await sql`
-      INSERT INTO kv_store (\`key\`, value, updated_at) VALUES (${key}, ${json}::jsonb, now())
-      ON DUPLICATE KEY UPDATE value = ${json}::jsonb, updated_at = now()
-    `;
-    if (summary && req.authUser) auditNote(req.authUser.name, req.authUser.role, 'SETTING', 'kv', key, summary, null);
-    if (key === 'pending-approvals') approvalsChanged(beforeVal, value, req.authUser).catch(e => console.error('approvals alert error:', e && e.message));
-    return res.status(200).json({ ok: true });
+    // Saves of the same key run one after another, so the revision check and the write cannot interleave (edit-conflict-rules.js).
+    return await kvPutLock(key, async () => {
+      let summary = null, beforeVal = null, beforeRaw = {};
+      try {
+        const prev = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`;
+        let before = prev.length ? prev[0].value : {}; if (typeof before === 'string') { try { before = JSON.parse(before); } catch (_) {} }
+        beforeRaw = before;
+        beforeVal = before;
+        // Simultaneous-edit protection: the browser says which version it started from; if the stored data has moved on, refuse (nothing is overwritten).
+        const refusedRev = conflictRules.checkRev(req.get(conflictRules.REV_HEADER), before, await editGuardOn());
+        if (refusedRev) {
+          auditNote(req.authUser ? req.authUser.name : '', req.authUser ? req.authUser.role : '', 'EDIT_CONFLICT', 'kv', key, 'A save was refused because someone else had changed the same data a moment earlier', null);
+          return res.status(refusedRev.status).json({ error: refusedRev.error, code: refusedRev.code });
+        }
+        summary = kvChangeSummary(before, value === undefined ? {} : value);
+        if (key === 'inventory-items' && summary) { const d = copyRules.describeItemChanges(before, value); if (d) summary += ' | ' + d; }
+      } catch (_) { summary = 'updated'; }
+      await sql`
+        INSERT INTO kv_store (\`key\`, value, updated_at) VALUES (${key}, ${json}::jsonb, now())
+        ON DUPLICATE KEY UPDATE value = ${json}::jsonb, updated_at = now()
+      `;
+      if (summary && req.authUser) auditNote(req.authUser.name, req.authUser.role, 'SETTING', 'kv', key, summary, null);
+      if (key === 'pending-approvals') approvalsChanged(beforeVal, value, req.authUser).catch(e => console.error('approvals alert error:', e && e.message));
+      let rev = null;
+      try { const now = await sql`SELECT value FROM kv_store WHERE \`key\` = ${key}`; rev = conflictRules.revOf(now.length ? now[0].value : {}); } catch (_) { /* the browser simply reads it again */ }
+      return res.status(200).json({ ok: true, rev });
+    });
   }
   return res.status(405).json({ error: 'Method not allowed.' });
 }
@@ -1878,6 +1902,8 @@ app.get('/api/kv-batch', async (req, res) => {
       const rows = await sql`SELECT \`key\` AS k, value FROM kv_store WHERE \`key\` IN (${allowed})`;
       const byKey = {};
       rows.forEach(r => { byKey[r.k] = r.value; });
+      const revSrc = {}; allowed.forEach(k => { revSrc[k] = (k in byKey) ? byKey[k] : {}; });
+      res.setHeader('X-Kv-Revs', conflictRules.revsHeader(revSrc));   // see edit-conflict-rules.js
       for (const k of allowed) out[k] = await parentScopedKvValue(req, k, (k in byKey) ? byKey[k] : {});
     }
     return res.status(200).json(out);

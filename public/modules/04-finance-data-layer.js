@@ -75,6 +75,8 @@ const SETTINGS_KEY = "finance-settings";
     try{ const body = await res.json(); if(body && body.error) msg = body.error; if(body && body.code) code = body.code; }catch(e){}
     const err = new Error(msg);
     // A lock (Final Submitted / old 24h lock / released exam) is a deliberate rule, not a connection fault.
+    // Someone else saved the same data a moment earlier: nothing was overwritten (99-edit-guard.js tells the person and offers a reload).
+    if(res.status === 409 && code === 'kv_conflict'){ err.conflict = true; err.code = code; }
     if(res.status === 403 && (code === 'MARKS_FINALIZED' || code === 'RECORD_LOCKED' || code === 'MARKS_LOCKED')){ err.locked = true; err.code = code; }
     throw err;
   }
@@ -270,6 +272,8 @@ const SETTINGS_KEY = "finance-settings";
         usingLocalFallback = false;
         return true;
       }catch(e){
+        // Refused because someone else saved first: keep nothing locally and do not say "kept on this device" - the message is already on screen.
+        if(e && e.conflict) return false;
         if(e.message !== 'SESSION_EXPIRED') showToast("Could not save to the server (" + e.message + ") — kept locally only on this device.");
         try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e2){}
         if(e.message !== 'SESSION_EXPIRED') usingLocalFallback = true;
