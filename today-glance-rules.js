@@ -96,3 +96,26 @@ export function feesToday(payments, day) {
 export function glanceFrom({ day, school, students, staff, fees, waiting }) {
   return { day, school, students, staff, fees, waiting };
 }
+
+// ---------- "Today at the office" (Office Assistant dashboard) ----------
+// Which roles can get this panel. A school keeps it for the Office Assistant, the Accountant, or both: the Admin unticks "Today at the office" for the
+// role that should not see it (Roles & Permissions > Overview > Dashboard). With no choice saved, both roles see it.
+export const OFFICE_TODAY_ROLES = ['Office Assistant', 'Accountant'];
+export function canSeeOfficeToday({ role, override }) {
+  if (!OFFICE_TODAY_ROLES.includes(role)) return false;
+  if (override && typeof override === 'object' && override.dashboard_office_today !== undefined) return !!override.dashboard_office_today.view;
+  return true;
+}
+
+// Builds the small summary from the same pieces the Admin card uses. Money and staff names only go out when the caller says the role may see them
+// (canFees = Manage Fee view, canStaff = Staff Attendance view) - otherwise those fields are simply left out of the answer.
+export function officeTodayFrom({ day, school, students, staff, fees, notices, canFees, canStaff }) {
+  const st = students || {};
+  return {
+    day, school,
+    attendance: { classesTotal: st.classesTotal || 0, classesMarked: st.classesMarked || 0, unmarked: st.unmarked || [], unmarkedCount: st.unmarkedCount || 0 },
+    staff: canStaff && staff ? { notMarkedCount: staff.notMarkedCount, notMarked: staff.notMarked || [] } : null,
+    fees: canFees && fees ? { total: fees.total, receipts: fees.receipts, list: fees.list || [] } : null,
+    notices: { awaitingApproval: Number(notices && notices.awaitingApproval) || 0, parentLeaveNotes: Number(notices && notices.parentLeaveNotes) || 0 },
+  };
+}

@@ -88,6 +88,35 @@ test('server: route is read-only, signed-in, and uses the role rule', () => {
 });
 test('screen: card hides itself for roles without the dashboard tick, and the tick exists in Roles & Permissions', () => {
   assert.ok(ui.includes("canDashboardSection('dashboard_today')"));
-  assert.ok(roles.includes("key:'dashboard_today'") && roles.includes("'dashboard_today','dashboard_headcount'"));
+  assert.ok(roles.includes("key:'dashboard_today'") && roles.includes("'dashboard_today','dashboard_office_today','dashboard_headcount'"));
+});
+console.log('Today at the office (Office Assistant / Accountant)');
+const office = fs.readFileSync(new URL('../public/modules/99-office-today.js', import.meta.url), 'utf8');
+test('office panel: Office Assistant and Accountant, each switchable per school; nobody else', () => {
+  assert.equal(g.canSeeOfficeToday({ role: 'Office Assistant' }), true);
+  assert.equal(g.canSeeOfficeToday({ role: 'Accountant' }), true);
+  assert.equal(g.canSeeOfficeToday({ role: 'Accountant', override: { dashboard_office_today: { view: false } } }), false);
+  assert.equal(g.canSeeOfficeToday({ role: 'Office Assistant', override: { dashboard_office_today: { view: false } } }), false);
+  assert.equal(g.canSeeOfficeToday({ role: 'Office Assistant', override: { dashboard: { view: true } } }), true);
+  for (const r of ['Admin', 'Principal', 'Teacher', 'Parent', 'Student', 'Staff']) assert.equal(g.canSeeOfficeToday({ role: r }), false);
+});
+test('office panel: money and staff names are left out unless the role may see them', () => {
+  const base = { day: '2026-12-28', school: { open: true, reason: '' }, students: { classesTotal: 3, classesMarked: 1, unmarked: ['9th-A', '9th-B'], unmarkedCount: 2 },
+    staff: { notMarkedCount: 1, notMarked: ['A B'] }, fees: { total: 500, receipts: 1, list: [{ receiptNo: 'R1', amount: 500 }] }, notices: { awaitingApproval: 2, parentLeaveNotes: 3 } };
+  const none = g.officeTodayFrom({ ...base, canFees: false, canStaff: false });
+  assert.equal(none.fees, null); assert.equal(none.staff, null); assert.equal(none.attendance.unmarkedCount, 2); assert.equal(none.notices.awaitingApproval, 2);
+  const all = g.officeTodayFrom({ ...base, canFees: true, canStaff: true });
+  assert.equal(all.fees.total, 500); assert.deepEqual(all.staff.notMarked, ['A B']);
+});
+test('office panel: route is read-only, guarded, and only counts the signed-in role\'s own held notices', () => {
+  const i = server.indexOf("app.get('/api/office-today'"); const blk = server.slice(i, server.indexOf('// ---------- Parent downloads', i));
+  assert.ok(blk.includes('canSeeOfficeToday') && blk.includes('requested_by = ${req.authUser.id}') && blk.includes("biometricCheckPerm(req, 'view')"));
+  assert.ok(!/INSERT|UPDATE|DELETE/.test(blk.replace(/UPDATE_/g, '')));
+});
+test('office panel: screen, permission row and dashboard mapping exist', () => {
+  assert.ok(office.includes("canDashboardSection('dashboard_office_today')") && office.includes("'Office Assistant'") && office.includes("'Accountant'"));
+  assert.ok(roles.includes("key:'dashboard_office_today'") && roles.includes("'dashboard_today','dashboard_office_today'"));
+  assert.ok(fs.readFileSync(new URL('../public/modules/05b-dashboard-access.js', import.meta.url), 'utf8').includes("'dashboard_office_today'"));
+  assert.ok(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').includes('modules/99-office-today.js'));
 });
 done();

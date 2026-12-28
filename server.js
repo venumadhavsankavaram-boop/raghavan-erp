@@ -9282,6 +9282,47 @@ app.get('/api/today-glance', async (req, res) => {
     }));
   } catch (err) { console.error('today-glance error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
+// ---------- Today at the office (Office Assistant / Accountant dashboard) ----------
+// Read-only, like the Admin card above. Money and staff names are included only when the role already has Manage Fee / Staff Attendance view.
+app.get('/api/office-today', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const ov = await getRoleOverride(req.authUser.role);
+    if (!glanceRules.canSeeOfficeToday({ role: req.authUser.role, override: ov })) return res.status(403).json({ error: 'This panel is for the Office Assistant / Accountant.' });
+    const defaults = SERVER_ROLE_VIEWS[req.authUser.role] || [];
+    const canFees = (ov && ov.managefee !== undefined) ? !!ov.managefee.view : defaults.includes('managefee');
+    const canStaff = await biometricCheckPerm(req, 'view');
+    const day = todayInSchoolTz();
+    const _n = new Date(Date.now() + 5.5 * 3600e3), nowIstMin = _n.getUTCHours() * 60 + _n.getUTCMinutes();
+    let wd = [1, 2, 3, 4, 5, 6];
+    try { const r = await sql`SELECT working_days FROM attendance_settings WHERE id = 1`; if (r.length) { let v = r[0].working_days; if (typeof v === 'string') v = JSON.parse(v); if (Array.isArray(v) && v.length) wd = v.map(Number); } } catch (e) {}
+    const hols = await sql`SELECT date, name FROM holidays WHERE date = ${day}`.catch(() => []);
+    const school = glanceRules.schoolDay(day, wd, hols);
+    const studs = await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    const recs = await sql`SELECT student_id, status FROM attendance_records WHERE date = ${day}`;
+    let staff = null, fees = null;
+    if (canStaff) {
+      const staffRows = await sql`SELECT id, first_name, last_name, extra FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+      const srecs = await sql`SELECT staff_id, status FROM staff_attendance_records WHERE date = ${day}`;
+      const leaves = await sql`SELECT staff_id FROM staff_leave_requests WHERE status = 'Approved' AND from_date <= ${day} AND to_date >= ${day}`;
+      staff = glanceRules.staffToday(staffRows.map(r => {
+        let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (_) { ex = null; } }
+        ex = ex && typeof ex === 'object' ? ex : {};
+        const pat = ex.dutyPattern;
+        const session = (ex.workSession === 'Morning' || ex.workSession === 'Afternoon') ? ex.workSession : (pat === 'morning' ? 'Morning' : pat === 'afternoon' ? 'Afternoon' : 'Both');
+        return { id: r.id, name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim(), exempt: pat === 'exempt', session };
+      }), srecs, leaves, { single: !!(await attendanceIsSingle(day)), afternoonStarted: glanceRules.afternoonStarted(nowIstMin) });
+    }
+    if (canFees) {
+      const pays = await sql`SELECT id, receipt_no, student_name, amount, mode, voided, date FROM payments WHERE date = ${day}`;
+      fees = glanceRules.feesToday(pays, day);
+    }
+    let awaiting = 0, leaveNotes = 0;
+    try { await heldEnsureTable(); awaiting = Number((await sql`SELECT COUNT(*) AS c FROM held_messages WHERE status = 'pending' AND requested_by = ${req.authUser.id}`)[0].c) || 0; } catch (e) {}
+    try { leaveNotes = Number((await sql`SELECT COUNT(*) AS c FROM student_leave_notes WHERE status = 'Pending'`)[0].c) || 0; } catch (e) {}
+    return res.status(200).json(glanceRules.officeTodayFrom({ day, school, students: glanceRules.studentsToday(studs, recs), staff, fees, notices: { awaitingApproval: awaiting, parentLeaveNotes: leaveNotes }, canFees, canStaff }));
+  } catch (err) { console.error('office-today error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 // ---------- Parent downloads (receipt copy / marks-card copy) ----------
 async function pdlSettings() {
   const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'parent-download-settings'}`;
