@@ -333,7 +333,7 @@ const SYLLABUS_TAB_PERM_KEYS = { tracker:'syllabus_tracker', homework:'syllabus_
           <label class="acct-show"><input type="checkbox" onchange="['myCpCurrent','myCpNew','myCpConfirm'].forEach(i=>document.getElementById(i).type=this.checked?'text':'password')"> Show passwords</label>
           <button type="button" class="sf-btn sf-btn--soft sf-btn--lg" onclick="changePasswordFromMyAccount()">Update password</button>
         </section>
-        ${(u.role === 'Admin' || u.role === 'Principal') && u.id !== 'vendor-support' ? '<section class="acct-card" id="twofaCard"><h3>🛡️ Two-step sign-in</h3><p class="acct-hint">Loading…</p></section>' : ''}
+        ${(u.role === 'Admin' || u.role === 'Principal' || u.role === 'Accountant') && u.id !== 'vendor-support' ? '<section class="acct-card" id="twofaCard"><h3>🛡️ Two-step sign-in</h3><p class="acct-hint">Loading…</p></section>' : ''}
       </div>`;
     if(document.getElementById('twofaCard')) loadTwofaCard();
   }

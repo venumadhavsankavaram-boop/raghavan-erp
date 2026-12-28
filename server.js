@@ -2785,7 +2785,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -8072,7 +8072,7 @@ app.post('/api/login', async (req, res) => {
     // Two-step sign-in: password is right, but this account has a second step turned on. No session yet —
     // hand back a short-lived ticket; the session is only created by /api/login/2fa. The failed-attempt
     // counter is NOT cleared here, so knowing the password never buys unlimited code guesses.
-    if (TWOFA_ROLES.includes(user.role) && user.twofa_method) {
+    if (twofaRolesNow().includes(user.role) && user.twofa_method) {
       const token = crypto.randomBytes(24).toString('hex');
       const p = { userId: user.id, exp: Date.now() + 5 * 60 * 1000, tries: 0, method: user.twofa_method, rateKey, emailHash: null, emailExp: 0, lastSend: 0 };
       pending2fa.set(token, p);
@@ -8093,6 +8093,16 @@ app.post('/api/login', async (req, res) => {
 
 // ---------- Two-step sign-in (Admin / Principal) ----------
 const TWOFA_ROLES = ['Admin', 'Principal'];
+// The Accountant may OPT IN to two-step sign-in, but only when the Admin has allowed it for the school (Configuration). It ships OFF. It is never
+// forced: "Require two-step sign-in" stays an Admin / Principal rule. Switching it off again stops the code being asked for at sign-in.
+const TWOFA_OPTIONAL_ROLES = ['Accountant'];
+let twofaAccountantOn = false;
+const twofaRolesNow = () => twofaAccountantOn ? [...TWOFA_ROLES, ...TWOFA_OPTIONAL_ROLES] : TWOFA_ROLES;
+async function refreshTwofaAccountant() {
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'twofa-accountant'`; let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } } twofaAccountantOn = !!(v && v.on === true); } catch (_) { /* keep the current value */ }
+}
+setInterval(refreshTwofaAccountant, 30 * 1000).unref();
+setTimeout(refreshTwofaAccountant, 3000).unref();
 const pending2fa = new Map();   // login ticket -> { userId, exp, tries, method, rateKey, emailHash, emailExp, lastSend }
 const enroll2fa = new Map();    // userId -> { method, secret|email, emailHash, exp, tries }
 setInterval(() => { const n = Date.now(); for (const [k, v] of pending2fa) if (v.exp < n) pending2fa.delete(k); for (const [k, v] of enroll2fa) if (v.exp < n) enroll2fa.delete(k); }, 60 * 1000).unref();
@@ -8189,7 +8199,7 @@ app.post('/api/login/2fa/email', async (req, res) => {
 // Own-account setup. Only Admin / Principal accounts can turn this on.
 function twofaGate(req, res) {
   if (!req.authUser || req.authUser.id === 'vendor-support') { res.status(403).json({ error: 'Not available for this session.' }); return false; }
-  if (!TWOFA_ROLES.includes(req.authUser.role)) { res.status(403).json({ error: 'Two-step sign-in is for Admin and Principal accounts.' }); return false; }
+  if (!twofaRolesNow().includes(req.authUser.role)) { res.status(403).json({ error: req.authUser.role === 'Accountant' ? 'Two-step sign-in for the Accountant is not switched on for this school. Ask the Admin.' : 'Two-step sign-in is for Admin and Principal accounts.' }); return false; }
   return true;
 }
 async function twofaPasswordOk(userId, password) {
@@ -8199,7 +8209,7 @@ async function twofaPasswordOk(userId, password) {
 app.get('/api/account/2fa', async (req, res) => {
   try {
     if (!req.authUser || req.authUser.id === 'vendor-support') return res.status(200).json({ allowed: false });
-    if (!TWOFA_ROLES.includes(req.authUser.role)) return res.status(200).json({ allowed: false });
+    if (!twofaRolesNow().includes(req.authUser.role)) return res.status(200).json({ allowed: false });
     const rows = await sql`SELECT twofa_method, twofa_email, twofa_recovery FROM users WHERE id = ${req.authUser.id}`;
     const u = rows[0] || {}; let left = 0; try { left = JSON.parse(u.twofa_recovery || '[]').length; } catch (_) {}
     return res.status(200).json({ allowed: true, enabled: !!u.twofa_method, method: u.twofa_method || '', emailAvailable: smtpConfigured(), emailMasked: u.twofa_method === 'email' ? maskEmail(u.twofa_email) : '', recoveryLeft: left });
@@ -8248,7 +8258,7 @@ app.post('/api/account/2fa/confirm', async (req, res) => {
 app.post('/api/account/2fa/disable', async (req, res) => {
   try {
     if (!twofaGate(req, res)) return;
-    if (await require2faOn()) return res.status(400).json({ error: 'Your school requires two-step sign-in for Admin and Principal accounts, so it cannot be turned off.' });
+    if (TWOFA_ROLES.includes(req.authUser.role) && await require2faOn()) return res.status(400).json({ error: 'Your school requires two-step sign-in for Admin and Principal accounts, so it cannot be turned off.' });
     const { password, code } = req.body || {};
     if (!await twofaPasswordOk(req.authUser.id, password)) return res.status(400).json({ error: 'Your password is not right.' });
     const rows = await sql`SELECT * FROM users WHERE id = ${req.authUser.id}`;
@@ -8272,8 +8282,8 @@ app.post('/api/account/2fa/disable', async (req, res) => {
 app.get('/api/account/2fa/overview', async (req, res) => {
   try {
     if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Admin access required.' });
-    const rows = await sql`SELECT id, name, username, role, twofa_method FROM users WHERE role IN ('Admin', 'Principal') AND deleted_at IS NULL ORDER BY role, name`;
-    return res.status(200).json({ emailAvailable: smtpConfigured(), users: rows.map(r => ({ id: r.id, name: r.name, username: r.username, role: r.role, method: r.twofa_method || '' })) });
+    const rows = await sql`SELECT id, name, username, role, twofa_method FROM users WHERE role IN ('Admin', 'Principal', 'Accountant') AND deleted_at IS NULL ORDER BY role, name`;
+    return res.status(200).json({ emailAvailable: smtpConfigured(), accountantAllowed: twofaAccountantOn, users: rows.filter(r => twofaRolesNow().includes(r.role)).map(r => ({ id: r.id, name: r.name, username: r.username, role: r.role, method: r.twofa_method || '' })) });
   } catch (err) { console.error('2fa overview error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 // Admin: read / switch the "require two-step sign-in" rule.
@@ -8336,12 +8346,23 @@ app.post('/api/account/password-policy', async (req, res) => {
     return res.status(200).json({ ok: true, strict });
   } catch (err) { console.error('password policy save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
+// Admin: allow / stop two-step sign-in for the Accountant (ships OFF).
+app.post('/api/account/2fa/accountant', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Admin access required.' });
+    const on = !!(req.body && req.body.on);
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('twofa-accountant', ${JSON.stringify({ on })}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    twofaAccountantOn = on;
+    await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'twofa_accountant_allowed' : 'twofa_accountant_stopped'}, ${req.authUser.id})`.catch(() => {});
+    return res.status(200).json({ ok: true, on });
+  } catch (err) { console.error('2fa accountant switch error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
 app.post('/api/account/2fa/reset', async (req, res) => {
   try {
     if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support') return res.status(403).json({ error: 'Admin access required.' });
     const id = String((req.body && req.body.userId) || '');
     const rows = await sql`SELECT id, name, role FROM users WHERE id = ${id} AND deleted_at IS NULL`;
-    if (!rows.length || !TWOFA_ROLES.includes(rows[0].role)) return res.status(404).json({ error: 'Account not found.' });
+    if (!rows.length || ![...TWOFA_ROLES, ...TWOFA_OPTIONAL_ROLES].includes(rows[0].role)) return res.status(404).json({ error: 'Account not found.' });
     await sql`UPDATE users SET twofa_method = NULL, totp_secret = NULL, twofa_email = NULL, twofa_recovery = NULL, twofa_last_step = NULL WHERE id = ${id}`;
     has2faCache.delete(id);
     await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', 'twofa_reset', ${id})`.catch(() => {});

@@ -54,9 +54,9 @@ test('server wiring: columns never exposed by the generic users API, routes publ
   const f = server.slice(server.indexOf('SIMPLE_RESOURCES = {'), server.indexOf('  payments: {', server.indexOf('SIMPLE_RESOURCES = {')));
   assert.ok(!/totp|twofa/.test(f), 'secrets must not be in the users resource fields');
   assert.ok(server.includes("path: '/api/login/2fa'"));
-  assert.ok(server.includes("if (TWOFA_ROLES.includes(user.role) && user.twofa_method)"));
+  assert.ok(server.includes("if (twofaRolesNow().includes(user.role) && user.twofa_method)"));
   // the failed-attempt counter is not cleared when only the password was right
-  const i = server.indexOf('if (TWOFA_ROLES.includes(user.role) && user.twofa_method)'), j = server.indexOf('recordLoginSuccess(rateKey);\n    return await completeLogin', i);
+  const i = server.indexOf('if (twofaRolesNow().includes(user.role) && user.twofa_method)'), j = server.indexOf('recordLoginSuccess(rateKey);\n    return await completeLogin', i);
   assert.ok(j > i); assert.ok(!server.slice(i, j).includes('recordLoginSuccess'));
 });
 
