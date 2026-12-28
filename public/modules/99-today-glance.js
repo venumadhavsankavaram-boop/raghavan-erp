@@ -29,8 +29,12 @@
     const stuS = closed ? esc(g.school.reason) : (s.classesMarked
       ? `${s.pct}% present · ${s.absent} absent<br>${s.unmarkedCount ? `<span class="w">${s.unmarkedCount} of ${s.classesTotal} classes not marked</span>` : '<span class="gl-ok">All classes marked</span>'}`
       : `<span class="w">No class marked yet</span>`);
-    const stfN = closed ? '—' : `${f.present} <small style="font-weight:600">of ${f.total}</small>`;
-    const stfS = closed ? esc(g.school.reason) : `${f.onLeave ? f.onLeave + ' on leave · ' : ''}${f.absent} absent${f.notMarkedCount ? `<br><span class="w">${f.notMarkedCount} not marked</span>` : ''}`;
+    const stfOf = (f.expected !== undefined ? f.expected : f.total);
+    const stfN = closed ? '—' : `${f.present} <small style="font-weight:600">of ${stfOf}</small>`;
+    const xt = [];
+    if(f.notTracked && f.notTracked.length) xt.push(`${f.notTracked.length} not tracked`);
+    if(f.later && f.later.length) xt.push(`${f.later.length} afternoon-only, due later`);
+    const stfS = closed ? esc(g.school.reason) : `${f.onLeave ? f.onLeave + ' on leave · ' : ''}${f.absent} absent${f.notMarkedCount ? `<br><span class="w">${f.notMarkedCount} not marked</span>` : ''}${xt.length ? `<br><span style="opacity:.75">${xt.join(' · ')}</span>` : ''}`;
     return `<div class="gl-grid">
       <button type="button" class="gl-tile" data-gl="students"><span class="t">🎒 Students present today</span><span class="n">${stuN}</span><span class="s">${stuS}</span></button>
       <button type="button" class="gl-tile" data-gl="staff"><span class="t">👩‍🏫 Staff present today</span><span class="n">${stfN}</span><span class="s">${stfS}</span></button>
@@ -60,7 +64,8 @@
       modal('Students today', `<p style="margin:0 0 8px">${s.classesMarked} of ${s.classesTotal} classes marked · ${s.present} present · ${s.absent} absent.</p><b>Classes not marked yet</b>${list(s.unmarked.map(esc), g.school && !g.school.open ? esc(g.school.reason) : 'None - every class is marked.')}${s.unmarkedCount > s.unmarked.length ? `<p style="opacity:.7">...and ${s.unmarkedCount - s.unmarked.length} more.</p>` : ''}`, 'Open Attendance', 'attendance');
     }else if(kind === 'staff'){
       const f = g.staff;
-      modal('Staff today', `<p style="margin:0 0 8px">${f.present} present · ${f.onLeave} on approved leave · ${f.absent} absent · ${f.notMarkedCount} not marked.</p><b>Not marked yet</b>${list(f.notMarked.map(esc), g.school && !g.school.open ? esc(g.school.reason) : 'None - everyone is marked.')}`, 'Open Staff Attendance', 'staffattendance');
+      const nt = f.notTracked || [], lt = f.later || [], pt = (f.partTime || []).filter(x => true);
+      modal('Staff today', `<p style="margin:0 0 8px">${f.present} present · ${f.onLeave} on approved leave · ${f.absent} absent · ${f.notMarkedCount} not marked.</p><b>Not marked yet</b>${list(f.notMarked.map(esc), g.school && !g.school.open ? esc(g.school.reason) : 'None - everyone due is marked.')}${nt.length ? `<p style="margin:12px 0 4px"><b>Not tracked</b> <small style="opacity:.7">(Principal / management - nobody marks them, so they are left out of the count)</small></p>${list(nt.map(esc), '')}` : ''}${lt.length ? `<p style="margin:12px 0 4px"><b>Afternoon-only, not due yet</b> <small style="opacity:.7">(they come after lunch, so they are not counted as missing this morning)</small></p>${list(lt.map(esc), '')}` : ''}${pt.length ? `<p style="margin:12px 0 4px"><b>Part-time staff</b> <small style="opacity:.7">(expected only in their own session)</small></p>${list(pt.map(esc), '')}` : ''}`, 'Open Staff Attendance', 'staffattendance');
     }else if(kind === 'fees'){
       const fe = g.fees;
       modal("Today's fee receipts", `<p style="margin:0 0 8px">${fe.receipts} receipt${fe.receipts === 1 ? '' : 's'} · ${money(fe.total)} (cancelled receipts are not counted).</p>${list(fe.list.map(r => `<b>${esc(r.receiptNo || '—')}</b> · ${esc(r.student || '')} · ${money(r.amount)}${r.mode ? ' · ' + esc(r.mode) : ''}`), 'No receipts taken today.')}${fe.receipts > fe.list.length ? `<p style="opacity:.7">Showing the biggest ${fe.list.length}. The rest are in Manage Fee.</p>` : ''}`, 'Open Manage Fee', 'managefee');

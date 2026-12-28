@@ -35,6 +35,42 @@ test('staff: present, on approved leave, absent and not marked are kept apart', 
 test('staff: a morning + afternoon record for one person counts the person once', () => {
   const r = g.staffToday(staff, [{ staff_id: 't1', status: 'Present' }, { staff_id: 't1', status: 'Present' }], []); assert.equal(r.present, 1);
 });
+test('staff: the Principal (not tracked) is left out of every count and listed on his own', () => {
+  const st = [{ id: 'p', name: 'Principal', exempt: true }, { id: 't1', name: 'Anil' }, { id: 't2', name: 'Bala' }];
+  const r = g.staffToday(st, [{ staff_id: 't1', status: 'Present' }, { staff_id: 't2', status: 'Present' }], [], { single: false, afternoonStarted: false });
+  assert.equal(r.total, 3); assert.equal(r.tracked, 2); assert.equal(r.expected, 2); assert.equal(r.present, 2);
+  assert.equal(r.notMarkedCount, 0); assert.deepEqual(r.notTracked, ['Principal']);
+});
+test('staff: an afternoon-only teacher is "due later" in the morning, not "not marked"; after lunch she is expected', () => {
+  const st = [{ id: 't1', name: 'Anil' }, { id: 'a', name: 'Afternoon Teacher', session: 'Afternoon' }, { id: 'm', name: 'Morning Teacher', session: 'Morning' }];
+  const recs = [{ staff_id: 't1', status: 'Present' }, { staff_id: 'm', status: 'Present' }];
+  let r = g.staffToday(st, recs, [], { single: false, afternoonStarted: false });
+  assert.equal(r.notMarkedCount, 0); assert.deepEqual(r.later, ['Afternoon Teacher']); assert.equal(r.expected, 2); assert.equal(r.present, 2);
+  r = g.staffToday(st, recs, [], { single: false, afternoonStarted: true });
+  assert.equal(r.notMarkedCount, 1); assert.deepEqual(r.notMarked, ['Afternoon Teacher']); assert.equal(r.expected, 3); assert.deepEqual(r.later, []);
+});
+test('staff: a morning-only teacher who is missing in the morning IS flagged; part-time makes no difference on a one-session day', () => {
+  const st = [{ id: 'm', name: 'Morning Teacher', session: 'Morning' }, { id: 'a', name: 'Afternoon Teacher', session: 'Afternoon' }];
+  let r = g.staffToday(st, [], [], { single: false, afternoonStarted: false });
+  assert.deepEqual(r.notMarked, ['Morning Teacher']); assert.deepEqual(r.later, ['Afternoon Teacher']);
+  r = g.staffToday(st, [], [], { single: true, afternoonStarted: false });   // one session: everyone is in the one register
+  assert.deepEqual(r.notMarked, ['Afternoon Teacher', 'Morning Teacher']); assert.deepEqual(r.later, []); assert.deepEqual(r.partTime, []);
+});
+test('staff: part-time staff are listed, an approved leave still counts as leave, and a record marked for a not-tracked person changes nothing', () => {
+  const st = [{ id: 'p', name: 'Principal', exempt: true }, { id: 'a', name: 'Afternoon Teacher', session: 'Afternoon' }, { id: 'l', name: 'Leave Person' }];
+  const r = g.staffToday(st, [{ staff_id: 'p', status: 'Present' }], [{ staff_id: 'l' }], { single: false, afternoonStarted: false });
+  assert.equal(r.present, 0); assert.equal(r.onLeave, 1); assert.deepEqual(r.partTime, ['Afternoon Teacher (afternoon only)']); assert.equal(r.expected, 1);
+});
+test('staff: the afternoon starts when lunch ends (1:20 pm)', () => {
+  assert.equal(g.afternoonStarted(10 * 60 + 30), false); assert.equal(g.afternoonStarted(13 * 60 + 19), false); assert.equal(g.afternoonStarted(13 * 60 + 20), true); assert.equal(g.afternoonStarted(undefined), false);
+});
+test('server + screen: the route sends each person\'s not-tracked / session flags and the tile names the people left out', () => {
+  const server = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const i = server.indexOf("app.get('/api/today-glance'"); const blk = server.slice(i, i + 5200);
+  assert.ok(blk.includes("pat === 'exempt'") && blk.includes('ex.workSession') && blk.includes('attendanceIsSingle(day)') && blk.includes('afternoonStarted(nowIstMin)'));
+  const ui = fs.readFileSync(new URL('../public/modules/99-today-glance.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('not tracked') && ui.includes('afternoon-only') && ui.includes('f.expected'));
+});
 test('fees: cancelled receipts and other days are left out; lines of one receipt are one receipt', () => {
   const pays = [
     { receipt_no: 'R1', student_name: 'A', amount: 1000, mode: 'Cash', voided: 0, date: '2026-12-28' },

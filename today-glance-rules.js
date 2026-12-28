@@ -46,19 +46,36 @@ export function studentsToday(students, recs) {
   };
 }
 
-// staff: active staff [{id, name}], recs: today's rows [{staff_id, status}], leaves: approved leave rows covering today [{staff_id}]
-export function staffToday(staff, recs, leaves) {
+// staff: active staff [{id, name, exempt?, session?}]  exempt = "Not tracked" (Principal / management: nobody marks them, so they are never "missing");
+//        session = 'Morning' | 'Afternoon' for part-time staff who work one session only (anything else = the whole day).
+// recs: today's rows [{staff_id, status}], leaves: approved leave rows covering today [{staff_id}]
+// ctx: { single: the school runs ONE session today (then part-time makes no difference), afternoonStarted: lunch is over }
+// A part-time afternoon person is not "not marked" before the afternoon has begun; a morning-only person is simply expected in the morning.
+export const AFTERNOON_FROM_MIN = 13 * 60 + 20;   // lunch ends 1:20 pm (the school's lunch break is 12:30 - 1:20)
+export function afternoonStarted(nowMin) { return typeof nowMin === 'number' && nowMin >= AFTERNOON_FROM_MIN; }
+export function staffToday(staff, recs, leaves, ctx) {
+  const c = ctx || {};
   const present = new Set(), absent = new Set(), onLeave = new Set((leaves || []).map(l => String(l.staff_id)));
   (recs || []).forEach(r => { const id = String(r.staff_id); const s = String(r.status || ''); if (s === 'Present' || s === 'Late' || s === 'Half Day') present.add(id); else if (s === 'Absent') absent.add(id); });
-  let p = 0, a = 0, l = 0; const notMarked = [];
+  let p = 0, a = 0, l = 0; const notMarked = [], notTracked = [], later = [], partTime = [];
   (staff || []).forEach(s => {
-    const id = String(s.id);
+    const id = String(s.id), name = s.name || id;
+    if (s.exempt) { notTracked.push(name); return; }                       // not tracked: left out of every count
+    const part = !c.single && (s.session === 'Morning' || s.session === 'Afternoon') ? s.session : '';
+    if (part) partTime.push(name + ' (' + part.toLowerCase() + ' only)');
     if (present.has(id)) p++;
     else if (onLeave.has(id)) l++;
     else if (absent.has(id)) a++;
-    else notMarked.push(s.name || id);
+    else if (part === 'Afternoon' && !c.afternoonStarted) later.push(name);   // not due yet - not missing
+    else notMarked.push(name);
   });
-  return { total: (staff || []).length, present: p, absent: a, onLeave: l, notMarkedCount: notMarked.length, notMarked: notMarked.sort().slice(0, MAX_LIST) };
+  const total = (staff || []).length;
+  const tracked = total - notTracked.length;
+  return {
+    total, tracked, expected: tracked - later.length,
+    present: p, absent: a, onLeave: l, notMarkedCount: notMarked.length, notMarked: notMarked.sort().slice(0, MAX_LIST),
+    notTracked: notTracked.sort(), later: later.sort(), partTime: partTime.sort(),
+  };
 }
 
 // payments: rows {receipt_no, student_name, amount, mode, voided, date}

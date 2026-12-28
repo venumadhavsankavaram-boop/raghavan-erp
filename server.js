@@ -9252,13 +9252,14 @@ app.get('/api/today-glance', async (req, res) => {
     const ov = req.authUser.role === 'Principal' ? await getRoleOverride('Principal') : null;
     if (!glanceRules.canSeeGlance({ role: req.authUser.role, override: ov })) return res.status(403).json({ error: 'Only the Admin or Principal can see this.' });
     const day = todayInSchoolTz();
+    const _n = new Date(Date.now() + 5.5 * 3600e3), nowIstMin = _n.getUTCHours() * 60 + _n.getUTCMinutes();
     let wd = [1, 2, 3, 4, 5, 6];
     try { const r = await sql`SELECT working_days FROM attendance_settings WHERE id = 1`; if (r.length) { let v = r[0].working_days; if (typeof v === 'string') v = JSON.parse(v); if (Array.isArray(v) && v.length) wd = v.map(Number); } } catch (e) {}
     const hols = await sql`SELECT date, name FROM holidays WHERE date = ${day}`.catch(() => []);
     const school = glanceRules.schoolDay(day, wd, hols);
     const studs = await sql`SELECT id, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
     const recs = await sql`SELECT student_id, status FROM attendance_records WHERE date = ${day}`;
-    const staffRows = await sql`SELECT id, first_name, last_name FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
+    const staffRows = await sql`SELECT id, first_name, last_name, extra FROM staff WHERE (status IS NULL OR status = '' OR LOWER(status) = 'active')`;
     const srecs = await sql`SELECT staff_id, status FROM staff_attendance_records WHERE date = ${day}`;
     const leaves = await sql`SELECT staff_id FROM staff_leave_requests WHERE status = 'Approved' AND from_date <= ${day} AND to_date >= ${day}`;
     const pays = await sql`SELECT id, receipt_no, student_name, amount, mode, voided, date FROM payments WHERE date = ${day}`;
@@ -9269,7 +9270,13 @@ app.get('/api/today-glance', async (req, res) => {
     return res.status(200).json(glanceRules.glanceFrom({
       day, school,
       students: glanceRules.studentsToday(studs, recs),
-      staff: glanceRules.staffToday(staffRows.map(r => ({ id: r.id, name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim() })), srecs, leaves),
+      staff: glanceRules.staffToday(staffRows.map(r => {
+        let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (_) { ex = null; } }
+        ex = ex && typeof ex === 'object' ? ex : {};
+        const pat = ex.dutyPattern;   // set by Biometric > Staff types ('exempt' = Principal / management: not tracked)
+        const session = (ex.workSession === 'Morning' || ex.workSession === 'Afternoon') ? ex.workSession : (pat === 'morning' ? 'Morning' : pat === 'afternoon' ? 'Afternoon' : 'Both');
+        return { id: r.id, name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim(), exempt: pat === 'exempt', session };
+      }), srecs, leaves, { single: !!(await attendanceIsSingle(day)), afternoonStarted: glanceRules.afternoonStarted(nowIstMin) }),
       fees: glanceRules.feesToday(pays, day),
       waiting: { parentLeaveNotes: leaveNotes, staffLeave, approvals: (att.approvals || 0) + (att.heldMessages || 0) + (att.upi || 0) },
     }));
