@@ -1455,6 +1455,32 @@ app.use(async (req, res, next) => {
   }
 });
 
+// ---------- Plain text only from outside people ----------
+// Parents, students and the public website forms only ever type plain words, never code. So the angle brackets < and > in what they send are swapped for
+// look-alike symbols before anything is saved; a pasted "<script>" or "<img onerror=...>" is then just harmless text on every screen. Staff typing is left
+// alone. Passwords, codes and sign-in / account calls are never touched.
+// CLEAN-INPUT-START
+const CLEAN_SKIP_KEYS = /pass|pwd|secret|token|otp|pin|code|current|^next$/i;
+function neutralizeAngles(v, depth) {
+  if (typeof v === 'string') return v.indexOf('<') === -1 && v.indexOf('>') === -1 ? v : v.replace(/</g, '\uFF1C').replace(/>/g, '\uFF1E');
+  if (depth > 6 || v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = neutralizeAngles(v[i], depth + 1); return v; }
+  for (const k of Object.keys(v)) { if (!CLEAN_SKIP_KEYS.test(k)) v[k] = neutralizeAngles(v[k], depth + 1); }
+  return v;
+}
+function needsPlainText(req) {
+  if (!['POST', 'PUT', 'PATCH'].includes(req.method)) return false;
+  const p = String(req.path || '');
+  if (/^\/api\/(login|logout|account|switch|password|forgot|reset)/.test(p)) return false;
+  if (!req.authUser) return !!WEBSITE_CORS_RULES[p];                                   // the public website forms
+  return req.authUser.role === 'Parent' || req.authUser.role === 'Student';
+}
+// CLEAN-INPUT-END
+app.use('/api', (req, res, next) => {
+  try { if (req.body && typeof req.body === 'object' && needsPlainText(req)) neutralizeAngles(req.body, 0); } catch (_) {}
+  next();
+});
+
 
 // ---------- Audit trail helpers ----------
 function clientIp(req) {
