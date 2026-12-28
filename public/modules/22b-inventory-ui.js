@@ -124,37 +124,6 @@ function onInvItemsSearch(value){
 }
 
 // Repaints only the product area, so typing in the search box never loses focus.
-function ivItemActions(it){
-  const isAdmin = currentUser.role === 'Admin';
-  const disabled = it.active === false;
-  return [
-    canSub('inventory_sell', 'inventory', 'create') && !disabled && it.quantity > 0 ? sfBtn('primary', 'pay', 'Sell', `quickSellItem('${it.id}')`) : '',
-    canSub('inventory_items', 'inventory', 'edit') ? sfBtn('soft', '', 'Edit', `openInventoryItemEditor('${it.id}')`) : '',
-    currentUser.role === 'Admin' && canSub('inventory_items', 'inventory', 'edit') && it.quantity > 0 ? sfBtn('link', '', 'Return to vendor', `openVendorReturnModal('${it.id}')`) : '',
-    isAdmin ? sfBtn('link', '', disabled ? 'Enable' : 'Disable', `toggleInventoryItemActive('${it.id}')`) : '',
-    isAdmin ? sfBtn('danger', '', 'Delete', `deleteInventoryItem('${it.id}')`) : '',
-  ].join('');
-}
-
-function ivItemCard(it){
-  const sold = ivNetSold(it.id);
-  const state = ivStockState(it);
-  const meta = [it.category || 'General', it.subCategory].filter(Boolean).map(escapeHtml).join(' · ');
-  return `<article class="ivp ivp--${state}${it.active === false ? ' is-disabled' : ''}">
-    <div class="ivp-top">
-      <span class="iv-mono" style="--tint:${ivTint(it.category || 'General')}">${ivMono(it.name)}</span>
-      <span class="ivp-title"><b>${escapeHtml(it.name)}</b>${it.size ? ` <span class="pill">${escapeHtml(it.size)}</span>` : ''}<small>${meta}</small></span>
-    </div>
-    <div class="ivp-price">${fmtMoney(it.sellingPrice)}</div>
-    <div class="ivp-stats">
-      <span>Stock <b class="iv-qty--${state}">${it.quantity}</b>${state !== 'ok' ? `<small> min ${it.threshold}</small>` : ''}</span>
-      <span>Sold <b>${sold}</b></span>
-      ${it.active === false ? '<span class="pill">Disabled</span>' : ivStockBadge(it)}
-    </div>
-    <div class="sf-actions">${ivItemActions(it)}</div>
-  </article>`;
-}
-
 function paintInvItemsRows(){
   const tbody = document.getElementById('ivItemsRows');
   const grid = document.getElementById('ivItemsGrid');
@@ -209,20 +178,6 @@ function ivSellPool(){
     (!showSubcats || invCartSubCategory === 'All' || (it.subCategory || 'Other') === invCartSubCategory) &&
     (!q || it.name.toLowerCase().includes(q)));
   return { sellable, cats, inCategory, subcats, showSubcats, pool };
-}
-
-function ivProductCard(it){
-  const state = ivStockState(it);
-  const inCart = invCart.find(c => c.itemId === it.id);
-  const meta = [it.size, it.subCategory].filter(Boolean).map(escapeHtml).join(' · ');
-  return `<button type="button" class="iv-prod ${state === 'out' ? 'is-out' : ''} ${inCart ? 'is-in' : ''}" ${state === 'out' ? 'disabled' : `onclick="addToInvCart('${it.id}')"`}>
-    <span class="iv-mono" style="--tint:${ivTint(it.category || 'General')}">${ivMono(it.name)}</span>
-    <span class="iv-prod-name">${escapeHtml(it.name)}</span>
-    <span class="iv-prod-meta">${meta || '&nbsp;'}</span>
-    <span class="iv-prod-foot"><b>${fmtMoney(it.sellingPrice)}</b>
-      <span class="iv-stock iv-stock--${state}">${state === 'out' ? 'Out of stock' : state === 'low' ? `Only ${it.quantity} left` : `${it.quantity} in stock`}</span></span>
-    ${inCart ? `<span class="iv-incart">✓ ${inCart.qty} in cart</span>` : state === 'out' ? '' : '<span class="iv-add">+ Add</span>'}
-  </button>`;
 }
 
 function paintIvGrid(){

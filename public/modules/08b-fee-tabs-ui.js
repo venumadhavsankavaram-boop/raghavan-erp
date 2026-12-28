@@ -196,34 +196,6 @@ function renderExtraFeesTab(body){
 
 /* ---------- 4. Late Fees ---------- */
 
-function ftLatePreview(){
-  const el = document.getElementById('lfPreview');
-  if(!el) return;
-  const due = (document.getElementById('lfDueDate') || {}).value;
-  const grace = Number((document.getElementById('lfGrace') || {}).value) || 0;
-  const amt = Number((document.getElementById('lfAmount') || {}).value) || 0;
-  if(!due || !(amt > 0)){ el.textContent = 'Set a due date and an amount to see how the rule reads.'; return; }
-  el.textContent = `Fees still unpaid more than ${grace} day${grace === 1 ? '' : 's'} after ${due} carry a late fee of ${fmtMoney(amt)}.`;
-}
-
-function renderLateFeesTab(body){
-  const canEdit = canSub('managefee_late', 'managefee', 'edit');
-  body.innerHTML = `
-    <div class="ft-grid">
-      <section class="sf-card ft-card">
-        ${ftCardHead('Late fee rule', 'Applies uniformly across the school. A per-class or per-student rule would be a future refinement.')}
-        <div class="ft-form">
-          <label class="ft-field"><span>Fee due date</span><input type="date" class="input" id="lfDueDate" value="${ftEsc(lateFeeSettings.dueDate || '')}" oninput="ftLatePreview()"></label>
-          <label class="ft-field"><span>Grace period (days)</span><input type="number" min="0" class="input" id="lfGrace" value="${Number(lateFeeSettings.graceDays) || 0}" oninput="ftLatePreview()"></label>
-          <label class="ft-field"><span>Late fee amount (₹)</span><input type="number" min="0" class="input" id="lfAmount" value="${Number(lateFeeSettings.amount) || 0}" oninput="ftLatePreview()"></label>
-        </div>
-        <p class="ft-preview" id="lfPreview" aria-live="polite"></p>
-        ${canEdit ? sfBtn('primary', 'check', 'Save late fee rule', 'saveLateFeeSettings()') : ''}
-      </section>
-    </div>`;
-  ftLatePreview();
-}
-
 /* ---------- 5. Fee Defaulters ---------- */
 
 function ftDefaultersFiltered(){
