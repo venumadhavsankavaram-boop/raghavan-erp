@@ -933,6 +933,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
     const list = type === 'income' ? acctIncome : acctExpenses;
     const v = list.find(x => x.id === id);
     if(!v || v.voided) return;
+    if(v.kind === 'staff_advance'){ showToast('This voucher belongs to a staff salary advance. Cancel the advance in Staff → Payroll → Salary advances instead.'); return; }
     const reason = await showPromptDialog(`Void voucher ${v.voucherNo}?\n\nEnter a reason (this voucher stays visible, struck through, for audit — it will not be edited or deleted):`, { title:'Void voucher', okText:'Void', placeholder:'Reason for voiding' });
     if(reason === null) return;
     if(!reason.trim()){ showToast('A reason is required to void a voucher.'); return; }

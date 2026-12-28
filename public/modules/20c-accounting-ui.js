@@ -65,7 +65,8 @@ function acxFeeLabels(){
 /* ---------- 1. Overview ---------- */
 function renderAcctOverview(body){
   const liveIncome = acctIncome.filter(i => !i.voided);
-  const liveExpenses = acctExpenses.filter(e => !e.voided);
+  const liveExpenses = acctExpenses.filter(e => !e.voided && e.kind !== 'staff_advance');
+  const liveAdvances = acctExpenses.filter(e => !e.voided && e.kind === 'staff_advance');   // money out, but not an expense
   const feeIncome = acctFeeIncomeTotal();
   const otherIncome = acctOtherIncomeTotal();
   const totalIncome = feeIncome + otherIncome;
@@ -89,13 +90,14 @@ function renderAcctOverview(body){
   const modeNet = {};
   payments.filter(pBookedInLedger).forEach(p => { const m = p.mode || 'Unspecified'; modeNet[m] = (modeNet[m]||0) + (Number(p.amount)||0); });
   liveIncome.forEach(i => { const m = i.mode || 'Unspecified'; modeNet[m] = (modeNet[m]||0) + (Number(i.amount)||0); });
-  liveExpenses.forEach(e => { const m = e.mode || 'Unspecified'; modeNet[m] = (modeNet[m]||0) - (Number(e.amount)||0); });
+  liveExpenses.concat(liveAdvances).forEach(e => { const m = e.mode || 'Unspecified'; modeNet[m] = (modeNet[m]||0) - (Number(e.amount)||0); });
   const modeRows = Object.entries(modeNet).sort((a,b) => b[1] - a[1]);
 
   const recent = [
     ...payments.filter(pBookedInLedger).map(p => ({ date:p.date, type:'Fee income', party:p.studentName||'Student', category:FEE[p.category]||CATS[p.category]||p.category, amount:Number(p.amount)||0, sign:1 })),
     ...liveIncome.map(i => ({ date:i.date, type:'Other income', party:i.party, category:i.category, amount:Number(i.amount)||0, sign:1 })),
     ...liveExpenses.map(e => ({ date:e.date, type:'Expense', party:e.party, category:e.category, amount:Number(e.amount)||0, sign:-1 })),
+    ...liveAdvances.map(e => ({ date:e.date, type:'Staff advance', party:e.party, category:e.category, amount:Number(e.amount)||0, sign:-1 })),
   ].sort((a,b) => (b.date||'').localeCompare(a.date||'')).slice(0, 15);
 
   body.innerHTML = `
@@ -337,7 +339,7 @@ function renderAcctSegmentsTab(body){
   });
   inventorySales.filter(s => s.buyerType !== 'Student').forEach(s => { seg('Inventory').income += Number(s.paidAmount)||0; });
   acctIncome.filter(i => !i.voided).forEach(i => { seg(i.costCenter || 'General / Other').income += Number(i.amount)||0; });
-  acctExpenses.filter(e => !e.voided).forEach(e => { seg(e.costCenter || 'General / Other').expense += Number(e.amount)||0; });
+  acctExpenses.filter(e => !e.voided && e.kind !== 'staff_advance').forEach(e => { seg(e.costCenter || 'General / Other').expense += Number(e.amount)||0; });
   const names = Object.keys(segments).sort((a,b) => (segments[b].income - segments[b].expense) - (segments[a].income - segments[a].expense));
   const tin = names.reduce((s,n) => s + segments[n].income, 0);
   const tex = names.reduce((s,n) => s + segments[n].expense, 0);

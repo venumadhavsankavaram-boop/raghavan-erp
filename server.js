@@ -738,6 +738,10 @@ async function ensureSchema() {
   )`;
   await addColumnIfMissing('acct_income', 'void_history TEXT');
   await addColumnIfMissing('acct_expenses', 'void_history TEXT');
+  // A Payment Voucher that is not an expense (a staff salary advance): kind + the account it debits + the advance it belongs to.
+  await addColumnIfMissing('acct_expenses', 'kind VARCHAR(32)');
+  await addColumnIfMissing('acct_expenses', 'debit_account_key VARCHAR(191)');
+  await addColumnIfMissing('acct_expenses', 'ref_id VARCHAR(191)');
   // A Student/Parent login reaching out to their Class Teacher, a specific
   // Subject Teacher, or Management (Admin/Principal) with a concern.
   // recipient_staff_id is the resolved staff.id for class_teacher/
@@ -2587,6 +2591,7 @@ const SIMPLE_RESOURCES = {
       { app: 'referenceNo', col: 'reference_no' }, { app: 'description', col: 'description' }, { app: 'addedBy', col: 'added_by' },
       { app: 'voided', col: 'voided' }, { app: 'voidReason', col: 'void_reason' },
       { app: 'voidedBy', col: 'voided_by' }, { app: 'voidedAt', col: 'voided_at' }, { app: 'voidHistoryJson', col: 'void_history' },
+      { app: 'kind', col: 'kind' }, { app: 'debitAccountKey', col: 'debit_account_key' }, { app: 'refId', col: 'ref_id' },
     ],
   },
 };

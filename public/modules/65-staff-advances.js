@@ -127,7 +127,7 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
         <td>${money(a.amount)}</td>
         <td>${a.instalment > 0 ? money(a.instalment) + '/month' : 'All at once'}${a.startMonth ? '<div class="adv-sub">from ' + monthLabel(a.startMonth) + '</div>' : ''}</td>
         <td>${money(rec)}</td><td><b>${money(bal)}</b></td><td>${state}</td>
-        <td>${a.jvNo ? '<span class="adv-sub">' + esc(a.jvNo) + '</span>' : (ed ? `<button class="btn-edit-text" onclick="advPostGive('${st.id}','${a.id}')">Record in books</button>` : '<span class="adv-sub">Not recorded</span>')}</td>
+        <td>${(a.voucherNo || a.jvNo) ? '<span class="adv-sub">' + esc(a.voucherNo || a.jvNo) + '</span>' : (ed ? `<button class="btn-edit-text" onclick="advPostGive('${st.id}','${a.id}')">Record in books</button>` : '<span class="adv-sub">Not recorded</span>')}</td>
         <td>${ed && a.status === 'Active' && !cleared ? `<button class="btn-edit-text" onclick="advOpenForm('${st.id}','${a.id}')">Change plan</button> <button class="btn-edit-text" style="color:var(--magenta);" onclick="advClose('${st.id}','${a.id}')">${rec > 0 || bal < a.amount ? 'Close / settle' : 'Cancel'}</button>` : ''}</td>
       </tr>`;
     }).join('');
@@ -252,7 +252,7 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
     };
     try{ if(!await postGive(st, adv)) return; }catch(e){ err.textContent = 'Could not record it in Accounting: ' + e.message; return; }
     (st.advances = st.advances || []).push(adv);
-    await persist(); window.advCloseForm(); showToast('Advance recorded in Accounting (' + adv.jvNo + ') - it will be recovered from payroll.', 'burst'); redraw();
+    await persist(); window.advCloseForm(); showToast('Payment Voucher ' + (adv.voucherNo || adv.jvNo) + ' created - the accountant can pay the advance against it. It will be recovered from payroll.', 'burst'); redraw();
   };
   function lockedOk(a, st, amt){
     const rec = advRecoveredIn(a.id, st.id);
@@ -266,6 +266,7 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
     if(rec <= 0){
       if(!await showConfirmDialog(`Cancel this ${money(a.amount)} advance for ${st.firstName}? Nothing has been recovered yet, so it will be removed.`)) return;
       if(a.jvId){ try{ await booksReady(); await voidJv(a.jvId, 'Advance cancelled before any recovery'); }catch(e){} }
+      if(a.voucherId){ try{ await voidAdvanceVoucher(a, 'Advance cancelled before any recovery'); }catch(e){} }
       st.advances = st.advances.filter(x => x.id !== a.id);
     }else{
       if(!await showConfirmDialog(`Close this advance? ${money(rec)} is recovered and ${money(bal)} is still owed. Recovery stops now - use this when the balance is settled in cash or written off. In Accounting, record the cash received (or the write-off) with a Journal Voucher against Staff Advances.`)) return;
@@ -307,18 +308,32 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
     j.voided = true; j.voidReason = reason; j.voidedBy = (currentUser && currentUser.name) || ''; j.voidedAt = new Date().toISOString();
     await storageSet(ACCT_JOURNAL_KEY, acctJournalVouchers);
   }
+  // The advance is paid against a numbered Payment Voucher (so the accountant can pay it and it shows in the Voucher Register).
+  // It debits the Staff Advances account, never an expense, so profit figures are not touched.
   async function postGive(st, a){
     await booksReady();
-    const bank = 'bank:' + acctBankAccountIdFor({ mode: a.mode });
-    const jv = await postJv(a.date, 'Salary advance to ' + st.firstName + ' ' + (st.lastName || '') + (a.reason ? ' - ' + a.reason : '') + ' (' + a.mode + ')',
-      [{ accountKey: BOOK_KEY, debit: a.amount, credit: 0 }, { accountKey: bank, debit: 0, credit: a.amount }]);
-    if(!jv) return false;
-    a.jvId = jv.id; a.jvNo = jv.voucherNo; return true;
+    let voucherNo;
+    try{ voucherNo = await issueDocNumber('payment_voucher'); }
+    catch(e){ showToast('Could not get a voucher number from the server (' + e.message + ') - nothing was saved. Try again once you are back online.'); return false; }
+    const isAdmin = currentUser && currentUser.role === 'Admin';
+    const name = st.firstName + ' ' + (st.lastName || '');
+    const rec = { id: 'exp_' + Date.now() + Math.random().toString(36).slice(2, 5), voucherNo, date: isAdmin ? a.date : today(), category: 'Staff Advance', costCenter: '',
+      amount: a.amount, party: name.trim(), mode: a.mode, referenceNo: '', description: 'Salary advance to ' + name.trim() + (a.reason ? ' - ' + a.reason : ''),
+      addedBy: (currentUser && currentUser.name) || '', voided: false, kind: 'staff_advance', debitAccountKey: BOOK_KEY, refId: a.id };
+    acctExpenses.push(rec);
+    if(!(await acctSaveVoucherSafely(ACCT_EXPENSES_KEY, acctExpenses, rec))) return false;
+    try{ docDraftDone('payment_voucher'); }catch(e){}
+    a.voucherId = rec.id; a.voucherNo = rec.voucherNo; return true;
+  }
+  async function voidAdvanceVoucher(a, reason){
+    const v = acctExpenses.find(x => x.id === a.voucherId); if(!v || v.voided) return;
+    v.voided = true; v.voidReason = reason; v.voidedBy = (currentUser && currentUser.name) || ''; v.voidedAt = new Date().toISOString();
+    await storageSet(ACCT_EXPENSES_KEY, acctExpenses);
   }
   async function postRecovery(rec){
     if(!rec || rec.advanceJvId) return;
     const st = staffList.find(x => x.id === rec.staffId); if(!st) return;
-    const booked = (rec.advanceBreakdown || []).filter(b => (st.advances || []).some(a => a.id === b.id && a.jvId));
+    const booked = (rec.advanceBreakdown || []).filter(b => (st.advances || []).some(a => a.id === b.id && (a.jvId || a.voucherId)));
     const amt = Math.round(booked.reduce((n, b) => n + (Number(b.amount) || 0), 0) * 100) / 100;
     if(!(amt > 0)) return;
     await booksReady();
@@ -329,9 +344,9 @@ function advancePayrollPart(staffId, monthStr, manualAmount, cap){
   }
   window.advPostGive = async function(staffId, advId){
     if(!canEdit()){ showToast("You don't have permission to change payroll."); return; }
-    const st = staffList.find(x => x.id === staffId); const a = st && (st.advances || []).find(x => x.id === advId); if(!a || a.jvId) return;
-    if(!await showConfirmDialog(`Record this ${money(a.amount)} advance to ${esc(st.firstName)} in Accounting? It posts a Journal Voucher: Staff Advances (debit), ${esc(a.mode)} (credit). Do this only if the money was really paid out and is not already entered as an expense.`)) return;
-    if(await postGive(st, a)){ await persist(); showToast('Booked as ' + a.jvNo + '.'); redraw(); }
+    const st = staffList.find(x => x.id === staffId); const a = st && (st.advances || []).find(x => x.id === advId); if(!a || a.jvId || a.voucherId) return;
+    if(!await showConfirmDialog(`Record this ${money(a.amount)} advance to ${esc(st.firstName)} in Accounting? It creates a Payment Voucher: Staff Advances (debit), ${esc(a.mode)} (credit). Do this only if the money was really paid out and is not already entered as an expense.`)) return;
+    if(await postGive(st, a)){ await persist(); showToast('Payment Voucher ' + a.voucherNo + ' created.'); redraw(); }
   };
 
   /* ---------- hooks ---------- */

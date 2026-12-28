@@ -544,7 +544,7 @@ function salaryDisbursementData(monthStr){
     return acctIncome.filter(i => !i.voided).reduce((sum,i) => sum + (Number(i.amount)||0), 0);
   }
   function acctExpenseTotal(){
-    return acctExpenses.filter(e => !e.voided).reduce((sum,e) => sum + (Number(e.amount)||0), 0);
+    return acctExpenses.filter(e => !e.voided && e.kind !== 'staff_advance').reduce((sum,e) => sum + (Number(e.amount)||0), 0);   // a staff advance is money to recover, not an expense
   }
 
   let accountingTab = 'overview';

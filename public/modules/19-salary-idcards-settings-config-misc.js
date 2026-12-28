@@ -136,7 +136,8 @@ const ACCT_BANK_ACCOUNTS_KEY = "acct-bank-accounts";
       const amt = Number(e.amount)||0; if(!amt) return;
       const bankKey = 'bank:'+acctBankAccountIdFor(e);
       const narr = 'Payment Voucher ' + e.voucherNo + ' — ' + e.category + (e.party?' to '+e.party:'');
-      push(e.date, 'expense:'+e.category, amt, 0, narr, 'Expense Voucher', e.id, { voucherNo:e.voucherNo });
+      // A staff-advance Payment Voucher debits the Staff Advances account, not an expense account.
+      push(e.date, e.debitAccountKey || ('expense:'+e.category), amt, 0, narr, 'Expense Voucher', e.id, { voucherNo:e.voucherNo });
       push(e.date, bankKey, 0, amt, narr, 'Expense Voucher', e.id, { voucherNo:e.voucherNo });
     });
     acctJournalVouchers.filter(j=>!j.voided).forEach(j => {
