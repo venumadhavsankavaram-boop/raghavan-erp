@@ -26,7 +26,9 @@
       const name = { app:'Authenticator app', email:'Code by email' };
       let pol = null; try{ const pr = await fetch('/api/account/2fa/policy'); if(pr.ok) pol = await pr.json(); }catch(e){}
       const polHtml = pol ? '<div style="margin:0 0 12px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:10px;"><label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;"><input type="checkbox" id="twofaRequireChk" ' + (pol.required ? 'checked' : '') + ' onchange="setTwofaRequired(this.checked)" style="width:18px; height:18px; margin-top:2px;"><span><b>Require two-step sign-in for all Admin and Principal accounts</b><br><span style="color:var(--ink-soft);">When this is ON, anyone in those roles who has not set it up is taken to a set-up screen at their next sign-in and cannot use the app until they finish. ' + pol.protectedCount + ' of ' + pol.total + ' accounts are protected now. Turn on your own first.</span></span></label></div>' : '';
-      el.innerHTML = polHtml + '<table style="width:100%; font-size:0.8rem;"><tbody>' + (d.users || []).map(u =>
+      let lt = null; try{ const lr = await fetch('/api/account/login-throttle/policy'); if(lr.ok) lt = await lr.json(); }catch(e){}
+      const ltHtml = lt ? '<div style="margin:0 0 12px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:10px;"><label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;"><input type="checkbox" id="loginThrottleChk" ' + (lt.on ? 'checked' : '') + ' onchange="setLoginThrottle(this.checked)" style="margin-top:3px;"><span><b>Block repeated wrong passwords</b><br><span style="color:var(--ink-soft); font-size:0.8rem;">After ' + lt.maxTries + ' wrong tries from one phone (or many on one login name), sign-in is paused for ' + lt.minutes + ' minutes. Keep this ON. Switch it OFF only if staff keep getting locked out and you cannot fix it another way.</span></span></label></div>' : '';
+      el.innerHTML = ltHtml + polHtml + '<table style="width:100%; font-size:0.8rem;"><tbody>' + (d.users || []).map(u =>
         '<tr><td style="padding:5px 0;"><b>' + escapeHtml(u.name || u.username) + '</b> <span style="color:var(--ink-soft);">(' + escapeHtml(u.role) + ')</span></td>' +
         '<td style="color:' + (u.method ? '#0a8f6a' : '#b7791f') + ';"><b>' + (u.method ? 'ON · ' + name[u.method] : 'OFF') + '</b></td>' +
         '<td style="text-align:right;">' + (u.method ? '<button class="btn btn-sm" type="button" onclick="resetTwofaFor(\'' + escapeHtml(u.id) + '\', \'' + escapeHtml((u.name || u.username || '').replace(/'/g, '')) + '\')">Reset</button>' : '') + '</td></tr>').join('') +
@@ -39,6 +41,15 @@
       const d = await r.json().catch(() => ({}));
       if(!r.ok){ showToast(d.error || 'Could not save.'); }
       else showToast(on ? 'Two-step sign-in is now required for Admin and Principal.' : 'Two-step sign-in is no longer required (people can still keep it on).');
+    }catch(e){ showToast('Could not reach the server.'); }
+    loadTwofaOverview();
+  }
+  async function setLoginThrottle(on){
+    try{
+      const r = await fetch('/api/account/login-throttle/policy', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ on: !!on }) });
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok){ showToast(d.error || 'Could not save.'); }
+      else showToast(on ? 'Wrong-password blocking is ON.' : 'Wrong-password blocking is OFF. Anyone can keep guessing passwords - switch it back on soon.');
     }catch(e){ showToast('Could not reach the server.'); }
     loadTwofaOverview();
   }

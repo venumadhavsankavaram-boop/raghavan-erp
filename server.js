@@ -2785,7 +2785,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -7640,6 +7640,7 @@ function loginRateKey(req, username) {
 
 // Returns seconds remaining if this key is currently blocked, otherwise null.
 function checkLoginRateLimit(key) {
+  if (!loginThrottleEnabled) return null;
   const rec = loginAttempts.get(key);
   if (!rec) return null;
   if (rec.blockedUntil && Date.now() < rec.blockedUntil) {
@@ -7652,6 +7653,7 @@ function checkLoginRateLimit(key) {
 }
 
 function recordLoginFailure(key) {
+  if (!loginThrottleEnabled) return;
   const now = Date.now();
   let rec = loginAttempts.get(key);
   if (!rec || now - rec.firstAttempt > LOGIN_WINDOW_MS) {
@@ -7675,11 +7677,13 @@ const USER_FAIL_MAX = 25;
 const USER_FAIL_BLOCK_MS = 10 * 60 * 1000;
 const userFailures = new Map(); // username -> { count, firstAttempt, blockedUntil }
 function userBlockSeconds(username) {
+  if (!loginThrottleEnabled) return null;
   const r = userFailures.get(String(username || '').toLowerCase());
   if (r && r.blockedUntil && Date.now() < r.blockedUntil) return Math.ceil((r.blockedUntil - Date.now()) / 1000);
   return null;
 }
 function userFailure(username) {
+  if (!loginThrottleEnabled) return;
   const k = String(username || '').toLowerCase(); const now = Date.now();
   let r = userFailures.get(k);
   if (!r || now - r.firstAttempt > LOGIN_WINDOW_MS) r = { count: 0, firstAttempt: now, blockedUntil: null };
@@ -7688,6 +7692,14 @@ function userFailure(username) {
 }
 setInterval(() => { const n = Date.now(); for (const [k, r] of userFailures) if (n - r.firstAttempt > LOGIN_WINDOW_MS && (!r.blockedUntil || n > r.blockedUntil)) userFailures.delete(k); }, 5 * 60 * 1000).unref();
 
+// Admin switch for the wrong-password limit (Configuration > two-step sign-in box). ON unless the Admin turned it off. Kept in memory and
+// refreshed every 30 seconds (and at once when the Admin flips it), because the checks below run on every sign-in attempt.
+let loginThrottleEnabled = true;
+async function refreshLoginThrottle() {
+  try { const r = await sql`SELECT value FROM kv_store WHERE \`key\` = 'login-throttle'`; let v = r.length ? r[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } } loginThrottleEnabled = !(v && v.on === false); } catch (_) { /* keep the safe default: ON */ }
+}
+setInterval(refreshLoginThrottle, 30 * 1000).unref();
+setTimeout(refreshLoginThrottle, 3000).unref();
 // Sweep stale entries periodically so this Map doesn't grow unbounded over
 // the life of the process. unref() so this timer never keeps the process
 // alive on its own.
@@ -8275,6 +8287,25 @@ app.post('/api/account/2fa/policy', async (req, res) => {
     await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'twofa_required_on' : 'twofa_required_off'}, ${req.authUser.id})`.catch(() => {});
     return res.status(200).json({ ok: true, required: on });
   } catch (err) { console.error('2fa policy save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+// Admin: read / switch the wrong-password limit (5 wrong tries from one phone or 25 on one login name blocks sign-in for 10-15 minutes).
+app.get('/api/account/login-throttle/policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Admin access required.' });
+    await refreshLoginThrottle();
+    return res.status(200).json({ on: loginThrottleEnabled, maxTries: LOGIN_MAX_ATTEMPTS, minutes: Math.round(LOGIN_WINDOW_MS / 60000) });
+  } catch (err) { console.error('login throttle policy error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/account/login-throttle/policy', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin' || req.authUser.id === 'vendor-support' || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Admin access required.' });
+    const on = !!(req.body && req.body.on);
+    await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('login-throttle', ${JSON.stringify({ on })}) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP`;
+    loginThrottleEnabled = on;
+    if (on) { loginAttempts.clear(); userFailures.clear(); }   // start counting from a clean slate
+    await sql`INSERT INTO audit_log (actor_name, actor_role, method, resource, record_id) VALUES (${req.authUser.name}, ${req.authUser.role}, 'NOTE', ${on ? 'login_throttle_on' : 'login_throttle_off'}, ${req.authUser.id})`.catch(() => {});
+    return res.status(200).json({ ok: true, on });
+  } catch (err) { console.error('login throttle save error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.post('/api/account/2fa/reset', async (req, res) => {
   try {
