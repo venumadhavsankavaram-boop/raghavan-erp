@@ -48,6 +48,7 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
 .tick{color:var(--go);font-weight:700;font-size:.85rem}
 .hdr-actions{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .fld input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+html[lang=te] *{letter-spacing:0 !important}html[lang=te] h2{text-transform:none}
 </style>
 </head>
 <body>
@@ -57,47 +58,49 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
 </header>
 <div id="err" class="err" hidden></div>
 <main id="out"><div class="msg">Loading…</div></main>
+<script src="/te.js"></script>
 <script>
 (function(){
+  var t_ = TE.t;
   var out = document.getElementById('out'), errEl = document.getElementById('err');
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function hm(iso){ if(!iso) return ''; return new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}); }
   function tone(code){ return /late|missed|long/i.test(code) ? 'var(--stop)' : /running/i.test(code) ? 'var(--go)' : /due/i.test(code) ? 'var(--amber)' : 'var(--soft)'; }
   function showErr(m){ errEl.textContent = m || ''; errEl.hidden = !m; }
   function render(d){
-    document.getElementById('who').textContent = d.driver ? 'Hello, ' + d.driver : 'My bus trips';
-    document.getElementById('when').textContent = 'Today, ' + d.date;
-    var sm = d.summary || {}, head = '<div class="sum"><div class="kpi"><b>' + (sm.trips || 0) + '</b><span>Trips today</span></div><div class="kpi"><b>' + (sm.done || 0) + '</b><span>Finished</span></div><div class="kpi"><b>' + (sm.students || 0) + '</b><span>Students</span></div></div>';
-    var busCards = (d.bus || []).map(function(b){ return '<div class="card"><div class="kv"><span>Bus</span><b>' + esc(b.busNumber || b.name) + '</b></div><div class="kv"><span>Route</span><b>' + esc(b.name) + '</b></div><div class="kv"><span>Seats</span><b>' + (b.seats ? esc(b.seats) : 'Not set') + '</b></div><div class="kv"><span>Stops</span><b>' + b.stops + '</b></div><div class="kv"><span>Trips set up</span><b>' + b.trips + '</b></div></div>'; }).join('');
-    var pn = d.punches || [], attCard = '<div class="card">' + (pn.length ? '<div class="kv"><span>First punch</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>Last punch</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') + '<div class="kv"><span>Punches today</span><b>' + pn.length + '</b></div>' : '<div class="sub">No fingerprint punch recorded yet today.</div>') + '</div>';
-    var tail = '<h2>My bus</h2>' + busCards + '<h2>My attendance today</h2>' + attCard + '<h2>School notices and messages</h2><div class="card"><div class="sub">Read notices and messages from the school office.</div><a class="go" href="/#office">Open notices</a></div>';
-    if(!d.trips.length){ out.innerHTML = head + '<div class="empty">No trips are set up for your bus yet. Please tell the school office.</div>' + tail; return; }
-    out.innerHTML = head + '<h2>Today\'s trips</h2>' + d.trips.map(function(t){
+    document.getElementById('who').textContent = d.driver ? t_('Hello, {n}', { n: d.driver }) : t_('My bus trips');
+    document.getElementById('when').textContent = t_('Today, {d}', { d: d.date });
+    var sm = d.summary || {}, head = '<div class="sum"><div class="kpi"><b>' + (sm.trips || 0) + '</b><span>' + t_('Trips today') + '</span></div><div class="kpi"><b>' + (sm.done || 0) + '</b><span>' + t_('Finished') + '</span></div><div class="kpi"><b>' + (sm.students || 0) + '</b><span>' + t_('Students') + '</span></div></div>';
+    var busCards = (d.bus || []).map(function(b){ return '<div class="card"><div class="kv"><span>' + t_('Bus') + '</span><b>' + esc(b.busNumber || b.name) + '</b></div><div class="kv"><span>' + t_('Route') + '</span><b>' + esc(b.name) + '</b></div><div class="kv"><span>' + t_('Seats') + '</span><b>' + (b.seats ? esc(b.seats) : t_('Not set')) + '</b></div><div class="kv"><span>' + t_('Stops') + '</span><b>' + b.stops + '</b></div><div class="kv"><span>' + t_('Trips set up') + '</span><b>' + b.trips + '</b></div></div>'; }).join('');
+    var pn = d.punches || [], attCard = '<div class="card">' + (pn.length ? '<div class="kv"><span>' + t_('First punch') + '</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>' + t_('Last punch') + '</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') + '<div class="kv"><span>' + t_('Punches today') + '</span><b>' + pn.length + '</b></div>' : '<div class="sub">' + t_('No fingerprint punch recorded yet today.') + '</div>') + '</div>';
+    var tail = '<h2>' + t_('My bus') + '</h2>' + busCards + '<h2>' + t_('My attendance today') + '</h2>' + attCard + '<h2>' + t_('School notices and messages') + '</h2><div class="card"><div class="sub">' + t_('Read notices and messages from the school office.') + '</div><a class="go" href="/#office">' + t_('Open notices') + '</a></div>';
+    if(!d.trips.length){ out.innerHTML = head + '<div class="empty">' + t_('No trips are set up for your bus yet. Please tell the school office.') + '</div>' + tail; return; }
+    out.innerHTML = head + '<h2>' + t_("Today's trips") + '</h2>' + d.trips.map(function(t){
       var st = t.state || {}, btn = '';
-      if(t.canStart) btn = '<button class="big start" data-a="start" data-t="' + esc(t.tripId) + '">Start trip</button>';
-      else if(t.canFinish) btn = '<button class="big finish" data-a="finish" data-t="' + esc(t.tripId) + '">Finish trip</button>';
-      else if(t.run && t.run.status === 'Completed') btn = '<div class="note" style="color:var(--go)">Finished' + (t.run.endedAt ? ' at ' + hm(t.run.endedAt) : '') + '. Thank you.</div>';
-      else if(t.run && t.run.status === 'Cancelled') btn = '<div class="note">Cancelled today.</div>';
-      var pos = t.doneWord, neg = t.direction === 'Drop' ? 'NotDropped' : 'NoShow', posLbl = t.direction === 'Drop' ? 'Dropped' : 'Boarded', negLbl = t.direction === 'Drop' ? 'Not dropped' : 'Not coming';
+      if(t.canStart) btn = '<button class="big start" data-a="start" data-t="' + esc(t.tripId) + '">' + t_('Start trip') + '</button>';
+      else if(t.canFinish) btn = '<button class="big finish" data-a="finish" data-t="' + esc(t.tripId) + '">' + t_('Finish trip') + '</button>';
+      else if(t.run && t.run.status === 'Completed') btn = '<div class="note" style="color:var(--go)">' + (t.run.endedAt ? t_('Finished at {t}. Thank you.', { t: hm(t.run.endedAt) }) : t_('Finished. Thank you.')) + '</div>';
+      else if(t.run && t.run.status === 'Cancelled') btn = '<div class="note">' + t_('Cancelled today.') + '</div>';
+      var pos = t.doneWord, neg = t.direction === 'Drop' ? 'NotDropped' : 'NoShow', posLbl = t.direction === 'Drop' ? 'Dropped' : 'Boarded', negLbl = t.direction === 'Drop' ? 'Not dropped' : 'Not coming', posTx = t_(posLbl), negTx = t_(negLbl), posLow = t_(posLbl.toLowerCase()), negLow = t_(negLbl.toLowerCase());
       var stops = t.stops.map(function(s){
         var left = s.students.filter(function(k){ return !k.mark; }).length;
         var head = '<div class="stophead"><b>' + esc(s.name) + ' <span class="sub">(' + s.students.length + ')</span></b>' +
-          (t.canMark ? (s.arrivedAt ? '<span class="tick">Arrived ' + hm(s.arrivedAt) + '</span>' : '<button class="mini" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">Arrived</button>') : (s.arrivedAt ? '<span class="tick">Arrived ' + hm(s.arrivedAt) + '</span>' : '')) + '</div>';
-        var all = t.canMark && left > 1 ? '<div style="margin:6px 0"><button class="mini" data-b="all" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">Mark all ' + posLbl.toLowerCase() + ' (' + left + ')</button></div>' : '';
+          (t.canMark ? (s.arrivedAt ? '<span class="tick">' + t_('Arrived {t}', { t: hm(s.arrivedAt) }) + '</span>' : '<button class="mini" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">' + t_('Arrived') + '</button>') : (s.arrivedAt ? '<span class="tick">' + t_('Arrived {t}', { t: hm(s.arrivedAt) }) + '</span>' : '')) + '</div>';
+        var all = t.canMark && left > 1 ? '<div style="margin:6px 0"><button class="mini" data-b="all" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '">' + t_('Mark all {w} ({n})', { w: posLow, n: left }) + '</button></div>' : '';
         var kids = s.students.length ? s.students.map(function(k){
-          var ctl = t.canMark ? '<div class="btns"><button class="mk' + (k.mark === pos ? ' on-go' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + pos + '">' + posLbl + '</button><button class="mk' + (k.mark === neg ? ' on-no' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + neg + '">' + negLbl + '</button></div>' : (k.mark ? '<span class="sub">' + esc(k.mark === pos ? posLbl : negLbl) + '</span>' : '');
+          var ctl = t.canMark ? '<div class="btns"><button class="mk' + (k.mark === pos ? ' on-go' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + pos + '">' + esc(posTx) + '</button><button class="mk' + (k.mark === neg ? ' on-no' : '') + '" data-b="mark" data-t="' + esc(t.tripId) + '" data-s="' + esc(s.id) + '" data-k="' + esc(k.id) + '" data-v="' + neg + '">' + esc(negTx) + '</button></div>' : (k.mark ? '<span class="sub">' + esc(k.mark === pos ? posTx : negTx) + '</span>' : '');
           return '<div class="kid"><div class="n">' + esc(k.name) + (k.className ? ' <span class="sub">· ' + esc(k.className) + '</span>' : '') + '</div>' + ctl + '</div>';
-        }).join('') : '<div class="sub">No students</div>';
+        }).join('') : '<div class="sub">' + t_('No students') + '</div>';
         return '<div class="stop">' + head + all + kids + '</div>';
       }).join('');
       var nextStop = t.nextStopId ? t.stops.filter(function(x){ return x.id === t.nextStopId; })[0] : null;
-      var nextCard = nextStop ? '<div class="next"><span class="sub">Next stop</span><b>' + esc(nextStop.name) + '</b><span class="sub">' + nextStop.students.length + ' student' + (nextStop.students.length === 1 ? '' : 's') + (t.direction === 'Drop' ? ' to drop' : ' to pick up') + '</span><button class="big start" style="margin-top:8px;min-height:50px" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(nextStop.id) + '">Arrived at ' + esc(nextStop.name) + '</button></div>' : '';
-      var prog = t.canMark || (t.run && t.run.status === 'Completed') ? '<div class="sub" style="margin-top:6px">' + t.doneCount + ' of ' + t.riders + ' ' + posLbl.toLowerCase() + (t.markedCount - t.doneCount > 0 ? ' · ' + (t.markedCount - t.doneCount) + ' ' + negLbl.toLowerCase() : '') + '</div>' : '';
-      return '<section class="trip"><div class="row"><div><div class="name">' + esc(t.name) + '</div><div><span class="chip">' + esc(t.direction) + '</span><span class="chip">' + esc(t.startTime) + '</span><span class="chip">' + esc(t.busNumber || t.routeName) + '</span><span class="chip">' + t.riders + ' students</span></div></div>' +
-        '<div class="state" style="color:' + tone(st.code) + '">' + esc(st.label || '') + '</div></div>' +
-        (t.run && t.run.startedAt ? '<div class="sub" style="margin-top:6px">Started at ' + hm(t.run.startedAt) + '</div>' : '') +
+      var nextCard = nextStop ? '<div class="next"><span class="sub">' + t_('Next stop') + '</span><b>' + esc(nextStop.name) + '</b><span class="sub">' + t_(t.direction === 'Drop' ? '{n} student(s) to drop' : '{n} student(s) to pick up', { n: nextStop.students.length }) + '</span><button class="big start" style="margin-top:8px;min-height:50px" data-b="arrive" data-t="' + esc(t.tripId) + '" data-s="' + esc(nextStop.id) + '">' + t_('Arrived at {x}', { x: esc(nextStop.name) }) + '</button></div>' : '';
+      var prog = t.canMark || (t.run && t.run.status === 'Completed') ? '<div class="sub" style="margin-top:6px">' + (TE.isTe() ? t.riders + ' లో ' + t.doneCount + ' ' + posLow : t.doneCount + ' of ' + t.riders + ' ' + posLow) + (t.markedCount - t.doneCount > 0 ? ' · ' + (t.markedCount - t.doneCount) + ' ' + negLow : '') + '</div>' : '';
+      return '<section class="trip"><div class="row"><div><div class="name">' + esc(t.name) + '</div><div><span class="chip">' + esc(t_(t.direction)) + '</span><span class="chip">' + esc(t.startTime) + '</span><span class="chip">' + esc(t.busNumber || t.routeName) + '</span><span class="chip">' + t_('{n} students', { n: t.riders }) + '</span></div></div>' +
+        '<div class="state" style="color:' + tone(st.code) + '">' + esc(TE.label(st.label || '')) + '</div></div>' +
+        (t.run && t.run.startedAt ? '<div class="sub" style="margin-top:6px">' + t_('Started at {t}', { t: hm(t.run.startedAt) }) + '</div>' : '') +
         prog + nextCard + btn + (t.note && !t.run ? '<div class="note">' + esc(t.note) + '</div>' : '') +
-        '<details' + (t.canMark ? ' open' : '') + '><summary>Stops and students</summary>' + stops + '</details></section>';
+        '<details' + (t.canMark ? ' open' : '') + '><summary>' + t_('Stops and students') + '</summary>' + stops + '</details></section>';
     }).join('') + tail;
   }
   async function call(url, opt){
@@ -105,13 +108,14 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
     try{
       var r = await fetch(url, Object.assign({ credentials:'same-origin' }, opt || {}));
       var j = null; try{ j = await r.json(); }catch(e){}
-      if(r.status === 401){ out.innerHTML = '<div class="msg"><p>Please sign in first.</p><p><a href="/#driver">Open sign in</a></p></div>'; return; }
-      if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || 'No bus is assigned to you yet.') + '</div>'; } else showErr((j && j.error) || 'Something went wrong. Please try again.'); return; }
+      if(r.status === 401){ out.innerHTML = '<div class="msg"><p>' + t_('Please sign in first.') + '</p><p><a href="/#driver">' + t_('Open sign in') + '</a></p></div>'; return; }
+      if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || t_('No bus is assigned to you yet.')) + '</div>'; } else showErr((j && j.error) || t_('Something went wrong. Please try again.')); return; }
       lastData = j; render(j);
-    }catch(e){ showErr('No signal. Please check your internet and press Refresh.'); }
+    }catch(e){ showErr(t_('No signal. Please check your internet and press Refresh.')); }
   }
   function load(){ return call('/api/my-driver-trips'); }
   var lastData = null;
+  TE.onChange = function(){ if(lastData) render(lastData); };
   out.addEventListener('click', function(e){
     var m = e.target.closest('button[data-b]');
     if(m){
@@ -127,9 +131,9 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
     if(a === 'finish'){
       var t = lastData && lastData.trips.filter(function(x){ return x.tripId === b.getAttribute('data-t'); })[0];
       var left = t ? t.riders - t.markedCount : 0;
-      if(!confirm(left > 0 ? left + ' student(s) are not marked. Finish this trip anyway?' : 'Finish this trip now?')) return;
+      if(!confirm(left > 0 ? t_('{n} student(s) are not marked. Finish this trip anyway?', { n: left }) : t_('Finish this trip now?'))) return;
     }
-    if(a === 'start' && !confirm('Start this trip now?')) return;
+    if(a === 'start' && !confirm(t_('Start this trip now?'))) return;
     b.disabled = true;
     call('/api/my-driver-trips/' + encodeURIComponent(b.getAttribute('data-t')) + '/' + a, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
   });
@@ -142,7 +146,7 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sof
 (function(){
   var b=document.getElementById('signout'); if(!b) return;
   b.addEventListener('click',function(){
-    if(!window.confirm('Sign out of the ERP on this phone?')) return;
+    if(!window.confirm(TE.t('Sign out of the ERP on this phone?'))) return;
     b.disabled=true;
     try{ sessionStorage.clear(); }catch(e){}
     fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(function(){ location.replace('/'); });

@@ -39,6 +39,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--chip)}
 .hdr-actions{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .fld input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+html[lang=te] *{letter-spacing:0 !important}html[lang=te] h2{text-transform:none}
 </style>
 </head>
 <body>
@@ -49,37 +50,39 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 <div id="err" class="err" hidden></div>
 <main id="out"><div class="msg">Loading…</div></main>
 <section id="leave"></section>
+<script src="/te.js"></script>
 <script>
 (function(){
+  var t_ = TE.t;
   var out = document.getElementById('out'), errEl = document.getElementById('err'), data = null, kind = '', sending = false;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function hm(iso){ if(!iso) return ''; return new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}); }
   function showErr(m){ errEl.textContent = m || ''; errEl.hidden = !m; }
   function render(d){
     data = d;
-    document.getElementById('who').textContent = d.name ? 'Hello, ' + d.name : 'My duties';
-    document.getElementById('when').textContent = 'Today, ' + d.date;
+    document.getElementById('who').textContent = d.name ? t_('Hello, {n}', { n: d.name }) : t_('My duties');
+    document.getElementById('when').textContent = t_('Today, {d}', { d: d.date });
     var p = d.progress, pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
-    var head = '<div class="card"><b>' + (p.complete ? '<span class="ok">All duties done. Thank you!</span>' : p.done + ' of ' + p.total + ' duties done') + '</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    var head = '<div class="card"><b>' + (p.complete ? '<span class="ok">' + t_('All duties done. Thank you!') + '</span>' : t_('{d} of {t} duties done', { d: p.done, t: p.total })) + '</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     var tasks = p.items.length ? p.items.map(function(t){
       return '<button type="button" class="task' + (t.done ? ' on' : '') + '" data-t="' + esc(t.id) + '" data-d="' + (t.done ? '1' : '0') + '"><span class="box">' + (t.done ? '✓' : '') + '</span><span class="t">' + esc(t.title) + '</span>' + (t.done ? '<span class="at">' + hm(t.at) + '</span>' : '') + '</button>';
-    }).join('') : '<div class="msg">No duties are set yet. Please tell the school office.</div>';
-    var pn = d.punches || [], att = '<div class="card">' + (pn.length ? '<div class="kv"><span>First punch</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>Last punch</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') : '<div class="sub">No fingerprint punch yet today.</div>') + '</div>';
-    var kinds = (d.kinds || []).map(function(k){ return '<button type="button" class="kind' + (kind === k ? ' sel' : '') + '" data-k="' + esc(k) + '">' + esc(k) + '</button>'; }).join('');
-    var rep = '<div class="card"><div class="sub" style="margin-bottom:8px">Tell the office about a problem. Choose one:</div><div class="kinds">' + kinds + '</div><textarea id="note" maxlength="400" placeholder="Where? (for example Class 5 room) — optional"></textarea><button type="button" class="big" id="send"' + (kind ? '' : ' disabled') + '>Send to office</button></div>';
-    var mine = (d.reports || []).length ? '<h2>My reports today</h2><div class="card">' + d.reports.map(function(r){ return '<div class="kv"><span>' + esc(r.kind) + (r.note ? ' <span class="sub">· ' + esc(r.note) + '</span>' : '') + '</span><span class="pill">' + (r.status === 'Done' ? 'Fixed' : 'Sent ' + hm(r.at)) + '</span></div>'; }).join('') + '</div>' : '';
-    out.innerHTML = head + '<h2>Today\'s duties</h2>' + tasks + '<h2>My attendance today</h2>' + att + '<h2>Report a problem</h2>' + rep + mine +
-      '<h2>School notices and messages</h2><div class="card"><a class="go" href="/?view=noticeboard">Open notices</a></div>';
+    }).join('') : '<div class="msg">' + t_('No duties are set yet. Please tell the school office.') + '</div>';
+    var pn = d.punches || [], att = '<div class="card">' + (pn.length ? '<div class="kv"><span>' + t_('First punch') + '</span><b>' + hm(pn[0]) + '</b></div>' + (pn.length > 1 ? '<div class="kv"><span>' + t_('Last punch') + '</span><b>' + hm(pn[pn.length - 1]) + '</b></div>' : '') : '<div class="sub">' + t_('No fingerprint punch yet today.') + '</div>') + '</div>';
+    var kinds = (d.kinds || []).map(function(k){ return '<button type="button" class="kind' + (kind === k ? ' sel' : '') + '" data-k="' + esc(k) + '">' + esc(t_(k)) + '</button>'; }).join('');
+    var rep = '<div class="card"><div class="sub" style="margin-bottom:8px">' + t_('Tell the office about a problem. Choose one:') + '</div><div class="kinds">' + kinds + '</div><textarea id="note" maxlength="400" placeholder="' + esc(t_('Where? (for example Class 5 room) — optional')) + '"></textarea><button type="button" class="big" id="send"' + (kind ? '' : ' disabled') + '>' + t_('Send to office') + '</button></div>';
+    var mine = (d.reports || []).length ? '<h2>' + t_('My reports today') + '</h2><div class="card">' + d.reports.map(function(r){ return '<div class="kv"><span>' + esc(t_(r.kind)) + (r.note ? ' <span class="sub">· ' + esc(r.note) + '</span>' : '') + '</span><span class="pill">' + (r.status === 'Done' ? t_('Fixed') : t_('Sent {t}', { t: hm(r.at) })) + '</span></div>'; }).join('') + '</div>' : '';
+    out.innerHTML = head + '<h2>' + t_("Today's duties") + '</h2>' + tasks + '<h2>' + t_('My attendance today') + '</h2>' + att + '<h2>' + t_('Report a problem') + '</h2>' + rep + mine +
+      '<h2>' + t_('School notices and messages') + '</h2><div class="card"><a class="go" href="/?view=noticeboard">' + t_('Open notices') + '</a></div>';
   }
   async function call(url, opt){
     showErr('');
     try{
       var r = await fetch(url, Object.assign({ credentials:'same-origin' }, opt || {}));
       var j = null; try{ j = await r.json(); }catch(e){}
-      if(r.status === 401){ out.innerHTML = '<div class="msg"><p>Please sign in first.</p><p><a href="/">Open sign in</a></p></div>'; return null; }
-      if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || 'This page is not set up for you yet.') + '</div>'; } else showErr((j && j.error) || 'Something went wrong. Please try again.'); return null; }
+      if(r.status === 401){ out.innerHTML = '<div class="msg"><p>' + t_('Please sign in first.') + '</p><p><a href="/">' + t_('Open sign in') + '</a></p></div>'; return null; }
+      if(!r.ok){ if(r.status === 403 && !opt){ out.innerHTML = '<div class="msg">' + esc((j && j.error) || t_('This page is not set up for you yet.')) + '</div>'; } else showErr((j && j.error) || t_('Something went wrong. Please try again.')); return null; }
       return j;
-    }catch(e){ showErr('No signal. Please check your internet and press Refresh.'); return null; }
+    }catch(e){ showErr(t_('No signal. Please check your internet and press Refresh.')); return null; }
   }
   async function load(){ var j = await call('/api/helper/me'); if(j) render(j); }
   function post(url, body){ return call(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }); }
@@ -95,7 +98,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
       if(j){ kind = ''; await load(); sentOk(); } else e.target.disabled = false;
     }
   });
-  function sentOk(){ var d = document.createElement('div'); d.className = 'card ok'; d.textContent = 'Sent to the office. Thank you.'; out.insertBefore(d, out.firstChild); setTimeout(function(){ d.remove(); }, 6000); }
+  function sentOk(){ var d = document.createElement('div'); d.className = 'card ok'; d.textContent = t_('Sent to the office. Thank you.'); out.insertBefore(d, out.firstChild); setTimeout(function(){ d.remove(); }, 6000); }
 
   /* ---- Apply for leave (uses the school's normal leave request; Admin/Principal approve it) ---- */
   var leaveEl = document.getElementById('leave'), lv = { list:[], half:false, busy:false, ok:'' };
@@ -104,18 +107,18 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
   function lvRender(){
     var keep = {}; ['lvFrom','lvTo','lvSess','lvWhy'].forEach(function(i){ var e = document.getElementById(i); if(e) keep[i] = e.value; });
     var rows = lv.list.slice(0,5).map(function(r){
-      var span = r.session ? dshow(r.fromDate) + ' (' + esc(r.session) + ')' : (r.fromDate === r.toDate ? dshow(r.fromDate) : dshow(r.fromDate) + ' to ' + dshow(r.toDate));
-      var st = r.status === 'Approved' ? 'Approved' : (r.status === 'Rejected' ? 'Not approved' : 'Waiting');
+      var span = r.session ? dshow(r.fromDate) + ' (' + esc(t_(r.session)) + ')' : (r.fromDate === r.toDate ? dshow(r.fromDate) : t_('{a} to {b}', { a: dshow(r.fromDate), b: dshow(r.toDate) }));
+      var st = r.status === 'Approved' ? t_('Approved') : (r.status === 'Rejected' ? t_('Not approved') : t_('Waiting'));
       return '<div class="kv"><span>' + span + '<div class="sub">' + esc(r.reason) + (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') + '</div></span><span class="pill">' + st + '</span></div>';
     }).join('');
-    leaveEl.innerHTML = '<h2>Apply for leave</h2><div class="card">' + (lv.ok ? '<div class="ok" style="margin-bottom:8px">' + esc(lv.ok) + '</div>' : '') +
-      '<label class="fld">From date<input type="date" id="lvFrom" min="' + today() + '"></label>' +
-      '<label class="chk"><input type="checkbox" id="lvHalf"' + (lv.half ? ' checked' : '') + '> Half day only</label>' +
-      (lv.half ? '<label class="fld">Which half?<select id="lvSess"><option>Morning</option><option>Afternoon</option></select></label>' : '<label class="fld">To date (same as From if one day)<input type="date" id="lvTo" min="' + today() + '"></label>') +
-      '<label class="fld">Reason<textarea id="lvWhy" maxlength="300" placeholder="Why do you need leave?"></textarea></label>' +
-      '<button type="button" class="big" id="lvSend"' + (lv.busy ? ' disabled' : '') + '>Send leave request</button>' +
-      '<div class="sub" style="margin-top:8px">The Principal or Admin will approve it.</div></div>' +
-      (rows ? '<h2>My leave requests</h2><div class="card">' + rows + '</div>' : '');
+    leaveEl.innerHTML = '<h2>' + t_('Apply for leave') + '</h2><div class="card">' + (lv.ok ? '<div class="ok" style="margin-bottom:8px">' + esc(lv.ok) + '</div>' : '') +
+      '<label class="fld">' + t_('From date') + '<input type="date" id="lvFrom" min="' + today() + '"></label>' +
+      '<label class="chk"><input type="checkbox" id="lvHalf"' + (lv.half ? ' checked' : '') + '> ' + t_('Half day only') + '</label>' +
+      (lv.half ? '<label class="fld">' + t_('Which half?') + '<select id="lvSess"><option value="Morning">' + t_('Morning') + '</option><option value="Afternoon">' + t_('Afternoon') + '</option></select></label>' : '<label class="fld">' + t_('To date (same as From if one day)') + '<input type="date" id="lvTo" min="' + today() + '"></label>') +
+      '<label class="fld">' + t_('Reason') + '<textarea id="lvWhy" maxlength="300" placeholder="' + esc(t_('Why do you need leave?')) + '"></textarea></label>' +
+      '<button type="button" class="big" id="lvSend"' + (lv.busy ? ' disabled' : '') + '>' + t_('Send leave request') + '</button>' +
+      '<div class="sub" style="margin-top:8px">' + t_('The Principal or Admin will approve it.') + '</div></div>' +
+      (rows ? '<h2>' + t_('My leave requests') + '</h2><div class="card">' + rows + '</div>' : '');
     Object.keys(keep).forEach(function(i){ var e = document.getElementById(i); if(e && keep[i] != null) e.value = keep[i]; });
   }
   async function lvLoad(){ try{ var r = await fetch('/api/staff-leave-requests', { credentials:'same-origin' }); if(r.ok){ var j = await r.json(); lv.list = Array.isArray(j) ? j : []; } }catch(e){} lvRender(); }
@@ -124,21 +127,22 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
     if(e.target.id !== 'lvSend' || lv.busy) return;
     var from = document.getElementById('lvFrom').value, why = (document.getElementById('lvWhy').value || '').trim();
     var toEl = document.getElementById('lvTo'), sessEl = document.getElementById('lvSess');
-    if(!from){ showErr('Please choose the From date.'); return; }
-    if(!why){ showErr('Please write a short reason.'); return; }
-    if(toEl && toEl.value && toEl.value < from){ showErr('The To date cannot be before the From date.'); return; }
+    if(!from){ showErr(t_('Please choose the From date.')); return; }
+    if(!why){ showErr(t_('Please write a short reason.')); return; }
+    if(toEl && toEl.value && toEl.value < from){ showErr(t_('The To date cannot be before the From date.')); return; }
     lv.busy = true; e.target.disabled = true; showErr('');
     var body = lv.half ? { fromDate:from, isHalfDay:true, session:sessEl.value, reason:why } : { fromDate:from, toDate:(toEl && toEl.value) || from, reason:why };
     try{
       var r = await fetch('/api/staff-leave-requests', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
       var j = null; try{ j = await r.json(); }catch(x){}
-      if(!r.ok) showErr((j && j.error) || 'Could not send. Please try again.');
-      else { lv.ok = 'Leave request sent. You will see the answer here.'; lv.half = false; setTimeout(function(){ lv.ok = ''; lvRender(); }, 8000); }
-    }catch(x){ showErr('No signal. Please check your internet and try again.'); }
+      if(!r.ok) showErr((j && j.error) || t_('Could not send. Please try again.'));
+      else { lv.ok = t_('Leave request sent. You will see the answer here.'); lv.half = false; setTimeout(function(){ lv.ok = ''; lvRender(); }, 8000); }
+    }catch(x){ showErr(t_('No signal. Please check your internet and try again.')); }
     lv.busy = false; await lvLoad();
   });
   document.getElementById('refresh').addEventListener('click', function(){ load(); lvLoad(); });
   setInterval(function(){ if(!document.hidden && !sending && !kind) { load(); if(!lv.busy && !(document.getElementById('lvWhy')||{}).value) lvLoad(); } }, 120000);
+  TE.onChange = function(){ if(data) render(data); lvRender(); };
   load(); lvLoad();
 })();
 </script>
@@ -146,7 +150,7 @@ textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px
 (function(){
   var b=document.getElementById('signout'); if(!b) return;
   b.addEventListener('click',function(){
-    if(!window.confirm('Sign out of the ERP on this phone?')) return;
+    if(!window.confirm(TE.t('Sign out of the ERP on this phone?'))) return;
     b.disabled=true;
     try{ sessionStorage.clear(); }catch(e){}
     fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(function(){ location.replace('/'); });
