@@ -10,7 +10,7 @@
     { id: 'students', label: 'Students', members: [['admissions', 'Students'], ['parentdesk', 'Parent Desk'], ['admretention', 'Admissions & Retention'], ['promotransfer', 'Promotion & Transfer']] },
     { id: 'exams', label: 'Exams & Results', members: [['exams', 'Exams'], ['result', 'Results'], ['examplans', 'Exam Plans'], ['onlineexams', 'Online Exams']] },
     { id: 'learning', label: 'Learning', members: [['syllabus', 'Syllabus & Homework'], ['material', 'Study Material']] },
-    { id: 'staffhub', label: 'Staff', members: [['staffdirectory', 'Directory'], ['staffdepts', 'Departments'], ['staffidcards', 'ID Cards'], ['staffpayroll', 'Payroll'], ['staffattendance', 'Attendance'], ['staffreports', 'Reports'], ['staffappraisal', 'Appraisal'], ['staffactivity', 'Activity']] },
+    { id: 'staffhub', label: 'Staff', members: [['staffdirectory', 'Directory'], ['staffdepts', 'Departments'], ['staffidcards', 'ID Cards'], ['staffpayroll', 'Payroll'], ['staffattendance', 'Staff Attendance'], ['staffreports', 'Staff Reports'], ['staffappraisal', 'Appraisal'], ['staffactivity', 'Activity']] },
     { id: 'home', label: 'Dashboard', members: [['dashboard', 'Overview'], ['insights', 'Smart Insights']] },
     { id: 'comms', label: 'Messages & Notices', members: [['announcements', 'Announcements'], ['noticeboard', 'Notice Board'], ['inbox', 'Inbox']] }
   ];

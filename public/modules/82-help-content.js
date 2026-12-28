@@ -183,7 +183,7 @@
        ['When you approve salaries, the approved payroll is entered here.', 'జీతాలను ఆమోదించినప్పుడు ఆమోదించిన పేరోల్ ఇక్కడ నమోదవుతుంది.']]),
     T('attendance', '📋', ['Student attendance', 'విద్యార్థుల హాజరు'], 'attendance student mark absent report holiday date lock',
       [['Class teachers mark the attendance every day from their own login.', 'క్లాస్ టీచర్లు తమ లాగిన్ నుంచి రోజూ హాజరు వేస్తారు.'],
-       ['Open Manage Attendance to see or correct the attendance of any class on any date.', 'ఏ తరగతి హాజరునైనా, ఏ తేదీదైనా చూడటానికి లేదా సరిచేయడానికి Manage Attendance తెరవండి.'],
+       ['Open Student Attendance to see or correct the attendance of any class on any date.', 'ఏ తరగతి హాజరునైనా, ఏ తేదీదైనా చూడటానికి లేదా సరిచేయడానికి Manage Attendance తెరవండి.'],
        ['Set the holidays once. They apply to everyone.', 'సెలవులను ఒక్కసారి పెడితే అందరికీ వర్తిస్తాయి.']]),
     T('exams', '📝', ['Exams, marks and results', 'పరీక్షలు, మార్కులు, ఫలితాలు'], 'exam marks results grading progress report release admit card hall ticket room',
       [['Manage Exams: make the exam, choose the classes and subjects, and set the marks structure and the grading.', 'Manage Exams: పరీక్షను తయారు చేసి, తరగతులు, సబ్జెక్టులు ఎంచుకుని, మార్కుల విభజన, గ్రేడింగ్ పెట్టండి.'],

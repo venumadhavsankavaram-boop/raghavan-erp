@@ -26,7 +26,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
 
     { key:'approvals_decided', label:'Approvals centre: Decided list (View = read what was approved or rejected, who decided and when). Approving leave, deletions, refunds and fee discounts stays Admin / Principal only', icon:'✅', category:'Overview', isNew:true, viewOnly:true },
     { key:'admissions',  label:'Manage Student',     icon:'🎓', category:'Academics' },
-    { key:'attendance',  label:'Manage Attendance',  icon:'📋', category:'Academics' },
+    { key:'attendance',  label:'Student Attendance',  icon:'📋', category:'Academics' },
     { key:'attendance_reports',     label:'Attendance Reports',  icon:'📊', category:'Academics', parent:'attendance', isNew:true },
     { key:'attendance_holidays',    label:'Holidays',            icon:'🏖️', category:'Academics', parent:'attendance', isNew:true },
     { key:'attendance_settings',    label:'Attendance Settings (sessions, rules)', icon:'⚙️', category:'Academics', parent:'attendance', isNew:true },
