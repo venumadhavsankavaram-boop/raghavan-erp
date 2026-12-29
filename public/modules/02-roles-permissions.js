@@ -48,6 +48,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'exams_marks',        label:'Marks Entry',          icon:'✍️', category:'Academics', parent:'exams', isNew:true },
     { key:'exams_entrystatus',  label:'Marks Entry Status',   icon:'📶', category:'Academics', parent:'exams', isNew:true },
     { key:'exams_results',      label:'Results Summary',      icon:'📊', category:'Academics', parent:'exams', isNew:true },
+    { key:'exams_schedule',     label:'Exam Schedule (teachers see their own class and subjects)', icon:'🗓️', category:'Academics', parent:'exams', isNew:true },
     { key:'exams_holidays',     label:'Exam Holidays',        icon:'📅', category:'Academics', parent:'exams', isNew:true },
     { key:'result',      label:'Result',             icon:'🏆', category:'Academics' },
     { key:'result_admitcards',   label:'Admit Cards',           icon:'🪪', category:'Academics', parent:'result', isNew:true },
@@ -390,7 +391,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   function getSetupTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'setup', action); }
   // Newly added sub-module groups (each mirrors that module's own tabs/buttons
   // one-for-one) — same fallback-to-parent behavior throughout.
-  const EXAMS_SUBMODULE_KEYS = ['exams_definitions','exams_marks','exams_entrystatus','exams_results','exams_holidays'];
+  const EXAMS_SUBMODULE_KEYS = ['exams_definitions','exams_marks','exams_entrystatus','exams_results','exams_schedule','exams_holidays'];
   function getExamsTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'exams', action); }
   const TIMETABLE_SUBMODULE_KEYS = ['timetable_class','timetable_teacher','timetable_periods'];
   function getTimetableTabAccess(role, moduleKey, action){ return getSubModuleAccess(role, moduleKey, 'timetable', action); }

@@ -119,7 +119,7 @@ let myProfileTab = 'notifications';
       });
     });
     examDefs.forEach(ex => {
-      const subjects = getExamSubjects(ex, s.className, s.section).filter(sub => sub.date);
+      const subjects = ex.scheduleStatus === 'draft' ? [] : getExamSubjects(ex, s.className, s.section).filter(sub => sub.date);
       if(subjects.length){
         const dates = subjects.map(d => d.date).sort();
         items.push({
@@ -214,6 +214,7 @@ let myProfileTab = 'notifications';
     const esc2 = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const rows = [];
     (examDefs||[]).forEach(ex => {
+      if(ex.scheduleStatus === 'draft') return; // not published yet
       let subs = [];
       try{ subs = getExamSubjects(ex, s.className, s.section) || []; }catch(e){}
       subs = subs.filter(x => x.date).sort((a,b) => (a.date+(a.startTime||'')).localeCompare(b.date+(b.startTime||'')));

@@ -189,7 +189,7 @@
         if(it.kind === 'att') return `<div class="md-todo ${it.tone}"><div><b>Mark attendance — ${esc(it.h.cls)} ${esc(it.h.sec)}</b><div class="md-sm">${esc(tacHrSummary(it.h))}</div></div><button class="btn btn-primary btn-sm" onclick="myDayGo('attendance')">Open</button></div>`;
         if(it.kind === 'subs') return `<div class="md-todo"><div><b>${it.n} student submission${it.n === 1 ? '' : 's'} to review</b></div><button class="btn btn-primary btn-sm" onclick="myDayGo('inbox')">Open</button></div>`;
         return `<div class="md-todo"><div><b>${it.n} parent concern${it.n === 1 ? '' : 's'} awaiting your reply</b></div><button class="btn btn-primary btn-sm" onclick="myDayGo('inbox')">Open</button></div>`;
-      }).join('') + hw.map(h => `<div class="md-todo ok"><div><b>Homework due ${h.dueDate === localDateStr(new Date()) ? 'today' : esc(h.dueDate)} — ${esc(h.className)} ${esc(h.section || '')} · ${esc(h.subject)}</b><div class="md-sm">${esc(h.title)}</div></div></div>`).join('');
+      }).join('') + ((typeof esbMyDayRows === 'function') ? esbMyDayRows(scope) : '') + hw.map(h => `<div class="md-todo ok"><div><b>Homework due ${h.dueDate === localDateStr(new Date()) ? 'today' : esc(h.dueDate)} — ${esc(h.className)} ${esc(h.section || '')} · ${esc(h.subject)}</b><div class="md-sm">${esc(h.title)}</div></div></div>`).join('');
 
       // class teacher card
       let classHtml = '';

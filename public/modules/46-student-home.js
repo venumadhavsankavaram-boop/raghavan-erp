@@ -217,6 +217,7 @@
     // next exam
     let next = null;
     (examDefs || []).forEach(ex => {
+      if(ex.scheduleStatus === 'draft') return; // not published yet
       let subs = []; try{ subs = getExamSubjects(ex, s.className, s.section).filter(x => x.date && x.date >= today); }catch(e){}
       if(!subs.length) return;
       const first = subs.map(x => x.date).sort()[0];

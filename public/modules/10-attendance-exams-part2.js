@@ -73,8 +73,9 @@
     }else{
       data.id = 'exam_' + Date.now();
       data.classSubjects = {};
+      data.scheduleStatus = 'draft'; // students and parents see it only after the Admin/Principal publishes the schedule
       examDefs.push(data);
-      showToast('Exam created. Now configure subjects per class & section.');
+      showToast('Exam created. Now configure subjects per class & section, then publish the schedule.');
     }
     await storageSet(EXAM_DEFS_KEY, examDefs);
     closeExamModal();

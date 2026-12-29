@@ -30,6 +30,7 @@ import * as copyRules from './inventory-copy-rules.js';
 import * as refundRules from './fee-refund-rules.js';
 import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
+import * as examSchedRules from './exam-schedule-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
@@ -674,6 +675,10 @@ async function ensureSchema() {
     id VARCHAR(191) PRIMARY KEY, name TEXT, exam_type TEXT, start_date TEXT, end_date TEXT,
     class_subjects JSON NOT NULL DEFAULT ('{}'), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`;
+  // Exam schedule publishing: NULL status = published (exams made before this existed). 'schedule_sig' = what parents/teachers were last told.
+  await addColumnIfMissing('exam_defs', 'schedule_status VARCHAR(12)');
+  await addColumnIfMissing('exam_defs', 'schedule_published_at VARCHAR(40)');
+  await addColumnIfMissing('exam_defs', 'schedule_sig JSON');
   await sql`CREATE TABLE IF NOT EXISTS custom_roles (
     id VARCHAR(191) PRIMARY KEY, name TEXT, permissions JSON NOT NULL DEFAULT ('{}'),
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -4231,7 +4236,9 @@ async function handleSubjects(req, res) {
 async function handleExamDefs(req, res) {
   if (req.method === 'GET') {
     const rows = await sql`SELECT * FROM exam_defs FORCE INDEX (idx_exam_defs_created_at) ORDER BY created_at ASC`;
-    return res.status(200).json(rows.map(r => ({
+    // Students and parents never get an exam whose schedule is still a draft.
+    const hideDrafts = !!(req.authUser && PARENT_LOGIN_ROLES.includes(req.authUser.role));
+    return res.status(200).json(rows.filter(r => !(hideDrafts && examSchedRules.scheduleStatusOf(r) === 'draft')).map(r => ({
       id: r.id, name: r.name, examType: r.exam_type,
       // start_date/end_date are TEXT columns (see ensureSchema above), so MySQL
       // always hands them back as plain strings already — unlike the sessions/
@@ -4242,26 +4249,54 @@ async function handleExamDefs(req, res) {
       startDate: r.start_date ? (r.start_date instanceof Date ? r.start_date.toISOString().slice(0, 10) : String(r.start_date).slice(0, 10)) : '',
       endDate: r.end_date ? (r.end_date instanceof Date ? r.end_date.toISOString().slice(0, 10) : String(r.end_date).slice(0, 10)) : '',
       classSubjects: r.class_subjects || {},
+      scheduleStatus: examSchedRules.scheduleStatusOf(r),
+      schedulePublishedAt: r.schedule_published_at || '',
     })));
   }
   if (req.method === 'POST') {
     const e = req.body;
     if (!e.id || !e.name) return res.status(400).json({ error: 'Missing required fields.' });
+    // A new exam starts as a draft unless the Admin/Principal creates it already published.
+    const status = (e.scheduleStatus === 'published' && examSchedRules.mayChangeScheduleStatus(req.authUser && req.authUser.role)) ? 'published' : 'draft';
+    const sigs = status === 'published' ? examSchedRules.scheduleSigMap(e.classSubjects) : null;
     await sql`
-      INSERT INTO exam_defs (id, name, exam_type, start_date, end_date, class_subjects)
-      VALUES (${e.id}, ${e.name}, ${e.examType}, ${e.startDate || null}, ${e.endDate || null}, ${JSON.stringify(e.classSubjects || {})}::jsonb)
+      INSERT INTO exam_defs (id, name, exam_type, start_date, end_date, class_subjects, schedule_status, schedule_published_at, schedule_sig)
+      VALUES (${e.id}, ${e.name}, ${e.examType}, ${e.startDate || null}, ${e.endDate || null}, ${JSON.stringify(e.classSubjects || {})}::jsonb,
+        ${status}, ${status === 'published' ? new Date().toISOString() : null}, ${sigs ? JSON.stringify(sigs) : null}::jsonb)
     `;
-    notifyExamScheduled(e).catch(err => console.error('exam schedule notification failed:', err));
     return res.status(201).json({ ok: true });
   }
   if (req.method === 'PUT') {
     const e = req.body;
     if (!e.id) return res.status(400).json({ error: 'Missing id.' });
+    const oldRows = await sql`SELECT * FROM exam_defs WHERE id = ${e.id}`;
+    const old = oldRows[0];
+    const oldStatus = old ? examSchedRules.scheduleStatusOf(old) : 'published';
+    // Only the Admin/Principal can move a schedule between draft and published; anyone else's copy keeps the stored status.
+    let status = oldStatus;
+    if (e.scheduleStatus && examSchedRules.mayChangeScheduleStatus(req.authUser && req.authUser.role)) status = e.scheduleStatus === 'draft' ? 'draft' : 'published';
+    const publishedNow = status === 'published' && oldStatus === 'draft';
+    const publishedAt = publishedNow ? new Date().toISOString() : (old && old.schedule_published_at) || null;
     await sql`
       UPDATE exam_defs SET name = ${e.name}, exam_type = ${e.examType}, start_date = ${e.startDate || null},
-        end_date = ${e.endDate || null}, class_subjects = ${JSON.stringify(e.classSubjects || {})}::jsonb
+        end_date = ${e.endDate || null}, class_subjects = ${JSON.stringify(e.classSubjects || {})}::jsonb,
+        schedule_status = ${status}, schedule_published_at = ${publishedAt}
       WHERE id = ${e.id}
     `;
+    if (status === 'published') {
+      if (publishedNow) {
+        await sql`UPDATE exam_defs SET schedule_sig = ${JSON.stringify(examSchedRules.scheduleSigMap(e.classSubjects))}::jsonb WHERE id = ${e.id}`;
+        notifyExamSchedule(e, 'published').catch(err => console.error('exam schedule notification failed:', err));
+      } else {
+        let oldSig = old ? old.schedule_sig : null; if (typeof oldSig === 'string') { try { oldSig = JSON.parse(oldSig); } catch (_) { oldSig = null; } }
+        if (!oldSig) {
+          // Exam made before publishing existed: remember today's dates as "already announced", tell nobody.
+          await sql`UPDATE exam_defs SET schedule_sig = ${JSON.stringify(examSchedRules.scheduleSigMap(e.classSubjects))}::jsonb WHERE id = ${e.id}`;
+        } else if (examSchedRules.changedScheduleKeys(oldSig, examSchedRules.scheduleSigMap(e.classSubjects)).length) {
+          scheduleExamUpdateAlert(e.id);
+        }
+      }
+    }
     return res.status(200).json({ ok: true });
   }
   if (req.method === 'DELETE') {
@@ -5710,18 +5745,36 @@ async function notifyMarksIfComplete({ examId, studentId }) {
     if (phone) await sendWhatsAppTemplate(phone, 'MARKS_PUBLISHED', [`${student.last_name} ${student.first_name}`, exam.name]);
   }
 }
-// Fires once, right when an exam schedule is first created (not on every
-// edit — a typo fix to the date a day later shouldn't re-alert the whole
-// school). class_subjects is keyed 'ClassName||Section' (see
-// notifyMarksIfComplete's own read of the same field above) — split each key
-// back apart to notify exactly the class+section combinations this exam
-// actually covers, not the whole school.
-async function notifyExamScheduled(e) {
+// Exam schedule alerts. 'published' = the Admin/Principal just published the schedule: every class-section with dated papers is told.
+// 'updated' = dates or times changed after publishing: only the class-sections that changed are told. Edits are gathered for 90 seconds
+// first, so fixing five dates one after another sends one alert, not five.
+// Who hears: the parents and students of that class-section, its class teacher, and the teachers of the subjects that have a date.
+async function examScheduleScopes() {
+  const staffRows = await sql`SELECT id, extra FROM staff`;
+  const subjectRows = await sql`SELECT name, class_name, section_staff FROM subjects`;
+  const scopes = [];
+  for (const st of staffRows) {
+    let extra = st.extra || {}; if (typeof extra === 'string') { try { extra = JSON.parse(extra); } catch (_) { extra = {}; } }
+    if (!extra.linkedUserId) continue;
+    const subjectSections = [];
+    for (const s of subjectRows) {
+      let ss = s.section_staff || {}; if (typeof ss === 'string') { try { ss = JSON.parse(ss); } catch (_) { ss = {}; } }
+      for (const [section, ids] of Object.entries(ss)) if (Array.isArray(ids) && ids.includes(st.id)) subjectSections.push({ subject: s.name, className: s.class_name, section });
+    }
+    scopes.push({
+      userId: extra.linkedUserId,
+      classTeacherOf: (extra.classTeacherClass && extra.classTeacherSection) ? { className: extra.classTeacherClass, section: extra.classTeacherSection } : null,
+      subjectSections,
+    });
+  }
+  return scopes;
+}
+async function notifyExamSchedule(e, kind, onlyKeys) {
   const classSubjects = e.classSubjects || {};
-  const keys = Object.keys(classSubjects);
+  const keys = (onlyKeys || Object.keys(classSubjects)).filter(k => Array.isArray(classSubjects[k]) && classSubjects[k].some(x => x && x.date));
   if (!keys.length) return;
-  const when = e.startDate ? (e.endDate && e.endDate !== e.startDate ? `${e.startDate} to ${e.endDate}` : e.startDate) : '';
-  const body = `${e.name}${when ? ' — ' + when : ''}. Check the exam schedule for details.`;
+  const text = examSchedRules.scheduleAlertText(e, kind);
+  const scopes = await examScheduleScopes();
   const notified = new Set();
   for (const key of keys) {
     const sep = key.indexOf('||');
@@ -5731,9 +5784,37 @@ async function notifyExamScheduled(e) {
     for (const uid of userIds) {
       if (notified.has(uid)) continue; // one exam can list several sections of the same class — never double-notify a login
       notified.add(uid);
-      await sendPushToUser(uid, { title: 'Exam schedule published', body, tag: 'exam_schedule', url: '/?view=myprofile' });
+      await sendPushToUser(uid, { title: text.title, body: text.body, tag: 'exam_schedule', url: '/?view=myprofile' });
+    }
+    const dated = classSubjects[key].filter(x => x && x.date).map(x => x.name);
+    const teachers = examSchedRules.teachersForKey(key, dated, scopes);
+    for (const [uid, info] of Object.entries(teachers)) {
+      if (notified.has(uid)) continue;
+      notified.add(uid);
+      const mine = info.classTeacher ? `${className}${section ? ' ' + section : ''} (your class)` : `${info.subjects.join(', ')} — ${className}${section ? ' ' + section : ''}`;
+      await sendPushToUser(uid, { title: text.title, body: `${text.body} ${mine}.`, tag: 'exam_schedule', url: '/?view=exams' });
     }
   }
+}
+const _examUpdateTimers = new Map();
+function scheduleExamUpdateAlert(examId) {
+  if (_examUpdateTimers.has(examId)) clearTimeout(_examUpdateTimers.get(examId));
+  _examUpdateTimers.set(examId, setTimeout(async () => {
+    _examUpdateTimers.delete(examId);
+    try {
+      const rows = await sql`SELECT * FROM exam_defs WHERE id = ${examId}`;
+      const r = rows[0];
+      if (!r || examSchedRules.scheduleStatusOf(r) !== 'published') return;
+      let oldSig = r.schedule_sig; if (typeof oldSig === 'string') { try { oldSig = JSON.parse(oldSig); } catch (_) { oldSig = null; } }
+      const cs = r.class_subjects || {};
+      const newSig = examSchedRules.scheduleSigMap(cs);
+      const changed = examSchedRules.changedScheduleKeys(oldSig || {}, newSig);
+      await sql`UPDATE exam_defs SET schedule_sig = ${JSON.stringify(newSig)}::jsonb WHERE id = ${examId}`;
+      if (!changed.length) return;
+      const asStr = v => v ? (v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10)) : '';
+      await notifyExamSchedule({ id: r.id, name: r.name, startDate: asStr(r.start_date), endDate: asStr(r.end_date), classSubjects: cs }, 'updated', changed);
+    } catch (err) { console.error('exam schedule update alert failed:', err); }
+  }, 90 * 1000));
 }
 // Fires once, right when a homework item is first assigned (never on an
 // edit — see notifyExamScheduled's own reasoning above for why: fixing a

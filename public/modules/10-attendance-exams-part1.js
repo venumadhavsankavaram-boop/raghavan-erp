@@ -102,7 +102,7 @@ const ROOMS_KEY = "exam-rooms";
   let examSubjView = 'list';
   let resultsFilters = { examId:'', className:'', section:'' };
 
-  const EXAMS_TAB_PERM_KEYS = { exams:'exams_definitions', marks:'exams_marks', entrystatus:'exams_entrystatus', results:'exams_results', holidays:'exams_holidays' };
+  const EXAMS_TAB_PERM_KEYS = { exams:'exams_definitions', marks:'exams_marks', entrystatus:'exams_entrystatus', results:'exams_results', schedule:'exams_schedule', holidays:'exams_holidays' };
   function initExamsView(){
     document.getElementById('exAyBadge').textContent = 'AY ' + currentAcademicYearValue;
     const accessibleTabs = Object.keys(EXAMS_TAB_PERM_KEYS).filter(t => getExamsTabAccess(currentUser.role, EXAMS_TAB_PERM_KEYS[t]));
@@ -113,7 +113,7 @@ const ROOMS_KEY = "exam-rooms";
 
   function switchExamTab(tab){
     examTab = tab;
-    ['exams','marks','entrystatus','results','holidays'].forEach(t => {
+    ['exams','marks','entrystatus','results','schedule','holidays'].forEach(t => {
       const el = document.getElementById('extab-'+t);
       if(el) el.classList.toggle('active', t===tab);
     });
@@ -142,6 +142,7 @@ const ROOMS_KEY = "exam-rooms";
     }
     if(examTab === 'entrystatus') return renderMarksEntryStatusTab(body);
     if(examTab === 'results') return renderResultsSummaryTab(body);
+    if(examTab === 'schedule') return renderExamScheduleTab(body);
     if(examTab === 'holidays') return renderExamHolidaysTab(body);
   }
 
@@ -372,8 +373,9 @@ const ROOMS_KEY = "exam-rooms";
         const type = examTypeByName(ex.examType);
         return `
         <div class="list-manage-row">
-          <div><div class="lm-name">${ex.name}</div><div class="lm-meta">${ex.examType||'—'}${type && type.scopeClasses && type.scopeClasses.length ? ' · ' + type.scopeClasses.join(', ') + ' only' : ''} · ${ex.startDate ? (ex.startDate + (ex.endDate && ex.endDate!==ex.startDate ? ' – ' + ex.endDate : '')) : 'No dates set'}</div></div>
+          <div><div class="lm-name">${ex.name} ${typeof esbStatusPillHtml==='function' ? esbStatusPillHtml(ex) : ''}</div><div class="lm-meta">${ex.examType||'—'}${type && type.scopeClasses && type.scopeClasses.length ? ' · ' + type.scopeClasses.join(', ') + ' only' : ''} · ${ex.startDate ? (ex.startDate + (ex.endDate && ex.endDate!==ex.startDate ? ' – ' + ex.endDate : '')) : 'No dates set'}</div></div>
           <div style="display:flex; gap:10px;">
+            ${typeof esbExamButtonsHtml==='function' ? esbExamButtonsHtml(ex) : ''}
             ${canEdit ? `<button class="btn-edit-text" onclick="openSubjConfigGrid('${ex.id}')">Configure Subjects</button>` : ''}
             ${(canEdit && examDefs.length > 1) ? `<button class="btn-edit-text" onclick="openExamCopyWizard('${ex.id}')">Copy subjects</button>` : ''}
             ${canEdit ? `<button class="btn-edit-text" onclick="openExamModal('${ex.id}')">Edit</button>` : ''}
