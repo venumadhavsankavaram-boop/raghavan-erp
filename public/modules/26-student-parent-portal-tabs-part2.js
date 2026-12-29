@@ -304,6 +304,7 @@
   }
   async function computeApprovalQueueItems(){
     const items = [];
+    if(!currentUser) return items;   // signed out while this was running: nothing to compute
     const canPromoTransfer = getRolePermission(currentUser.role, 'promotransfer', 'approve');
     const canInventory = getRolePermission(currentUser.role, 'inventory', 'approve');
     const REQUEST_TYPE_LABELS = { promote:['🎓','Promotion request'], transfer:['🚌','Transfer request'], section:['🔀','Section change request'], inventory_item:['📦','Inventory change request'] };
