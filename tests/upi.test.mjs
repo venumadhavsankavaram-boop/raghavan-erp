@@ -115,4 +115,21 @@ test('screenshot reader: only fills the box, never submits; works without lookbe
   assert.ok(!ui.slice(ps, pe).includes('(?<'));
   assert.ok(server.includes('https://cdn.jsdelivr.net",'));
 });
+test('screenshot reader: reads the payment date in common phone formats, ignores future or old dates', () => {
+  const d = new Date(Date.now() + 5.5 * 3600000 - 2 * 86400000); const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]; const iso = y + '-' + String(m).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+  assert.equal(pctx.parse(`Paid\n${dd} ${M} ${y}, 11:27 AM\nUTR 641234567890`, 0).date, iso);
+  assert.equal(pctx.parse(`${M} ${dd}, ${y} 11:27 am UTR 641234567890`, 0).date, iso);
+  assert.equal(pctx.parse(`${String(dd).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y} UTR 641234567890`, 0).date, iso);
+  assert.equal(pctx.parse('01 Jan 2020 UTR 641234567890', 0).date, '');
+  assert.equal(pctx.parse('31/02/2026 UTR 641234567890', 0).date, '');
+  assert.equal(pctx.parse('UTR 641234567890', 0).date, '');
+});
+test('simple parent flow: all dues pre-selected, auto-advance after the UPI app, screenshot first, one Send button', () => {
+  assert.ok(ui.includes('due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: true,'));
+  assert.ok(ui.includes("document.addEventListener('visibilitychange', goBack)"));
+  assert.ok(ui.includes('Add payment screenshot'));
+  assert.ok(ui.includes("id=\"upShowManual\""));
+  assert.ok(!ui.includes('id="upSure"'));
+});
 done();

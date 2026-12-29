@@ -52,7 +52,13 @@
     let amountOk = !(expectedTotal > 0) || !amounts.length ? null : amounts.some(a => Math.abs(a - expectedTotal) < 0.01);
     // The rupee sign is often misread as a letter; if no amount was found that way, look for the expected amount's digits themselves.
     if(amountOk === null && expectedTotal > 0){ const whole = Math.round(expectedTotal) === expectedTotal ? String(expectedTotal) : expectedTotal.toFixed(2); const withCommas = Number(expectedTotal).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: whole.includes('.') ? 2 : 0 }); const flat = t.replace(/\s/g, ''); if(flat.includes(withCommas) || flat.includes(whole)) amountOk = true; }
-    return { utr, many: uniq.length > 1, amounts, amountOk, failed };
+    // Date: "29 Dec 2026", "Dec 29, 2026", "29/12/2026" or "29-12-2026". Only a real date that is not in the future and not older than 60 days is used.
+    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    let date = ''; const iso = (y, mo, d) => { const dt = new Date(Date.UTC(y, mo - 1, d)); if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return ''; const nowUtc = Date.now() + 5.5 * 3600000; const diff = (nowUtc - dt.getTime()) / 86400000; return diff >= -0.01 && diff <= 61 ? y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0') : ''; };
+    let dm = /(\d{1,2})\s*(?:st|nd|rd|th)?[\s,\-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,\-]+(20\d{2})/i.exec(t); if(dm) date = iso(+dm[3], MON[dm[2].toLowerCase()], +dm[1]);
+    if(!date){ dm = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})/i.exec(t); if(dm) date = iso(+dm[3], MON[dm[1].toLowerCase()], +dm[2]); }
+    if(!date){ dm = /(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})/.exec(t); if(dm) date = iso(+dm[3], +dm[2], +dm[1]); }
+    return { utr, many: uniq.length > 1, amounts, amountOk, failed, date };
   }
   /*SHOT_PARSE_END*/
   let ocrLoading = null;
@@ -143,17 +149,18 @@
     let rows = []; try{ rows = computePendingFeeRows(s).pendingRows; }catch(e){}
     if(!rows.length){ toast(tx('There are no pending fees to pay.', 'చెల్లించవలసిన ఫీజులు ఏవీ లేవు.')); return; }
     const refCode = 'RF' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
-    const items = rows.map(r => ({ type: r.type, key: r.key, label: r.label, due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: false, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 }));
+    const items = rows.map(r => ({ type: r.type, key: r.key, label: r.label, due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: true, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 }));
     modal(tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి'), `<div id="upStep"></div>`, '');
     const state = { step: 1, shot: '' };
     const sel = () => items.filter(i => i.on && i.amount > 0);
     const fee = () => Math.round(sel().reduce((t, i) => t + i.amount, 0) * 100) / 100;
     const chargeNow = () => calcCharge(fee(), pset.charge, today());
     function step1(){
-      $('upStep').innerHTML = `<div class="up-note" style="margin-bottom:8px">${tx('Choose what you are paying for. You can pay part of a fee.', 'ఏ ఫీజు కడుతున్నారో ఎంచుకోండి. ఫీజులో కొంత మొత్తం మాత్రమే కూడా కట్టవచ్చు.')}</div>
-        ${items.map((i, n) => `<div class="up-line"><input type="checkbox" data-c="${n}" ${i.on ? 'checked' : ''}><span>${esc(i.label)}<br><small style="color:#667">${tx('Due', 'బాకీ')} ${money(i.due)}</small></span><input type="number" min="1" max="${i.due}" step="0.01" data-a="${n}" value="${i.amount}"></div>`).join('')}
-        <div class="up-sum" id="upSum"></div>`;
-      document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upCancel">${tx('Cancel', 'రద్దు చేయండి')}</button><button class="up-btn bl" id="upNext">${tx('Next: how to pay', 'తదుపరి: ఎలా చెల్లించాలి')}</button>`;
+      $('upStep').innerHTML = `<div class="up-note" style="margin-bottom:8px">${tx('All your pending fees are selected. Just press Next.', 'మీ బాకీ ఫీజులన్నీ ఎంచుకున్నాం. తదుపరి నొక్కండి.')}</div>
+        <div class="up-sum" id="upSum"></div>
+        <details style="margin-top:6px"><summary style="cursor:pointer;font-size:.86rem;color:#1c7ed6">${tx('Pay only some fees, or a part amount', 'కొన్ని ఫీజులు లేదా కొంత మొత్తం మాత్రమే చెల్లించాలా?')}</summary>
+        ${items.map((i, n) => `<div class="up-line"><input type="checkbox" data-c="${n}" ${i.on ? 'checked' : ''}><span>${esc(i.label)}<br><small style="color:#667">${tx('Due', 'బాకీ')} ${money(i.due)}</small></span><input type="number" min="1" max="${i.due}" step="0.01" data-a="${n}" value="${i.amount}"></div>`).join('')}</details>`;
+      document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upCancel">${tx('Cancel', 'రద్దు చేయండి')}</button><button class="up-btn bl" id="upNext">${tx('Next', 'తదుపరి')}</button>`;
       $('upCancel').onclick = closeModal;
       const sum = () => {
         const f = fee(), c = chargeNow();
@@ -184,40 +191,58 @@
         <div class="up-note" style="margin-top:10px">${tx('If the payment fails, do not pay again and again: wait a few minutes, check your bank balance, and ask the school office. If money was cut but it failed here, send the UTR from your UPI app to the office.', 'చెల్లింపు విఫలమైతే మళ్లీ మళ్లీ చెల్లించకండి: కొన్ని నిమిషాలు ఆగి, బ్యాంక్ బ్యాలెన్స్ చూసి, స్కూల్ ఆఫీసును అడగండి. డబ్బు కట్ అయి ఇక్కడ విఫలమైతే మీ UPI యాప్‌లోని UTR ను ఆఫీసుకు పంపండి.')}</div>`;
       document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upBack">${tx('Back', 'వెనక్కి')}</button><button class="up-btn go" id="upPaid">${tx('I have paid', 'నేను చెల్లించాను')}</button>`;
       $('upBack').onclick = step1; $('upPaid').onclick = () => { state.step = 3; step3(total); };
+      // When the parent comes back from the UPI app, take them straight to the "add screenshot" step.
+      const goBack = () => { if(document.visibilityState === 'visible' && state.left && state.step === 2 && $('upModal')){ document.removeEventListener('visibilitychange', goBack); state.step = 3; step3(total); } };
+      const openLink = document.querySelector('#upStep a[href^="upi:"]'); if(openLink) openLink.addEventListener('click', () => { state.left = true; document.addEventListener('visibilitychange', goBack); });
       const cp = $('upCopy'); if(cp) cp.onclick = () => { try{ navigator.clipboard.writeText(pset.upiId); toast(tx('Copied', 'కాపీ అయింది')); }catch(e){} };
     }
     function step3(total){
-      $('upStep').innerHTML = `<div class="up-warn">${tx('<b>Please be careful.</b> The office will match the UTR and amount with the bank. A wrong or made-up reference will be rejected and your payment will not be recorded.', '<b>దయచేసి జాగ్రత్త.</b> మీరు రాసిన UTR, మొత్తాన్ని ఆఫీసు బ్యాంక్‌తో సరిచూస్తుంది. తప్పు లేదా కల్పిత నంబర్ ఇస్తే తిరస్కరించబడుతుంది, మీ చెల్లింపు నమోదు కాదు.')}</div>
-        <div class="up-f">
-          <div><label>${tx('UTR / reference (12 digits)', 'UTR / రిఫరెన్స్ నంబర్ (12 అంకెలు)')}</label><input id="upUtr" inputmode="numeric" maxlength="14" placeholder="e.g. 412345678901"></div>
-          <div><label>${tx('Total amount you paid (₹)', 'మీరు చెల్లించిన మొత్తం (₹)')}</label><input id="upAmt" type="number" step="0.01" value="${total}"></div>
-          <div><label>${tx('Date paid', 'చెల్లించిన తేదీ')}</label><input id="upDate" type="date" value="${today()}" max="${today()}"></div>
-          <div><label>${tx('Time (optional)', 'సమయం (ఐచ్ఛికం)')}</label><input id="upTime" type="time"></div>
+      $('upStep').innerHTML = `<div class="up-ok" style="font-size:.95rem"><b>${tx('Last step', 'చివరి దశ')}</b><br>${tx('Add the screenshot of your successful payment. We will read the details for you.', 'మీ విజయవంతమైన చెల్లింపు స్క్రీన్‌షాట్ జత చేయండి. వివరాలను మేమే చదువుతాం.')}</div>
+        <label class="up-btn bl" style="display:block;text-align:center;margin:12px 0;font-size:1.02rem;padding:14px">📷 ${tx('Add payment screenshot', 'చెల్లింపు స్క్రీన్‌షాట్ జత చేయండి')}<input type="file" id="upShot" accept="image/*" style="display:none"></label>
+        <div id="upShotPrev"></div>
+        <div id="upConfirm" class="up-sum" style="display:none"></div>
+        <div style="text-align:center"><a href="#" id="upShowManual" style="font-size:.84rem">${tx('No screenshot? Type the details instead', 'స్క్రీన్‌షాట్ లేదా? వివరాలను టైప్ చేయండి')}</a></div>
+        <div id="upManual" style="display:none;margin-top:10px">
+          <div class="up-warn">${tx('The office matches the UTR and amount with the bank. A wrong or made-up number is rejected.', 'ఆఫీసు UTR, మొత్తాన్ని బ్యాంక్‌తో సరిచూస్తుంది. తప్పు నంబర్ తిరస్కరించబడుతుంది.')}</div>
+          <div class="up-f">
+            <div><label>${tx('UTR / reference (12 digits)', 'UTR / రిఫరెన్స్ నంబర్ (12 అంకెలు)')}</label><input id="upUtr" inputmode="numeric" maxlength="14" placeholder="e.g. 412345678901"></div>
+            <div><label>${tx('Total amount you paid (₹)', 'మీరు చెల్లించిన మొత్తం (₹)')}</label><input id="upAmt" type="number" step="0.01" value="${total}"></div>
+            <div><label>${tx('Date paid', 'చెల్లించిన తేదీ')}</label><input id="upDate" type="date" value="${today()}" max="${today()}"></div>
+            <div><label>${tx('Time (optional)', 'సమయం (ఐచ్ఛికం)')}</label><input id="upTime" type="time"></div>
+          </div>
+          <div style="margin-top:10px"><label class="up-note">${tx('Note (optional)', 'గమనిక (ఐచ్ఛికం)')}</label><input id="upNote" maxlength="300" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cfd6e6;border-radius:10px;font:inherit"></div>
         </div>
-        <div style="margin-top:10px"><label class="up-note">${tx('Screenshot of the successful payment', 'చెల్లింపు విజయవంతమైనప్పటి స్క్రీన్‌షాట్')} ${pset.requireScreenshot ? '<b style="color:#b3261e">' + tx('(required)', '(తప్పనిసరి)') + '</b>' : tx('(recommended)', '(ఇవ్వడం మంచిది)')}</label><input type="file" id="upShot" accept="image/*"><div id="upShotPrev"></div></div>
-        <div style="margin-top:10px"><label class="up-note">${tx('Note (optional)', 'గమనిక (ఐచ్ఛికం)')}</label><input id="upNote" maxlength="300" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cfd6e6;border-radius:10px;font:inherit"></div>
-        <label style="display:flex;gap:8px;margin-top:12px;font-size:.86rem;align-items:flex-start"><input type="checkbox" id="upSure" style="margin-top:3px"><span>${tx('I confirm the UTR and amount above are copied from my UPI app and the money has left my account.', 'పైన రాసిన UTR, మొత్తం నా UPI యాప్ నుంచే కాపీ చేశానని, నా ఖాతా నుంచి డబ్బు వెళ్లిందని నిర్ధారిస్తున్నాను.')}</span></label>
+        <div class="up-note" style="margin-top:10px">${tx('By pressing Send you confirm that the money has left your account and the details are from your UPI app.', 'పంపు నొక్కడం ద్వారా మీ ఖాతా నుండి డబ్బు వెళ్లిందని, వివరాలు మీ UPI యాప్ నుండే అని నిర్ధారిస్తున్నారు.')}</div>
         <div id="upErr" style="color:#b3261e;font-size:.86rem;margin-top:8px"></div>`;
-      document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upBack2">${tx('Back', 'వెనక్కి')}</button><button class="up-btn go" id="upSend">${tx('Send for checking', 'తనిఖీ కోసం పంపండి')}</button>`;
+      document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upBack2">${tx('Back', 'వెనక్కి')}</button><button class="up-btn go" id="upSend">${tx('Send to school', 'స్కూల్‌కు పంపండి')}</button>`;
       $('upBack2').onclick = step2;
-      $('upShot').onchange = async ev => { const f = ev.target.files[0]; state.shot = ''; $('upShotPrev').innerHTML = ''; if(!f) return;
+      const showManual = () => { $('upManual').style.display = 'block'; $('upShowManual').style.display = 'none'; };
+      $('upShowManual').onclick = ev => { ev.preventDefault(); showManual(); };
+      const confirmCard = h => { const c = $('upConfirm'); c.style.display = 'block'; c.innerHTML = h; };
+      $('upShot').onchange = async ev => { const f = ev.target.files[0]; state.shot = ''; $('upShotPrev').innerHTML = ''; $('upConfirm').style.display = 'none'; $('upErr').textContent = ''; if(!f) return;
         try{ state.shot = await compress(f); $('upShotPrev').innerHTML = `<img class="up-shot" src="${state.shot}"><div class="up-note" id="upOcr"></div>`; }catch(e){ $('upErr').textContent = tx('Could not read that picture.', 'ఆ ఫోటోను చదవలేకపోయాం.'); return; }
-        // Automatic help: read the UTR from the screenshot on the parent's own phone. It only fills the box; the parent checks it and the office still verifies with the bank.
+        // Automatic help: read the UTR, amount and date from the screenshot on the parent's own phone. The office still verifies with the bank.
         const note = $('upOcr'); const say = (h, ok) => { if(note){ note.style.color = ok === false ? '#b3261e' : ok ? '#14572f' : '#667'; note.innerHTML = h; } };
         const mine = state.shot; say(tx('Reading your screenshot… (the first time can take up to a minute)', 'మీ స్క్రీన్‌షాట్ చదువుతున్నాం… (మొదటిసారి ఒక నిమిషం పట్టవచ్చు)'));
         try{
           const txt = await ocrRead(state.shot); if(state.shot !== mine) return;
           const r = parseShotText(txt, Number($('upAmt').value));
-          if(r.failed){ say(tx('This screenshot looks like a <b>failed</b> payment. Send only a successful payment.', 'ఈ స్క్రీన్‌షాట్ <b>విఫలమైన</b> చెల్లింపులా ఉంది. విజయవంతమైన చెల్లింపు స్క్రీన్‌షాట్ మాత్రమే పంపండి.'), false); return; }
-          if(r.utr){ $('upUtr').value = r.utr; say(tx('UTR <b>' + r.utr + '</b> was read from your screenshot. Please check it matches your UPI app.', 'మీ స్క్రీన్‌షాట్ నుండి UTR <b>' + r.utr + '</b> చదివాం. ఇది మీ UPI యాప్‌లోని నంబర్‌తో సరిపోతుందో చూడండి.') + (r.amountOk === false ? '<br>' + tx('The amount in the picture looks different from ' + money(Number($('upAmt').value)) + '. Please check.', 'చిత్రంలోని మొత్తం ' + money(Number($('upAmt').value)) + ' కంటే వేరుగా ఉంది. దయచేసి చూడండి.') : ''), r.amountOk === false ? false : true); }
-          else say(r.many ? tx('More than one long number was found. Please type the 12-digit UTR yourself.', 'ఒకటి కంటే ఎక్కువ పొడవైన నంబర్లు కనిపించాయి. 12 అంకెల UTR ను మీరే టైప్ చేయండి.') : tx('Could not read the UTR from the picture. Please type the 12-digit UTR yourself.', 'చిత్రం నుండి UTR చదవలేకపోయాం. 12 అంకెల UTR ను మీరే టైప్ చేయండి.'));
-        }catch(e){ say(tx('Could not read the picture automatically. Please type the 12-digit UTR yourself.', 'చిత్రాన్ని ఆటోమేటిక్‌గా చదవలేకపోయాం. 12 అంకెల UTR ను మీరే టైప్ చేయండి.')); }
+          if(r.failed){ say(tx('This screenshot looks like a <b>failed</b> payment. Please add the screenshot of a successful payment.', 'ఈ స్క్రీన్‌షాట్ <b>విఫలమైన</b> చెల్లింపులా ఉంది. విజయవంతమైన చెల్లింపు స్క్రీన్‌షాట్ జత చేయండి.'), false); return; }
+          if(r.utr){
+            $('upUtr').value = r.utr; if(r.date) $('upDate').value = r.date; say('', true);
+            confirmCard(`<div style="font-weight:700;color:#14572f">✓ ${tx('We read your payment', 'మీ చెల్లింపు వివరాలు చదివాం')}</div>
+              <div><span>${tx('Amount', 'మొత్తం')}</span><b>${money(Number($('upAmt').value))}</b></div><div><span>UTR</span><b>${esc(r.utr)}</b></div><div><span>${tx('Date', 'తేదీ')}</span><b>${esc(dmy($('upDate').value))}</b></div>
+              ${r.amountOk === false ? `<div style="color:#b3261e;display:block">${tx('The amount in the picture looks different from ' + money(Number($('upAmt').value)) + '. Please check, or press the link below to correct.', 'చిత్రంలోని మొత్తం ' + money(Number($('upAmt').value)) + ' కంటే వేరుగా ఉంది. దయచేసి చూడండి, లేదా కింది లింక్‌తో సరిచేయండి.')}</div>` : ''}
+              <div style="display:block;text-align:center"><a href="#" id="upFix" style="font-size:.82rem">${tx('Something wrong? Correct it', 'తప్పు ఉందా? సరిచేయండి')}</a></div>`);
+            $('upFix').onclick = e2 => { e2.preventDefault(); showManual(); };
+            if(r.amountOk === false) showManual();
+          } else { say(r.many ? tx('Could not pick the right number from the picture.', 'చిత్రం నుండి సరైన నంబర్‌ను గుర్తించలేకపోయాం.') : tx('Could not read the UTR from the picture.', 'చిత్రం నుండి UTR చదవలేకపోయాం.'), false); showManual(); $('upErr').textContent = tx('Please type the 12-digit UTR from your UPI app.', 'మీ UPI యాప్‌లోని 12 అంకెల UTR ను టైప్ చేయండి.'); }
+        }catch(e){ say('', null); showManual(); $('upErr').textContent = tx('Could not read the picture automatically. Please type the 12-digit UTR from your UPI app.', 'చిత్రాన్ని ఆటోమేటిక్‌గా చదవలేకపోయాం. మీ UPI యాప్‌లోని 12 అంకెల UTR ను టైప్ చేయండి.'); }
       };
       $('upSend').onclick = async () => {
         const err = $('upErr'); err.textContent = '';
         const utr = $('upUtr').value.replace(/\s+/g, '');
-        if(!/^\d{12}$/.test(utr)){ err.textContent = tx('The UTR must be exactly 12 digits.', 'UTR సరిగ్గా 12 అంకెలు ఉండాలి.'); return; }
-        if(!$('upSure').checked){ err.textContent = tx('Please tick the confirmation.', 'దయచేసి నిర్ధారణ బాక్స్‌ను టిక్ చేయండి.'); return; }
+        if(!/^\d{12}$/.test(utr)){ if(!state.shot) { err.textContent = tx('Please add your payment screenshot first.', 'ముందు మీ చెల్లింపు స్క్రీన్‌షాట్ జత చేయండి.'); return; } $('upManual').style.display = 'block'; $('upShowManual').style.display = 'none'; err.textContent = tx('The UTR must be exactly 12 digits.', 'UTR సరిగ్గా 12 అంకెలు ఉండాలి.'); return; }
         if(pset.requireScreenshot && !state.shot){ err.textContent = tx('Please attach the screenshot.', 'దయచేసి స్క్రీన్‌షాట్ జత చేయండి.'); return; }
         const btn = $('upSend'); btn.disabled = true;
         try{
