@@ -6,9 +6,14 @@ const t = (n, ok) => { console.log((ok ? '  ok   ' : '  FAIL ') + n); ok ? pass+
 t('script is loaded after pro-nav', html.indexOf('99-nav-quick.js') > html.indexOf('60-pro-nav.js') && html.includes('modules/99-nav-quick.js'));
 t('pro-nav shares its screen groups', pro.includes('window.__pnHubs = HUBS'));
 t('Ctrl+K and / open quick jump', js.includes("'k'") && js.includes("e.key === '/'"));
-t('one section open at a time, shift keeps others', js.includes('keepOnly') && js.includes('e.shiftKey'));
-t('sub-screens listed under grouped entries', js.includes('qn-sub') && js.includes('renderSubs'));
-t('recent screens kept', js.includes('qn-recent-v1'));
+const s01 = r('public/modules/01-sidebar-search-validation-auth.js');
+t('stable menu: opening a section never closes the others', /function onToggleClick\(e\)\{\s*return;/.test(js) && !/keepOnly\(key\);\s*\n\s*\}\s*\n\s*\/\* -+ 3/.test(js));
+t('stable menu: no pop-in sub-lists and no moving Recent row', js.includes("$$('.qn-sub').forEach(b => b.remove()); return;") && js.includes("if(old) old.remove(); return;"));
+t('stable menu: hovering a section header does not pop it open', /function initSidebarHoverPreview\(\)\{\s*return;/.test(s01) && html.includes('.sb-section-group.hover-preview{ }'));
+t('stable menu: all sections open the first time, then remembered', js.includes("qn-nav-v2") && js.includes("resetOnce"));
+t('pinned screens and expand/collapse all exist, stored per person on this device only', js.includes('qn-pins-v1:') && js.includes('qnBulk') && js.includes('qnPins'));
+t('menu scroll position kept when a screen opens', js.includes('sc.scrollTop = top'));
+t('recent screens still kept for Ctrl+K', js.includes('qn-recent-v1'));
 t('Approvals stay in the profile menu with a waiting badge, no extra sidebar buttons', js.includes('qnChipBadge') && !js.includes('qnApprovals') && !js.includes('qnDecided'));
 t('presentation only: no saving to the server', !/fetch\(|storageSet|XMLHttpRequest/.test(js));
 console.log(`nav-quick: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

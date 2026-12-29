@@ -151,6 +151,7 @@ let sbPreSearchCollapse = null;
     });
   }
   function initSidebarHoverPreview(){
+    return;   // Stable menu: hovering a header no longer pops its list open (it moved the buttons under the mouse and made them hard to click). Click a header to open or close it.
     SB_SECTION_KEYS.forEach(key => {
       const toggle = document.getElementById('sbToggle-'+key);
       const group = document.getElementById('sbGroup-'+key);

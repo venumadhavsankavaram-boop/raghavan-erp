@@ -1,3 +1,7 @@
+/* STABLE MENU (v2): the menu no longer moves by itself. The old auto-closing sections, the 'Recent' chips and the pop-in
+   sub-lists were removed because buttons kept jumping. Now: sections stay as YOU leave them (all open the first time), your own
+   pinned screens sit at the top, and Recent lives only in the Ctrl+K quick jump.
+   Earlier notes follow.
 /* Easier navigation (presentation only - no screen, permission or saved data changes).
    Patterns taken from Notion / Stripe / Linear / Google Admin:
    1. One section open at a time (accordion) - the list never grows into a long scroll. Shift-click keeps others open.
@@ -37,6 +41,14 @@
     .qn-sub button{display:block;width:100%;text-align:left;border:0;background:transparent;color:rgba(255,255,255,.72);font:inherit;font-size:.84rem;padding:7px 10px;border-radius:9px;cursor:pointer;margin-bottom:1px}
     .qn-sub button:hover{background:rgba(255,255,255,.08);color:#fff}
     .qn-sub button.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+    .qn-star{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.95rem;line-height:1;color:rgba(255,255,255,.35);opacity:0;cursor:pointer;padding:4px;transition:opacity .12s}
+    .sb-link{position:relative}.sb-link:hover .qn-star,.qn-star.on,.sb-link:focus-visible .qn-star{opacity:1}.qn-star.on{color:#ffcf5a}.qn-star:hover{color:#ffe08a}
+    @media (hover:none){.qn-star{opacity:.55}.qn-star.on{opacity:1}}
+    .qn-pins{margin:6px 2px 4px}.qn-pins h6{margin:8px 4px 4px;font-size:.66rem;letter-spacing:.09em;font-weight:600;color:#ffcf5a;text-transform:uppercase}
+    .qn-pin{display:flex;align-items:center;border-radius:9px}.qn-pin button{flex:1;text-align:left;border:0;background:transparent;color:rgba(255,255,255,.88);font:inherit;font-size:.86rem;padding:8px 10px;border-radius:9px;cursor:pointer}
+    .qn-pin:hover,.qn-pin.on{background:rgba(255,255,255,.1)}.qn-pin.on button{color:#fff;font-weight:600}.qn-pin span{padding:6px 10px;color:rgba(255,255,255,.4);cursor:pointer;font-size:.8rem}.qn-pin span:hover{color:#fff}
+    .qn-bulk{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:2px 6px 6px;font-size:.7rem;color:rgba(255,255,255,.4)}
+    .qn-bulk button{border:0;background:transparent;color:rgba(255,255,255,.6);font:inherit;font-size:.7rem;cursor:pointer;padding:2px 4px;text-decoration:underline}.qn-bulk button:hover{color:#fff}
     .qn-recent{margin:6px 2px 2px}
     .qn-recent h6{margin:8px 4px 4px;font-size:.66rem;letter-spacing:.09em;font-weight:600;color:rgba(255,255,255,.45);text-transform:uppercase}
     .qn-recent .qn-chips{display:flex;flex-wrap:wrap;gap:5px}
@@ -71,20 +83,25 @@
     $$('[id^=sbGroup-]').forEach(g => { const k = g.id.replace('sbGroup-', ''); if(k !== key && !g.classList.contains('collapsed')) setCollapsed(k, true); });
   }
   function onToggleClick(e){
+    return;   // v2: opening one section never closes the others
     const t = e.target.closest && e.target.closest('.sb-section-toggle'); if(!t || e.shiftKey || searching()) return;
     const key = t.id.replace('sbToggle-', ''), g = document.getElementById('sbGroup-' + key);
     if(g && g.classList.contains('collapsed')) keepOnly(key); // it is about to open: close the others
   }
+  let lastFollowed = '';
   function followActive(){
     if(searching()) return;
     const a = $$('.sb-link.active').find(l => !l.classList.contains('px-navhide') && l.closest('.sb-section-group'));
     if(!a) return;
     const key = a.closest('.sb-section-group').id.replace('sbGroup-', '');
-    setCollapsed(key, false); keepOnly(key);
+    const g = document.getElementById('sbGroup-' + key);
+    if(g && g.classList.contains('collapsed') && lastFollowed !== curView){ setCollapsed(key, false); }   // v2: only opens the section you are in; never closes another
+    lastFollowed = curView;
   }
 
   /* ---------- 3: sub-screens under grouped entries ---------- */
   function renderSubs(){
+    $$('.qn-sub').forEach(b => b.remove()); return;   // v2: no pop-in lists (the tab bar on the screen shows the sub-screens)
     hubs().forEach(h => {
       const vis = h.members.filter(m => canSee(m[0]));
       let box = $('#qnSub-' + h.id);
@@ -109,6 +126,7 @@
     try{ localStorage.setItem(RK, JSON.stringify(r.slice(0, 8))); }catch(e){}
   }
   function renderRecent(){
+    const old = $('#qnRecent'); if(old) old.remove(); return;   // v2: Recent moved to Ctrl+K only
     const wrap = $('.sb-nav-scroll'); if(!wrap) return;
     let box = $('#qnRecent');
     const items = loadRecent().filter(v => v !== curView && canSee(v)).slice(0, 4);
@@ -192,15 +210,62 @@
     b.textContent = cnt; b.style.display = cnt ? 'flex' : 'none';
   }
 
+
+  /* ---------- v2: your own pinned screens (only change when YOU pin or unpin) + expand/collapse all ---------- */
+  const pinKey = () => 'qn-pins-v1:' + ((window.currentUser && (currentUser.id || currentUser.username || currentUser.name)) || 'u');
+  function loadPins(){ try{ const r = JSON.parse(localStorage.getItem(pinKey()) || '[]'); return Array.isArray(r) ? r : []; }catch(e){ return []; } }
+  function savePins(a){ try{ localStorage.setItem(pinKey(), JSON.stringify(a.slice(0, 8))); }catch(e){} }
+  function togglePin(v){ const a = loadPins(); const i = a.indexOf(v); if(i >= 0) a.splice(i, 1); else { if(a.length >= 8){ if(typeof showToast === 'function') showToast('You can pin up to 8 screens. Unpin one first.'); return; } a.push(v); } savePins(a); drawPins(); }
+  function drawPins(){
+    const wrap = $('.sb-nav-scroll'); if(!wrap) return;
+    $$('.sb-link').forEach(n => {
+      const v = viewOf(n); if(!v) return;
+      let st = n.querySelector(':scope > .qn-star');
+      if(!st){ st = document.createElement('span'); st.className = 'qn-star'; st.setAttribute('role', 'button'); st.setAttribute('aria-label', 'Pin to top');
+        st.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); togglePin(viewOf(n)); }); n.appendChild(st); }
+      const on = loadPins().indexOf(v) >= 0; st.textContent = on ? '\u2605' : '\u2606'; st.classList.toggle('on', on); st.title = on ? 'Unpin' : 'Pin to the top';
+    });
+    let box = $('#qnPins');
+    const items = loadPins().filter(canSee);
+    if(!box){
+      box = document.createElement('div'); box.id = 'qnPins'; box.className = 'qn-pins';
+      const anchor = $('#sbSearchEmpty'); if(anchor) anchor.insertAdjacentElement('afterend', box); else wrap.insertBefore(box, wrap.firstChild);
+      box.addEventListener('click', e => {
+        const x = e.target.closest('[data-unpin]'); if(x){ e.stopPropagation(); togglePin(x.dataset.unpin); return; }
+        const b = e.target.closest('[data-v]'); if(b && typeof switchView === 'function') switchView(b.dataset.v);
+      });
+    }
+    if(!items.length || searching()){ box.style.display = 'none'; box.dataset.sig = ''; return; }
+    box.style.display = '';
+    const sig = items.join(',') + '|' + curView; if(box.dataset.sig === sig) return; box.dataset.sig = sig;
+    box.innerHTML = '<h6>\u2605 Pinned</h6>' + items.map(v => `<div class="qn-pin${v === curView ? ' on' : ''}"><button type="button" data-v="${esc(v)}">${esc(memberLabel(v))}</button><span data-unpin="${esc(v)}" title="Unpin" role="button" aria-label="Unpin">\u2715</span></div>`).join('');
+  }
+  function drawBulk(){
+    if($('#qnBulk')) return;
+    const wrap = $('.sb-nav-scroll'); if(!wrap) return;
+    const d = document.createElement('div'); d.id = 'qnBulk'; d.className = 'qn-bulk';
+    d.innerHTML = '<button type="button" data-a="open">Expand all</button><span>\u00b7</span><button type="button" data-a="close">Collapse all</button>';
+    d.onclick = e => { const b = e.target.closest('[data-a]'); if(!b) return; const on = b.dataset.a === 'close'; $$('[id^=sbGroup-]').forEach(g => setCollapsed(g.id.replace('sbGroup-', ''), on)); };
+    const pins = $('#qnPins'); (pins || $('#sbSearchEmpty') || wrap.firstChild).insertAdjacentElement('afterend', d);
+  }
+  function resetOnce(){
+    let done = ''; try{ done = localStorage.getItem('qn-nav-v2') || ''; }catch(e){}
+    if(done) return;
+    $$('[id^=sbGroup-]').forEach(g => setCollapsed(g.id.replace('sbGroup-', ''), false));   // first time on the stable menu: everything open
+    try{ localStorage.setItem('qn-nav-v2', '1'); }catch(e){}
+  }
+
   function refresh(view){
     if(view) curView = String(view);
-    try{ css(); renderSubs(); renderRecent(); followActive(); syncApprovals(); }catch(err){ console.warn('nav-quick', err); }
+    try{ css(); renderSubs(); renderRecent(); resetOnce(); followActive(); drawPins(); drawBulk(); syncApprovals(); }catch(err){ console.warn('nav-quick', err); }
   }
   function install(){
     if(typeof window.switchView !== 'function' || window.__qnWrapped) return false;
     const orig = window.switchView; window.__qnWrapped = true;
     window.switchView = function(view){
+      const sc = $('.sb-nav-scroll'), top = sc ? sc.scrollTop : 0;
       const r = orig.apply(this, arguments);
+      if(sc) requestAnimationFrame(() => { sc.scrollTop = top; });   // v2: the menu never jumps when you open a screen
       try{ curView = String(view); pushRecent(curView); }catch(e){}
       setTimeout(() => refresh(curView), 0);
       return r;
@@ -208,7 +273,7 @@
     return true;
   }
   function boot(){
-    css(); install();
+    css(); install(); try{ resetOnce(); }catch(e){}
     document.addEventListener('click', onToggleClick, true);
     document.addEventListener('keydown', onKey);
     const inp = $('#sbModuleSearch');
