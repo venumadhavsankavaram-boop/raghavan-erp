@@ -30,19 +30,21 @@
 
   /* ============ Parent / Student side ============ */
   const S = { data: null, busy: false };
-  async function loadMine(){ try{ S.data = await api('GET', '/api/certificate-requests'); }catch(e){ S.data = { settings: { enabled: true, types: TYPES }, requests: [], linked: true, error: e.message }; } }
+  async function loadMine(){ try{ S.data = await api('GET', '/api/certificate-requests'); }catch(e){ S.data = { settings: { enabled: false, types: TYPES }, requests: [], linked: true, error: e.message }; } }
   function injectParentTab(){
     if($('mptab-certs')) return;
     const anchor = $('mptab-leave') || $('mptab-notices'); if(!anchor) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mf-tab'; b.id = 'mptab-certs'; b.textContent = '📄 Certificates';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mf-tab'; b.id = 'mptab-certs'; b.textContent = '📄 Certificates'; b.style.display = 'none';
     b.onclick = () => switchMyProfileTab('certs');
     anchor.parentNode.insertBefore(b, anchor.nextSibling);
   }
+  // The tab shows only while the Admin has this feature switched ON, so families never see a feature the school has not introduced.
+  function syncParentTab(){ injectParentTab(); const b = $('mptab-certs'); if(b) b.style.display = (S.data && S.data.settings && S.data.settings.enabled === true) ? '' : 'none'; }
   function drawParent(){
     const body = $('myProfileBody'); if(!body) return;
     const d = S.data || { settings: {}, requests: [] }, st = d.settings || {};
     const allowed = (st.types && st.types.length ? st.types : TYPES).filter(t => TYPES.includes(t));
-    const off = st.enabled === false || !allowed.length;
+    const off = st.enabled !== true || !allowed.length;
     const list = (d.requests || []).length ? d.requests.map(r => `
       <div class="profile-card" style="margin-bottom:10px;border-left:4px solid ${BORDER[r.status] || '#bbb'}">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
@@ -71,7 +73,7 @@
     const send = $('ccrSend');
     if(send) send.onclick = async () => {
       if(S.busy) return; S.busy = true; send.disabled = true;
-      try{ await api('POST', '/api/certificate-requests', { type: $('ccrType').value, purpose: $('ccrPurpose').value }); toast('Request sent to the school.'); await loadMine(); }
+      try{ await api('POST', '/api/certificate-requests', { type: $('ccrType').value, purpose: $('ccrPurpose').value }); toast('Request sent to the school.'); await loadMine(); syncParentTab(); }
       catch(e){ toast(e.message); }
       S.busy = false; if(myProfileTab === 'certs') drawParent();
     };
@@ -85,7 +87,7 @@
     const body = $('myProfileBody'); if(!body) return;
     try{ $('myProfileTitle').textContent = currentUser.role === 'Parent' ? "Child's Portal" : 'My Portal'; }catch(e){}
     body.innerHTML = '<div class="empty-state">Loading…</div>';
-    await loadMine();
+    await loadMine(); syncParentTab();
     if(myProfileTab === 'certs') drawParent();
   }
   function wrapParent(){
@@ -98,9 +100,10 @@
       return r;
     };
     window.switchMyProfileTab.__ccr = true;
+    if(!S.data && typeof currentUser !== 'undefined' && currentUser && (currentUser.role === 'Parent' || currentUser.role === 'Student')) loadMine().then(syncParentTab);
     if(typeof rb === 'function'){
       window.renderMyProfileBody = function(){
-        injectParentTab();
+        injectParentTab(); syncParentTab();
         if(myProfileTab === 'certs') return showParentTab();
         const b = $('mptab-certs'); if(b) b.classList.remove('active');
         return rb.apply(this, arguments);
@@ -140,7 +143,7 @@
     const list = (d.requests || []).filter(r => r.status !== 'Withdrawn' && (T.filter === 'All' || r.status === T.filter));
     const sw = d.canSwitch ? `
       <div class="profile-card" style="margin-bottom:14px">
-        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ccrOn" ${st.enabled === false ? '' : 'checked'}> <b>Parents can request certificates</b></label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ccrOn" ${st.enabled ? 'checked' : ''}> <b>Parents can request certificates</b></label>
         <div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">${TYPES.map(t => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="ccrTy" value="${t}" ${on.includes(t) ? 'checked' : ''}> ${esc(TL[t])}</label>`).join('')}</div>
         <button class="btn btn-ghost btn-sm" id="ccrSave">Save</button>
       </div>` : '';

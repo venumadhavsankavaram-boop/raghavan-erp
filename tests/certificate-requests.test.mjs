@@ -5,11 +5,12 @@ import { test, done } from './helpers.mjs';
 import * as R from '../certificate-request-rules.js';
 const rd = f => fs.readFileSync(new URL(f.startsWith('server') || f.startsWith('certificate') ? '../' + f : '../public/modules/' + f, import.meta.url), 'utf8');
 console.log('Certificate requests');
-const all = R.settingsFrom(undefined);
-test('settings default to ON with every type; unknown types are dropped', () => {
-  assert.equal(all.enabled, true); assert.deepEqual(all.types, R.CERT_TYPES);
+const all = R.settingsFrom({ enabled: true });
+test('settings default to OFF with every type ready; unknown types are dropped', () => {
+  assert.equal(R.settingsFrom(undefined).enabled, false); assert.deepEqual(R.settingsFrom(undefined).types, R.CERT_TYPES);
   assert.deepEqual(R.settingsFrom({ types: ['Study', 'Bogus'] }).types, ['Study']);
-  assert.equal(R.settingsFrom({ enabled: false }).enabled, false);
+  assert.equal(R.settingsFrom({ enabled: false }).enabled, false); assert.equal(R.settingsFrom({ enabled: true }).enabled, true);
+  assert.equal(R.checkNewRequest({ type: 'Study', purpose: 'Bank account' }, undefined, []).status, 403);   // never switched on
 });
 test('a new request needs a known, allowed type and a purpose', () => {
   assert.equal(R.checkNewRequest({ type: 'Study', purpose: 'Bank account' }, all, []).request.type, 'Study');
@@ -57,7 +58,7 @@ test('server: own child only, certificate must exist in the issued register, set
   const s = rd('server.js');
   assert.match(s, /app\.post\('\/api\/certificate-requests'[\s\S]{0,400}getLinkedStudent\(req\.authUser\.id\)/);
   assert.match(s, /FROM certificates_issued WHERE resource = 'students' AND record_id = \$\{String\(studentId\)\} AND type = \$\{type\}/);
-  assert.match(s, /key === 'certificate-request-settings'[\s\S]{0,120}role !== 'Admin'/);
+  assert.match(s, /key === 'certificate-request-settings'[\s\S]{0,200}role !== 'Admin'/);
   assert.match(s, /CERT_REQUEST_SENT/); assert.match(s, /'CERT_REQUEST_' \+ d\.status\.toUpperCase\(\)/);
   assert.match(s, /AND status = \$\{from\}/);
 });

@@ -32,6 +32,7 @@ import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
 import * as examSchedRules from './exam-schedule-rules.js';
 import * as certReqRules from './certificate-request-rules.js';
+import * as ptmRules from './ptm-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
@@ -530,6 +531,22 @@ async function ensureSchema() {
   )`;
   await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
   await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
+  // Parent-teacher meetings (PTM): the Admin opens a meeting day, a parent books one slot with the class teacher. See ptm-rules.js.
+  await sql`CREATE TABLE IF NOT EXISTS ptm_events (
+    id VARCHAR(191) PRIMARY KEY, title TEXT, event_date VARCHAR(10), start_time VARCHAR(5), end_time VARCHAR(5), slot_minutes INT,
+    venue TEXT, note TEXT, classes JSON NOT NULL DEFAULT ('[]'), status VARCHAR(12) NOT NULL DEFAULT ('Draft'),
+    created_by TEXT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, opened_at DATETIME
+  )`;
+  // slot_key / student_key are filled only while a booking is active (NULL once cancelled), and are UNIQUE, so two parents can never
+  // hold the same slot and one child can never hold two slots in the same meeting, even if two taps arrive at the same moment.
+  await sql`CREATE TABLE IF NOT EXISTS ptm_bookings (
+    id VARCHAR(191) PRIMARY KEY, event_id VARCHAR(191) NOT NULL, student_id VARCHAR(191), student_name TEXT, class_name VARCHAR(191), section VARCHAR(191),
+    teacher_staff_id VARCHAR(191), teacher_name TEXT, slot_start VARCHAR(5), status VARCHAR(12) NOT NULL DEFAULT ('Booked'),
+    booked_by VARCHAR(191), booked_by_name TEXT, booked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, marked_by_name TEXT, marked_at DATETIME, teacher_note TEXT,
+    slot_key VARCHAR(255) NULL, student_key VARCHAR(255) NULL,
+    UNIQUE KEY uq_ptm_slot (slot_key), UNIQUE KEY uq_ptm_student (student_key)
+  )`;
+  await createIndexIfMissing('idx_ptm_bookings_event', 'ptm_bookings', 'event_id');
   // Notice read receipts: one row per notice per child, written when the family opens the notice in the app (never by 'view as').
   await sql`CREATE TABLE IF NOT EXISTS comms_message_reads (
     message_id VARCHAR(191) NOT NULL, student_id VARCHAR(191) NOT NULL, user_id VARCHAR(191), read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1792,7 +1809,7 @@ async function handleKv(req, res, key) {
   if (key === 'date-lock-policy' && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if ((key === 'admit-card-policy' || key === 'admit-card-exceptions') && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the admit card fee rules.' });
   if (key === 'exam-releases' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can release marks to students.' });
-  if ((key === 'certificate-request-settings' || key === 'student-leave-settings') && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
+  if ((key === 'certificate-request-settings' || key === 'student-leave-settings' || key === 'ptm-settings') && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if (key === 'portal-settings' && req.method === 'PUT') _ppCache = { at: 0, v: null };
   if (key === 'portal-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the parent portal settings.' });
   if (key === 'help-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the help content.' });
@@ -9494,6 +9511,194 @@ app.get('/api/comms-messages/:id/reads', async (req, res) => {
       unread: unread.slice(0, 600).map(s => ({ name: nm(s), className: s.class_name, section: s.section })), unreadCount: unread.length,
     });
   } catch (err) { console.error('comms-reads summary error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Parent-teacher meeting (PTM) booking ----------
+// Off until the Admin switches it on (kv 'ptm-settings'). A parent/student login only ever touches the bookings of its OWN child.
+// Admin and Principal manage everything; a class teacher sees and marks their own class. Rules: ptm-rules.js.
+async function ptmSettings() {
+  const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'ptm-settings'}`;
+  let v = rows.length ? rows[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  return ptmRules.settingsFrom(v);
+}
+function shapePtmEvent(r) {
+  let classes = r.classes; if (typeof classes === 'string') { try { classes = JSON.parse(classes); } catch (_) { classes = []; } }
+  return { id: r.id, title: r.title, eventDate: r.event_date, startTime: r.start_time, endTime: r.end_time, slotMinutes: Number(r.slot_minutes) || 0,
+    venue: r.venue || '', note: r.note || '', classes: Array.isArray(classes) ? classes : [], status: r.status, openedAt: r.opened_at };
+}
+function shapePtmBooking(r) {
+  return { id: r.id, eventId: r.event_id, studentId: r.student_id, studentName: r.student_name, className: r.class_name, section: r.section,
+    teacherName: r.teacher_name, slotStart: r.slot_start, status: r.status, bookedBy: r.booked_by, bookedByName: r.booked_by_name, bookedAt: r.booked_at,
+    markedByName: r.marked_by_name, teacherNote: r.teacher_note || '' };
+}
+async function ptmAccessFor(req) {
+  const user = req.authUser;
+  const ov = await getRoleOverride(user.role);
+  const scope = user.role === 'Teacher' ? await getTeacherScope(user.id) : { classTeacherOf: null };
+  const classTeacherOf = scope.classTeacherOf || null;
+  return { classTeacherOf, access: ptmRules.ptmAccess({ role: user.role, override: ov ? ov.inbox_ptm : undefined, classTeacherOf }) };
+}
+const PTM_ACTIVE = ['Booked', 'Attended', 'Missed'];
+async function ptmNotifyOpened(ev) {
+  const classes = ev.classes.length ? ev.classes : (await sql`SELECT DISTINCT class_name FROM students WHERE deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active')`).map(r => r.class_name);
+  const when = ev.eventDate + ' · ' + ev.startTime + ' to ' + ev.endTime;
+  const notified = new Set();
+  for (const c of classes) {
+    for (const uid of await getClassSectionContactUserIds(c, null)) {
+      if (notified.has(uid)) continue; notified.add(uid);
+      await sendPushToUser(uid, { title: 'Parent-teacher meeting', body: ev.title + ' — ' + when + '. Book your time slot in the app.', tag: 'ptm', url: '/?view=myprofile' });
+    }
+  }
+}
+app.get('/api/ptm', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const settings = await ptmSettings();
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      if (!settings.enabled) return res.status(200).json({ settings, scope: 'self', linked: true, events: [] });
+      const student = await getLinkedStudent(req.authUser.id);
+      if (!student) return res.status(200).json({ settings, scope: 'self', linked: false, events: [] });
+      const evRows = await sql`SELECT * FROM ptm_events WHERE status = 'Open' ORDER BY event_date ASC, start_time ASC LIMIT 20`;
+      const ct = await classTeacherStaffOf(student.class_name, student.section);
+      const events = [];
+      for (const r of evRows) {
+        const ev = shapePtmEvent(r);
+        if (!ptmRules.eventForStudent(ev, student.class_name)) continue;
+        const bks = await sql`SELECT * FROM ptm_bookings WHERE event_id = ${ev.id} AND class_name = ${student.class_name} AND section = ${student.section} AND status IN ('Booked','Attended','Missed')`;
+        const takenBy = new Map(bks.map(b => [b.slot_start, b.student_id]));
+        const mine = bks.find(b => b.student_id === student.id) || null;
+        const now = ptmRules.istNow();
+        events.push({ ...ev, teacherName: ct ? ct.name : '', hasTeacher: !!ct,
+          slots: ptmRules.slotsFor(ev).map(t => ({ time: t, free: !takenBy.has(t), mine: takenBy.get(t) === student.id, past: ptmRules.slotStarted(ev, t, now) })),
+          myBooking: mine ? shapePtmBooking(mine) : null });
+      }
+      return res.status(200).json({ settings, scope: 'self', linked: true, events });
+    }
+    const { access, classTeacherOf } = await ptmAccessFor(req);
+    if (access.scope === 'none') return res.status(200).json({ settings, scope: 'none', events: [], bookings: [] });
+    const evRows = await sql`SELECT * FROM ptm_events ORDER BY event_date DESC, start_time DESC LIMIT 60`;
+    let events = evRows.map(shapePtmEvent);
+    if (access.scope === 'class') events = events.filter(e => e.status !== 'Draft' && (!e.classes.length || e.classes.includes(classTeacherOf.className)));
+    const bks = events.length ? (access.scope === 'class'
+      ? await sql`SELECT * FROM ptm_bookings WHERE class_name = ${classTeacherOf.className} AND section = ${classTeacherOf.section} ORDER BY slot_start ASC LIMIT 2000`
+      : await sql`SELECT * FROM ptm_bookings ORDER BY slot_start ASC LIMIT 4000`) : [];
+    const ids = new Set(events.map(e => e.id));
+    return res.status(200).json({ settings, scope: access.scope, canManage: access.canManage, canMark: access.canMark, canSwitch: req.authUser.role === 'Admin',
+      classTeacherOf, events, bookings: bks.filter(b => ids.has(b.event_id)).map(shapePtmBooking) });
+  } catch (err) { console.error('ptm get error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/ptm/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const cur = await ptmSettings(), b = req.body || {};
+    const next = ptmRules.settingsFrom({ enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, cancelHours: b.cancelHours === undefined ? cur.cancelHours : b.cancelHours });
+    await kvWrite('ptm-settings', next);
+    auditNote(req.authUser.name, req.authUser.role, 'PTM_SETTING', 'ptm', null, 'enabled=' + next.enabled + ', cancelHours=' + next.cancelHours, clientIp(req));
+    return res.status(200).json({ ok: true, settings: next });
+  } catch (err) { console.error('ptm settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/ptm/events', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const { access } = await ptmAccessFor(req);
+    if (!access.canManage) return res.status(403).json({ error: 'Only the Admin or Principal can set up meetings.' });
+    const out = ptmRules.checkEvent(req.body); if (out.error) return res.status(400).json({ error: out.error });
+    const e = out.event, id = 'ptm_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+    await sql`INSERT INTO ptm_events (id, title, event_date, start_time, end_time, slot_minutes, venue, note, classes, created_by)
+      VALUES (${id}, ${e.title}, ${e.eventDate}, ${e.startTime}, ${e.endTime}, ${e.slotMinutes}, ${e.venue}, ${e.note}, ${JSON.stringify(e.classes)}::jsonb, ${req.authUser.name || ''})`;
+    auditNote(req.authUser.name, req.authUser.role, 'PTM_EVENT_CREATED', 'ptm', id, e.title + ' ' + e.eventDate, clientIp(req));
+    return res.status(201).json({ ok: true, id });
+  } catch (err) { console.error('ptm event create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/ptm/events/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const { access } = await ptmAccessFor(req);
+    if (!access.canManage) return res.status(403).json({ error: 'Only the Admin or Principal can change meetings.' });
+    const rows = await sql`SELECT * FROM ptm_events WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Meeting not found.' });
+    const ev = shapePtmEvent(rows[0]), action = String((req.body && req.body.action) || '');
+    if (action === 'open') {
+      if (ev.status === 'Open') return res.status(409).json({ error: 'Already open.' });
+      if (!(await ptmSettings()).enabled) return res.status(409).json({ error: 'Switch PTM booking ON first (the switch at the top), then open the meeting.' });
+      if (ev.eventDate < ptmRules.istNow().date) return res.status(409).json({ error: 'This meeting date has already passed.' });
+      await sql`UPDATE ptm_events SET status = 'Open', opened_at = COALESCE(opened_at, CURRENT_TIMESTAMP) WHERE id = ${ev.id}`;
+      if (!ev.openedAt) ptmNotifyOpened(ev).catch(e => console.error('ptm open notify failed', e));   // the parents are told once, the first time it opens
+      auditNote(req.authUser.name, req.authUser.role, 'PTM_EVENT_OPENED', 'ptm', ev.id, ev.title, clientIp(req));
+      return res.status(200).json({ ok: true, status: 'Open', notified: !ev.openedAt });
+    }
+    if (action === 'close') {
+      await sql`UPDATE ptm_events SET status = 'Closed' WHERE id = ${ev.id}`;
+      auditNote(req.authUser.name, req.authUser.role, 'PTM_EVENT_CLOSED', 'ptm', ev.id, ev.title, clientIp(req));
+      return res.status(200).json({ ok: true, status: 'Closed' });
+    }
+    if (action === 'delete') {
+      const n = (await sql`SELECT COUNT(*) AS c FROM ptm_bookings WHERE event_id = ${ev.id}`)[0].c;
+      if (Number(n) > 0) return res.status(409).json({ error: 'This meeting already has bookings, so it cannot be deleted. Close it instead.' });
+      await sql`DELETE FROM ptm_events WHERE id = ${ev.id}`;
+      auditNote(req.authUser.name, req.authUser.role, 'PTM_EVENT_DELETED', 'ptm', ev.id, ev.title, clientIp(req));
+      return res.status(200).json({ ok: true });
+    }
+    return res.status(400).json({ error: 'Nothing to change.' });
+  } catch (err) { console.error('ptm event update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/ptm/bookings', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can book a slot.' });
+    if (req.authUser.impersonatedBy) return res.status(403).json({ error: 'Booking is not possible while viewing as someone else.' });
+    const student = await getLinkedStudent(req.authUser.id);   // always the caller's own child, never what the body says
+    if (!student) return res.status(400).json({ error: 'This login is not linked to a student record yet — ask your Admin.' });
+    const settings = await ptmSettings(), b = req.body || {};
+    const evRows = await sql`SELECT * FROM ptm_events WHERE id = ${String(b.eventId || '')}`;
+    if (!evRows.length) return res.status(404).json({ error: 'Meeting not found.' });
+    const ev = shapePtmEvent(evRows[0]), slot = String(b.slot || '');
+    const bks = await sql`SELECT * FROM ptm_bookings WHERE event_id = ${ev.id} AND class_name = ${student.class_name} AND section = ${student.section} AND status IN ('Booked','Attended','Missed')`;
+    const mine = bks.find(x => x.student_id === student.id);
+    const ct = await classTeacherStaffOf(student.class_name, student.section);
+    const chk = ptmRules.checkBooking({ settings, event: ev, className: student.class_name, slot, mine: mine ? { slotStart: mine.slot_start } : null, taken: new Set(bks.map(x => x.slot_start)), hasTeacher: !!ct, now: ptmRules.istNow() });
+    if (chk.error) return res.status(chk.status).json({ error: chk.error });
+    const id = 'ptmb_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const studentName = ((student.first_name || '') + ' ' + (student.last_name || '')).trim();
+    try {
+      await sql`INSERT INTO ptm_bookings (id, event_id, student_id, student_name, class_name, section, teacher_staff_id, teacher_name, slot_start, booked_by, booked_by_name, slot_key, student_key)
+        VALUES (${id}, ${ev.id}, ${student.id}, ${studentName}, ${student.class_name}, ${student.section}, ${ct.id}, ${ct.name}, ${slot}, ${req.authUser.id}, ${req.authUser.name || ''},
+          ${[ev.id, student.class_name, student.section, slot].join('|')}, ${ev.id + '|' + student.id})`;
+    } catch (e) {
+      if (/duplicate/i.test(String(e && (e.code || e.message)))) return res.status(409).json({ error: 'That slot was just taken (or you already booked). Please refresh and choose again.' });
+      throw e;
+    }
+    auditNote(req.authUser.name, req.authUser.role, 'PTM_BOOKED', 'ptm', id, studentName + ' ' + ev.eventDate + ' ' + slot, clientIp(req));
+    notifyInboxRecipient({ recipientType: 'class_teacher', recipientStaffId: ct.id, recipientName: ct.name }, { title: 'PTM slot booked', body: studentName + ' — ' + ev.eventDate + ' at ' + slot + '.', tag: 'ptm', url: '/' });
+    return res.status(201).json({ ok: true, id });
+  } catch (err) { console.error('ptm book error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/ptm/bookings/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rows = await sql`SELECT * FROM ptm_bookings WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Booking not found.' });
+    const row = rows[0], bk = shapePtmBooking(row), b = req.body || {};
+    const evRows = await sql`SELECT * FROM ptm_events WHERE id = ${row.event_id}`;
+    if (!evRows.length) return res.status(404).json({ error: 'Meeting not found.' });
+    const ev = shapePtmEvent(evRows[0]);
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      const me = await getLinkedStudent(req.authUser.id);
+      if (!me || me.id !== row.student_id) return res.status(403).json({ error: 'You can only cancel your own booking.' });
+      if (!b.cancel) return res.status(400).json({ error: 'Nothing to change.' });
+      const c = ptmRules.checkCancel({ settings: await ptmSettings(), booking: bk, event: ev, userId: req.authUser.id, now: ptmRules.istNow() });
+      if (c.error) return res.status(c.status).json({ error: c.error });
+      await sql`UPDATE ptm_bookings SET status = 'Cancelled', slot_key = NULL, student_key = NULL WHERE id = ${row.id} AND status = 'Booked'`;
+      auditNote(req.authUser.name, req.authUser.role, 'PTM_CANCELLED', 'ptm', row.id, row.student_name + ' ' + ev.eventDate + ' ' + row.slot_start, clientIp(req));
+      return res.status(200).json({ ok: true });
+    }
+    const { access, classTeacherOf } = await ptmAccessFor(req);
+    const d = ptmRules.checkMark(access, bk, classTeacherOf, b.decision, ev, ptmRules.istNow());
+    if (d.error) return res.status(d.status).json({ error: d.error });
+    const note = String(b.note || '').trim().slice(0, 300) || null;
+    await sql`UPDATE ptm_bookings SET status = ${d.status}, marked_by_name = ${req.authUser.name || ''}, marked_at = CURRENT_TIMESTAMP, teacher_note = ${note} WHERE id = ${row.id} AND status IN ('Booked','Attended','Missed')`;
+    auditNote(req.authUser.name, req.authUser.role, 'PTM_' + d.status.toUpperCase(), 'ptm', row.id, row.student_name + ' ' + ev.eventDate + ' ' + row.slot_start, clientIp(req));
+    return res.status(200).json({ ok: true, status: d.status });
+  } catch (err) { console.error('ptm booking update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 // ---------- Parent certificate requests ----------

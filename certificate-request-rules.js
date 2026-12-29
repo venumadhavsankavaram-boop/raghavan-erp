@@ -10,7 +10,7 @@ export const MAX_PENDING = 5;   // requests waiting at once per child, so the of
 export function settingsFrom(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
   const types = Array.isArray(s.types) ? CERT_TYPES.filter(t => s.types.includes(t)) : CERT_TYPES.slice();
-  return { enabled: s.enabled !== false, types };
+  return { enabled: s.enabled === true, types };   // OFF until the Admin switches it on
 }
 
 // existing = this child's requests [{type, status}]. Returns { error, status } or { request }.
