@@ -36,6 +36,19 @@ test('ZIP is valid, keeps Telugu names and text, and checks out', () => {
   const j = JSON.parse(py); assert.equal(j.bad, null); assert.deepEqual(j.n, ['README.txt', 'students.csv', 'settings-and-lists/a.json']); assert.equal(j.t, 'name\r\nనమస్తే\r\n');
   assert.equal(X.crc32(Buffer.from('123456789')), 0xCBF43926);
 });
+test('details JSON: photos and secret keys are scrubbed WITHOUT cutting the real details; extra is spread into columns', () => {
+  const photo = 'data:image/jpeg;base64,' + 'Qk1+'.repeat(20000);
+  const extra = JSON.stringify({ fatherName: 'RAVI', dob: '2020-10-10', photo, password: 'abc123', aadhar: '1111', nested: { pic: photo, token: 'zzz', ok: 1 } });
+  const t = X.cellText(extra); assert.ok(t.length < 400, 'length ' + t.length);
+  const o = JSON.parse(t); assert.equal(o.fatherName, 'RAVI'); assert.equal(o.photo, '(photo/file not included)'); assert.equal('password' in o, false); assert.equal('token' in o.nested, false); assert.equal(o.nested.ok, 1);
+  assert.doesNotMatch(t, /Qk1\+/); assert.doesNotMatch(t, /abc123|zzz/);
+  assert.equal(X.cellText('see ' + photo + ' end'), 'see (photo/file not included) end');
+  const f = X.flattenExtra([{ id: 's1', first_name: 'A', extra }, { id: 's2', first_name: 'B', extra: '{"fatherName":"X","mother":"M"}' }, { id: 's3', first_name: 'C', extra: 'not json' }], ['id', 'first_name', 'extra']);
+  assert.deepEqual(f.columns.slice(0, 2), ['id', 'first_name']); assert.ok(f.columns.includes('extra_fatherName')); assert.ok(f.columns.includes('extra_mother')); assert.ok(!f.columns.includes('extra_password')); assert.ok(!f.columns.includes('extra')); assert.ok(f.columns.includes('extra_other'));
+  assert.equal(f.rows[0].extra_fatherName, 'RAVI'); assert.equal(f.rows[1].extra_fatherName, 'X'); assert.equal(f.rows[2].extra_other, 'not json'); assert.equal(f.rows[0].extra_photo, '(photo/file not included)');
+  assert.equal(X.flattenExtra([{ a: 1 }], ['a']).columns.length, 1);
+});
+test('the raw settings table is never exported as a table (its safe entries are in settings-and-lists)', () => { assert.equal(X.wantTable('kv_store'), false); });
 test('server: Admin only, not while viewing as, one at a time, audit-logged, no secrets selected', () => {
   const s = rd('server.js'), a0 = s.indexOf('// ---------- Full data export'), all = s.slice(a0, s.indexOf('// ---------- Bulk student/parent logins', a0));
   assert.match(all, /role !== 'Admin'/); assert.match(all, /impersonatedBy/); assert.match(all, /dataExportBusyUntil/); assert.match(all, /auditNote\([^)]*'DATA_EXPORT'/);

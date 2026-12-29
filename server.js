@@ -10798,11 +10798,19 @@ app.get('/api/data-export/download', async (req, res) => {
       const cols = (await sql.query(`SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = $1 ORDER BY ORDINAL_POSITION`, [name])).map(r => String(r.c || r.COLUMN_NAME)).filter(c => !dataExport.isSecretColumn(c));
       if (!cols.length) continue;
       const list = cols.map(c => '`' + c.replace(/`/g, '') + '`').join(', ');
-      let text = dataExport.csvLine(cols), n = 0;
-      for (let off = 0; ; off += 2000) {
-        const rows = await sql.query(`SELECT ${list} FROM \`${name}\` LIMIT 2000 OFFSET ${off}`);
-        for (const r of rows) text += dataExport.csvLine(cols.map(c => r[c]));
-        n += rows.length; if (rows.length < 2000) break;
+      let n = 0, text = '';
+      if (cols.includes('extra')) {
+        // students / staff: the details are one JSON column; read the whole table (it is small) and spread them into real columns
+        const all = await sql.query(`SELECT ${list} FROM \`${name}\` LIMIT 50000`);
+        const flat = dataExport.flattenExtra(all, cols);
+        text = dataExport.csvLine(flat.columns); for (const r of flat.rows) text += dataExport.csvLine(flat.columns.map(c => r[c])); n = all.length;
+      } else {
+        text = dataExport.csvLine(cols);
+        for (let off = 0; ; off += 2000) {
+          const rows = await sql.query(`SELECT ${list} FROM \`${name}\` LIMIT 2000 OFFSET ${off}`);
+          for (const r of rows) text += dataExport.csvLine(cols.map(c => r[c]));
+          n += rows.length; if (rows.length < 2000) break;
+        }
       }
       rowTotal += n;
       entries.push({ name: name + '.csv', data: dataExport.BOM + text });

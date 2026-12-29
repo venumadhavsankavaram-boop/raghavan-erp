@@ -2,8 +2,8 @@
 // Pure helpers, no database, so they can be tested on their own. Passwords, login secrets, photos and other bulky files are never included.
 import zlib from 'zlib';
 
-// Tables that are never exported: live logins and devices, raw audio, and the backups themselves.
-export const SKIP_TABLES = ['sessions', 'auto_backups', 'auto_backup_parts', 'password_reset_requests', 'push_subscriptions', 'se_voice_audio'];
+// Tables that are never exported: the raw settings table (its safe entries come out in "settings-and-lists"), live logins and devices, raw audio, and the backups themselves.
+export const SKIP_TABLES = ['kv_store', 'sessions', 'auto_backups', 'auto_backup_parts', 'password_reset_requests', 'push_subscriptions', 'se_voice_audio'];
 // Column names that hold secrets; dropped from every table.
 const SECRET_COL = /(^|_)(password|pwd|passcode|recovery_code|recovery|initial_pw|totp_secret|secret|token|api_key|apikey|twofa_[a-z]+|pair_key|hash)($|_)/i;
 // Settings (key/value) entries that may hold gateway or mail secrets are left out.
@@ -12,18 +12,45 @@ export const isSecretColumn = c => SECRET_COL.test(String(c));
 export const isSecretKey = k => SECRET_KEY.test(String(k));
 export const wantTable = n => /^[A-Za-z0-9_]+$/.test(String(n)) && !SKIP_TABLES.includes(n);
 
-// One cell as text. Dates become YYYY-MM-DD HH:MM; objects become JSON; photos and other bulky data: URLs are replaced by a note.
+// Removes what must never leave: secret keys inside JSON, and photos/files embedded as data: URLs (also inside longer text).
+const DATA_URL = /data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]{200,}/gi;
+export function scrubValue(v) {
+  if (typeof v === 'string') return v.replace(DATA_URL, '(photo/file not included)');
+  if (Array.isArray(v)) return v.map(scrubValue);
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (isSecretColumn(k)) continue; o[k] = scrubValue(v[k]); } return o; }
+  return v;
+}
+// A text cell that is really JSON (an object or list) is cleaned as data, so a long photo can never cut the real details short.
+function cleanText(s) {
+  const t = s.trim();
+  if ((t[0] === '{' && t[t.length - 1] === '}') || (t[0] === '[' && t[t.length - 1] === ']')) {
+    try { return JSON.stringify(scrubValue(JSON.parse(t))); } catch (e) { /* not JSON: fall through */ }
+  }
+  return s.replace(DATA_URL, '(photo/file not included)');
+}
+// One cell as text. Dates become YYYY-MM-DD HH:MM; objects become JSON; photos and other embedded files are replaced by a note.
 export function cellText(v) {
   if (v === null || v === undefined) return '';
   if (v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 16).replace('T', ' ');
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Buffer.isBuffer(v)) return '(file not included)';
-  let s = typeof v === 'object' ? JSON.stringify(v) : String(v);
-  if (/^data:[a-z]+\/[a-z0-9.+-]+;base64,/i.test(s) && s.length > 300) return '(photo/file not included)';
+  let s = cleanText(typeof v === 'object' ? JSON.stringify(v) : String(v));
   if (s.length > 30000) s = s.slice(0, 30000) + ' …(cut)';
   // A cell that starts with = + - @ could be run as a formula when the file is opened in Excel; show it as plain text.
   if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d,]*(\.\d+)?$/.test(s)) s = "'" + s;
   return s;
+}
+// The "extra" column (students, staff) holds the details as JSON. Spread it into real columns (extra_dob, extra_fatherName ...) so they read in Excel.
+// rows: array of objects. Returns { columns, rows } with 'extra' replaced; a row whose extra is not a JSON object keeps it as one text column.
+export function flattenExtra(rows, columns) {
+  if (!columns.includes('extra')) return { columns, rows };
+  const keys = [], parsed = rows.map(r => { try { const o = typeof r.extra === 'string' ? JSON.parse(r.extra) : r.extra; return o && typeof o === 'object' && !Array.isArray(o) ? scrubValue(o) : null; } catch (e) { return null; } });
+  parsed.forEach(o => { if (o) for (const k of Object.keys(o)) if (!keys.includes(k)) keys.push(k); });
+  const useKeys = keys.slice(0, 150);
+  const out = rows.map((r, i) => { const o = parsed[i], n = { ...r }; delete n.extra; useKeys.forEach(k => { const x = o ? o[k] : undefined; n['extra_' + k] = x === undefined || x === null ? '' : typeof x === 'object' ? JSON.stringify(x) : x; }); if (!o && r.extra) n.extra_other = r.extra; return n; });
+  const cols = columns.filter(c => c !== 'extra').concat(useKeys.map(k => 'extra_' + k));
+  if (out.some(r => r.extra_other)) cols.push('extra_other');
+  return { columns: cols, rows: out };
 }
 const q = s => /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 export function csvLine(cells) { return cells.map(c => q(cellText(c))).join(',') + '\r\n'; }
