@@ -112,7 +112,7 @@ test('every send, answer and setting change is written to the audit trail', () =
 test('the answer is applied only while the note is still waiting', () => assert.match(block, /WHERE id = \$\{row\.id\} AND status = 'Pending'/));
 test('the permission row exists in Roles & Permissions', () => {
   const p = fs.readFileSync(new URL('../public/modules/02-roles-permissions.js', import.meta.url), 'utf8');
-  assert.match(p, /key:'inbox_leave'/); assert.match(p, /inbox: \['inbox_leave'\]/);
+  assert.match(p, /key:'inbox_leave'/); assert.match(p, /inbox: \['inbox_leave'/);
   assert.ok(server.includes('ov.inbox_leave'));
 });
 test('the screens are loaded', () => assert.match(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /99-student-leave\.js/));

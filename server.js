@@ -31,6 +31,7 @@ import * as refundRules from './fee-refund-rules.js';
 import * as payrollRules from './payroll-rules.js';
 import * as leaveRules from './student-leave-rules.js';
 import * as examSchedRules from './exam-schedule-rules.js';
+import * as certReqRules from './certificate-request-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
@@ -529,6 +530,15 @@ async function ensureSchema() {
   )`;
   await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
   await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
+  // Parent certificate requests: a parent asks for a certificate; the office issues it as usual, then marks the request Ready. See certificate-request-rules.js.
+  await sql`CREATE TABLE IF NOT EXISTS certificate_requests (
+    id VARCHAR(191) PRIMARY KEY, student_id VARCHAR(191), student_name TEXT, class_name VARCHAR(191), section VARCHAR(191),
+    cert_type VARCHAR(32), purpose TEXT, status VARCHAR(20) NOT NULL DEFAULT ('Pending'),
+    requested_by VARCHAR(191), requested_by_name TEXT, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_by TEXT, decided_by_name TEXT, decided_at DATETIME, decision_note TEXT, issued_serial TEXT
+  )`;
+  await createIndexIfMissing('idx_certificate_requests_student', 'certificate_requests', 'student_id');
+  await createIndexIfMissing('idx_certificate_requests_status', 'certificate_requests', 'status');
   // Parent downloads: every receipt / marks-card copy a parent takes gets a code; the office can look the code up. See parent-download-rules.js.
   await sql`CREATE TABLE IF NOT EXISTS parent_download_log (
     id VARCHAR(16) PRIMARY KEY, check_code VARCHAR(12) NOT NULL, kind VARCHAR(12) NOT NULL, student_id VARCHAR(191) NOT NULL,
@@ -1777,6 +1787,7 @@ async function handleKv(req, res, key) {
   if (key === 'date-lock-policy' && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if ((key === 'admit-card-policy' || key === 'admit-card-exceptions') && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the admit card fee rules.' });
   if (key === 'exam-releases' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can release marks to students.' });
+  if ((key === 'certificate-request-settings' || key === 'student-leave-settings') && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if (key === 'portal-settings' && req.method === 'PUT') _ppCache = { at: 0, v: null };
   if (key === 'portal-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the parent portal settings.' });
   if (key === 'help-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the help content.' });
@@ -9433,6 +9444,109 @@ app.put('/api/student-leave-notes/:id', async (req, res) => {
     if (row.requested_by) sendPushToUser(row.requested_by, { title: 'Leave note ' + d.status.toLowerCase(), body: row.student_name + ' (' + row.from_date + (row.to_date !== row.from_date ? ' to ' + row.to_date : '') + ')' + (text ? ': ' + text : ''), tag: 'student-leave-answer', url: '/' }).catch(() => {});
     return res.status(200).json({ ok: true, status: d.status });
   } catch (err) { console.error('student-leave-notes update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Parent certificate requests ----------
+// A parent/student login only ever touches the requests of its OWN linked child. Admin handles everything; the Principal too by
+// default; any other staff role only if the Admin ticked "Certificate Requests" for it in Roles & Permissions. Rules: certificate-request-rules.js.
+async function certReqSettings() {
+  const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${'certificate-request-settings'}`;
+  let v = rows.length ? rows[0].value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+  return certReqRules.settingsFrom(v);
+}
+function shapeCertReq(r) {
+  return { id: r.id, studentId: r.student_id, studentName: r.student_name, className: r.class_name, section: r.section,
+    type: r.cert_type, typeLabel: certReqRules.TYPE_LABEL[r.cert_type] || r.cert_type, purpose: r.purpose, status: r.status,
+    requestedBy: r.requested_by, requestedByName: r.requested_by_name, requestedAt: r.requested_at,
+    decidedByName: r.decided_by_name, decidedAt: r.decided_at, decisionNote: r.decision_note, issuedSerial: r.issued_serial };
+}
+async function certReqAccessFor(req) {
+  const ov = await getRoleOverride(req.authUser.role);
+  return certReqRules.certAccess({ role: req.authUser.role, override: ov ? ov.inbox_certificates : undefined });
+}
+// The newest issued certificate of this type for this child that was made after the request was sent.
+async function issuedCertSince(studentId, type, requestId) {
+  const rows = await sql`SELECT serial_no, issued_at FROM certificates_issued WHERE resource = 'students' AND record_id = ${String(studentId)} AND type = ${type} AND issued_at >= (SELECT requested_at FROM certificate_requests WHERE id = ${requestId}) ORDER BY issued_at DESC LIMIT 1`;
+  return rows.length ? rows[0] : null;
+}
+app.get('/api/certificate-requests', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const settings = await certReqSettings();
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      const student = await getLinkedStudent(req.authUser.id);
+      if (!student) return res.status(200).json({ settings, scope: 'self', requests: [], linked: false, typeLabels: certReqRules.TYPE_LABEL });
+      const rows = await sql`SELECT * FROM certificate_requests WHERE student_id = ${student.id} ORDER BY requested_at DESC LIMIT 100`;
+      return res.status(200).json({ settings, scope: 'self', linked: true, requests: rows.map(shapeCertReq), typeLabels: certReqRules.TYPE_LABEL });
+    }
+    const access = await certReqAccessFor(req);
+    if (access.scope === 'none') return res.status(200).json({ settings, scope: 'none', canProcess: false, requests: [] });
+    const rows = await sql`SELECT * FROM certificate_requests ORDER BY requested_at DESC LIMIT 300`;
+    return res.status(200).json({ settings, scope: access.scope, canProcess: access.canProcess, canSwitch: req.authUser.role === 'Admin', requests: rows.map(shapeCertReq), typeLabels: certReqRules.TYPE_LABEL });
+  } catch (err) { console.error('certificate-requests get error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/certificate-requests', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can request a certificate.' });
+    const student = await getLinkedStudent(req.authUser.id);   // always the caller's own child, never what the request body says
+    if (!student) return res.status(400).json({ error: 'This login is not linked to a student record yet — ask your Admin.' });
+    const settings = await certReqSettings();
+    const mine = (await sql`SELECT cert_type, status FROM certificate_requests WHERE student_id = ${student.id} AND status IN ('Pending','Ready')`).map(r => ({ type: r.cert_type, status: r.status }));
+    const out = certReqRules.checkNewRequest(req.body, settings, mine);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const n = out.request, id = 'creq_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const studentName = ((student.first_name || '') + ' ' + (student.last_name || '')).trim();
+    await sql`INSERT INTO certificate_requests (id, student_id, student_name, class_name, section, cert_type, purpose, requested_by, requested_by_name)
+      VALUES (${id}, ${student.id}, ${studentName}, ${student.class_name}, ${student.section}, ${n.type}, ${n.purpose}, ${req.authUser.id}, ${req.authUser.name || ''})`;
+    auditNote(req.authUser.name, req.authUser.role, 'CERT_REQUEST_SENT', 'certificate-requests', id, studentName + ' ' + n.type, clientIp(req));
+    notifyUsersByRole(MANAGEMENT_ROLES, { title: 'Certificate request', body: inboxWho(student) + ' — ' + certReqRules.TYPE_LABEL[n.type] + '. ' + n.purpose.slice(0, 100), tag: 'certificate-request', url: '/' }).catch(e => console.error('cert request notify failed', e));
+    return res.status(201).json({ ok: true, id });
+  } catch (err) { console.error('certificate-requests create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/certificate-requests/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const cur = await certReqSettings(), b = req.body || {};
+    const next = certReqRules.settingsFrom({ enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, types: Array.isArray(b.types) ? b.types : cur.types });
+    await kvWrite('certificate-request-settings', next);
+    auditNote(req.authUser.name, req.authUser.role, 'CERT_REQUEST_SETTING', 'certificate-requests', null, 'enabled=' + next.enabled + ', types=' + next.types.join(','), clientIp(req));
+    return res.status(200).json({ ok: true, settings: next });
+  } catch (err) { console.error('certificate-requests settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/certificate-requests/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rows = await sql`SELECT * FROM certificate_requests WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Request not found.' });
+    const row = rows[0], item = shapeCertReq(row), b = req.body || {};
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      const me = await getLinkedStudent(req.authUser.id);
+      if (!me || me.id !== row.student_id) return res.status(403).json({ error: 'You can only withdraw your own requests.' });
+      const c = certReqRules.checkCancel(item, req.authUser.id); if (c.error) return res.status(c.status).json({ error: c.error });
+      if (!b.cancel) return res.status(400).json({ error: 'Nothing to change.' });
+      await sql`UPDATE certificate_requests SET status = 'Withdrawn', decided_at = CURRENT_TIMESTAMP WHERE id = ${row.id} AND status = 'Pending'`;
+      auditNote(req.authUser.name, req.authUser.role, 'CERT_REQUEST_WITHDRAWN', 'certificate-requests', row.id, row.student_name + ' ' + row.cert_type, clientIp(req));
+      return res.status(200).json({ ok: true });
+    }
+    const access = await certReqAccessFor(req);
+    const issued = b.decision === 'Ready' ? await issuedCertSince(row.student_id, row.cert_type, row.id) : null;
+    const d = certReqRules.checkDecision(access, item, b.decision, b.note, !!issued);
+    if (d.error) return res.status(d.status).json({ error: d.error });
+    const text = String(b.note || '').trim().slice(0, 300) || null;
+    const from = d.status === 'Collected' ? 'Ready' : 'Pending';
+    await sql`UPDATE certificate_requests SET status = ${d.status}, decided_by = ${req.authUser.id}, decided_by_name = ${req.authUser.name || ''}, decided_at = CURRENT_TIMESTAMP, decision_note = ${text || row.decision_note || null}, issued_serial = ${issued ? issued.serial_no : (row.issued_serial || null)} WHERE id = ${row.id} AND status = ${from}`;
+    const after = await sql`SELECT status FROM certificate_requests WHERE id = ${row.id}`;
+    if (!after.length || after[0].status !== d.status) return res.status(409).json({ error: 'This request was just answered by someone else.' });
+    auditNote(req.authUser.name, req.authUser.role, 'CERT_REQUEST_' + d.status.toUpperCase(), 'certificate-requests', row.id, row.student_name + ' ' + row.cert_type + (issued ? ' ' + issued.serial_no : ''), clientIp(req));
+    if (d.status !== 'Collected' && row.requested_by) {
+      const label = certReqRules.TYPE_LABEL[row.cert_type] || row.cert_type;
+      const payload = d.status === 'Ready'
+        ? { title: 'Certificate ready', body: label + ' for ' + row.student_name + ' is ready. Please collect it from the school office.' + (text ? ' ' + text : ''), tag: 'certificate-ready', url: '/' }
+        : { title: 'Certificate request declined', body: label + ' for ' + row.student_name + ': ' + (text || ''), tag: 'certificate-declined', url: '/' };
+      sendPushToUser(row.requested_by, payload).catch(() => {});
+    }
+    return res.status(200).json({ ok: true, status: d.status });
+  } catch (err) { console.error('certificate-requests update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 // ---------- Fee reminders (WhatsApp click-to-send): the app only opens WhatsApp with a ready message; a person taps Send ----------
