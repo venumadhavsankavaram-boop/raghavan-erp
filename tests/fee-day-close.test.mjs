@@ -144,4 +144,9 @@ test('the Admin\'s settings: Admin only, a start day is needed to switch ON, and
   const s2 = { enabled: true, startDate: '2026-12-01' }; checkCashSettingsWrite(admin, { startDate: '2026-12-21' }, s2, true, NOW); assert.equal(s2.startDate, '2026-12-21');
   const off = { enabled: false }; assert.equal(checkCashSettingsWrite(admin, {}, off, false, NOW), null);
 });
+test('a role without Create on Reports & Day Book cannot close a day', () => {
+  const r = checkDayClosingsWrite(cashier, [], [closing()], { ...ctx, canCreate: false });
+  assert.equal(r.status, 403); assert.match(r.error, /Create under Reports/);
+  assert.equal(checkDayClosingsWrite(cashier, [], [closing()], { ...ctx, canCreate: true }), null);
+});
 done();

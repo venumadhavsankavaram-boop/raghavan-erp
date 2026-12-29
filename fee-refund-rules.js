@@ -134,6 +134,7 @@ export function checkDayClosingsWrite(user, prev, next, ctx) {
   const now = (ctx && ctx.now) || new Date();
   const today = istDay(now);
   const old = list(prev);
+  if (ctx && ctx.canCreate === false && next.length > old.length) return deny('You do not have permission to close the day. Ask the Admin to tick Create under Reports & Day Book.');
   if (ctx && ctx.cashMode && next.length > old.length) return deny('Cash Submission mode is ON. Submit the cash to management instead of closing a single day.', 409);
   // Entries are matched by position: the saved list only ever grows at the end, or has a `reopened` flag switched on.
   if (next.length < old.length) return deny('A day closing can never be deleted. An Admin can reopen the day instead.');

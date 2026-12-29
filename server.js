@@ -1966,7 +1966,7 @@ async function handleKv(req, res, key) {
         expected[d] = refundRules.expectedCashFor(d, rows.map(r => ({ date: r.date, mode: r.mode, amount: r.amount, voided: r.voided, voidType: r.void_type })), refunds);
       }
     }
-    const refused = refundRules.checkDayClosingsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), expected, cashMode: !!((await rd('fee-cash-settings', {})) || {}).enabled });
+    const refused = refundRules.checkDayClosingsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), expected, canCreate: await subPagePerm(req, 'managefee_reports', 'create', true), cashMode: !!((await rd('fee-cash-settings', {})) || {}).enabled });
     if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSE_BLOCKED', 'fee-day-closings', null, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
     try { const before = prevList.length; (req.body || []).slice(before).forEach(c => auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSED', 'fee-day-closings', c.date, c.date + (c.late ? ' (closed late)' : '') + ': expected ' + c.expectedCash + ', counted ' + c.countedCash + ', variance ' + c.variance, clientIp(req))); (req.body || []).slice(0, before).forEach((c, i) => { if (c.reopened && !prevList[i].reopened) auditNote(req.authUser.name, req.authUser.role, 'DAY_REOPENED', 'fee-day-closings', c.date, c.date + ' reopened', clientIp(req)); }); } catch (_) {}
   }
@@ -2830,6 +2830,14 @@ const SERVER_ROLE_VIEWS = {
 // (mirrors findRoleOverride() in index.html: their "My Portal" access isn't
 // expressible as a module grant, so a custom override never widens or
 // narrows it).
+// Does this signed-in user have `action` on one specific sub-page (e.g. managefee_reports)? Admin always. A custom role that never ticked that sub-page keeps the old behaviour (allowed), so nothing existing breaks.
+async function subPagePerm(req, subKey, action, dflt) {
+  if (!req.authUser) return false;
+  if (req.authUser.role === 'Admin') return true;
+  const ov = await getRoleOverride(req.authUser.role);
+  if (ov && ov[subKey] !== undefined) return !!ov[subKey][action];
+  return dflt;
+}
 async function getRoleOverride(role) {
   if (role === 'Student' || role === 'Parent') return undefined;
   const rows = await sql`SELECT permissions FROM custom_roles WHERE name = ${role} LIMIT 1`;
@@ -3248,6 +3256,9 @@ async function handleSimple(req, res, config, resourceName) {
               code: 'DUPLICATE', existing: { number: 'a discount on this fee head' },
             });
           }
+        }
+        if (table === 'payments' && req.authUser && !(await subPagePerm(req, 'managefee_collection', 'create', true))) {
+          return res.status(403).json({ error: 'You do not have permission to make fee receipts. Ask the Admin to tick Create under Fee Collection.' });
         }
         if (table === 'payments' && req.authUser) {
           const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings'), await readKvList('fee-cash-submissions')), null, body);
