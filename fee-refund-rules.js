@@ -88,3 +88,95 @@ export function checkRefundsWrite(user, prev, next, ctx) {
 export function refundPaymentIds(next) {
   const s = new Set(); list(next).forEach(r => list(r && r.lines).forEach(l => { if (l && l.paymentId) s.add(String(l.paymentId)); })); return [...s];
 }
+
+/* ===================== Day-end closing (fee Day Book) - the rules the SERVER enforces =====================
+ *  - A day can be closed on the day or LATER (when management is not around in the evening). A day closed after its own date is stamped "late".
+ *  - Expected cash is worked out here from the receipts and cash refunds of that day, never trusted from the browser.
+ *  - Counted cash may differ from expected, but then a note is required. The variance is worked out here.
+ *  - Who closed it and when are stamped here. A future day can never be closed. A day cannot be closed twice at once.
+ *  - A closing can never be deleted or edited. Only the Admin can REOPEN it (reopened = true, stamped), and a reopened day can be closed again.
+ *  - After a day is closed, only the Admin can change a receipt of that day in money, mode, date, student or void/restore it.
+ * Pure functions, no database: tests/fee-day-close.test.mjs runs them directly.
+ */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const istDay = (d) => new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
+const FROZEN = ['date', 'expectedCash', 'countedCash', 'variance', 'note', 'closedBy', 'closedAt', 'late'];
+
+/** payments: [{ date, mode, amount, voided, voidType }] of ONE day.  refunds: the whole fee-refunds list. */
+export function expectedCashFor(date, payments, refunds) {
+  let cashIn = 0;
+  for (const p of list(payments)) {
+    if (!p || String(p.date) !== date || p.mode !== 'Cash') continue;
+    const voided = p.voided === true || Number(p.voided) === 1;
+    if (voided && p.voidType !== 'refund') continue;
+    cashIn += num(p.amount) || 0;
+  }
+  let cashOut = 0;
+  for (const r of list(refunds)) {
+    if (r && r.status === 'processed' && r.method === 'Cash' && String(r.processedAt || '').slice(0, 10) === date) cashOut += num(r.total) || 0;
+  }
+  return money(cashIn - cashOut);
+}
+
+export function activeClosedDates(closings) {
+  return new Set(list(closings).filter(c => c && c.date && !c.reopened).map(c => String(c.date)));
+}
+
+/** user = { name, role }.  ctx = { now: Date, expected: { [date]: number } }.  Returns null if allowed, else { status, error }. May stamp `next` entries. */
+export function checkDayClosingsWrite(user, prev, next, ctx) {
+  if (!Array.isArray(next)) return deny('Invalid day-closing data.', 400);
+  const role = (user && user.role) || '', name = (user && user.name) || '';
+  const now = (ctx && ctx.now) || new Date();
+  const today = istDay(now);
+  const old = list(prev);
+  // Entries are matched by position: the saved list only ever grows at the end, or has a `reopened` flag switched on.
+  if (next.length < old.length) return deny('A day closing can never be deleted. An Admin can reopen the day instead.');
+  for (let i = 0; i < old.length; i++) {
+    const o = old[i], n = next[i];
+    if (!n || typeof n !== 'object') return deny('Invalid day-closing data.', 400);
+    for (const k of FROZEN) if (JSON.stringify(o[k] === undefined ? null : o[k]) !== JSON.stringify(n[k] === undefined ? null : n[k])) return deny('A day closing cannot be edited after it is saved.');
+    if (o.reopened) {
+      if (!n.reopened || n.reopenedBy !== o.reopenedBy || n.reopenedAt !== o.reopenedAt) return deny('A reopened day closing cannot be changed.');
+    } else if (n.reopened) {
+      if (role !== 'Admin') return deny('Only an Admin can reopen a closed day.');
+      n.reopenedBy = name; n.reopenedAt = now.toISOString();
+    }
+  }
+  const active = new Set(next.slice(0, old.length).filter(c => !c.reopened).map(c => String(c.date)));
+  for (let i = old.length; i < next.length; i++) {
+    const c = next[i];
+    if (!c || typeof c !== 'object') return deny('Invalid day-closing data.', 400);
+    const date = String(c.date || '');
+    if (!ISO_DAY.test(date) || isNaN(new Date(date + 'T00:00:00Z').getTime())) return deny('Invalid date in the day closing.', 400);
+    if (date > today) return deny('A day that has not happened yet cannot be closed.', 400);
+    if (c.reopened) return deny('A new day closing cannot start as reopened.', 400);
+    if (active.has(date)) return deny(date + ' is already closed.', 409);
+    const counted = num(c.countedCash);
+    if (!(counted >= 0)) return deny('Enter the cash counted.', 400);
+    const exp = ctx && ctx.expected ? ctx.expected[date] : undefined;
+    if (exp === undefined) return deny('Could not check the cash for ' + date + '. Try again.', 500);
+    if (Math.abs(num(c.expectedCash) - exp) > 0.01) return deny('The expected cash for ' + date + ' is now ' + exp + ' (receipts changed, or a filter was on). Refresh the Day Book and close again.', 409);
+    const variance = money(counted - exp);
+    if (variance !== 0 && !String(c.note || '').trim()) return deny('The cash does not match - add a note explaining the difference.', 400);
+    c.expectedCash = exp; c.countedCash = money(counted); c.variance = variance;
+    c.note = String(c.note || '').slice(0, 500);
+    c.closedBy = name; c.closedAt = now.toISOString(); c.late = today > date; c.reopened = false;
+    delete c.reopenedBy; delete c.reopenedAt;
+    active.add(date);
+  }
+  return null;
+}
+
+const same = (a, b) => (a == null || a === '') && (b == null || b === '') ? true : String(a) === String(b);
+/** For a receipt change (PUT) or a new receipt (before = null). closed = Set of closed dates. Returns null when allowed. */
+export function checkClosedDayPayment(role, closed, before, body) {
+  if (role === 'Admin' || !closed || !closed.size) return null;
+  if (!before) return body && closed.has(String(body.date)) ? deny('The day ' + body.date + ' is closed. New receipts cannot be dated on a closed day. Use today\'s date or ask an Admin.', 423) : null;
+  if (!closed.has(String(before.date)) && !closed.has(String(body.date))) return null;
+  const wasVoid = before.voided === true || Number(before.voided) === 1, nowVoid = body.voided === true || Number(body.voided) === 1;
+  const refundVoid = nowVoid && body.voidType === 'refund';   // a refund has its own approval rules and its cash leaves on the day it is paid out
+  const changed = Math.abs(num(before.amount) - num(body.amount)) > 0.001 || Math.abs((num(before.discount) || 0) - (num(body.discount) || 0)) > 0.001
+    || !same(before.mode, body.mode) || !same(before.date, body.date) || !same(before.student_id, body.studentId) || !same(before.category, body.category)
+    || !same(before.receipt_no, body.receiptNo) || (wasVoid !== nowVoid && !refundVoid);
+  return changed ? deny('The day of this receipt (' + before.date + ') is closed in the Day Book. Ask an Admin to change it.', 423) : null;
+}

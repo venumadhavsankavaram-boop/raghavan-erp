@@ -50,6 +50,7 @@ function fpCan(action){
   if(currentUser.role === 'Admin') return true;
   return canSub('managefee_reports', 'managefee', action);
 }
+function fpDaysAgo(n){ const d = new Date(); d.setDate(d.getDate() - n); return localISODate(d); }
 function feeDayClosed(date){ return !!date && fpClosings.some(c => c.date === date && !c.reopened); }
 
 /* ---------- small helpers ---------- */
@@ -248,7 +249,10 @@ function fpPaintDayBook(host){
   const groups = fpGroupReceipts(list).sort(fpReceiptOrder);
   const single = rpFrom === rpTo;
   const cashIn = byMode['Cash'] || 0;
-  const expectedCash = cashIn - cashRefunds;
+  // The closing figure is always the WHOLE day's cash (filters never change it) - the server checks the same figure.
+  const dayCashIn = single ? all.filter(p => fpBooked(p) && fpModeKey(p) === 'Cash').reduce((t, p) => t + (Number(p.amount) || 0), 0) : cashIn;
+  const dayCashOut = single ? fpRefundsOut(rpFrom, rpTo).filter(r => r.method === 'Cash').reduce((t, r) => t + (Number(r.total) || 0), 0) : cashRefunds;
+  const expectedCash = Math.round((dayCashIn - dayCashOut) * 100) / 100;
   const closing = single ? fpClosings.find(c => c.date === rpFrom && !c.reopened) : null;
   const modeOpts = ['all', 'Cash', 'Online / UPI', 'Cheque'];
   const rows = groups.map(g => {
@@ -264,12 +268,15 @@ function fpPaintDayBook(host){
       <td>${fpEsc(g.collectedBy || '—')}</td>
       <td style="text-align:right;">${voided ? `<s>${fmtMoney(amt)}</s><br><small>${g.recs[0].voidType === 'bounce' ? 'BOUNCED' : g.recs[0].voidType === 'refund' ? 'REFUNDED' : 'VOIDED'}</small>` : `<b>${fmtMoney(amt)}</b>`}</td></tr>`;
   }).join('');
+  const todayIso = localISODate();
+  const openDays = fpCan('create') ? Array.from(new Set(payments.filter(p => p.date && p.date < todayIso && p.date >= fpDaysAgo(45) && fpBooked(p)).map(p => p.date))).filter(d => !feeDayClosed(d)).sort().reverse() : [];
+  const openDaysCard = openDays.length ? `<div class="sf-card" style="padding:12px 16px;margin:16px 0 0;border-left:4px solid #cb9a2e;"><b>⏳ ${openDays.length} earlier day${openDays.length > 1 ? 's' : ''} not closed yet</b> <small>(close each when management is available)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${openDays.slice(0, 14).map(d => `<button type="button" class="btn btn-ghost btn-sm" onclick="rpFrom=rpTo='${d}';renderReportsTab(document.getElementById('feeBody'))">${fpEsc(d)}</button>`).join('')}${openDays.length > 14 ? '<small>+' + (openDays.length - 14) + ' more (use the date boxes)</small>' : ''}</div></div>` : '';
   const closeCard = single ? `<div class="sf-card" style="padding:16px;margin:16px 0;">
       <h4 style="margin:0 0 8px;">Day-end closing — ${fpEsc(rpFrom)}</h4>
       ${closing
-        ? `<p style="margin:0 0 6px;">${pillTone('success', 'Closed')} by <b>${fpEsc(closing.closedBy)}</b> · expected cash ${fmtMoney(closing.expectedCash)} · counted ${fmtMoney(closing.countedCash)} · <b style="color:${closing.variance === 0 ? '#166534' : '#b91c1c'};">${closing.variance === 0 ? 'balanced' : (closing.variance > 0 ? 'excess ' : 'short ') + fmtMoney(Math.abs(closing.variance))}</b>${closing.note ? '<br><small>' + fpEsc(closing.note) + '</small>' : ''}</p>
+        ? `<p style="margin:0 0 6px;">${pillTone('success', 'Closed')}${closing.late ? ' ' + pillTone('warning', 'Closed late') : ''} by <b>${fpEsc(closing.closedBy)}</b>${closing.closedAt ? ' <small>(' + fpEsc(String(closing.closedAt).slice(0, 10)) + ')</small>' : ''} · expected cash ${fmtMoney(closing.expectedCash)} · counted ${fmtMoney(closing.countedCash)} · <b style="color:${closing.variance === 0 ? '#166534' : '#b91c1c'};">${closing.variance === 0 ? 'balanced' : (closing.variance > 0 ? 'excess ' : 'short ') + fmtMoney(Math.abs(closing.variance))}</b>${closing.note ? '<br><small>' + fpEsc(closing.note) + '</small>' : ''}</p>
            ${currentUser.role === 'Admin' ? sfBtn('soft', '', 'Reopen day (Admin)', `fpReopenDay('${rpFrom}')`) : '<small>Only an Admin can reopen a closed day.</small>'}`
-        : `<p style="margin:0 0 10px;font-size:.88rem;">Expected cash in hand = cash collected ${fmtMoney(cashIn)} − cash refunds paid ${fmtMoney(cashRefunds)} = <b>${fmtMoney(expectedCash)}</b>.</p>
+        : `<p style="margin:0 0 10px;font-size:.88rem;">Expected cash in hand = cash collected ${fmtMoney(dayCashIn)} − cash refunds paid ${fmtMoney(dayCashOut)} = <b>${fmtMoney(expectedCash)}</b>.${rpFrom < localISODate() ? '<br><small>This is an earlier day. You can close it now - it will be marked "closed late".</small>' : ''}</p>
            ${fpCan('create') ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
               <label class="ft-field"><span>Cash counted (₹)</span><input type="number" min="0" class="input" id="rpCounted" value="${Math.max(0, expectedCash)}"></label>
               <label class="ft-field" style="flex:1;min-width:200px;"><span>Note (required if short / excess)</span><input type="text" class="input" id="rpCloseNote" placeholder="Optional"></label>
@@ -290,7 +297,7 @@ function fpPaintDayBook(host){
       ${adjusted ? sfKpi('Adjusted from credit', fmtMoney(adjusted), 'plain', 'not new money') : ''}
       `}
     </section>
-    ${closeCard}
+    ${openDaysCard}${closeCard}
     <div class="sf-card"><div class="table-wrap" style="overflow-x:auto;"><table class="iv-table"><thead><tr><th>Receipt</th><th>Student</th><th>Fee heads</th><th>Mode / reference</th><th>Collected by</th><th style="text-align:right;">Amount</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="6"><div class="empty-state"><b>No receipts in this period</b></div></td></tr>`}</tbody></table></div></div>
     ${outs.length ? `<div class="dash-section-title"><div><h3>Refunds paid out</h3></div></div><div class="sf-card"><div class="table-wrap"><table class="iv-table"><thead><tr><th>Refund</th><th>Student</th><th>Method</th><th>Reason</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${outs.map(r => `<tr><td>${fpEsc(r.refundNo)}<br><small>${fpEsc((r.processedAt || '').slice(0, 10))}</small></td><td>${fpEsc(r.studentName)}</td><td>${fpEsc(RF_METHODS[r.method] || r.method)}</td><td>${fpEsc(r.reasonCode)}</td><td style="text-align:right;">${fmtMoney(r.total)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
@@ -304,9 +311,16 @@ async function fpCloseDay(date, expectedCash){
   if(variance !== 0 && !note){ showToast('The cash does not match — add a note explaining the difference.'); return; }
   if(!(await showConfirmDialog(`Close ${date}? After closing, receipts of this day can only be changed by an Admin.`))) return;
   await fpEnsure();
-  fpClosings = fpClosings.filter(c => c.date !== date);
-  fpClosings.push({ date, expectedCash, countedCash: counted, variance, note, closedBy: currentUser.name, closedAt: new Date().toISOString(), reopened: false });
-  await storageSet(FP_CLOSINGS_KEY, fpClosings);
+  // Add-only: older closings (even reopened ones) are never removed. The server checks the cash figure and stamps who/when.
+  const sent = fpClosings.concat([{ date, expectedCash, countedCash: counted, variance, note, closedBy: currentUser.name, closedAt: new Date().toISOString(), reopened: false }]);
+  const ok = await storageSet(FP_CLOSINGS_KEY, sent);
+  if(ok !== true){
+    try{ localStorage.removeItem(FP_CLOSINGS_KEY); }catch(e){}
+    fpLoaded = false; await fpEnsure();
+    showToast('The day was NOT closed. Read the message above, then try again.');
+    renderReportsTab(document.getElementById('feeBody')); return;
+  }
+  await fpLoad();
   showToast('Day closed.', 'burst');
   renderReportsTab(document.getElementById('feeBody'));
 }
@@ -315,7 +329,8 @@ async function fpReopenDay(date){
   if(!(await showConfirmDialog(`Reopen ${date}? Receipts of this day become editable again.`))) return;
   const c = fpClosings.find(x => x.date === date && !x.reopened);
   if(c){ c.reopened = true; c.reopenedBy = currentUser.name; c.reopenedAt = new Date().toISOString(); }
-  await storageSet(FP_CLOSINGS_KEY, fpClosings);
+  const ok = await storageSet(FP_CLOSINGS_KEY, fpClosings);
+  if(ok !== true){ try{ localStorage.removeItem(FP_CLOSINGS_KEY); }catch(e){} fpLoaded = false; await fpEnsure(); showToast('The day was NOT reopened.'); }
   renderReportsTab(document.getElementById('feeBody'));
 }
 function fpDayBookRows(){

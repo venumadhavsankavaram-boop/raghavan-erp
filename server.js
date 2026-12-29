@@ -1919,6 +1919,25 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && key === 'fee-day-closings' && req.authUser) {
+    // Day-end closing is checked here, not only in the browser. The rules live in fee-refund-rules.js.
+    const rd = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
+    const prev = await rd('fee-day-closings', []);
+    const prevList = Array.isArray(prev) ? prev : [];
+    const expected = {};
+    if (Array.isArray(req.body)) {
+      const refunds = await rd('fee-refunds', []);
+      for (const c of req.body.slice(prevList.length)) {
+        const d = String((c && c.date) || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || expected[d] !== undefined) continue;
+        const rows = await sql.query('SELECT date, mode, amount, voided, void_type FROM payments WHERE date = $1', [d]);
+        expected[d] = refundRules.expectedCashFor(d, rows.map(r => ({ date: r.date, mode: r.mode, amount: r.amount, voided: r.voided, voidType: r.void_type })), refunds);
+      }
+    }
+    const refused = refundRules.checkDayClosingsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), expected });
+    if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSE_BLOCKED', 'fee-day-closings', null, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
+    try { const before = prevList.length; (req.body || []).slice(before).forEach(c => auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSED', 'fee-day-closings', c.date, c.date + (c.late ? ' (closed late)' : '') + ': expected ' + c.expectedCash + ', counted ' + c.countedCash + ', variance ' + c.variance, clientIp(req))); (req.body || []).slice(0, before).forEach((c, i) => { if (c.reopened && !prevList[i].reopened) auditNote(req.authUser.name, req.authUser.role, 'DAY_REOPENED', 'fee-day-closings', c.date, c.date + ' reopened', clientIp(req)); }); } catch (_) {}
+  }
   if (req.method === 'PUT' && key === 'fee-refunds' && req.authUser) {
     // Refund rules are enforced here, not in the browser. The rules live in fee-refund-rules.js.
     const rd = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
@@ -3196,6 +3215,10 @@ async function handleSimple(req, res, config, resourceName) {
             });
           }
         }
+        if (table === 'payments' && req.authUser) {
+          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings')), null, body);
+          if (closedErr) return res.status(closedErr.status).json({ error: closedErr.error });
+        }
         if (table === 'payments') {
           const broken = await checkPaymentRules(body);
           if (broken) return res.status(409).json(broken);
@@ -3243,6 +3266,10 @@ async function handleSimple(req, res, config, resourceName) {
       if (table === 'payments') {
         const pr = await sql.query(`SELECT * FROM payments WHERE id = $1`, [body.id]);
         payBefore = pr[0] || null;
+        if (req.authUser) {
+          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings')), payBefore, body);
+          if (closedErr) return res.status(closedErr.status).json({ error: closedErr.error });
+        }
         // A receipt cannot be edited to less than what has already been (or is about to be) refunded on it.
         if (payBefore && Number(body.amount) < Number(payBefore.amount)) {
           const refunded = await liveRefundsOnPayment(body.id);
@@ -3264,6 +3291,10 @@ async function handleSimple(req, res, config, resourceName) {
   if (req.method === 'DELETE') {
     const { id } = req.query;
     if (!id) return res.status(400).json({ error: 'Missing id.' });
+    if (table === 'payments' && req.authUser && req.authUser.role !== 'Admin') {
+      const pr0 = await sql.query(`SELECT date FROM payments WHERE id = $1`, [id]);
+      if (pr0[0] && refundRules.activeClosedDates(await readKvList('fee-day-closings')).has(String(pr0[0].date))) return res.status(423).json({ error: 'The day of this receipt (' + pr0[0].date + ') is closed in the Day Book. Ask an Admin to remove it.' });
+    }
     if (table === 'payments') {
       // A removed receipt is never silent: its full details go into the audit log first.
       const pr = await sql.query(`SELECT * FROM payments WHERE id = $1`, [id]);
