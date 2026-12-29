@@ -36,6 +36,35 @@
     if(Number(c.max) > 0) v = Math.min(v, Number(c.max));
     return Math.round(v * 100) / 100;
   }
+  /*SHOT_PARSE_START*/
+  // Reads the words OCR found in a payment screenshot. It only SUGGESTS; the parent still checks and confirms, and the office still matches the UTR with the bank.
+  function parseShotText(text, expectedTotal){
+    const t = String(text || '').replace(/[Oo](?=\d{3})/g, '0');
+    const cands = []; const re = /\d{12,}/g; let m;
+    while((m = re.exec(t))){ if(m[0].length !== 12) continue; const before = t.slice(Math.max(0, m.index - 40), m.index).toLowerCase(); cands.push({ v: m[0], key: /(utr|upi\s*(ref|transaction|txn)|ref(erence)?\s*(no|number|id)|transaction\s*id|txn)/.test(before) }); }
+    const keyed = cands.filter(c => c.key); const pool = keyed.length ? keyed : cands;
+    const uniq = Array.from(new Set(pool.map(c => c.v)));
+    const utr = uniq.length === 1 ? uniq[0] : '';
+    const amounts = []; const ar = /(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+    while((m = ar.exec(t))){ const v = Number(m[1].replace(/,/g, '')); if(v > 0 && !amounts.includes(v)) amounts.push(v); }
+    const low = t.toLowerCase();
+    const failed = /(payment|transaction)?\s*(failed|declined|unsuccessful|not successful|reversed)/.test(low) && !/(successful|success|completed|paid to)/.test(low.replace(/not successful|unsuccessful/g, ''));
+    let amountOk = !(expectedTotal > 0) || !amounts.length ? null : amounts.some(a => Math.abs(a - expectedTotal) < 0.01);
+    // The rupee sign is often misread as a letter; if no amount was found that way, look for the expected amount's digits themselves.
+    if(amountOk === null && expectedTotal > 0){ const whole = Math.round(expectedTotal) === expectedTotal ? String(expectedTotal) : expectedTotal.toFixed(2); const withCommas = Number(expectedTotal).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: whole.includes('.') ? 2 : 0 }); const flat = t.replace(/\s/g, ''); if(flat.includes(withCommas) || flat.includes(whole)) amountOk = true; }
+    return { utr, many: uniq.length > 1, amounts, amountOk, failed };
+  }
+  /*SHOT_PARSE_END*/
+  let ocrLoading = null;
+  function loadOcr(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    if(!ocrLoading) ocrLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = () => ok(window.Tesseract); sc.onerror = () => { ocrLoading = null; no(new Error('ocr')); }; document.head.appendChild(sc); });
+    return ocrLoading;
+  }
+  async function ocrRead(dataUrl){
+    const T = await loadOcr(); const w = await T.createWorker('eng');
+    try{ const r = await w.recognize(dataUrl); return (r && r.data && r.data.text) || ''; } finally { try{ await w.terminate(); }catch(e){} }
+  }
   const FLAGS = { no_screenshot: 'No screenshot', older_payment: 'Payment is a few days old', amount_differs: 'Amount differs from fee + charge', similar_claim: 'Similar claim already exists',
     same_amount_recorded: 'Same amount already recorded that day', many_claims: 'Many claims in 7 days' };
   const STATUS = { submitted: ['Waiting for the office', '#8a5a00', '#fff3d6'], approved: ['Paid and receipted', '#17703a', '#e1f5e8'], rejected: ['Could not be matched', '#b3261e', '#fde4e1'], cancelled: ['Withdrawn', '#556', '#eceff5'] };
@@ -172,7 +201,18 @@
       document.querySelector('#upModal .up-foot').innerHTML = `<button class="up-btn" id="upBack2">${tx('Back', 'వెనక్కి')}</button><button class="up-btn go" id="upSend">${tx('Send for checking', 'తనిఖీ కోసం పంపండి')}</button>`;
       $('upBack2').onclick = step2;
       $('upShot').onchange = async ev => { const f = ev.target.files[0]; state.shot = ''; $('upShotPrev').innerHTML = ''; if(!f) return;
-        try{ state.shot = await compress(f); $('upShotPrev').innerHTML = `<img class="up-shot" src="${state.shot}">`; }catch(e){ $('upErr').textContent = tx('Could not read that picture.', 'ఆ ఫోటోను చదవలేకపోయాం.'); } };
+        try{ state.shot = await compress(f); $('upShotPrev').innerHTML = `<img class="up-shot" src="${state.shot}"><div class="up-note" id="upOcr"></div>`; }catch(e){ $('upErr').textContent = tx('Could not read that picture.', 'ఆ ఫోటోను చదవలేకపోయాం.'); return; }
+        // Automatic help: read the UTR from the screenshot on the parent's own phone. It only fills the box; the parent checks it and the office still verifies with the bank.
+        const note = $('upOcr'); const say = (h, ok) => { if(note){ note.style.color = ok === false ? '#b3261e' : ok ? '#14572f' : '#667'; note.innerHTML = h; } };
+        const mine = state.shot; say(tx('Reading your screenshot… (the first time can take up to a minute)', 'మీ స్క్రీన్‌షాట్ చదువుతున్నాం… (మొదటిసారి ఒక నిమిషం పట్టవచ్చు)'));
+        try{
+          const txt = await ocrRead(state.shot); if(state.shot !== mine) return;
+          const r = parseShotText(txt, Number($('upAmt').value));
+          if(r.failed){ say(tx('This screenshot looks like a <b>failed</b> payment. Send only a successful payment.', 'ఈ స్క్రీన్‌షాట్ <b>విఫలమైన</b> చెల్లింపులా ఉంది. విజయవంతమైన చెల్లింపు స్క్రీన్‌షాట్ మాత్రమే పంపండి.'), false); return; }
+          if(r.utr){ $('upUtr').value = r.utr; say(tx('UTR <b>' + r.utr + '</b> was read from your screenshot. Please check it matches your UPI app.', 'మీ స్క్రీన్‌షాట్ నుండి UTR <b>' + r.utr + '</b> చదివాం. ఇది మీ UPI యాప్‌లోని నంబర్‌తో సరిపోతుందో చూడండి.') + (r.amountOk === false ? '<br>' + tx('The amount in the picture looks different from ' + money(Number($('upAmt').value)) + '. Please check.', 'చిత్రంలోని మొత్తం ' + money(Number($('upAmt').value)) + ' కంటే వేరుగా ఉంది. దయచేసి చూడండి.') : ''), r.amountOk === false ? false : true); }
+          else say(r.many ? tx('More than one long number was found. Please type the 12-digit UTR yourself.', 'ఒకటి కంటే ఎక్కువ పొడవైన నంబర్లు కనిపించాయి. 12 అంకెల UTR ను మీరే టైప్ చేయండి.') : tx('Could not read the UTR from the picture. Please type the 12-digit UTR yourself.', 'చిత్రం నుండి UTR చదవలేకపోయాం. 12 అంకెల UTR ను మీరే టైప్ చేయండి.'));
+        }catch(e){ say(tx('Could not read the picture automatically. Please type the 12-digit UTR yourself.', 'చిత్రాన్ని ఆటోమేటిక్‌గా చదవలేకపోయాం. 12 అంకెల UTR ను మీరే టైప్ చేయండి.')); }
+      };
       $('upSend').onclick = async () => {
         const err = $('upErr'); err.textContent = '';
         const utr = $('upUtr').value.replace(/\s+/g, '');

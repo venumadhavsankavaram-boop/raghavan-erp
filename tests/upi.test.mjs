@@ -90,4 +90,29 @@ test('QR link: parent screen uses it, hides the home-made link when a QR picture
   assert.ok(server.includes("qrLink: s.qrLink || ''"));
   assert.ok(server.includes('upiQrLinkProblem(body.qrLink.trim()'));
 });
+const ps = ui.indexOf('/*SHOT_PARSE_START*/'), pe = ui.indexOf('/*SHOT_PARSE_END*/');
+const pctx = {}; vm.createContext(pctx); vm.runInContext(ui.slice(ps, pe) + ';this.parse = parseShotText;', pctx);
+test('screenshot reader: finds the 12-digit UTR next to its label, ignores other numbers', () => {
+  const r = pctx.parse('Payment Successful\n₹5,020\nPaid to RAGHAVAN E M HIGH SCHOOL\nTransaction ID T2612291130123456789012\nUTR: 641234567890\n29 Dec 2026', 5020);
+  assert.equal(r.utr, '641234567890'); assert.equal(r.amountOk, true); assert.equal(r.failed, false);
+  assert.equal(pctx.parse('UPI Ref No: 412345678901', 0).utr, '412345678901');
+  assert.equal(pctx.parse('UPI transaction ID\n412345678901\nGoogle transaction ID CICAgIDxxxx', 0).utr, '412345678901');
+});
+test('screenshot reader: finds the amount even when the rupee sign is misread', () => {
+  assert.equal(pctx.parse('Payment Successful\nZ5,020\nUTR\n641234567890', 5020).amountOk, true);
+  assert.equal(pctx.parse('Payment Successful\nZ4,000\nUTR\n641234567890', 5020).amountOk, null);
+});
+test('screenshot reader: refuses to guess when unsure, flags failures and wrong amounts', () => {
+  assert.equal(pctx.parse('ref 111111111111 and also 222222222222', 0).utr, '');
+  assert.equal(pctx.parse('ref 111111111111 and also 222222222222', 0).many, true);
+  assert.equal(pctx.parse('phone 9701424177 no long number', 0).utr, '');
+  assert.equal(pctx.parse('Payment failed. Money will be refunded. UTR 641234567890', 0).failed, true);
+  assert.equal(pctx.parse('Payment successful ₹4,000 UTR 641234567890', 5020).amountOk, false);
+  assert.equal(pctx.parse('1234567890123', 0).utr, '');
+});
+test('screenshot reader: only fills the box, never submits; works without lookbehind (older iPhones)', () => {
+  assert.ok(ui.includes("$('upUtr').value = r.utr"));
+  assert.ok(!ui.slice(ps, pe).includes('(?<'));
+  assert.ok(server.includes('https://cdn.jsdelivr.net",'));
+});
 done();

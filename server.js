@@ -66,7 +66,7 @@ const CSP_REPORT_ONLY = [
   "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob:",
-  "connect-src 'self' https://*.razorpay.com",
+  "connect-src 'self' https://*.razorpay.com https://cdn.jsdelivr.net",
   "frame-src 'self' https://*.razorpay.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
