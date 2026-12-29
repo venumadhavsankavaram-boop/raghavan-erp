@@ -128,6 +128,12 @@
       <td>${chip(c.status)}${c.status === 'approved' ? `<div class="up-note">${tx('Receipt', 'రసీదు')} ${esc((c.receiptNos || []).join(', '))}</div>` : ''}${c.status === 'rejected' ? `<div class="up-note" style="color:#b3261e">${esc(reasonText(c.rejectReason))}</div>` : ''}
       ${c.status === 'submitted' ? `<div><a href="#" data-cancel="${esc(c.id)}" style="font-size:.78rem">${tx('Withdraw', 'వెనక్కి తీసుకోండి')}</a></div>` : ''}</td></tr>`).join('')}</tbody></table>`;
   }
+  // "Pick up where you stopped": the payment a parent has started (what she chose to pay and the amount) is remembered on her phone for 3 days,
+  // so if she pays in the UPI app and leaves, she can come back to the Fees page and only has to add the screenshot.
+  const draftKey = s => 'upiDraft:' + s.id;
+  function loadDraft(s){ try{ const d = JSON.parse(localStorage.getItem(draftKey(s)) || 'null'); if(!d || !Array.isArray(d.lines) || !d.lines.length) return null; if(Date.now() - d.at > 3 * 86400000){ clearDraft(s); return null; } return d; }catch(e){ return null; } }
+  function saveDraft(s, d){ try{ localStorage.setItem(draftKey(s), JSON.stringify(d)); }catch(e){} }
+  function clearDraft(s){ try{ localStorage.removeItem(draftKey(s)); }catch(e){} }
   async function mountParentCard(body, s){
     if(!body || !s || !isParent()) return;
     css(); await loadParent();
@@ -135,21 +141,25 @@
     let card = body.querySelector('#upParentCard'); if(card) card.remove();
     card = document.createElement('div'); card.id = 'upParentCard'; card.className = 'up-card';
     const chg = pset.charge && pset.charge.mode !== 'none' ? `<div class="up-note">${tx('A ' + esc(pset.charge.label || 'UPI charge') + ' applies to UPI payments' + (pset.charge.freeUpTo ? ' above ' + money(pset.charge.freeUpTo) : '') + (pset.charge.reason ? ' (' + esc(pset.charge.reason) + ')' : '') + '. You will see it before you pay.', 'UPI చెల్లింపులకు ' + esc(pset.charge.label || 'UPI charge') + ' ఉంటుంది' + (pset.charge.freeUpTo ? ' (' + money(pset.charge.freeUpTo) + ' కంటే ఎక్కువ అయితే)' : '') + (pset.charge.reason ? ' (' + esc(pset.charge.reason) + ')' : '') + '. చెల్లించే ముందే అది మీకు కనిపిస్తుంది.')}</div>` : '';
-    card.innerHTML = `<h3><span>📲 ${tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి')}</span><button class="up-btn bl" id="upPayBtn">${tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి')}</button></h3>
+    const dr = loadDraft(s);
+    const drHtml = dr ? `<div class="up-warn" id="upDraft" style="margin:0 0 10px"><b>⏳ ${tx('Payment in progress', 'చెల్లింపు పూర్తి కాలేదు')}</b><br>${tx('You started a payment of <b>' + money(dr.total) + '</b> on ' + dmy(new Date(dr.at).toISOString().slice(0, 10)) + '. If you have already paid, add your payment screenshot to finish.', 'మీరు ' + dmy(new Date(dr.at).toISOString().slice(0, 10)) + ' న <b>' + money(dr.total) + '</b> చెల్లింపు మొదలుపెట్టారు. ఇప్పటికే చెల్లించి ఉంటే, పూర్తి చేయడానికి స్క్రీన్‌షాట్ జత చేయండి.')}
+      <div style="margin-top:8px"><button class="up-btn go" id="upContinue">${tx('Continue: add screenshot', 'కొనసాగించండి: స్క్రీన్‌షాట్ జత చేయండి')}</button> <a href="#" id="upDiscard" style="font-size:.8rem;margin-left:8px">${tx('I did not pay: discard', 'నేను చెల్లించలేదు: తొలగించండి')}</a></div></div>` : '';
+    card.innerHTML = drHtml + `<h3><span>📲 ${tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి')}</span><button class="up-btn bl" id="upPayBtn">${tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి')}</button></h3>
       <div class="up-note">${pset.qr ? tx('Scan the school QR with any UPI app', 'పాఠశాల QR ను ఏదైనా UPI యాప్‌తో స్కాన్ చేయండి') : tx('Pay to the school UPI ID with any UPI app', 'పాఠశాల UPI ID కి ఏదైనా UPI యాప్ ద్వారా చెల్లించండి')}${tx(', then send us the payment reference (UTR). The office checks the bank and issues your receipt.', ', తర్వాత పేమెంట్ రిఫరెన్స్ నంబర్ (UTR) మాకు పంపండి. ఆఫీసు బ్యాంక్‌లో చూసి మీ రసీదు ఇస్తుంది.')}</div>${chg}
       ${pmine.length ? `<div style="margin-top:10px"><b style="font-size:.9rem">${tx('My UPI payments', 'నా UPI చెల్లింపులు')}</b>${mineHtml()}</div>` : ''}`;
     body.insertBefore(card, body.firstChild);
     $('upPayBtn').onclick = () => openPay(s);
+    if(dr){ $('upContinue').onclick = () => openPay(s, dr); $('upDiscard').onclick = ev => { ev.preventDefault(); if(!confirm(tx('Discard this started payment? Only do this if you did not pay.', 'ఈ మొదలుపెట్టిన చెల్లింపును తొలగించాలా? మీరు చెల్లించకపోతేనే ఇలా చేయండి.'))) return; clearDraft(s); mountParentCard(body, s); }; }
     card.querySelectorAll('[data-cancel]').forEach(a => a.onclick = async ev => {
       ev.preventDefault(); if(!confirm(tx('Withdraw this payment? Only do this if you have not actually paid.', 'ఈ చెల్లింపును వెనక్కి తీసుకోవాలా? మీరు నిజంగా డబ్బు కట్టకపోతేనే ఇలా చేయండి.'))) return;
       try{ await api('POST', '/api/upi/claims/' + a.dataset.cancel + '/cancel'); toast(tx('Withdrawn.', 'వెనక్కి తీసుకున్నారు.')); mountParentCard(body, s); }catch(e){ toast(e.message); }
     });
   }
-  function openPay(s){
-    let rows = []; try{ rows = computePendingFeeRows(s).pendingRows; }catch(e){}
-    if(!rows.length){ toast(tx('There are no pending fees to pay.', 'చెల్లించవలసిన ఫీజులు ఏవీ లేవు.')); return; }
-    const refCode = 'RF' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
-    const items = rows.map(r => ({ type: r.type, key: r.key, label: r.label, due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: true, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 }));
+  function openPay(s, draft){
+    let rows = []; if(!draft){ try{ rows = computePendingFeeRows(s).pendingRows; }catch(e){} }
+    if(!draft && !rows.length){ toast(tx('There are no pending fees to pay.', 'చెల్లించవలసిన ఫీజులు ఏవీ లేవు.')); return; }
+    const refCode = draft ? draft.refCode : 'RF' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+    const items = draft ? draft.lines.map(l => ({ type: l.type, key: l.key, label: l.label, due: l.amount, on: true, amount: l.amount })) : rows.map(r => ({ type: r.type, key: r.key, label: r.label, due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: true, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 }));
     modal(tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి'), `<div id="upStep"></div>`, '');
     const state = { step: 1, shot: '' };
     const sel = () => items.filter(i => i.on && i.amount > 0);
@@ -174,6 +184,7 @@
     }
     function step2(){
       const total = Math.round((fee() + chargeNow()) * 100) / 100;
+      saveDraft(s, { at: Date.now(), refCode, total, lines: sel().map(i => ({ type: i.type, key: i.key, label: i.label, amount: i.amount })) });
       // The school's own QR link (bank-signed, no amount) works like scanning the printed QR. A home-made link to a merchant UPI ID is often refused by GPay / PhonePe / Paytm.
       const link = pset.qrLink ? pset.qrLink : 'upi://pay?pa=' + encodeURIComponent(pset.upiId || '') + '&pn=' + encodeURIComponent(pset.payeeName || '') + '&am=' + total.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('School fee ' + refCode);
       const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -250,12 +261,13 @@
         try{
           await api('POST', '/api/upi/claims', { studentId: s.id, lines: sel().map(i => ({ type: i.type, key: i.key, label: i.label, amount: i.amount })), utr, paidTotal: Number($('upAmt').value), paidOn: $('upDate').value,
             paidTime: $('upTime').value, note: $('upNote').value, screenshot: state.shot || undefined, refCode });
+          clearDraft(s);
           modal(tx('Sent', 'పంపబడింది'), `<div class="up-ok">${tx('<b>Thank you.</b> Your payment has been sent to the school office. Your receipt will appear here after they confirm it in the bank, usually within one working day.', '<b>ధన్యవాదాలు.</b> మీ చెల్లింపు వివరాలు పాఠశాల ఆఫీసుకు పంపబడ్డాయి. వారు బ్యాంక్‌లో చూసి నిర్ధారించిన తర్వాత మీ రసీదు ఇక్కడ కనిపిస్తుంది. సాధారణంగా ఒక పని దినంలో అవుతుంది.')}</div>`, `<button class="up-btn go" id="upDone">${tx('OK', 'సరే')}</button>`);
           $('upDone').onclick = () => { closeModal(); const b = document.getElementById('myProfileBody'); if(b) mountParentCard(b, s); };
         }catch(e){ err.textContent = e.message; btn.disabled = false; }
       };
     }
-    step1();
+    if(draft){ state.step = 3; step3(draft.total); } else step1();
   }
   // maxSide: longest side in pixels. keepSize: do not shrink the file size (used for reading text, which needs a bigger, sharper picture than the one that is stored).
   function compress(file, maxSide, keepSize){

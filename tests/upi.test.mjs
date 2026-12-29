@@ -137,4 +137,11 @@ test('screenshot picture: white behind transparent PNGs, bigger copy for reading
   assert.ok(ui.includes('compress(f, 2000, true)'));
   assert.ok(ui.includes('await mostlyBlank(state.shot)'));
 });
+test('pick up where you stopped: a started payment is remembered 3 days, offered on the Fees page, cleared when sent', () => {
+  assert.ok(ui.includes("localStorage.setItem(draftKey(s)"));
+  assert.ok(ui.includes('3 * 86400000'));
+  assert.ok(ui.includes("id=\"upContinue\""));
+  assert.ok(ui.includes('if(draft){ state.step = 3; step3(draft.total); } else step1();'));
+  assert.ok(ui.includes('refCode });\n          clearDraft(s);'));
+});
 done();
