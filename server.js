@@ -33,6 +33,7 @@ import * as leaveRules from './student-leave-rules.js';
 import * as examSchedRules from './exam-schedule-rules.js';
 import * as certReqRules from './certificate-request-rules.js';
 import * as ptmRules from './ptm-rules.js';
+import * as libSelfRules from './library-self-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
@@ -547,6 +548,17 @@ async function ensureSchema() {
     UNIQUE KEY uq_ptm_slot (slot_key), UNIQUE KEY uq_ptm_student (student_key)
   )`;
   await createIndexIfMissing('idx_ptm_bookings_event', 'ptm_bookings', 'event_id');
+  // Library self-service: a parent asks the library to keep a book aside. open_key is filled only while the request is open (NULL once closed)
+  // and is UNIQUE, so a child can never have two open requests for the same book, even if two taps arrive at the same moment.
+  await sql`CREATE TABLE IF NOT EXISTS library_requests (
+    id VARCHAR(191) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, student_name TEXT, class_name VARCHAR(191), section VARCHAR(191),
+    book_id VARCHAR(191) NOT NULL, book_title TEXT, book_author TEXT, shelf_location TEXT, status VARCHAR(12) NOT NULL DEFAULT ('Requested'),
+    requested_by VARCHAR(191), requested_by_name TEXT, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_by VARCHAR(191), decided_by_name TEXT, decided_at DATETIME, hold_until VARCHAR(10), decision_note TEXT,
+    open_key VARCHAR(255) NULL, UNIQUE KEY uq_library_request_open (open_key)
+  )`;
+  await createIndexIfMissing('idx_library_requests_student', 'library_requests', 'student_id');
+  await createIndexIfMissing('idx_library_requests_status', 'library_requests', 'status');
   // Notice read receipts: one row per notice per child, written when the family opens the notice in the app (never by 'view as').
   await sql`CREATE TABLE IF NOT EXISTS comms_message_reads (
     message_id VARCHAR(191) NOT NULL, student_id VARCHAR(191) NOT NULL, user_id VARCHAR(191), read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1809,7 +1821,7 @@ async function handleKv(req, res, key) {
   if (key === 'date-lock-policy' && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if ((key === 'admit-card-policy' || key === 'admit-card-exceptions') && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the admit card fee rules.' });
   if (key === 'exam-releases' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can release marks to students.' });
-  if ((key === 'certificate-request-settings' || key === 'student-leave-settings' || key === 'ptm-settings') && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
+  if ((key === 'certificate-request-settings' || key === 'student-leave-settings' || key === 'ptm-settings' || key === 'library-self-settings') && req.method === 'PUT' && (!req.authUser || req.authUser.role !== 'Admin')) return res.status(403).json({ error: 'Only the Admin can change this setting.' });
   if (key === 'portal-settings' && req.method === 'PUT') _ppCache = { at: 0, v: null };
   if (key === 'portal-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the parent portal settings.' });
   if (key === 'help-settings' && req.method === 'PUT' && (!req.authUser || (req.authUser.role !== 'Admin' && req.authUser.role !== 'Principal'))) return res.status(403).json({ error: 'Only the Admin or Principal can change the help content.' });
@@ -9788,7 +9800,6 @@ app.put('/api/certificate-requests/:id', async (req, res) => {
     const d = certReqRules.checkDecision(access, item, b.decision, b.note, !!issued);
     if (d.error) return res.status(d.status).json({ error: d.error });
     const text = String(b.note || '').trim().slice(0, 300) || null;
-    const from = d.status === 'Collected' ? 'Ready' : 'Pending';
     await sql`UPDATE certificate_requests SET status = ${d.status}, decided_by = ${req.authUser.id}, decided_by_name = ${req.authUser.name || ''}, decided_at = CURRENT_TIMESTAMP, decision_note = ${text || row.decision_note || null}, issued_serial = ${issued ? issued.serial_no : (row.issued_serial || null)} WHERE id = ${row.id} AND status = ${from}`;
     const after = await sql`SELECT status FROM certificate_requests WHERE id = ${row.id}`;
     if (!after.length || after[0].status !== d.status) return res.status(409).json({ error: 'This request was just answered by someone else.' });
@@ -9802,6 +9813,129 @@ app.put('/api/certificate-requests/:id', async (req, res) => {
     }
     return res.status(200).json({ ok: true, status: d.status });
   } catch (err) { console.error('certificate-requests update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Library self-service ----------
+// Off until the Admin switches it on (kv 'library-self-settings'). A parent/student login only sees and asks for books for its OWN child.
+// It never issues, returns or edits a book: the library keeps doing that in Library > Issue & Return. Rules: library-self-rules.js.
+async function libSelfSettings() {
+  return libSelfRules.settingsFrom(await kvRead('library-self-settings'));
+}
+function shapeLibReq(r) {
+  return { id: r.id, studentId: r.student_id, studentName: r.student_name, className: r.class_name, section: r.section, bookId: r.book_id,
+    bookTitle: r.book_title, bookAuthor: r.book_author || '', shelfLocation: r.shelf_location || '', status: r.status, requestedBy: r.requested_by,
+    requestedAt: r.requested_at, decidedByName: r.decided_by_name, decidedAt: r.decided_at, holdUntil: r.hold_until || '', decisionNote: r.decision_note || '' };
+}
+async function libSelfAccessFor(req) {
+  const ov = await getRoleOverride(req.authUser.role);
+  return libSelfRules.libAccess({ role: req.authUser.role, override: ov ? ov.inbox_library : undefined });
+}
+const libIstToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const dayOf = v => { if (!v) return ''; if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10); const d = new Date(v); return isNaN(d) ? '' : d.toISOString().slice(0, 10); };
+app.get('/api/library-self', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const settings = await libSelfSettings();
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      if (!settings.enabled) return res.status(200).json({ settings: { enabled: false }, scope: 'self', linked: true });
+      const student = await getLinkedStudent(req.authUser.id);
+      if (!student) return res.status(200).json({ settings, scope: 'self', linked: false });
+      const [issues, books, lib] = await Promise.all([kvRead('library-issues'), kvRead('library-books'), kvRead('library-settings')]);
+      const loans = libSelfRules.loansFor(issues, student.id, lib && lib.finePerDay, libIstToday(), settings.showFines);
+      const rows = await sql`SELECT * FROM library_requests WHERE student_id = ${student.id} ORDER BY requested_at DESC LIMIT 30`;
+      const q = String((req.query && req.query.q) || '');
+      return res.status(200).json({ settings, scope: 'self', linked: true, loans: loans.current, past: loans.past, finePerDay: Number(lib && lib.finePerDay) || 0,
+        requests: rows.map(shapeLibReq), results: libSelfRules.searchBooks(books, q), searched: q.trim().length >= 2 });
+    }
+    const access = await libSelfAccessFor(req);
+    if (access.scope === 'none') return res.status(200).json({ settings, scope: 'none', canProcess: false, requests: [] });
+    const rows = await sql`SELECT * FROM library_requests ORDER BY (status IN ('Requested','Ready')) DESC, requested_at DESC LIMIT 300`;
+    const books = await kvRead('library-books');
+    const stock = new Map((Array.isArray(books) ? books : []).map(b => [b.id, Number(b.availableCopies) || 0]));
+    return res.status(200).json({ settings, scope: access.scope, canProcess: access.canProcess, canSwitch: req.authUser.role === 'Admin',
+      requests: rows.map(r => ({ ...shapeLibReq(r), availableNow: (stock.get(r.book_id) || 0) > 0 })) });
+  } catch (err) { console.error('library-self get error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/library-self/settings', async (req, res) => {
+  try {
+    if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can change this.' });
+    const cur = await libSelfSettings(), b = req.body || {};
+    const next = libSelfRules.settingsFrom({ enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, maxOpen: b.maxOpen === undefined ? cur.maxOpen : b.maxOpen,
+      holdDays: b.holdDays === undefined ? cur.holdDays : b.holdDays, showFines: b.showFines === undefined ? cur.showFines : !!b.showFines });
+    await kvWrite('library-self-settings', next);
+    auditNote(req.authUser.name, req.authUser.role, 'LIBRARY_SELF_SETTING', 'library-self', null, 'enabled=' + next.enabled + ', maxOpen=' + next.maxOpen + ', holdDays=' + next.holdDays + ', showFines=' + next.showFines, clientIp(req));
+    return res.status(200).json({ ok: true, settings: next });
+  } catch (err) { console.error('library-self settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.post('/api/library-self/requests', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can ask for a book.' });
+    if (req.authUser.impersonatedBy) return res.status(403).json({ error: 'Viewing as a family is read-only. Requests cannot be sent from here.' });
+    const student = await getLinkedStudent(req.authUser.id);   // always the caller's own child, never what the request body says
+    if (!student) return res.status(400).json({ error: 'This login is not linked to a student record yet — ask your Admin.' });
+    const settings = await libSelfSettings();
+    const [books, issues] = await Promise.all([kvRead('library-books'), kvRead('library-issues')]);
+    const book = (Array.isArray(books) ? books : []).find(x => x && x.id === String((req.body && req.body.bookId) || ''));
+    const holding = (Array.isArray(issues) ? issues : []).filter(i => i && i.status === 'Issued' && i.borrowerType === 'Student' && String(i.borrowerId) === String(student.id)).map(i => i.bookId);
+    const openNow = (await sql`SELECT book_id, status FROM library_requests WHERE student_id = ${student.id} AND status IN ('Requested','Ready')`).map(r => ({ bookId: r.book_id, status: r.status }));
+    const out = libSelfRules.checkReserve({ settings, book, openNow, holding });
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    const id = 'lreq_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const studentName = ((student.first_name || '') + ' ' + (student.last_name || '')).trim();
+    try {
+      await sql`INSERT INTO library_requests (id, student_id, student_name, class_name, section, book_id, book_title, book_author, shelf_location, requested_by, requested_by_name, open_key)
+        VALUES (${id}, ${student.id}, ${studentName}, ${student.class_name}, ${student.section}, ${book.id}, ${book.title}, ${book.author || ''}, ${book.shelfLocation || ''}, ${req.authUser.id}, ${req.authUser.name || ''}, ${student.id + '|' + book.id})`;
+    } catch (e) {
+      if (/duplicate/i.test(String(e && (e.code || e.message)))) return res.status(409).json({ error: 'You have already asked for this book. Please wait for the library to reply.' });
+      throw e;
+    }
+    auditNote(req.authUser.name, req.authUser.role, 'LIBRARY_REQUEST_SENT', 'library-self', id, studentName + ' — ' + book.title, clientIp(req));
+    notifyUsersByRole(MANAGEMENT_ROLES, { title: 'Library book request', body: inboxWho(student) + ' asked for "' + book.title + '".', tag: 'library-request', url: '/' }).catch(e => console.error('library request notify failed', e));
+    return res.status(201).json({ ok: true, id });
+  } catch (err) { console.error('library-self create error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.put('/api/library-self/requests/:id', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    const rows = await sql`SELECT * FROM library_requests WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Request not found.' });
+    const row = rows[0], item = shapeLibReq(row), b = req.body || {};
+    if (PARENT_LOGIN_ROLES.includes(req.authUser.role)) {
+      if (req.authUser.impersonatedBy) return res.status(403).json({ error: 'Viewing as a family is read-only.' });
+      const me = await getLinkedStudent(req.authUser.id);
+      if (!me || me.id !== row.student_id) return res.status(403).json({ error: 'You can only cancel your own requests.' });
+      const c = libSelfRules.checkCancel(item, req.authUser.id); if (c.error) return res.status(c.status).json({ error: c.error });
+      if (!b.cancel) return res.status(400).json({ error: 'Nothing to change.' });
+      await sql`UPDATE library_requests SET status = 'Cancelled', open_key = NULL, decided_at = CURRENT_TIMESTAMP WHERE id = ${row.id} AND status IN ('Requested','Ready')`;
+      auditNote(req.authUser.name, req.authUser.role, 'LIBRARY_REQUEST_CANCELLED', 'library-self', row.id, row.student_name + ' — ' + row.book_title, clientIp(req));
+      return res.status(200).json({ ok: true });
+    }
+    const access = await libSelfAccessFor(req);
+    const decision = String(b.decision || '');
+    const books = await kvRead('library-books'), bk = (Array.isArray(books) ? books : []).find(x => x && x.id === row.book_id);
+    let issuedSince = false;
+    if (decision === 'Collected') {
+      const issues = await kvRead('library-issues'), since = dayOf(row.requested_at);
+      issuedSince = (Array.isArray(issues) ? issues : []).some(i => i && i.borrowerType === 'Student' && String(i.borrowerId) === String(row.student_id) && i.bookId === row.book_id && since && String(i.issueDate || '') >= since);
+    }
+    const d = libSelfRules.checkDecision(access, item, decision, { reason: b.note, availableNow: !!bk && Number(bk.availableCopies) > 0, issuedSince });
+    if (d.error) return res.status(d.status).json({ error: d.error });
+    const text = String(b.note || '').trim().slice(0, 300) || null;
+    const settings = await libSelfSettings();
+    const hold = d.status === 'Ready' ? libSelfRules.addDays(libIstToday(), settings.holdDays) : null;
+    if (d.status === 'Ready') await sql`UPDATE library_requests SET status = 'Ready', decided_by = ${req.authUser.id}, decided_by_name = ${req.authUser.name || ''}, decided_at = CURRENT_TIMESTAMP, hold_until = ${hold}, decision_note = ${text} WHERE id = ${row.id} AND status = 'Requested'`;
+    else await sql`UPDATE library_requests SET status = ${d.status}, open_key = NULL, decided_by = ${req.authUser.id}, decided_by_name = ${req.authUser.name || ''}, decided_at = CURRENT_TIMESTAMP, decision_note = ${text || row.decision_note || null} WHERE id = ${row.id} AND status IN ('Requested','Ready')`;
+    const after = await sql`SELECT status FROM library_requests WHERE id = ${row.id}`;
+    if (!after.length || after[0].status !== d.status) return res.status(409).json({ error: 'This request was just answered by someone else.' });
+    auditNote(req.authUser.name, req.authUser.role, 'LIBRARY_REQUEST_' + d.status.toUpperCase(), 'library-self', row.id, row.student_name + ' — ' + row.book_title, clientIp(req));
+    if (d.status !== 'Collected' && row.requested_by) {
+      const payload = d.status === 'Ready'
+        ? { title: 'Library book ready', body: '"' + row.book_title + '" is kept aside for ' + row.student_name + '. Please collect it from the library by ' + hold + '.', tag: 'library-ready', url: '/' }
+        : { title: 'Library request declined', body: '"' + row.book_title + '" for ' + row.student_name + ': ' + (text || ''), tag: 'library-declined', url: '/' };
+      sendPushToUser(row.requested_by, payload).catch(() => {});
+    }
+    return res.status(200).json({ ok: true, status: d.status, holdUntil: hold });
+  } catch (err) { console.error('library-self update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 // ---------- Fee reminders (WhatsApp click-to-send): the app only opens WhatsApp with a ready message; a person taps Send ----------
