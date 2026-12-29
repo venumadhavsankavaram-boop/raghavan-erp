@@ -149,16 +149,35 @@
       ${pmine.length ? `<div style="margin-top:10px"><b style="font-size:.9rem">${tx('My UPI payments', 'నా UPI చెల్లింపులు')}</b>${mineHtml()}</div>` : ''}`;
     body.insertBefore(card, body.firstChild);
     $('upPayBtn').onclick = () => openPay(s);
+    const shared = await takeShared();
+    if(shared){
+      let d = dr, rows = [];
+      if(!d){ try{ rows = computePendingFeeRows(s).pendingRows; }catch(e){} if(rows.length){ const lines = rows.map(r => ({ type: r.type, key: r.key, label: r.label, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 })); d = { at: Date.now(), refCode: newRef(), total: Math.round(lines.reduce((t, l) => t + l.amount, 0) * 100) / 100, lines }; } }
+      if(d){ sharedShot = shared; openPay(s, d); } else toast(tx('There are no pending fees, so this screenshot was not used.', 'చెల్లించవలసిన ఫీజులు లేవు, అందుకే ఈ స్క్రీన్‌షాట్ ఉపయోగించలేదు.'));
+    }
     if(dr){ $('upContinue').onclick = () => openPay(s, dr); $('upDiscard').onclick = ev => { ev.preventDefault(); if(!confirm(tx('Discard this started payment? Only do this if you did not pay.', 'ఈ మొదలుపెట్టిన చెల్లింపును తొలగించాలా? మీరు చెల్లించకపోతేనే ఇలా చేయండి.'))) return; clearDraft(s); mountParentCard(body, s); }; }
     card.querySelectorAll('[data-cancel]').forEach(a => a.onclick = async ev => {
       ev.preventDefault(); if(!confirm(tx('Withdraw this payment? Only do this if you have not actually paid.', 'ఈ చెల్లింపును వెనక్కి తీసుకోవాలా? మీరు నిజంగా డబ్బు కట్టకపోతేనే ఇలా చేయండి.'))) return;
       try{ await api('POST', '/api/upi/claims/' + a.dataset.cancel + '/cancel'); toast(tx('Withdrawn.', 'వెనక్కి తీసుకున్నారు.')); mountParentCard(body, s); }catch(e){ toast(e.message); }
     });
   }
+  const newRef = () => 'RF' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+  // "Share to the app": after paying, the parent screenshots in her UPI app, taps Share and picks this app. The service worker (sw.js) keeps the picture
+  // in the 'upi-share' cache and opens the app with ?upiShare=1; here we pick it up and go straight to the screenshot step with it loaded.
+  let sharedShot = null;
+  async function takeShared(){
+    try{
+      if(!window.caches) return null;
+      const c = await caches.open('upi-share'); const hit = await c.match('/__shared-shot'); if(!hit) return null;
+      const b = await hit.blob(); await c.delete('/__shared-shot');
+      try{ if(/upiShare/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+      return b && b.size ? b : null;
+    }catch(e){ return null; }
+  }
   function openPay(s, draft){
     let rows = []; if(!draft){ try{ rows = computePendingFeeRows(s).pendingRows; }catch(e){} }
     if(!draft && !rows.length){ toast(tx('There are no pending fees to pay.', 'చెల్లించవలసిన ఫీజులు ఏవీ లేవు.')); return; }
-    const refCode = draft ? draft.refCode : 'RF' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+    const refCode = draft ? draft.refCode : newRef();
     const items = draft ? draft.lines.map(l => ({ type: l.type, key: l.key, label: l.label, due: l.amount, on: true, amount: l.amount })) : rows.map(r => ({ type: r.type, key: r.key, label: r.label, due: Math.round((r.outstanding + r.lateFee) * 100) / 100, on: true, amount: Math.round((r.outstanding + r.lateFee) * 100) / 100 }));
     modal(tx('Pay by UPI', 'UPI ద్వారా చెల్లించండి'), `<div id="upStep"></div>`, '');
     const state = { step: 1, shot: '' };
@@ -230,7 +249,7 @@
       const showManual = () => { $('upManual').style.display = 'block'; $('upShowManual').style.display = 'none'; };
       $('upShowManual').onclick = ev => { ev.preventDefault(); showManual(); };
       const confirmCard = h => { const c = $('upConfirm'); c.style.display = 'block'; c.innerHTML = h; };
-      $('upShot').onchange = async ev => { const f = ev.target.files[0]; state.shot = ''; $('upShotPrev').innerHTML = ''; $('upConfirm').style.display = 'none'; $('upErr').textContent = ''; if(!f) return;
+      const onShot = async f => { state.shot = ''; $('upShotPrev').innerHTML = ''; $('upConfirm').style.display = 'none'; $('upErr').textContent = ''; if(!f) return;
         try{ state.shot = await compress(f); $('upShotPrev').innerHTML = `<img class="up-shot" src="${state.shot}"><div class="up-note" id="upOcr"></div>`; }catch(e){ $('upErr').textContent = tx('Could not read that picture.', 'ఆ ఫోటోను చదవలేకపోయాం.'); return; }
         // Automatic help: read the UTR, amount and date from the screenshot on the parent's own phone. The office still verifies with the bank.
         const note = $('upOcr'); const say = (h, ok) => { if(note){ note.style.color = ok === false ? '#b3261e' : ok ? '#14572f' : '#667'; note.innerHTML = h; } };
@@ -252,6 +271,8 @@
           } else { say(r.many ? tx('Could not pick the right number from the picture.', 'చిత్రం నుండి సరైన నంబర్‌ను గుర్తించలేకపోయాం.') : tx('Could not read the UTR from the picture.', 'చిత్రం నుండి UTR చదవలేకపోయాం.'), false); showManual(); $('upErr').textContent = tx('Please type the 12-digit UTR from your UPI app.', 'మీ UPI యాప్‌లోని 12 అంకెల UTR ను టైప్ చేయండి.'); }
         }catch(e){ say('', null); showManual(); $('upErr').textContent = tx('Could not read the picture automatically. Please type the 12-digit UTR from your UPI app.', 'చిత్రాన్ని ఆటోమేటిక్‌గా చదవలేకపోయాం. మీ UPI యాప్‌లోని 12 అంకెల UTR ను టైప్ చేయండి.'); }
       };
+      $('upShot').onchange = ev => onShot(ev.target.files[0]);
+      if(sharedShot){ const b = sharedShot; sharedShot = null; onShot(b); }
       $('upSend').onclick = async () => {
         const err = $('upErr'); err.textContent = '';
         const utr = $('upUtr').value.replace(/\s+/g, '');

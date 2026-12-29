@@ -144,4 +144,15 @@ test('pick up where you stopped: a started payment is remembered 3 days, offered
   assert.ok(ui.includes('if(draft){ state.step = 3; step3(draft.total); } else step1();'));
   assert.ok(ui.includes('refCode });\n          clearDraft(s);'));
 });
+test('share to the app: manifest share_target, service worker keeps the picture, app loads it into the screenshot step', () => {
+  const man = JSON.parse(rd('public/manifest.json'));
+  assert.equal(man.share_target.action, '/share-target'); assert.equal(man.share_target.method, 'POST');
+  assert.equal(man.share_target.params.files[0].name, 'shot');
+  const sw = rd('public/sw.js');
+  assert.ok(sw.includes("pathname === '/share-target'") && sw.includes("form.get('shot')") && sw.includes("'/?upiShare=1'"));
+  assert.ok(sw.includes("k !== 'upi-share'"));
+  const srv = server;
+  assert.ok(srv.includes("app.post('/share-target'"));
+  assert.ok(ui.includes("caches.open('upi-share')") && ui.includes('if(sharedShot){ const b = sharedShot; sharedShot = null; onShot(b); }'));
+});
 done();

@@ -74,6 +74,9 @@ const CSP_REPORT_ONLY = [
   "report-uri /api/csp-report",
 ].join('; ');
 const app = express();
+// "Share to this app" (see manifest.json share_target and sw.js). The service worker normally handles this itself;
+// if it was not active yet, just open the app instead of showing an error. The picture is never read or stored here.
+app.post('/share-target', (req, res) => { req.resume(); res.redirect(303, '/'); });
 app.disable('x-powered-by');
 // Browser safety headers on every response. Deliberately modest so nothing in the app breaks:
 // no other site may put the ERP inside a frame (clickjacking), files are never "guessed" as another type,

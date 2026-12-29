@@ -8,7 +8,7 @@
      - The page itself ('/') is always asked for fresh, but if the network is slow (4 s) or down, the last saved
        copy is shown instead of a blank screen.
    Bump CACHE_NAME whenever this file's behaviour changes so old caches get cleared. */
-const CACHE_NAME = 'school-erp-shell-v111';
+const CACHE_NAME = 'school-erp-shell-v112';
 const SHELL_URLS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== 'upi-share').map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -42,6 +42,18 @@ async function saveModule(request, response) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  // "Share to this app": a parent shares her payment screenshot from the UPI app / gallery. Keep the picture and open the app on the Fees page.
+  if (request.method === 'POST' && new URL(request.url).pathname === '/share-target') {
+    event.respondWith((async () => {
+      try {
+        const form = await request.formData();
+        const file = form.get('shot');
+        if (file && file.size) { const c = await caches.open('upi-share'); await c.put('/__shared-shot', new Response(file)); }
+      } catch (e) { /* fall through to opening the app */ }
+      return Response.redirect('/?upiShare=1', 303);
+    })());
+    return;
+  }
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
