@@ -77,6 +77,8 @@ const SETTINGS_KEY = "finance-settings";
     // A lock (Final Submitted / old 24h lock / released exam) is a deliberate rule, not a connection fault.
     // Someone else saved the same data a moment earlier: nothing was overwritten (99-edit-guard.js tells the person and offers a reload).
     if(res.status === 409 && code === 'kv_conflict'){ err.conflict = true; err.code = code; }
+    // Accounting controls (month lock / expense approval limit): a deliberate rule, so show its reason instead of 'internet dropped'.
+    if(code === 'MONTH_LOCKED' || code === 'EXPENSE_NEEDS_APPROVAL'){ err.businessRule = true; err.code = code; }
     if(res.status === 403 && (code === 'MARKS_FINALIZED' || code === 'RECORD_LOCKED' || code === 'MARKS_LOCKED')){ err.locked = true; err.code = code; }
     throw err;
   }

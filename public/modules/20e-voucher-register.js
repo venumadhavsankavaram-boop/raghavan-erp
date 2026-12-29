@@ -23,8 +23,15 @@
 // stop (the unsaved voucher is then removed from the screen, and its number is
 // listed under Missing in the Voucher Register).
 async function acctSaveVoucherSafely(key, arr, rec){
+  window.__saveRejected = null;
   let ok = await storageSet(key, arr);
   while(ok === false){
+    if(window.__saveRejected){
+      const why = window.__saveRejected; window.__saveRejected = null;
+      const ix0 = arr.indexOf(rec); if(ix0 >= 0) arr.splice(ix0, 1);
+      await showConfirmDialog(why, { title: 'Voucher not saved', okText: 'OK', cancelText: 'Close' });
+      return false;
+    }
     const retry = await showConfirmDialog(
       'Voucher ' + rec.voucherNo + ' could NOT be saved to the server — most likely the internet connection dropped. ' +
       'It is not stored yet. Check the connection, then press "Retry save". (If you stop, nothing is saved — the number is kept aside and will be given to your next voucher, so no number is lost.)',

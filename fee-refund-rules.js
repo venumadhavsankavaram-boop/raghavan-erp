@@ -304,3 +304,251 @@ export function checkCashSettingsWrite(user, prev, next, hasSubmissions, now) {
   Object.keys(next).forEach(k => delete next[k]); Object.assign(next, n);
   return null;
 }
+
+/* ============================================================================================
+   Accounting controls: petty cash, bank deposit slips, expense approval limits, month lock.
+   Each has an Admin switch (kv 'acct-controls-settings'), all OFF until the Admin switches them on.
+   ============================================================================================ */
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+const sameKey = (a, b, keys) => keys.every(k => same(a && a[k], b && b[k]));
+
+/** The Admin's switches and limits. Normalises `next` in place. */
+export function checkControlsSettingsWrite(user, prev, next) {
+  if (!user || user.role !== 'Admin') return deny('Only the Admin can change the accounting control settings.');
+  if (!next || typeof next !== 'object' || Array.isArray(next)) return deny('Invalid setting.', 400);
+  const amt = (v) => Math.max(0, money(num(v) || 0));
+  const pc = next.pettyCash || {}, dp = next.deposits || {}, el = next.expenseLimit || {}, ml = next.monthLock || {};
+  const n = {
+    pettyCash: { enabled: pc.enabled === true, float: amt(pc.float), maxVoucher: amt(pc.maxVoucher) },
+    deposits: { enabled: dp.enabled === true },
+    expenseLimit: { enabled: el.enabled === true, limit: amt(el.limit) },
+    monthLock: { enabled: ml.enabled === true },
+  };
+  if (n.pettyCash.enabled && !(n.pettyCash.float > 0)) return deny('Enter the petty cash float (the fixed amount kept for small spends).', 400);
+  if (n.expenseLimit.enabled && !(n.expenseLimit.limit > 0)) return deny('Enter the amount above which an expense needs approval.', 400);
+  Object.keys(next).forEach(k => delete next[k]); Object.assign(next, n);
+  return null;
+}
+const on = (s, k) => !!(s && s[k] && s[k].enabled);
+
+/** Cash in the petty box = top-ups + returns - vouchers (voided lines ignored). */
+export function pettyBalance(entries) {
+  let b = 0;
+  for (const e of list(entries)) {
+    if (!e || e.voided) continue;
+    if (e.type === 'topup' || e.type === 'return') b += num(e.amount) || 0;
+    else if (e.type === 'voucher') b -= num(e.amount) || 0;
+  }
+  return money(b);
+}
+const PETTY_FROZEN = ['id', 'date', 'type', 'amount', 'payee', 'purpose', 'category', 'by', 'at', 'expected', 'countedCash', 'variance', 'note'];
+
+/** Petty cash book: add-only. Top-up and the month-end count need Approve; vouchers need Create. */
+export function checkPettyCashWrite(user, prev, next, ctx) {
+  const c = ctx || {}, s = c.settings || {}, now = c.now || new Date();
+  const p = list(prev);
+  if (!Array.isArray(next)) return deny('Invalid petty cash book.', 400);
+  if (!on(s, 'pettyCash')) return deny('Petty cash is switched OFF by the Admin.', 409);
+  if (next.length < p.length) return deny('Petty cash lines cannot be removed. Void a line instead.');
+  const isAdmin = user.role === 'Admin', locked = c.lockedMonths || new Set();
+  const today = istDay(now), name = user.name || user.role;
+  for (let i = 0; i < p.length; i++) {
+    const o = p[i], n = next[i];
+    if (!n || !sameKey(o, n, PETTY_FROZEN)) return deny('A saved petty cash line cannot be changed. Void it and add a new one.');
+    if (!!o.voided && !n.voided) return deny('A voided line cannot be restored.');
+    if (!o.voided && n.voided) {
+      if (!c.canApprove) return deny('Only someone with Approve can void a petty cash line.');
+      if (!clip(n.voidReason, 200)) return deny('Give a reason for voiding.', 400);
+      if (!isAdmin && o.date && locked.has(String(o.date).slice(0, 7))) return deny('That month is locked.', 423);
+      n.voidedBy = name; n.voidedAt = now.toISOString(); n.voidReason = clip(n.voidReason, 200);
+    } else if (o.voided) { if (!sameKey(o, n, ['voidReason', 'voidedBy', 'voidedAt'])) return deny('A voided line cannot be changed.'); }
+  }
+  const ids = new Set(p.map(x => x.id));
+  let bal = pettyBalance(next.slice(0, p.length));
+  const float = num(s.pettyCash.float) || 0, maxV = num(s.pettyCash.maxVoucher) || 0;
+  for (let i = p.length; i < next.length; i++) {
+    const e = next[i];
+    if (!e || typeof e !== 'object' || !e.id || ids.has(e.id)) return deny('Invalid petty cash line.', 400);
+    ids.add(e.id);
+    if (!['topup', 'voucher', 'return', 'count'].includes(e.type)) return deny('Unknown petty cash line type.', 400);
+    if (!ISO_DAY.test(String(e.date || ''))) return deny('Choose a date.', 400);
+    if (e.date > today) return deny('The date cannot be in the future.', 400);
+    if (!isAdmin && locked.has(e.date.slice(0, 7))) return deny('That month is locked. Ask the Admin.', 423);
+    if (e.type === 'topup' && !c.canApprove) return deny('Only someone with Approve can give out petty cash.');
+    if (e.type === 'count' && !c.canApprove) return deny('The month-end count must be done by someone with Approve (not the person who spends).');
+    if (e.type !== 'topup' && e.type !== 'count' && !c.canCreate) return deny('You do not have permission to add petty cash vouchers.');
+    e.by = name; e.at = now.toISOString(); delete e.voided; delete e.voidedBy; delete e.voidedAt; delete e.voidReason;
+    e.note = clip(e.note, 300);
+    if (e.type === 'count') {
+      const counted = num(e.countedCash);
+      if (!isFinite(counted) || counted < 0) return deny('Enter the cash counted.', 400);
+      e.expected = bal; e.countedCash = money(counted); e.variance = money(counted - bal); e.amount = 0;
+      if (e.variance !== 0 && !e.note) return deny('The count differs from the book by ' + e.variance + '. Write the reason in the note.', 400);
+      continue;
+    }
+    const a = num(e.amount);
+    if (!isFinite(a) || a <= 0) return deny('Enter an amount above zero.', 400);
+    e.amount = money(a);
+    if (e.type === 'voucher') {
+      e.payee = clip(e.payee, 120); e.purpose = clip(e.purpose, 200); e.category = clip(e.category, 80);
+      if (!e.payee || !e.purpose) return deny('Write who was paid and what for.', 400);
+      if (maxV > 0 && e.amount > maxV) return deny('A petty voucher cannot be more than ' + maxV + '. Use a normal expense.', 409);
+      if (e.amount > bal) return deny('Only ' + bal + ' is in the petty cash box.', 409);
+      bal = money(bal - e.amount);
+    } else if (e.type === 'topup') {
+      if (float > 0 && money(bal + e.amount) > float) return deny('The box can hold at most ' + float + ' (the float). Top up at most ' + money(Math.max(0, float - bal)) + '.', 409);
+      bal = money(bal + e.amount);
+    } else bal = money(bal + e.amount);
+  }
+  if (pettyBalance(next) < 0) return deny('Voiding that line would make the petty cash box negative.', 409);
+  return null;
+}
+
+/** Cash that has been counted and closed but not yet banked (an upper limit for deposit slips). */
+export function cashAvailableToDeposit(closings, submissions, deposits, pettyTopups) {
+  const subs = list(submissions).filter(s => s && !s.reopened);
+  const covered = new Set();
+  let total = 0;
+  for (const s of subs) {
+    for (const d of daysIn(s.fromDate, s.toDate)) covered.add(d);
+    if (s.status === 'received') total += num(s.handedOver) || 0;
+  }
+  for (const c of list(closings)) if (c && !c.reopened && !covered.has(c.date)) total += num(c.countedCash) || 0;
+  for (const d of list(deposits)) if (d && !d.voided) total -= num(d.amount) || 0;
+  total -= num(pettyTopups) || 0;
+  return money(Math.max(0, total));
+}
+const DEP_FROZEN = ['id', 'date', 'amount', 'bankName', 'slipNo', 'note', 'by', 'at'];
+/** Bank deposit slips: add-only. Someone else (with Approve) ticks "matched with bank statement". */
+export function checkBankDepositsWrite(user, prev, next, ctx) {
+  const c = ctx || {}, now = c.now || new Date(), p = list(prev);
+  if (!Array.isArray(next)) return deny('Invalid deposit list.', 400);
+  if (!on(c.settings, 'deposits')) return deny('Bank deposit tracking is switched OFF by the Admin.', 409);
+  if (next.length < p.length) return deny('Deposit slips cannot be removed.');
+  const isAdmin = user.role === 'Admin', name = user.name || user.role, today = istDay(now), locked = c.lockedMonths || new Set();
+  for (let i = 0; i < p.length; i++) {
+    const o = p[i], n = next[i];
+    if (!n || !sameKey(o, n, DEP_FROZEN)) return deny('A saved deposit slip cannot be changed.');
+    if (o.voided && !n.voided) return deny('A voided slip cannot be restored.');
+    if (!o.voided && n.voided) {
+      if (!isAdmin) return deny('Only the Admin can void a deposit slip.');
+      if (!clip(n.voidReason, 200)) return deny('Give a reason for voiding.', 400);
+      n.voidedBy = name; n.voidedAt = now.toISOString(); n.voidReason = clip(n.voidReason, 200);
+    }
+    if (o.status !== 'verified' && n.status === 'verified') {
+      if (!c.canApprove) return deny('Only someone with Approve can mark a slip as matched with the bank statement.');
+      if (o.by === name && !isAdmin) return deny('The person who recorded the slip cannot also confirm it.');
+      n.verifiedBy = name; n.verifiedAt = now.toISOString(); n.bankRef = clip(n.bankRef, 80); n.selfVerified = o.by === name;
+    } else if (o.status === 'verified' && (n.status !== 'verified' || !sameKey(o, n, ['verifiedBy', 'verifiedAt', 'bankRef']))) return deny('A confirmed slip cannot be changed.');
+    else if (o.status !== 'verified') { n.status = 'recorded'; delete n.verifiedBy; delete n.verifiedAt; }
+  }
+  const slips = new Set(p.filter(x => !x.voided).map(x => String(x.slipNo).toLowerCase()));
+  const ids = new Set(p.map(x => x.id));
+  let room = num(c.available) || 0;
+  for (let i = p.length; i < next.length; i++) {
+    const e = next[i];
+    if (!e || !e.id || ids.has(e.id)) return deny('Invalid deposit slip.', 400);
+    ids.add(e.id);
+    if (!c.canCreate) return deny('You do not have permission to record bank deposits.');
+    if (!ISO_DAY.test(String(e.date || '')) || e.date > today) return deny('Choose the date the cash was banked (not in the future).', 400);
+    if (!isAdmin && locked.has(e.date.slice(0, 7))) return deny('That month is locked. Ask the Admin.', 423);
+    const a = num(e.amount); if (!isFinite(a) || a <= 0) return deny('Enter the amount banked.', 400);
+    e.amount = money(a); e.bankName = clip(e.bankName, 80); e.slipNo = clip(e.slipNo, 60); e.note = clip(e.note, 300);
+    if (!e.bankName || !e.slipNo) return deny('Enter the bank name and the paying-in slip number.', 400);
+    if (slips.has(e.slipNo.toLowerCase())) return deny('That slip number is already recorded.', 409);
+    slips.add(e.slipNo.toLowerCase());
+    if (e.amount > room + 0.001) return deny('Only ' + money(room) + ' of counted cash is waiting to be banked. Close the day (or submit the cash) first.', 409);
+    room = money(room - e.amount);
+    e.by = name; e.at = now.toISOString(); e.status = 'recorded'; delete e.voided; delete e.verifiedBy; delete e.verifiedAt;
+  }
+  return null;
+}
+
+/** Expense approval: a request is made, someone else approves it, then the expense is posted against it. */
+const REQ_FROZEN = ['id', 'date', 'amount', 'payee', 'purpose', 'category', 'requestedBy', 'requestedAt'];
+export function checkExpenseRequestsWrite(user, prev, next, ctx) {
+  const c = ctx || {}, now = c.now || new Date(), p = list(prev), name = user.name || user.role, isAdmin = user.role === 'Admin';
+  if (!Array.isArray(next)) return deny('Invalid request list.', 400);
+  if (!on(c.settings, 'expenseLimit')) return deny('Expense approval limit is switched OFF by the Admin.', 409);
+  if (next.length < p.length) return deny('Requests cannot be removed.');
+  for (let i = 0; i < p.length; i++) {
+    const o = p[i], n = next[i];
+    if (!n || !sameKey(o, n, REQ_FROZEN)) return deny('A saved request cannot be changed.');
+    if (o.status === n.status) { if (!sameKey(o, n, ['decidedBy', 'decidedAt', 'decisionNote', 'usedExpenseId'])) return deny('A saved request cannot be changed.'); continue; }
+    if (o.status !== 'pending') return deny('That request is already settled.', 409);
+    if (n.status === 'cancelled') { if (o.requestedBy !== name && !isAdmin) return deny('Only the person who asked can cancel.'); n.decidedBy = name; n.decidedAt = now.toISOString(); continue; }
+    if (n.status !== 'approved' && n.status !== 'rejected') return deny('Not allowed.');
+    if (!c.canApprove) return deny('Only someone with Approve can approve or reject an expense.');
+    if (o.requestedBy === name && !isAdmin) return deny('You cannot approve your own request.');
+    n.decisionNote = clip(n.decisionNote, 300);
+    if (n.status === 'rejected' && !n.decisionNote) return deny('Write the reason for rejecting.', 400);
+    n.decidedBy = name; n.decidedAt = now.toISOString(); n.selfApproved = o.requestedBy === name; delete n.usedExpenseId;
+  }
+  const ids = new Set(p.map(x => x.id));
+  for (let i = p.length; i < next.length; i++) {
+    const e = next[i];
+    if (!e || !e.id || ids.has(e.id)) return deny('Invalid request.', 400);
+    ids.add(e.id);
+    if (!c.canCreate) return deny('You do not have permission to ask for an expense.');
+    const a = num(e.amount); if (!isFinite(a) || a <= 0) return deny('Enter the amount.', 400);
+    e.amount = money(a); e.payee = clip(e.payee, 120); e.purpose = clip(e.purpose, 300); e.category = clip(e.category, 80);
+    if (!e.payee || !e.purpose) return deny('Write who will be paid and what for.', 400);
+    e.date = istDay(now); e.requestedBy = name; e.requestedAt = now.toISOString(); e.status = 'pending';
+    ['decidedBy', 'decidedAt', 'decisionNote', 'usedExpenseId', 'selfApproved'].forEach(k => delete e[k]);
+  }
+  return null;
+}
+/** Is this expense allowed to be saved? Returns {error} or {ok, useRequestId}. */
+export function checkExpensePost(user, settings, requests, body, canApprove) {
+  const lim = settings && settings.expenseLimit;
+  if (!lim || !lim.enabled) return { ok: true };
+  const amount = num(body && body.amount);
+  if (!isFinite(amount) || amount <= lim.limit) return { ok: true };
+  if (user.role === 'Admin') return { ok: true, overLimit: true };
+  if (canApprove) return { ok: true, overLimit: true, direct: true };
+  const r = list(requests).find(x => x && x.id === (body && body.approvalRef));
+  if (!r) return { status: 409, error: 'An expense above ' + lim.limit + ' needs approval first. Send an approval request, and post it once approved.' };
+  if (r.status !== 'approved') return { status: 409, error: 'That request is not approved (' + r.status + ').' };
+  if (r.requestedBy !== (user.name || user.role)) return { status: 403, error: 'That approval was given to someone else.' };
+  if (amount > num(r.amount) + 0.001) return { status: 409, error: 'The approved amount is ' + r.amount + '. Ask again for a higher amount.' };
+  return { ok: true, useRequestId: r.id };
+}
+
+/** Month lock: the Admin or Principal locks a finished month; only the Admin reopens it. */
+export function activeLockedMonths(locks) {
+  const s = new Set();
+  for (const l of list(locks)) if (l && !l.reopened && MONTH_RE.test(String(l.month))) s.add(l.month);
+  return s;
+}
+export function checkMonthLocksWrite(user, prev, next, ctx) {
+  const c = ctx || {}, now = c.now || new Date(), p = list(prev), name = user.name || user.role;
+  if (!Array.isArray(next)) return deny('Invalid lock list.', 400);
+  if (!on(c.settings, 'monthLock')) return deny('Month lock is switched OFF by the Admin.', 409);
+  if (next.length < p.length) return deny('Locks cannot be removed. The Admin can reopen a month.');
+  const thisMonth = istDay(now).slice(0, 7);
+  for (let i = 0; i < p.length; i++) {
+    const o = p[i], n = next[i];
+    if (!n || !sameKey(o, n, ['month', 'lockedBy', 'lockedAt', 'note'])) return deny('A saved lock cannot be changed.');
+    if (o.reopened && !n.reopened) return deny('A reopened month must be locked again as a new lock.');
+    if (!o.reopened && n.reopened) {
+      if (user.role !== 'Admin') return deny('Only the Admin can reopen a locked month.');
+      if (!clip(n.reopenReason, 200)) return deny('Give a reason for reopening.', 400);
+      n.reopenedBy = name; n.reopenedAt = now.toISOString(); n.reopenReason = clip(n.reopenReason, 200);
+    }
+  }
+  const active = activeLockedMonths(p);
+  for (let i = p.length; i < next.length; i++) {
+    const e = next[i];
+    if (!e || !MONTH_RE.test(String(e.month || ''))) return deny('Choose a month.', 400);
+    if (user.role !== 'Admin' && user.role !== 'Principal') return deny('Only the Admin or Principal can lock a month.');
+    if (e.month >= thisMonth) return deny('Only a finished month can be locked.', 409);
+    if (active.has(e.month)) return deny('That month is already locked.', 409);
+    const open = list(c.unclosed && c.unclosed[e.month]);
+    if (open.length) return deny('Close these days first: ' + open.slice(0, 4).join(', ') + (open.length > 4 ? ' and ' + (open.length - 4) + ' more' : '') + '.', 409);
+    active.add(e.month);
+    e.lockedBy = name; e.lockedAt = now.toISOString(); e.note = clip(e.note, 200); e.reopened = false;
+    ['reopenedBy', 'reopenedAt', 'reopenReason'].forEach(k => delete e[k]);
+  }
+  return null;
+}

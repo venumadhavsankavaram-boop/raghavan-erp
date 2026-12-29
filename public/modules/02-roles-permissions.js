@@ -507,6 +507,8 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     if(roleName !== 'Admin' && roleName !== 'Principal' && p.managefee_reports){
       p.managefee_reports.approve = false;
     }
+    // Approving expenses / confirming bank deposits (Cash Controls) is never granted by default except to Admin / Principal.
+    if(roleName !== 'Admin' && roleName !== 'Principal'){ ['accounting_expenses','accounting_bank'].forEach(k => { if(p[k]) p[k].approve = false; }); }
     // Publishing to the public website is never granted by default except to Admin / Principal.
     if(roleName !== 'Admin' && roleName !== 'Principal' && p.noticeboard_website){
       PERMISSION_ACTIONS.forEach(a => { p.noticeboard_website[a] = false; });

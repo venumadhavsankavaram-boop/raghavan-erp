@@ -1796,6 +1796,104 @@ async function enforceDateLockKv(req, res, key) {
   return false;
 }
 
+// ---------- Accounting controls: month lock + expense approval limit + petty cash / deposits / requests / locks ----------
+// All OFF until the Admin switches them on (kv 'acct-controls-settings'). The rules live in fee-refund-rules.js.
+async function kvReadVal(k, d) {
+  try { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v == null ? d : v; } catch (_) { return d; }
+}
+const ACCT_CONTROL_KEYS = new Set(['acct-controls-settings', 'petty-cash', 'bank-deposits', 'expense-requests', 'month-locks']);
+async function acctLockedMonths(settings) {
+  if (!settings || !settings.monthLock || !settings.monthLock.enabled) return new Set();
+  return refundRules.activeLockedMonths(await readKvList('month-locks'));
+}
+// Returns true when the request was refused (response already sent).
+async function enforceAcctControls(req, res, resource) {
+  if (!req.authUser || !['POST', 'PUT', 'DELETE'].includes(req.method)) return false;
+  if (!['payments', 'acct-income', 'acct-expenses'].includes(resource)) return false;
+  const settings = await kvReadVal('acct-controls-settings', {});
+  const role = req.authUser.role;
+  if (settings.monthLock && settings.monthLock.enabled && role !== 'Admin') {
+    const locked = await acctLockedMonths(settings);
+    if (locked.size) {
+      const dates = [];
+      const items = req.method === 'DELETE' ? [{ id: req.query.id }] : (Array.isArray(req.body) ? req.body : [req.body || {}]);
+      for (const it of items) {
+        if (it && it.date) dates.push(String(it.date).slice(0, 10));
+        if (it && it.id && req.method !== 'POST') { const d = await dateLockStoredDate(resource, it.id); if (d) dates.push(d); }
+      }
+      if (dates.some(d => locked.has(d.slice(0, 7)))) {
+        try { auditNote(req.authUser.name, role, 'LOCKED_MONTH_BLOCKED', resource, null, req.method + ' in a locked month', clientIp(req)); } catch (_) {}
+        res.status(423).json({ error: 'That month is locked by the Admin or Principal. Ask the Admin to reopen it if a correction is needed.', code: 'MONTH_LOCKED' });
+        return true;
+      }
+    }
+  }
+  if (resource === 'acct-expenses' && (req.method === 'POST' || req.method === 'PUT') && settings.expenseLimit && settings.expenseLimit.enabled) {
+    const body = req.body || {};
+    let changed = true;
+    if (req.method === 'PUT' && body.id) { try { const r = await sql`SELECT amount FROM acct_expenses WHERE id = ${body.id}`; if (r.length && Number(r[0].amount) === Number(body.amount)) changed = false; } catch (_) {} }
+    if (changed) {
+      const canApprove = await subPagePerm(req, 'accounting_expenses', 'approve', role === 'Principal');
+      const verdict = refundRules.checkExpensePost({ name: req.authUser.name, role }, settings, await readKvList('expense-requests'), body, canApprove);
+      if (verdict.error) { try { auditNote(req.authUser.name, role, 'EXPENSE_BLOCKED', 'acct-expenses', body.id || null, String(verdict.error).slice(0, 180), clientIp(req)); } catch (_) {} res.status(verdict.status || 409).json({ error: verdict.error, code: 'EXPENSE_NEEDS_APPROVAL' }); return true; }
+      if (verdict.overLimit) { try { auditNote(req.authUser.name, role, verdict.direct ? 'EXPENSE_OVER_LIMIT_DIRECT' : 'EXPENSE_OVER_LIMIT_ADMIN', 'acct-expenses', body.id || null, 'amount ' + body.amount + ' above limit ' + settings.expenseLimit.limit, clientIp(req)); } catch (_) {} }
+      if (verdict.useRequestId) {
+        const rid = verdict.useRequestId, eid = body.id;
+        res.on('finish', async () => {
+          if (res.statusCode >= 300) return;
+          try {
+            const list = await readKvList('expense-requests');
+            const next = list.map(r => r.id === rid && r.status === 'approved' ? Object.assign({}, r, { status: 'used', usedExpenseId: eid }) : r);
+            await sql`INSERT INTO kv_store (\`key\`, value) VALUES ('expense-requests', ${JSON.stringify(next)}) ON DUPLICATE KEY UPDATE value = VALUES(value)`;
+          } catch (e) { console.error('expense-request mark-used failed', e && e.message); }
+        });
+      }
+    }
+  }
+  return false;
+}
+// Settings, petty cash, deposits, expense requests and month locks are checked here (KV writes).
+async function acctControlsKvGuard(req, key) {
+  const user = { name: req.authUser.name, role: req.authUser.role };
+  const settings = await kvReadVal('acct-controls-settings', {});
+  const prev = await kvReadVal(key, key === 'acct-controls-settings' ? {} : []);
+  const now = new Date();
+  if (key === 'acct-controls-settings') {
+    const r = refundRules.checkControlsSettingsWrite(user, prev, req.body);
+    if (!r) { try { auditNote(user.name, user.role, 'ACCT_CONTROLS_SETTINGS', key, null, 'petty cash ' + (req.body.pettyCash.enabled ? 'ON float ' + req.body.pettyCash.float : 'OFF') + ', deposits ' + (req.body.deposits.enabled ? 'ON' : 'OFF') + ', expense limit ' + (req.body.expenseLimit.enabled ? req.body.expenseLimit.limit : 'OFF') + ', month lock ' + (req.body.monthLock.enabled ? 'ON' : 'OFF'), clientIp(req)); } catch (_) {} }
+    return r;
+  }
+  const expP = (act, d) => subPagePerm(req, 'accounting_expenses', act, d);
+  const bankP = (act, d) => subPagePerm(req, 'accounting_bank', act, d);
+  const principal = user.role === 'Principal';
+  let r = null;
+  if (key === 'petty-cash') {
+    r = refundRules.checkPettyCashWrite(user, prev, req.body, { now, settings, canCreate: await expP('create', true), canApprove: await expP('approve', principal), lockedMonths: await acctLockedMonths(settings) });
+  } else if (key === 'expense-requests') {
+    r = refundRules.checkExpenseRequestsWrite(user, prev, req.body, { now, settings, canCreate: await expP('create', true), canApprove: await expP('approve', principal) });
+  } else if (key === 'bank-deposits') {
+    const petty = (await readKvList('petty-cash')).filter(e => e && e.type === 'topup' && !e.voided).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+    const available = refundRules.cashAvailableToDeposit(await readKvList('fee-day-closings'), await readKvList('fee-cash-submissions'), prev, petty);
+    r = refundRules.checkBankDepositsWrite(user, prev, req.body, { now, settings, available, canCreate: await bankP('create', true), canApprove: await bankP('approve', principal), lockedMonths: await acctLockedMonths(settings) });
+  } else if (key === 'month-locks') {
+    const unclosed = {};
+    const closings = await readKvList('fee-day-closings'), subs = await readKvList('fee-cash-submissions');
+    if (Array.isArray(req.body) && (closings.length || subs.length)) {
+      const closed = refundRules.activeClosedDates(closings, subs);
+      for (const e of req.body.slice(Array.isArray(prev) ? prev.length : 0)) {
+        const m = String((e && e.month) || ''); if (!/^\d{4}-\d{2}$/.test(m) || unclosed[m]) continue;
+        const rows = await sql.query('SELECT DISTINCT date FROM payments WHERE date >= $1 AND date <= $2 AND mode = $3 AND (voided IS NULL OR voided = 0)', [m + '-01', m + '-31', 'Cash']);
+        unclosed[m] = rows.map(x => String(x.date instanceof Date ? x.date.toISOString().slice(0, 10) : x.date).slice(0, 10)).filter(d => !closed.has(d)).sort();
+      }
+    }
+    r = refundRules.checkMonthLocksWrite(user, prev, req.body, { now, settings, unclosed });
+    if (!r) { try { const before = Array.isArray(prev) ? prev.length : 0; (req.body || []).slice(before).forEach(l => auditNote(user.name, user.role, 'MONTH_LOCKED', key, l.month, 'locked ' + l.month, clientIp(req))); (req.body || []).slice(0, before).forEach((l, i) => { if (l.reopened && !prev[i].reopened) auditNote(user.name, user.role, 'MONTH_REOPENED', key, l.month, 'reopened ' + l.month + ': ' + l.reopenReason, clientIp(req)); }); } catch (_) {} }
+  }
+  if (r) { try { auditNote(user.name, user.role, 'ACCT_CONTROL_BLOCKED', key, null, String(r.error).slice(0, 180), clientIp(req)); } catch (_) {} }
+  else if (key !== 'month-locks') { try { const before = Array.isArray(prev) ? prev.length : 0; (req.body || []).slice(before).forEach(x => auditNote(user.name, user.role, key === 'petty-cash' ? 'PETTY_' + String(x.type).toUpperCase() : key === 'bank-deposits' ? 'BANK_DEPOSIT' : 'EXPENSE_REQUESTED', key, x.id, (x.date || '') + ' ' + (x.amount != null ? x.amount : '') + ' ' + (x.payee || x.slipNo || ''), clientIp(req))); } catch (_) {} }
+  return r;
+}
+
 // Requests that wait for Admin/Principal (promotion, transfer, section change, stock change). They are saved as one
 // list, so the server compares the list before and after a save: each NEW pending request alerts the approvers
 // once (phone push + the bell list), and every request that is no longer pending clears its alert, so a decided
@@ -1918,6 +2016,10 @@ async function handleKv(req, res, key) {
         : copyRules.checkAppendOnlyWrite(role, prev, req.body);
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
+  }
+  if (req.method === 'PUT' && ACCT_CONTROL_KEYS.has(key) && req.authUser) {
+    const refusedCtl = await acctControlsKvGuard(req, key);
+    if (refusedCtl) return res.status(refusedCtl.status).json({ error: refusedCtl.error });
   }
   if (req.method === 'PUT' && key === 'fee-cash-settings' && req.authUser) {
     // The Admin's ON/OFF switch and limits for cash kept with the accountant. The rules live in fee-refund-rules.js.
@@ -2918,6 +3020,11 @@ const KV_KEY_TO_MODULE = {
   'fee-day-closings': ['managefee'],
   'fee-cash-submissions': ['managefee'],
   'fee-cash-settings': ['managefee'],
+  'acct-controls-settings': ['accounting'],
+  'petty-cash': ['accounting'],
+  'bank-deposits': ['accounting'],
+  'expense-requests': ['accounting'],
+  'month-locks': ['accounting'],
   'fee-late-waivers': ['managefee'],
   'concession-rules': ['managefee'],
   'grading-scale': ['exams', 'result'],
@@ -2986,7 +3093,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant', 'csrf-guard', 'fee-cash-settings'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant', 'csrf-guard', 'fee-cash-settings', 'acct-controls-settings'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -12548,6 +12655,7 @@ app.all('/api/:resource', async (req, res) => {
     // resource endpoint to have applied that rule client-side first.
     if (await enforceRecordLock(req, res, resource)) return;
     if (await enforceDateLock(req, res, resource)) return;
+    if (await enforceAcctControls(req, res, resource)) return;
     if (resource === 'attendance' && (req.method === 'POST' || req.method === 'PUT')) {
       const dateStr = req.body && req.body.date;
       if (dateStr) {

@@ -789,6 +789,7 @@ const COMMS_MESSAGES_KEY = "comms-messages";
       return;
     }
     const expRec = { id:'exp_'+Date.now(), voucherNo, date, category, costCenter, amount, party, mode, referenceNo, bankAccountId, description, addedBy:currentUser.name, voided:false };
+    try{ const ar = window.acxApprovalFor ? await window.acxApprovalFor(amount) : null; if(ar) expRec.approvalRef = ar; }catch(e){}
     acctExpenses.push(expRec);
     if(!(await acctSaveVoucherSafely(ACCT_EXPENSES_KEY, acctExpenses, expRec))){ renderAcctExpenseTab(document.getElementById('accountingBody')); return; }
     renderDashboard();
