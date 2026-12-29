@@ -1919,6 +1919,38 @@ async function handleKv(req, res, key) {
     }
     if (refused) return res.status(refused.status).json({ error: refused.error });
   }
+  if (req.method === 'PUT' && key === 'fee-cash-settings' && req.authUser) {
+    // The Admin's ON/OFF switch and limits for cash kept with the accountant. The rules live in fee-refund-rules.js.
+    const rd0 = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
+    const refused = refundRules.checkCashSettingsWrite({ name: req.authUser.name, role: req.authUser.role }, await rd0('fee-cash-settings', {}), req.body, (await rd0('fee-cash-submissions', [])).length > 0, new Date());
+    if (refused) return res.status(refused.status).json({ error: refused.error });
+    try { auditNote(req.authUser.name, req.authUser.role, 'CASH_SETTINGS', 'fee-cash-settings', null, 'Cash Submission ' + (req.body.enabled ? 'ON from ' + req.body.startDate : 'OFF') + ', keep limit ' + req.body.maxRetain + ', receipt confirm ' + (req.body.requireReceipt ? 'yes' : 'no'), clientIp(req)); } catch (_) {}
+  }
+  if (req.method === 'PUT' && key === 'fee-cash-submissions' && req.authUser) {
+    // Cash handovers are checked here, not only in the browser. The rules live in fee-refund-rules.js.
+    const rd1 = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
+    const prevS = await rd1('fee-cash-submissions', []); const prevList = Array.isArray(prevS) ? prevS : [];
+    const settings = (await rd1('fee-cash-settings', {})) || {};
+    const refunds = await rd1('fee-refunds', []);
+    const figures = {};
+    if (Array.isArray(req.body)) for (const c of req.body.slice(prevList.length)) {
+      const f = String((c && c.fromDate) || ''), t = String((c && c.toDate) || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t) || f > t || figures[f + '|' + t]) continue;
+      const rows = await sql.query('SELECT date, mode, amount, voided, void_type FROM payments WHERE date >= $1 AND date <= $2', [f, t]);
+      figures[f + '|' + t] = refundRules.cashFiguresFor(f, t, rows.map(r => ({ date: r.date, mode: r.mode, amount: r.amount, voided: r.voided, voidType: r.void_type })), refunds);
+    }
+    const ov = await getRoleOverride(req.authUser.role);
+    const isAdmin = req.authUser.role === 'Admin';
+    const perm = (act, dflt) => isAdmin || (ov && ov.managefee_reports !== undefined ? !!ov.managefee_reports[act] : dflt);
+    const closedDays = refundRules.activeClosedDates(await rd1('fee-day-closings', []));
+    const refused = refundRules.checkCashSubmissionsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), settings, figures, closedDays, canCreate: perm('create', true), canApprove: perm('approve', req.authUser.role === 'Principal') });
+    if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'CASH_SUBMIT_BLOCKED', 'fee-cash-submissions', null, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
+    try {
+      const before = prevList.length;
+      (req.body || []).slice(before).forEach(c => auditNote(req.authUser.name, req.authUser.role, 'CASH_SUBMITTED', 'fee-cash-submissions', c.id, c.fromDate + ' to ' + c.toDate + ': expected ' + c.expectedCash + ', counted ' + c.countedCash + ', variance ' + c.variance + ', handed over ' + c.handedOver + ', kept ' + c.retained + (c.lateDays ? ' (submitted ' + c.lateDays + ' day(s) after the last day)' : ''), clientIp(req)));
+      (req.body || []).slice(0, before).forEach((c, i) => { const o = prevList[i]; if (c.reopened && !o.reopened) auditNote(req.authUser.name, req.authUser.role, 'CASH_REOPENED', 'fee-cash-submissions', c.id, c.fromDate + ' to ' + c.toDate + ' reopened', clientIp(req)); else if (c.status === 'received' && o.status !== 'received') auditNote(req.authUser.name, req.authUser.role, 'CASH_RECEIVED', 'fee-cash-submissions', c.id, c.fromDate + ' to ' + c.toDate + ': ' + c.handedOver + ' received', clientIp(req)); });
+    } catch (_) {}
+  }
   if (req.method === 'PUT' && key === 'fee-day-closings' && req.authUser) {
     // Day-end closing is checked here, not only in the browser. The rules live in fee-refund-rules.js.
     const rd = async (k, d) => { const rows = await sql`SELECT value FROM kv_store WHERE \`key\` = ${k}`; let v = rows.length ? rows[0].value : d; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = d; } } return v; };
@@ -1934,7 +1966,7 @@ async function handleKv(req, res, key) {
         expected[d] = refundRules.expectedCashFor(d, rows.map(r => ({ date: r.date, mode: r.mode, amount: r.amount, voided: r.voided, voidType: r.void_type })), refunds);
       }
     }
-    const refused = refundRules.checkDayClosingsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), expected });
+    const refused = refundRules.checkDayClosingsWrite({ name: req.authUser.name, role: req.authUser.role }, prevList, req.body, { now: new Date(), expected, cashMode: !!((await rd('fee-cash-settings', {})) || {}).enabled });
     if (refused) { try { auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSE_BLOCKED', 'fee-day-closings', null, String(refused.error).slice(0, 180), clientIp(req)); } catch (_) {} return res.status(refused.status).json({ error: refused.error }); }
     try { const before = prevList.length; (req.body || []).slice(before).forEach(c => auditNote(req.authUser.name, req.authUser.role, 'DAY_CLOSED', 'fee-day-closings', c.date, c.date + (c.late ? ' (closed late)' : '') + ': expected ' + c.expectedCash + ', counted ' + c.countedCash + ', variance ' + c.variance, clientIp(req))); (req.body || []).slice(0, before).forEach((c, i) => { if (c.reopened && !prevList[i].reopened) auditNote(req.authUser.name, req.authUser.role, 'DAY_REOPENED', 'fee-day-closings', c.date, c.date + ' reopened', clientIp(req)); }); } catch (_) {}
   }
@@ -2876,6 +2908,8 @@ const KV_KEY_TO_MODULE = {
   'teacher-alert-settings': ['staff'],
   'fee-pro-settings': ['managefee'],
   'fee-day-closings': ['managefee'],
+  'fee-cash-submissions': ['managefee'],
+  'fee-cash-settings': ['managefee'],
   'fee-late-waivers': ['managefee'],
   'concession-rules': ['managefee'],
   'grading-scale': ['exams', 'result'],
@@ -2944,7 +2978,7 @@ const KV_KEY_TO_MODULE = {
 };
 const ADMIN_ONLY_KV_KEYS = ['admin-downloads'];
 // Money / security settings: written only by their own Admin screens, never by other roles through the generic store.
-const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant', 'csrf-guard'];
+const PROTECTED_KV_WRITE_KEYS = ['upi-settings', 'require-2fa', 'record-lock-policy', 'message-approval', 'auto-backup-settings', 'online-payments-switch', 'attendance-watch', 'error-log', 'login-throttle', 'password-policy', 'twofa-accountant', 'csrf-guard', 'fee-cash-settings'];
 
 // Does `role` have "view" access to ANY of `moduleKeys`? Mirrors
 // getRoleViews()'s per-module test in index.html: an explicit saved choice
@@ -3216,7 +3250,7 @@ async function handleSimple(req, res, config, resourceName) {
           }
         }
         if (table === 'payments' && req.authUser) {
-          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings')), null, body);
+          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings'), await readKvList('fee-cash-submissions')), null, body);
           if (closedErr) return res.status(closedErr.status).json({ error: closedErr.error });
         }
         if (table === 'payments') {
@@ -3267,7 +3301,7 @@ async function handleSimple(req, res, config, resourceName) {
         const pr = await sql.query(`SELECT * FROM payments WHERE id = $1`, [body.id]);
         payBefore = pr[0] || null;
         if (req.authUser) {
-          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings')), payBefore, body);
+          const closedErr = refundRules.checkClosedDayPayment(req.authUser.role, refundRules.activeClosedDates(await readKvList('fee-day-closings'), await readKvList('fee-cash-submissions')), payBefore, body);
           if (closedErr) return res.status(closedErr.status).json({ error: closedErr.error });
         }
         // A receipt cannot be edited to less than what has already been (or is about to be) refunded on it.
@@ -3293,7 +3327,7 @@ async function handleSimple(req, res, config, resourceName) {
     if (!id) return res.status(400).json({ error: 'Missing id.' });
     if (table === 'payments' && req.authUser && req.authUser.role !== 'Admin') {
       const pr0 = await sql.query(`SELECT date FROM payments WHERE id = $1`, [id]);
-      if (pr0[0] && refundRules.activeClosedDates(await readKvList('fee-day-closings')).has(String(pr0[0].date))) return res.status(423).json({ error: 'The day of this receipt (' + pr0[0].date + ') is closed in the Day Book. Ask an Admin to remove it.' });
+      if (pr0[0] && refundRules.activeClosedDates(await readKvList('fee-day-closings'), await readKvList('fee-cash-submissions')).has(String(pr0[0].date))) return res.status(423).json({ error: 'The day of this receipt (' + pr0[0].date + ') is closed in the Day Book. Ask an Admin to remove it.' });
     }
     if (table === 'payments') {
       // A removed receipt is never silent: its full details go into the audit log first.

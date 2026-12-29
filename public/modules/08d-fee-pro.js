@@ -24,7 +24,8 @@ const FP_SETTINGS_KEY = 'fee-pro-settings';
 const FP_CLOSINGS_KEY = 'fee-day-closings';
 const FP_WAIVERS_KEY = 'fee-late-waivers';
 const FP_RULES_KEY = 'concession-rules';
-[FP_SETTINGS_KEY, FP_CLOSINGS_KEY, FP_WAIVERS_KEY, FP_RULES_KEY].forEach(k => { OBJECT_BACKED_KEYS[k] = '/api/kv/' + k; });
+const FP_CASH_SET_KEY = 'fee-cash-settings', FP_CASH_SUB_KEY = 'fee-cash-submissions';
+[FP_SETTINGS_KEY, FP_CLOSINGS_KEY, FP_WAIVERS_KEY, FP_RULES_KEY, FP_CASH_SET_KEY, FP_CASH_SUB_KEY].forEach(k => { OBJECT_BACKED_KEYS[k] = '/api/kv/' + k; });
 
 const FP_DEFAULT_SETTINGS = { bounceCharge: 0, requireRef: true, receiptNote: 'Fee once paid is not transferable. Any refund is made only as per the school refund policy. Computer-generated receipt.' };
 let fpSettings = Object.assign({}, FP_DEFAULT_SETTINGS);
@@ -32,12 +33,17 @@ let fpClosings = [];   // [{ date, expectedCash, countedCash, variance, note, cl
 let fpWaivers = [];    // [{ id, key, studentId, studentName, name, amount, reason, by, at }]
 let fpRules = [];      // concession rules
 let fpLoaded = false;
+let fpCashSet = { enabled: false };   // the Admin's ON/OFF switch for cash kept with the accountant
+let fpCashSubs = [];                  // cash submissions, add-only
 
 async function fpLoad(){
-  const [s, c, w, r] = await Promise.all([
+  const [s, c, w, r, cs, cb] = await Promise.all([
     storageGet(FP_SETTINGS_KEY, {}), storageGet(FP_CLOSINGS_KEY, []),
     storageGet(FP_WAIVERS_KEY, []), storageGet(FP_RULES_KEY, []),
+    storageGet(FP_CASH_SET_KEY, {}), storageGet(FP_CASH_SUB_KEY, []),
   ]);
+  fpCashSet = (cs && typeof cs === 'object' && !Array.isArray(cs)) ? cs : { enabled: false };
+  fpCashSubs = Array.isArray(cb) ? cb : [];
   fpSettings = Object.assign({}, FP_DEFAULT_SETTINGS, (s && typeof s === 'object' && !Array.isArray(s)) ? s : {});
   fpClosings = Array.isArray(c) ? c : [];
   fpWaivers = Array.isArray(w) ? w : [];
@@ -51,7 +57,11 @@ function fpCan(action){
   return canSub('managefee_reports', 'managefee', action);
 }
 function fpDaysAgo(n){ const d = new Date(); d.setDate(d.getDate() - n); return localISODate(d); }
-function feeDayClosed(date){ return !!date && fpClosings.some(c => c.date === date && !c.reopened); }
+function feeDayClosed(date){
+  if(!date) return false;
+  if(fpClosings.some(c => c.date === date && !c.reopened)) return true;
+  return fpCashSubs.some(c => !c.reopened && c.fromDate <= date && date <= c.toDate);   // a day inside a cash submission is closed too
+}
 
 /* ---------- small helpers ---------- */
 function fpEsc(v){ return escapeHtml(v == null ? '' : String(v)); }
@@ -271,7 +281,8 @@ function fpPaintDayBook(host){
   const todayIso = localISODate();
   const openDays = fpCan('create') ? Array.from(new Set(payments.filter(p => p.date && p.date < todayIso && p.date >= fpDaysAgo(45) && fpBooked(p)).map(p => p.date))).filter(d => !feeDayClosed(d)).sort().reverse() : [];
   const openDaysCard = openDays.length ? `<div class="sf-card" style="padding:12px 16px;margin:16px 0 0;border-left:4px solid #cb9a2e;"><b>⏳ ${openDays.length} earlier day${openDays.length > 1 ? 's' : ''} not closed yet</b> <small>(close each when management is available)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${openDays.slice(0, 14).map(d => `<button type="button" class="btn btn-ghost btn-sm" onclick="rpFrom=rpTo='${d}';renderReportsTab(document.getElementById('feeBody'))">${fpEsc(d)}</button>`).join('')}${openDays.length > 14 ? '<small>+' + (openDays.length - 14) + ' more (use the date boxes)</small>' : ''}</div></div>` : '';
-  const closeCard = single ? `<div class="sf-card" style="padding:16px;margin:16px 0;">
+  const cashOn = !!fpCashSet.enabled;
+  const closeCard = single && !cashOn ? `<div class="sf-card" style="padding:16px;margin:16px 0;">
       <h4 style="margin:0 0 8px;">Day-end closing — ${fpEsc(rpFrom)}</h4>
       ${closing
         ? `<p style="margin:0 0 6px;">${pillTone('success', 'Closed')}${closing.late ? ' ' + pillTone('warning', 'Closed late') : ''} by <b>${fpEsc(closing.closedBy)}</b>${closing.closedAt ? ' <small>(' + fpEsc(String(closing.closedAt).slice(0, 10)) + ')</small>' : ''} · expected cash ${fmtMoney(closing.expectedCash)} · counted ${fmtMoney(closing.countedCash)} · <b style="color:${closing.variance === 0 ? '#166534' : '#b91c1c'};">${closing.variance === 0 ? 'balanced' : (closing.variance > 0 ? 'excess ' : 'short ') + fmtMoney(Math.abs(closing.variance))}</b>${closing.note ? '<br><small>' + fpEsc(closing.note) + '</small>' : ''}</p>
@@ -297,7 +308,7 @@ function fpPaintDayBook(host){
       ${adjusted ? sfKpi('Adjusted from credit', fmtMoney(adjusted), 'plain', 'not new money') : ''}
       `}
     </section>
-    ${openDaysCard}${closeCard}
+    ${cashOn ? '' : openDaysCard}${closeCard}${fpCashCard()}
     <div class="sf-card"><div class="table-wrap" style="overflow-x:auto;"><table class="iv-table"><thead><tr><th>Receipt</th><th>Student</th><th>Fee heads</th><th>Mode / reference</th><th>Collected by</th><th style="text-align:right;">Amount</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="6"><div class="empty-state"><b>No receipts in this period</b></div></td></tr>`}</tbody></table></div></div>
     ${outs.length ? `<div class="dash-section-title"><div><h3>Refunds paid out</h3></div></div><div class="sf-card"><div class="table-wrap"><table class="iv-table"><thead><tr><th>Refund</th><th>Student</th><th>Method</th><th>Reason</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${outs.map(r => `<tr><td>${fpEsc(r.refundNo)}<br><small>${fpEsc((r.processedAt || '').slice(0, 10))}</small></td><td>${fpEsc(r.studentName)}</td><td>${fpEsc(RF_METHODS[r.method] || r.method)}</td><td>${fpEsc(r.reasonCode)}</td><td style="text-align:right;">${fmtMoney(r.total)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
@@ -444,4 +455,147 @@ function fpPaintConcessionReport(host){
 }
 function fpExportConcessions(){
   exportRowsToExcel('concessions.xlsx', 'Concessions', studentDiscounts.filter(d => d.status === 'Approved').map(d => { const s = students.find(x => x.id === d.studentId) || {}; return { 'Student': (s.lastName || '') + ' ' + (s.firstName || ''), 'Admission No': s.admissionNo || '', 'Class': (s.className || '') + ' - ' + (s.section || ''), 'Type': d.type, 'Fee Head': (CATS[d.appliesTo] || d.appliesTo), 'Amount': fpDiscountAmount(d), 'Approved By': d.approvedBy || '', 'Remark': d.note || '' }; }));
+}
+
+
+/* ================= Cash submission: cash kept with the accountant between handovers (Admin ON/OFF switch, default OFF) =================
+   The accountant submits the cash for a RANGE of days whenever management is available. expected = cash brought forward + cash collected - cash refunds.
+   counted - handed over = kept with the accountant, carried to the next submission. The server re-works every figure, forces an unbroken chain of days,
+   stamps who/when, and never allows an edit or delete. Management confirms receipt. Roles & Permissions: Reports & Day Book -> Create = submit, Approve = confirm receipt. */
+function fpAddDay(iso, n){ return new Date(new Date(iso + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10); }
+function fpCashLive(){ return fpCashSubs.filter(c => !c.reopened); }
+function fpCashCarry(){ const l = fpCashLive(); return l.length ? Number(l[l.length - 1].retained) || 0 : 0; }
+function fpCashStart(){
+  const l = fpCashLive(); let d = l.length ? fpAddDay(l[l.length - 1].toDate, 1) : String(fpCashSet.startDate || ''); if(!d) return '';
+  for(let i = 0; i < 400 && fpClosings.some(c => c.date === d && !c.reopened); i++) d = fpAddDay(d, 1);
+  return d;
+}
+function fpCashFigures(from, to){
+  const col = payments.filter(p => p.date >= from && p.date <= to && p.mode === 'Cash' && fpBooked(p)).reduce((t, p) => t + (Number(p.amount) || 0), 0);
+  const out = fpRefundsOut(from, to).filter(r => r.method === 'Cash').reduce((t, r) => t + (Number(r.total) || 0), 0);
+  return { collected: Math.round(col * 100) / 100, refunds: Math.round(out * 100) / 100 };
+}
+function fpCashCard(){
+  const isAdmin = currentUser && currentUser.role === 'Admin';
+  if(!fpCashSet.enabled){
+    return isAdmin ? `<div class="sf-card" style="padding:12px 16px;margin:16px 0;"><b>💰 Cash kept with the accountant</b> <small>(switch is OFF)</small>
+      <div style="font-size:.86rem;margin:4px 0 8px;">Turn this ON if the accountant sometimes keeps the cash for a few days and hands it to management later. Days are then submitted in a chain, and the money kept is carried forward.</div>
+      ${fpCashSettingsForm()}</div>` : '';
+  }
+  const today = localISODate(), start = fpCashStart(), carry = fpCashCarry();
+  const live = fpCashLive();
+  const fig = start && start <= today ? fpCashFigures(start, today) : { collected: 0, refunds: 0 };
+  const held = Math.round((carry + fig.collected - fig.refunds) * 100) / 100;
+  const yday = fpAddDay(today, -1);
+  const pendingDays = start && start <= yday ? Math.round((new Date(yday + 'T00:00:00Z') - new Date(start + 'T00:00:00Z')) / 86400000) + 1 : 0;
+  const lim = Number(fpCashSet.maxUnsubmittedDays) || 7;
+  const warn = pendingDays > lim ? `<div style="margin:6px 0;color:#b91c1c;font-weight:600;">⚠ ${pendingDays} days of cash have not been submitted to management yet (limit ${lim}).</div>` : '';
+  const rows = fpCashSubs.slice().reverse().slice(0, 12).map(c => {
+    const pill = c.reopened ? pillTone('danger', 'Reopened') : c.status === 'received' ? pillTone('success', c.selfReceived ? 'Received (self)' : 'Received') : pillTone('warning', 'Waiting for management');
+    const idx = fpCashSubs.indexOf(c);
+    const isLast = !c.reopened && fpCashSubs.slice(idx + 1).every(x => x.reopened);
+    return `<tr${c.reopened ? ' style="opacity:.5"' : ''}><td><b>${fpEsc(c.fromDate)}</b> → <b>${fpEsc(c.toDate)}</b><br><small><a href="#" onclick="rpFrom='${c.fromDate}';rpTo='${c.toDate}';renderReportsTab(document.getElementById('feeBody'));return false;">view receipts</a></small></td>
+      <td style="text-align:right;">${fmtMoney(c.expectedCash)}<br><small>incl. ${fmtMoney(c.openingCarry)} brought forward</small></td><td style="text-align:right;">${fmtMoney(c.countedCash)}<br><small style="color:${c.variance === 0 ? '#166534' : '#b91c1c'};">${c.variance === 0 ? 'balanced' : (c.variance > 0 ? 'excess ' : 'short ') + fmtMoney(Math.abs(c.variance))}</small></td>
+      <td style="text-align:right;">${fmtMoney(c.handedOver)}</td><td style="text-align:right;">${fmtMoney(c.retained)}</td>
+      <td>${fpEsc(c.submittedBy)}<br><small>${fpEsc(String(c.submittedAt || '').slice(0, 10))}${c.lateDays ? ' · ' + c.lateDays + 'd after last day' : ''}</small>${c.note ? '<br><small>' + fpEsc(c.note) + '</small>' : ''}</td>
+      <td>${pill}${c.status === 'received' && c.receivedBy ? '<br><small>' + fpEsc(c.receivedBy) + '</small>' : ''}
+        ${!c.reopened && c.status === 'submitted' && fpCan('approve') ? `<br><button type="button" class="btn btn-ghost btn-sm" onclick="fpCashReceive('${c.id}')">Confirm cash received</button>` : ''}
+        ${isLast && isAdmin ? `<br><a href="#" onclick="fpCashReopen('${c.id}');return false;" style="font-size:.78rem;">Reopen (Admin)</a>` : ''}</td></tr>`;
+  }).join('');
+  return `<div class="sf-card" style="padding:16px;margin:16px 0;border-left:4px solid #1c7ed6;">
+    <h4 style="margin:0 0 6px;">💰 Cash kept with the accountant</h4>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;">
+      <div><small>With the accountant now (expected)</small><br><b style="font-size:1.25rem;">${fmtMoney(held)}</b></div>
+      <div><small>Brought forward</small><br><b>${fmtMoney(carry)}</b></div>
+      <div><small>Cash collected since ${fpEsc(start || '—')}</small><br><b>${fmtMoney(fig.collected)}</b>${fig.refunds ? '<br><small>− refunds ' + fmtMoney(fig.refunds) + '</small>' : ''}</div>
+      <div><small>Days not submitted yet</small><br><b>${pendingDays}</b></div>
+    </div>${warn}
+    ${start && start <= today ? `<div style="margin:8px 0;"><small><a href="#" onclick="rpFrom='${start}';rpTo='${today}';renderReportsTab(document.getElementById('feeBody'));return false;">View the receipts behind this figure</a></small></div>` : ''}
+    ${fpCan('create') ? `<div id="fpCashFormHost" style="margin:8px 0;"><button type="button" class="btn btn-primary" onclick="fpCashOpenForm()">Submit cash to management…</button></div>` : '<small>You can see this but not submit cash.</small>'}
+    ${rows ? `<div class="table-wrap" style="overflow-x:auto;margin-top:10px;"><table class="iv-table"><thead><tr><th>Days</th><th style="text-align:right;">Expected</th><th style="text-align:right;">Counted</th><th style="text-align:right;">Handed over</th><th style="text-align:right;">Kept</th><th>Submitted by</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    ${isAdmin ? `<details style="margin-top:10px;"><summary style="cursor:pointer;font-size:.86rem;">⚙ Settings (Admin)</summary>${fpCashSettingsForm()}</details>` : ''}
+  </div>`;
+}
+function fpCashSettingsForm(){
+  const c = fpCashSet || {}; const has = fpCashSubs.length > 0;
+  return `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:8px;">
+    <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fcsOn" ${c.enabled ? 'checked' : ''}> <b>Cash Submission ON</b></label>
+    <label class="ft-field"><span>Start tracking cash from</span><input type="date" class="input" id="fcsStart" value="${fpEsc(c.startDate || '')}" max="${localISODate()}" ${has ? 'disabled title="Fixed once the first submission is made"' : ''}></label>
+    <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="fcsRecv" ${c.requireReceipt !== false ? 'checked' : ''}> Management must confirm receiving the cash</label>
+    <label class="ft-field"><span>Most cash the accountant may keep (₹, 0 = no limit)</span><input type="number" min="0" class="input" id="fcsMax" value="${Number(c.maxRetain) || 0}"></label>
+    <label class="ft-field"><span>Warn after (days not submitted)</span><input type="number" min="1" max="60" class="input" id="fcsDays" value="${Number(c.maxUnsubmittedDays) || 7}"></label>
+    <button type="button" class="btn btn-primary btn-sm" onclick="fpCashSaveSettings()">Save</button></div>
+    <small style="display:block;margin-top:6px;">When ON, single-day closing is replaced by these submissions. Days inside a submission are locked like closed days. Turning it OFF keeps the history and the locks.</small>`;
+}
+async function fpCashSaveSettings(){
+  if(!currentUser || currentUser.role !== 'Admin'){ showToast('Only the Admin can change this.'); return; }
+  const body = { enabled: document.getElementById('fcsOn').checked, startDate: (document.getElementById('fcsStart').value || fpCashSet.startDate || ''), requireReceipt: document.getElementById('fcsRecv').checked, maxRetain: Number(document.getElementById('fcsMax').value) || 0, maxUnsubmittedDays: Number(document.getElementById('fcsDays').value) || 7 };
+  if(body.enabled && !body.startDate){ showToast('Choose the day to start tracking cash from.'); return; }
+  const ok = await storageSet(FP_CASH_SET_KEY, body);
+  if(ok !== true){ try{ localStorage.removeItem(FP_CASH_SET_KEY); }catch(e){} }
+  fpLoaded = false; await fpEnsure();
+  showToast(ok === true ? 'Saved.' : 'Not saved. Read the message above.');
+  renderReportsTab(document.getElementById('feeBody'));
+}
+function fpCashOpenForm(){
+  const today = localISODate(), start = fpCashStart();
+  if(!start || start > today){ showToast('Nothing to submit yet. The next day to submit starts on ' + (start || '—') + '.'); return; }
+  const host = document.getElementById('fpCashFormHost'); if(!host) return;
+  const yday = fpAddDay(today, -1); const defTo = start <= yday ? yday : today;
+  host.innerHTML = `<div style="border:1px solid #cfd8e3;border-radius:10px;padding:12px;background:var(--surface,#fff);">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+      <label class="ft-field"><span>From (fixed)</span><input type="date" class="input" id="fcFrom" value="${start}" disabled></label>
+      <label class="ft-field"><span>Up to day</span><input type="date" class="input" id="fcTo" value="${defTo}" min="${start}" max="${today}" onchange="fpCashRecalc()"></label></div>
+    <div id="fcFig" style="margin:10px 0;font-size:.9rem;"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+      <label class="ft-field"><span>Cash counted now (₹)</span><input type="number" min="0" class="input" id="fcCounted" oninput="fpCashRecalc()"></label>
+      <label class="ft-field"><span>Handed over to management (₹)</span><input type="number" min="0" class="input" id="fcHanded" oninput="fpCashRecalc()"></label>
+      <div><small>Kept with the accountant</small><br><b id="fcKept">₹0</b></div></div>
+    <label class="ft-field" style="display:block;margin-top:8px;"><span>Note (required if short / excess)</span><input type="text" class="input" id="fcNote" style="width:100%;" placeholder="Optional"></label>
+    <div id="fcErr" style="color:#b91c1c;font-size:.85rem;margin-top:6px;"></div>
+    <div style="margin-top:8px;display:flex;gap:8px;"><button type="button" class="btn btn-primary" onclick="fpCashSubmit()">Submit</button><button type="button" class="btn btn-ghost" onclick="renderReportsTab(document.getElementById('feeBody'))">Cancel</button></div></div>`;
+  fpCashRecalc();
+}
+function fpCashRecalc(){
+  const start = fpCashStart(), to = document.getElementById('fcTo').value || start, carry = fpCashCarry(), f = fpCashFigures(start, to);
+  const exp = Math.round((carry + f.collected - f.refunds) * 100) / 100;
+  const counted = Number(document.getElementById('fcCounted').value) || 0, handed = Number(document.getElementById('fcHanded').value) || 0;
+  const v = Math.round((counted - exp) * 100) / 100;
+  document.getElementById('fcFig').innerHTML = `Brought forward <b>${fmtMoney(carry)}</b> + cash collected <b>${fmtMoney(f.collected)}</b> − cash refunds <b>${fmtMoney(f.refunds)}</b> = expected <b style="font-size:1.05rem;">${fmtMoney(exp)}</b>${document.getElementById('fcCounted').value !== '' ? ` · <b style="color:${v === 0 ? '#166534' : '#b91c1c'};">${v === 0 ? 'balanced' : (v > 0 ? 'excess ' : 'short ') + fmtMoney(Math.abs(v))}</b>` : ''}`;
+  document.getElementById('fcKept').textContent = fmtMoney(Math.max(0, Math.round((counted - handed) * 100) / 100));
+}
+async function fpCashSubmit(){
+  const err = document.getElementById('fcErr'); err.textContent = '';
+  const from = fpCashStart(), to = document.getElementById('fcTo').value;
+  const countedStr = document.getElementById('fcCounted').value, handedStr = document.getElementById('fcHanded').value;
+  if(countedStr === ''){ err.textContent = 'Enter the cash counted.'; return; }
+  const counted = Number(countedStr), handed = handedStr === '' ? 0 : Number(handedStr), note = document.getElementById('fcNote').value.trim();
+  const f = fpCashFigures(from, to), carry = fpCashCarry(), exp = Math.round((carry + f.collected - f.refunds) * 100) / 100;
+  if(!(counted >= 0) || !(handed >= 0)){ err.textContent = 'Enter valid amounts.'; return; }
+  if(handed > counted){ err.textContent = 'You cannot hand over more than the cash counted.'; return; }
+  const variance = Math.round((counted - exp) * 100) / 100;
+  if(variance !== 0 && !note){ err.textContent = 'The cash does not match. Add a note explaining the difference.'; return; }
+  if(!(await showConfirmDialog(`Submit ${from} to ${to}? Counted ${fmtMoney(counted)}, handed over ${fmtMoney(handed)}, kept with you ${fmtMoney(Math.round((counted - handed) * 100) / 100)}. These days will be locked and this cannot be edited later.`))) return;
+  const id = 'cs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const sent = fpCashSubs.concat([{ id, fromDate: from, toDate: to, openingCarry: carry, collected: f.collected, refunds: f.refunds, countedCash: counted, handedOver: handed, note, reopened: false }]);
+  const ok = await storageSet(FP_CASH_SUB_KEY, sent);
+  if(ok !== true){ try{ localStorage.removeItem(FP_CASH_SUB_KEY); }catch(e){} fpLoaded = false; await fpEnsure(); showToast('NOT submitted. Read the message above, then try again.'); renderReportsTab(document.getElementById('feeBody')); return; }
+  fpLoaded = false; await fpEnsure(); showToast('Cash submitted.', 'burst'); renderReportsTab(document.getElementById('feeBody'));
+}
+async function fpCashReceive(id){
+  const c = fpCashSubs.find(x => x.id === id); if(!c) return;
+  if(!(await showConfirmDialog(`Confirm that you received ${fmtMoney(c.handedOver)} in cash for ${c.fromDate} to ${c.toDate}?`))) return;
+  const next = JSON.parse(JSON.stringify(fpCashSubs)); next.find(x => x.id === id).status = 'received';
+  const ok = await storageSet(FP_CASH_SUB_KEY, next);
+  if(ok !== true){ try{ localStorage.removeItem(FP_CASH_SUB_KEY); }catch(e){} showToast('Not confirmed. Read the message above.'); }
+  fpLoaded = false; await fpEnsure(); renderReportsTab(document.getElementById('feeBody'));
+}
+async function fpCashReopen(id){
+  if(!currentUser || currentUser.role !== 'Admin'){ showToast('Only an Admin can reopen.'); return; }
+  const c = fpCashSubs.find(x => x.id === id); if(!c) return;
+  if(!(await showConfirmDialog(`Reopen the cash submission for ${c.fromDate} to ${c.toDate}? Those days become editable again and the cash chain goes back one step.`))) return;
+  const next = JSON.parse(JSON.stringify(fpCashSubs)); next.find(x => x.id === id).reopened = true;
+  const ok = await storageSet(FP_CASH_SUB_KEY, next);
+  if(ok !== true){ try{ localStorage.removeItem(FP_CASH_SUB_KEY); }catch(e){} showToast('Not reopened. Read the message above.'); }
+  fpLoaded = false; await fpEnsure(); renderReportsTab(document.getElementById('feeBody'));
 }
