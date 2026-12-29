@@ -132,4 +132,9 @@ test('simple parent flow: all dues pre-selected, auto-advance after the UPI app,
   assert.ok(ui.includes("id=\"upShowManual\""));
   assert.ok(!ui.includes('id="upSure"'));
 });
+test('screenshot picture: white behind transparent PNGs, bigger copy for reading text, blank pictures are caught', () => {
+  assert.ok(ui.includes("cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height)"));
+  assert.ok(ui.includes('compress(f, 2000, true)'));
+  assert.ok(ui.includes('await mostlyBlank(state.shot)'));
+});
 done();

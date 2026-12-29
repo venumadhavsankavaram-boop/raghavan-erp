@@ -223,9 +223,11 @@
         try{ state.shot = await compress(f); $('upShotPrev').innerHTML = `<img class="up-shot" src="${state.shot}"><div class="up-note" id="upOcr"></div>`; }catch(e){ $('upErr').textContent = tx('Could not read that picture.', 'ఆ ఫోటోను చదవలేకపోయాం.'); return; }
         // Automatic help: read the UTR, amount and date from the screenshot on the parent's own phone. The office still verifies with the bank.
         const note = $('upOcr'); const say = (h, ok) => { if(note){ note.style.color = ok === false ? '#b3261e' : ok ? '#14572f' : '#667'; note.innerHTML = h; } };
-        const mine = state.shot; say(tx('Reading your screenshot… (the first time can take up to a minute)', 'మీ స్క్రీన్‌షాట్ చదువుతున్నాం… (మొదటిసారి ఒక నిమిషం పట్టవచ్చు)'));
+        const mine = state.shot;
+        if(await mostlyBlank(state.shot)){ say(tx('This picture is <b>blank (black)</b>. Some phones black out payment screens. Please take the screenshot again, or type the details below.', 'ఈ చిత్రం <b>ఖాళీగా (నల్లగా)</b> ఉంది. కొన్ని ఫోన్లు చెల్లింపు స్క్రీన్‌ను నల్లగా చూపిస్తాయి. మళ్లీ స్క్రీన్‌షాట్ తీయండి, లేదా కింద వివరాలు టైప్ చేయండి.'), false); showManual(); return; }
+        say(tx('Reading your screenshot… (the first time can take up to a minute)', 'మీ స్క్రీన్‌షాట్ చదువుతున్నాం… (మొదటిసారి ఒక నిమిషం పట్టవచ్చు)'));
         try{
-          const txt = await ocrRead(state.shot); if(state.shot !== mine) return;
+          const big = await compress(f, 2000, true); const txt = await ocrRead(big); if(state.shot !== mine) return;
           const r = parseShotText(txt, Number($('upAmt').value));
           if(r.failed){ say(tx('This screenshot looks like a <b>failed</b> payment. Please add the screenshot of a successful payment.', 'ఈ స్క్రీన్‌షాట్ <b>విఫలమైన</b> చెల్లింపులా ఉంది. విజయవంతమైన చెల్లింపు స్క్రీన్‌షాట్ జత చేయండి.'), false); return; }
           if(r.utr){
@@ -255,16 +257,25 @@
     }
     step1();
   }
-  function compress(file){
+  // maxSide: longest side in pixels. keepSize: do not shrink the file size (used for reading text, which needs a bigger, sharper picture than the one that is stored).
+  function compress(file, maxSide, keepSize){
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
       fr.onerror = reject;
       fr.onload = () => { const img = new Image(); img.onerror = reject; img.onload = () => {
-        const max = 1100, k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let q = .7, out = c.toDataURL('image/jpeg', q); while(out.length > 450000 && q > .3){ q -= .1; out = c.toDataURL('image/jpeg', q); } resolve(out); };
+        const max = maxSide || 1100, k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); // white behind transparent PNG screenshots (they would turn black)
+        cx.drawImage(img, 0, 0, c.width, c.height); let q = keepSize ? .85 : .7, out = c.toDataURL('image/jpeg', q); while(!keepSize && out.length > 450000 && q > .3){ q -= .1; out = c.toDataURL('image/jpeg', q); } resolve(out); };
         img.src = fr.result; };
       fr.readAsDataURL(file);
     });
+  }
+  // True when a picture is (almost) all one dark colour: some phones black out payment screens when a screenshot is taken.
+  function mostlyBlank(dataUrl){
+    return new Promise(resolve => { const img = new Image(); img.onerror = () => resolve(false); img.onload = () => {
+      try{ const c = document.createElement('canvas'); c.width = 40; c.height = 40; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 40, 40); const d = x.getImageData(0, 0, 40, 40).data; let sum = 0, sq = 0, n = d.length / 4;
+        for(let i = 0; i < d.length; i += 4){ const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; sum += v; sq += v * v; } const mean = sum / n; resolve(mean < 12 && (sq / n - mean * mean) < 40); }catch(e){ resolve(false); } };
+      img.src = dataUrl; });
   }
 
   /* ===================================================================== STAFF PAGE ===== */
