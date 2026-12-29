@@ -209,5 +209,29 @@
 
   function boot(){ try{ wrapParent(); wrapStaff(); injectParentTab(); injectStaffTab(); }catch(e){ console.warn('student-leave', e); } }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  /* Attendance screen: show a parent's leave note under the child's name for the date being marked. Information only - it never changes a mark.
+     Who may see which notes is decided by the server (class teacher: own class; Principal/Admin: all; others only if ticked), so a teacher with no access just sees nothing. */
+  let atNotes = null, atNotesAt = 0;
+  async function atAnnotateLeaveNotes(){
+    try{
+      if(typeof currentUser === 'undefined' || !currentUser || ['Parent', 'Student'].includes(currentUser.role)) return;
+      if(!atNotes || Date.now() - atNotesAt > 60000){
+        const d = await api('GET', '/api/student-leave-notes');
+        atNotes = (d && d.settings && d.settings.enabled === false) ? [] : ((d && d.notes) || []); atNotesAt = Date.now();
+      }
+      const date = typeof attMarkDate !== 'undefined' ? attMarkDate : '';
+      document.querySelectorAll('.at-row .at-lvnote').forEach(n => n.remove());
+      if(!date) return;
+      const live = atNotes.filter(n => (n.status === 'Approved' || n.status === 'Pending') && n.fromDate <= date && date <= n.toDate);
+      live.forEach(n => {
+        const nm = document.querySelector('.at-row[data-id="' + String(n.studentId).replace(/"/g, '') + '"] .at-name');
+        if(!nm) return;
+        const sp = document.createElement('small'); sp.className = 'at-lvnote'; sp.style.cssText = 'display:block;color:' + (n.status === 'Approved' ? '#0f6b4f' : '#9a5b00') + ';';
+        sp.textContent = (n.status === 'Approved' ? '🗓️ Leave note approved: ' : '⏳ Leave note waiting: ') + String(n.reason || '').slice(0, 80) + (n.fromDate !== n.toDate ? ' (' + dmy(n.fromDate) + ' to ' + dmy(n.toDate) + ')' : '');
+        nm.appendChild(sp);
+      });
+    }catch(e){ /* the roster works without it */ }
+  }
+  window.atAnnotateLeaveNotes = atAnnotateLeaveNotes;
   window.__studentLeave = { span, daysTxt };
 })();

@@ -97,6 +97,7 @@ function renderAttRoster(body){
     </div>`;
   atPaintCounters();
   atScheduleLockRefresh();
+  if(typeof atAnnotateLeaveNotes === 'function') atAnnotateLeaveNotes();
 }
 
 // Marking one student only touches that row and the counters.
