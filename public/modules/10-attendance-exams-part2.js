@@ -98,37 +98,122 @@
     expandedMarksClass = (expandedMarksClass === cls) ? '' : cls;
     renderMarksClassGrid(document.getElementById('examBody'));
   }
+  /* --- Marks entry shows only what belongs to the person -------------------------------------------------
+     An exam is set up for particular classes + sections (Exams -> Configure Subjects). Marks entry now lists, for
+     everyone, only the exams / classes / sections that exam is really set up for. A Teacher additionally sees only
+     the class + section + subject they are assigned to teach, as "My marks entry" cards with progress. Admin and
+     Principal keep every class that the exam covers. ------------------------------------------------------- */
+  function marksExamCovers(exam, cls, sec){
+    return !!exam && classAllowedForExamType(exam.examType, cls) && getExamSubjects(exam, cls, sec).length > 0;
+  }
+  function marksMySubjectNames(exam, cls, sec, scope){
+    scope = scope || myTeacherScope(); if(!scope || !marksExamCovers(exam, cls, sec)) return [];
+    const mine = new Set(scope.subjectSections.filter(ss => ss.className === cls && ss.section === sec).map(ss => ss.subject));
+    return getExamSubjects(exam, cls, sec).map(x => x.name).filter(n => mine.has(n));
+  }
+  function marksSectionVisible(exam, cls, sec, scope){
+    return scope ? marksMySubjectNames(exam, cls, sec, scope).length > 0 : marksExamCovers(exam, cls, sec);
+  }
+  function marksVisibleExams(scope){
+    if(!scope) return examDefs;
+    return examDefs.filter(ex => scope.subjectSections.some(ss => marksMySubjectNames(ex, ss.className, ss.section, scope).length > 0));
+  }
+  let marksProgressReady = false;
+  function marksProgressFor(exam, cls, sec, subj){
+    const list = students.filter(s => s.className === cls && s.section === sec && isActive(s));
+    const done = list.filter(st => {
+      const r = (examResults || []).find(r => r.examId === exam.id && r.studentId === st.id && r.subject === subj);
+      return r && (r.absent == 1 || r.absent === true || (r.marks !== null && r.marks !== undefined && r.marks !== ''));
+    }).length;
+    const final = (marksFinalList || []).some(f => f.examId === exam.id && f.className === cls && f.section === sec && f.subject === subj);
+    return { total: list.length, done, final };
+  }
+  function marksTeacherCardsHtml(exam, scope){
+    const today = marksTodayIso(); const cards = [];
+    CLASS_LEVELS.forEach(cls => sectionsForClass(cls).forEach(sec => {
+      const names = marksMySubjectNames(exam, cls, sec, scope); if(!names.length) return;
+      const defs = getExamSubjects(exam, cls, sec);
+      const rows = names.map(n => {
+        const d = defs.find(x => x.name === n) || {};
+        let chip;
+        if(d.date && d.date > today) chip = `<span class="mk-chip mk-wait">Opens ${escapeHtml(marksPrettyDate(d.date))}</span>`;
+        else if(!marksProgressReady) chip = '';
+        else {
+          const p = marksProgressFor(exam, cls, sec, n);
+          chip = p.final ? `<span class="mk-chip mk-final">✔ Final submitted</span>`
+            : p.total && p.done >= p.total ? `<span class="mk-chip mk-done">All ${p.total} entered</span>`
+            : p.done === 0 ? `<span class="mk-chip mk-new">Not started</span>`
+            : `<span class="mk-chip mk-part">${p.done} of ${p.total} entered</span>`;
+        }
+        return `<div class="mk-row"><span class="mk-sub">${escapeHtml(n)}</span>${chip}</div>`;
+      }).join('');
+      const n = students.filter(s => s.className === cls && s.section === sec && isActive(s)).length;
+      cards.push(`<button type="button" class="mk-card" onclick="openMarksSection('${cls}','${sec}')">
+        <div class="mk-head"><b>${escapeHtml(cls)} — Section ${escapeHtml(sec)}</b><span>${n} student${n === 1 ? '' : 's'}</span></div>${rows}
+        <div class="mk-go">Enter marks →</div></button>`);
+    }));
+    return `<style>
+      .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:6px}
+      .mk-card{text-align:left;background:var(--surface,#fff);border:1px solid #dde3ee;border-radius:14px;padding:14px;cursor:pointer;font:inherit;color:inherit}
+      .mk-card:hover{border-color:#5a7be0;box-shadow:0 4px 14px rgba(60,90,200,.12)}
+      .mk-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.mk-head span{font-size:.78rem;color:var(--ink-soft)}
+      .mk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #e4e9f3;font-size:.88rem}
+      .mk-chip{font-size:.72rem;padding:2px 8px;border-radius:999px;white-space:nowrap}
+      .mk-new{background:#eef1f7;color:#55607a}.mk-part{background:#fff3d6;color:#8a5a00}.mk-done{background:#dff5e6;color:#1d6b3a}.mk-final{background:#cfeedd;color:#14532d}.mk-wait{background:#e9e4fb;color:#4b3a99}
+      .mk-go{margin-top:8px;font-size:.8rem;color:#3f5fd0;font-weight:600}</style>
+      <div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:8px;">Only the classes and subjects you teach are shown here.</div>
+      <div class="mk-grid">${cards.join('')}</div>`;
+  }
+  async function marksProgressLoad(){
+    if(marksProgressReady) return;
+    try{ await ensureDataLoaded('examResults', loadExamResultsData); if(marksFinalList === null) await marksFinalLoad(); }catch(e){}
+    marksProgressReady = true;
+    const body = document.getElementById('examBody');
+    if(body && examMarksView === 'grid' && document.getElementById('marksExamSelect')) renderMarksClassGrid(body);
+  }
   function renderMarksClassGrid(body){
     if(examDefs.length === 0){
       body.innerHTML = `<div class="empty-state"><b>No exams yet</b>Create an exam under the "Exams" tab first.</div>`;
       return;
     }
-    if(!examCurrentExamId || !examDefs.find(e => e.id === examCurrentExamId)) examCurrentExamId = examDefs[0].id;
-    const examOptions = examDefs.map(ex => `<option value="${ex.id}" ${examCurrentExamId===ex.id?'selected':''}>${ex.name}</option>`).join('');
-    const currentExam = examDefs.find(e => e.id === examCurrentExamId);
     const scope = myTeacherScope();
     if(scope && scope.unlinked){
-      body.innerHTML = `<div class="empty-state"><b>Your login isn't linked to a staff record</b>Ask an Admin to re-link your login under Staff Directory (🔑 Grant login access), or re-save it from Configuration → Users &amp; Roles — otherwise Subject Teacher assignments can never reach your account.</div>`;
+      body.innerHTML = `<div class="empty-state"><b>Your login isn't linked to a staff record</b>Ask an Admin to re-link your login under Staff Directory (🔑 Grant login access), or re-save it from Configuration → Users & Roles, then sign in again.</div>`;
       return;
     }
     if(scope && !scope.subjectSections.length){
-      body.innerHTML = `<div class="empty-state"><b>You're not assigned as a Subject Teacher for any class yet</b>Marks can only be entered by that subject's assigned teacher — ask an admin to assign you one under Subjects.</div>`;
+      body.innerHTML = `<div class="empty-state"><b>You're not assigned as a Subject Teacher for any class yet</b>Marks can only be entered by that subject's assigned teacher — ask an admin to assign you one in Manage Subjects.</div>`;
       return;
     }
-    const isSectionAllowed = (cls, sec) => !scope || scope.subjectSections.some(ss => ss.className===cls && ss.section===sec);
+    const exams = marksVisibleExams(scope);
+    if(!exams.length){
+      body.innerHTML = `<div class="empty-state"><b>No exam has your subjects yet</b>When an exam is set up for the classes and subjects you teach, it will appear here.</div>`;
+      return;
+    }
+    if(!examCurrentExamId || !exams.find(e => e.id === examCurrentExamId)) examCurrentExamId = exams[0].id;
+    const examOptions = exams.map(ex => `<option value="${ex.id}" ${examCurrentExamId===ex.id?'selected':''}>${ex.name}</option>`).join('');
+    const currentExam = exams.find(e => e.id === examCurrentExamId);
+    const examSelect = `<div class="f-field" style="max-width:320px; margin-bottom:20px;">
+        <label>Exam</label>
+        <select id="marksExamSelect" onchange="onMarksExamSelectChange(this.value)">${examOptions}</select>
+      </div>`;
+    if(scope){
+      if(marksFinalList === null) marksProgressReady = false;   // the section was just left: read the submitted list again
+      body.innerHTML = `${examSelect}${marksTeacherCardsHtml(currentExam, scope)}`;
+      marksProgressLoad();
+      return;
+    }
     const gridHtml = buildModernClassGrid(
       classLevelsForExamType(currentExam && currentExam.examType),
-      (cls, sec) => isSectionAllowed(cls, sec) ? students.filter(s => s.className===cls && s.section===sec && isActive(s)).length : 0,
+      (cls, sec) => marksSectionVisible(currentExam, cls, sec, null) ? students.filter(s => s.className===cls && s.section===sec && isActive(s)).length : 0,
       cls => `toggleMarksClassExpand('${cls}')`,
       (cls, sec) => `openMarksSection('${cls}','${sec}')`,
       cls => expandedMarksClass === cls
     );
     body.innerHTML = `
       ${marksLateCardHtml()}
-      <div class="f-field" style="max-width:320px; margin-bottom:20px;">
-        <label>Exam</label>
-        <select id="marksExamSelect" onchange="onMarksExamSelectChange(this.value)">${examOptions}</select>
-      </div>
+      ${examSelect}
+      <div style="font-size:.82rem;color:var(--ink-soft);margin:-8px 0 12px;">Only the classes this exam is set up for are shown (Exams → Configure Subjects).</div>
       ${gridHtml}
     `;
     marksLateLoad();
