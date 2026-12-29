@@ -34,6 +34,7 @@ import * as examSchedRules from './exam-schedule-rules.js';
 import * as certReqRules from './certificate-request-rules.js';
 import * as ptmRules from './ptm-rules.js';
 import * as libSelfRules from './library-self-rules.js';
+import * as dataExport from './data-export-rules.js';
 import * as pdlRules from './parent-download-rules.js';
 import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
@@ -10765,6 +10766,66 @@ app.get('/api/backup', async (req, res) => {
     console.error('backup error:', err);
     return res.status(500).json({ error: 'Could not generate backup.' });
   }
+});
+
+// ---------- Full data export (Admin only): a ZIP of plain CSV files, one per table, that opens in Excel ----------
+// Not a restorable backup (that is /api/backup). Never includes passwords, login secrets, gateway/mail keys, photos or sessions. Rules: data-export-rules.js.
+let dataExportBusyUntil = 0;
+function dataExportGuard(req, res) {
+  if (!req.authUser || req.authUser.role !== 'Admin') { res.status(403).json({ error: 'Only the Admin can export the school data.' }); return false; }
+  if (req.authUser.impersonatedBy) { res.status(403).json({ error: 'Viewing as someone else is read-only. Sign in as the Admin to export.' }); return false; }
+  return true;
+}
+app.get('/api/data-export/summary', async (req, res) => {
+  try {
+    if (!dataExportGuard(req, res)) return;
+    const names = (await backupTableNames()).filter(dataExport.wantTable);
+    const tables = [];
+    for (const name of names) { const c = await sql.query(`SELECT COUNT(*) AS c FROM \`${name}\``); tables.push({ name, rows: Number(c[0] && c[0].c) || 0 }); }
+    const kvKeys = (await sql`SELECT \`key\` AS k FROM kv_store`).map(r => String(r.k)).filter(k => !dataExport.isSecretKey(k));
+    return res.status(200).json({ tables, totalRows: tables.reduce((n, t) => n + t.rows, 0), settingsCount: kvKeys.length });
+  } catch (err) { console.error('data-export summary error:', err); return res.status(500).json({ error: 'Could not read the database summary.' }); }
+});
+app.get('/api/data-export/download', async (req, res) => {
+  try {
+    if (!dataExportGuard(req, res)) return;
+    if (Date.now() < dataExportBusyUntil) return res.status(429).json({ error: 'An export was just started. Please wait a minute and try again.' });
+    dataExportBusyUntil = Date.now() + 60 * 1000;
+    auditNote(req.authUser.name, req.authUser.role, 'DATA_EXPORT', 'data-export', null, 'school data exported as CSV files', clientIp(req));
+    const names = (await backupTableNames()).filter(dataExport.wantTable);
+    const entries = []; let rowTotal = 0;
+    for (const name of names) {
+      const cols = (await sql.query(`SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = $1 ORDER BY ORDINAL_POSITION`, [name])).map(r => String(r.c || r.COLUMN_NAME)).filter(c => !dataExport.isSecretColumn(c));
+      if (!cols.length) continue;
+      const list = cols.map(c => '`' + c.replace(/`/g, '') + '`').join(', ');
+      let text = dataExport.csvLine(cols), n = 0;
+      for (let off = 0; ; off += 2000) {
+        const rows = await sql.query(`SELECT ${list} FROM \`${name}\` LIMIT 2000 OFFSET ${off}`);
+        for (const r of rows) text += dataExport.csvLine(cols.map(c => r[c]));
+        n += rows.length; if (rows.length < 2000) break;
+      }
+      rowTotal += n;
+      entries.push({ name: name + '.csv', data: dataExport.BOM + text });
+    }
+    const kv = await sql`SELECT \`key\` AS k, value FROM kv_store`;
+    let kvCount = 0;
+    for (const r of kv) {
+      const key = String(r.k); if (dataExport.isSecretKey(key)) continue;
+      let v = r.value; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { /* keep text */ } }
+      const f = dataExport.kvFile(key, v); kvCount++;
+      entries.push({ name: f.name, data: f.name.endsWith('.csv') ? dataExport.BOM + f.text : f.text });
+    }
+    let school = 'School';
+    try { const i = await sql`SELECT data FROM school_info WHERE id = 1`; let d = i[0] && i[0].data; if (typeof d === 'string') d = JSON.parse(d); if (d && d.name) school = String(d.name); } catch (e) { /* keep default */ }
+    const slug = school.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'school';
+    entries.unshift({ name: 'README.txt', data: dataExport.readme({ school, when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', tables: entries.length, kvCount, rows: rowTotal }) });
+    const zip = dataExport.zipBuild(entries);
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${slug}-data-export-${new Date().toISOString().slice(0, 10)}.zip"`);
+    res.setHeader('X-Export-Tables', String(entries.length - 1 - kvCount));
+    res.setHeader('X-Export-Rows', String(rowTotal));
+    return res.status(200).send(zip);
+  } catch (err) { dataExportBusyUntil = 0; console.error('data-export error:', err); return res.status(500).json({ error: 'Could not prepare the export.' }); }
 });
 
 // ---------- Bulk student/parent logins + printable login slips (Admin only) ----------
