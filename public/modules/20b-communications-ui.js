@@ -85,12 +85,16 @@ async function cmDeliveryReport(id){
     const r = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(r.error || 'The server did not answer.');
     const t = r.students;
+    let rr = null;   // exact read receipts (who opened the notice itself), when the server can give them
+    try{ const rx = await fetch('/api/comms-messages/' + encodeURIComponent(m.id) + '/reads', { headers: actorHeaders() }); if(rx.ok){ const j = await rx.json(); if(j && j.inApp && j.total) rr = j; } }catch(e){}
     card.innerHTML = `<h3 style="margin:0 0 2px;">📊 Delivery: ${cmEsc(m.title)}</h3>
       <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-soft,#5b6675);">${cmEsc(m.sentDate)} · ${cmEsc(m.audienceLabel)}${approx ? ' · <i>this older notice did not save its list, so this checks the families that owe fees today</i>' : ''}</p>
       ${row('👪', 'Family has an app login', r.withLogin, t)}
       ${row('📲', 'Alert is in their app', r.received, t, 'Shown in the bell the moment they open the app')}
       ${row('👀', 'Has opened the alert', r.opened, t, 'Opened it from the bell or from a phone alert')}
       ${row('🔔', 'Phone can receive alerts', r.phoneReady, t, 'Allowed notifications on their own phone')}
+      ${rr ? row('📖', 'Has read the notice', rr.read, rr.total, 'Opened this notice in the Notices page of the app') : ''}
+      ${rr && rr.unreadCount ? `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:600;">Not read yet (${rr.unreadCount})</summary><div style="font-size:0.84rem;margin-top:6px;line-height:1.5;">${rr.unread.map(u => cmEsc(u.name) + ' <span style="opacity:.6">(' + cmEsc(u.className) + ' ' + cmEsc(u.section) + ')</span>').join('<br>')}${rr.unreadCount > rr.unread.length ? '<br>…and ' + (rr.unreadCount - rr.unread.length) + ' more' : ''}</div></details>` : ''}
       ${names('No app login: use WhatsApp for these', r.noLogin || [], r.noLoginCount || 0)}
       ${names('Has a login but the alert is missing', r.loginButNoAlert || [], r.loginButNoAlertCount || 0)}
       <p style="margin:12px 0 0;font-size:0.76rem;color:var(--ink-soft,#5b6675);">Counts alerts with this title, so an earlier notice with the same title is included.</p>

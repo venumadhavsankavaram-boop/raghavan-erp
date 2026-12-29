@@ -530,6 +530,11 @@ async function ensureSchema() {
   )`;
   await createIndexIfMissing('idx_student_leave_notes_student', 'student_leave_notes', 'student_id');
   await createIndexIfMissing('idx_student_leave_notes_status', 'student_leave_notes', 'status');
+  // Notice read receipts: one row per notice per child, written when the family opens the notice in the app (never by 'view as').
+  await sql`CREATE TABLE IF NOT EXISTS comms_message_reads (
+    message_id VARCHAR(191) NOT NULL, student_id VARCHAR(191) NOT NULL, user_id VARCHAR(191), read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (message_id, student_id)
+  )`;
   // Parent certificate requests: a parent asks for a certificate; the office issues it as usual, then marks the request Ready. See certificate-request-rules.js.
   await sql`CREATE TABLE IF NOT EXISTS certificate_requests (
     id VARCHAR(191) PRIMARY KEY, student_id VARCHAR(191), student_name TEXT, class_name VARCHAR(191), section VARCHAR(191),
@@ -9444,6 +9449,51 @@ app.put('/api/student-leave-notes/:id', async (req, res) => {
     if (row.requested_by) sendPushToUser(row.requested_by, { title: 'Leave note ' + d.status.toLowerCase(), body: row.student_name + ' (' + row.from_date + (row.to_date !== row.from_date ? ' to ' + row.to_date : '') + ')' + (text ? ': ' + text : ''), tag: 'student-leave-answer', url: '/' }).catch(() => {});
     return res.status(200).json({ ok: true, status: d.status });
   } catch (err) { console.error('student-leave-notes update error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+
+// ---------- Notice read receipts ----------
+// The Notices page of a Student/Parent login tells the server which notices were shown; the office sees how many families read each one.
+// Only a real family login counts: an Admin using "view as" never marks anything read. Recipients are worked out with the same
+// noticeForStudent() rule the portal uses, so "read" is counted against exactly the families who can see the notice.
+app.post('/api/comms-reads', async (req, res) => {
+  try {
+    if (!req.authUser || !PARENT_LOGIN_ROLES.includes(req.authUser.role)) return res.status(403).json({ error: 'Only a Student/Parent login can do this.' });
+    if (req.authUser.impersonatedBy) return res.status(200).json({ ok: true, marked: 0 });
+    const student = await getLinkedStudent(req.authUser.id);
+    if (!student) return res.status(200).json({ ok: true, marked: 0 });
+    const ids = [...new Set((Array.isArray(req.body && req.body.messageIds) ? req.body.messageIds : []).map(String))].slice(0, 50);
+    if (!ids.length) return res.status(200).json({ ok: true, marked: 0 });
+    const ph = ids.map((_, i) => `$${i + 1}`).join(', ');
+    const rows = await sql.query(`SELECT * FROM comms_messages WHERE id IN (${ph})`, ids);
+    let marked = 0;
+    for (const r of rows) {
+      const m = hybridToAppShape(r, HYBRID_RESOURCES['comms-messages'].core);
+      if (!noticeForStudent(m, student)) continue;
+      await sql`INSERT INTO comms_message_reads (message_id, student_id, user_id) VALUES (${r.id}, ${student.id}, ${req.authUser.id}) ON DUPLICATE KEY UPDATE message_id = message_id`;
+      marked++;
+    }
+    return res.status(200).json({ ok: true, marked });
+  } catch (err) { console.error('comms-reads mark error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
+});
+app.get('/api/comms-messages/:id/reads', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(401).json({ error: 'Not signed in.' });
+    if (!['Admin', 'Principal', 'Accountant'].includes(req.authUser.role)) return res.status(403).json({ error: 'Only the office can view this.' });
+    const rows = await sql`SELECT * FROM comms_messages WHERE id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: 'Notice not found.' });
+    const m = hybridToAppShape(rows[0], HYBRID_RESOURCES['comms-messages'].core);
+    const inApp = Array.isArray(m.channels) && m.channels.includes('In-App');
+    const studs = await sql`SELECT id, first_name, last_name, class_name, section FROM students WHERE deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active')`;
+    const mine = studs.filter(s => noticeForStudent(m, s));
+    const reads = await sql`SELECT student_id, read_at FROM comms_message_reads WHERE message_id = ${req.params.id}`;
+    const readAt = new Map(reads.map(r => [String(r.student_id), r.read_at]));
+    const unread = mine.filter(s => !readAt.has(String(s.id)));
+    const nm = s => ((s.last_name || '') + ' ' + (s.first_name || '')).trim();
+    return res.status(200).json({
+      inApp, total: mine.length, read: mine.length - unread.length,
+      unread: unread.slice(0, 600).map(s => ({ name: nm(s), className: s.class_name, section: s.section })), unreadCount: unread.length,
+    });
+  } catch (err) { console.error('comms-reads summary error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 
 // ---------- Parent certificate requests ----------

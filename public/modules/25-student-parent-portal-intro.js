@@ -974,6 +974,8 @@ let myProfileTab = 'notifications';
         <p style="font-size:0.74rem; color:var(--ink-soft); margin-top:8px;">${n.sentDate}</p>
       </div>
     `).join('');
+    // Tell the school these notices were shown to the family (read receipt). Once per notice per sign-in; never from "view as".
+    try{ if(typeof rrMarkNoticesRead === 'function') rrMarkNoticesRead(notices.map(n => n.id)); }catch(e){}
   }
 
   let searchDebounceTimer = null;
