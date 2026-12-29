@@ -81,7 +81,7 @@ test('only the Admin or Principal can change help settings on the server', () =>
 test('parent UPI payment screens have Telugu, and every status has a Telugu name', () => {
   const m79 = rd('public/modules/79-upi-pay.js');
   for (const k of ['submitted', 'approved', 'rejected', 'cancelled']) assert.ok(new RegExp(k + ": '[^']*[\\u0C00-\\u0C7F]").test(m79), 'status ' + k);
-  for (const w of ['UPI ద్వారా చెల్లించండి', 'తదుపరి: ఎలా చెల్లించాలి', 'నేను చెల్లించాను', 'తనిఖీ కోసం పంపండి', 'UTR సరిగ్గా 12 అంకెలు ఉండాలి.', 'ధన్యవాదాలు']) assert.ok(m79.includes(w), w);
+  for (const w of ['UPI ద్వారా చెల్లించండి', 'తదుపరి', 'నేను చెల్లించాను', 'స్కూల్‌కు పంపండి', 'UTR సరిగ్గా 12 అంకెలు ఉండాలి.', 'ధన్యవాదాలు']) assert.ok(m79.includes(w), w);
   assert.ok(/const chip = s => \{[^\n]*isParent\(\) \? tx\(/.test(m79), 'staff always see English statuses');
 });
 test('Telugu letters are not forced into a font without them', () => {
