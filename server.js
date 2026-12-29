@@ -6530,7 +6530,7 @@ app.get('/api/users/activity', async (req, res) => {
 const UPI_KEY = 'upi-settings';
 const UPI_STAFF = ['Admin', 'Principal', 'Accountant'];
 function upiDefaults() {
-  return { enabled: false, upiId: '', payeeName: '', qr: '', instructions: '', requireScreenshot: false, maxAgeDays: 10,
+  return { enabled: false, upiId: '', payeeName: '', qr: '', qrLink: '', instructions: '', requireScreenshot: false, maxAgeDays: 10,
     charge: { mode: 'none', percent: 0, flat: 0, min: 0, max: 0, freeUpTo: 0, label: 'UPI charge', effectiveFrom: '', reason: '' }, changes: [] };
 }
 function upiCalcCharge(fee, charge, onDate) {
@@ -6543,6 +6543,18 @@ function upiCalcCharge(fee, charge, onDate) {
   if (Number(c.max) > 0) v = Math.min(v, Number(c.max));
   return Math.round(v * 100) / 100;
 }
+// The link inside the school's own (bank-signed) UPI QR, e.g. upi://pay?pa=name@sbi&pn=...&mc=7407&sign=...  Opening it on a phone behaves exactly like scanning
+// that QR. It must pay the same UPI ID and carry NO fixed amount (the parent types the amount, as with the printed QR).
+function upiQrLinkProblem(link, upiId) {
+  if (!link) return '';
+  if (!/^upi:\/\/pay\?[^\s<>"']{5,1500}$/i.test(link)) return 'That does not look like a UPI QR link. It should start with upi://pay?pa=';
+  let q; try { q = new URLSearchParams(link.slice(link.indexOf('?') + 1)); } catch (_) { return 'That UPI QR link could not be read.'; }
+  const pa = String(q.get('pa') || '').trim().toLowerCase();
+  if (!pa) return 'The QR link has no UPI ID in it.';
+  if (upiId && pa !== String(upiId).trim().toLowerCase()) return 'The UPI ID inside that QR link (' + pa + ') is different from the UPI ID above. Use the QR of the same account.';
+  if (Number(q.get('am')) > 0) return 'That QR link has a fixed amount in it. Use the plain school QR that has no amount.';
+  return '';
+}
 function upiNormalize(b, old) {
   const d = upiDefaults(); b = (b && typeof b === 'object') ? b : {}; const o = old || d;
   const str = (x, n, def) => (typeof x === 'string' ? x.trim().slice(0, n) : def);
@@ -6551,7 +6563,9 @@ function upiNormalize(b, old) {
   const mode = ['none', 'percent', 'flat'].includes(c.mode) ? c.mode : oc.mode;
   const upiId = str(b.upiId, 100, o.upiId).replace(/\s+/g, '');
   const qr = typeof b.qr === 'string' ? (b.qr === '' ? '' : (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.qr) && b.qr.length <= 700000 ? b.qr : o.qr)) : o.qr;
-  return { enabled: b.enabled === true, upiId, payeeName: str(b.payeeName, 80, o.payeeName), qr, instructions: str(b.instructions, 600, o.instructions),
+  const qrLinkRaw = typeof b.qrLink === 'string' ? b.qrLink.trim().slice(0, 1600) : (o.qrLink || '');
+  const qrLink = upiQrLinkProblem(qrLinkRaw, upiId) ? '' : qrLinkRaw;
+  return { enabled: b.enabled === true, upiId, payeeName: str(b.payeeName, 80, o.payeeName), qr, qrLink, instructions: str(b.instructions, 600, o.instructions),
     requireScreenshot: b.requireScreenshot === true, maxAgeDays: Math.round(num(b.maxAgeDays, 1, 60, o.maxAgeDays || 10)),
     charge: { mode, percent: num(c.percent, 0, 10, oc.percent), flat: num(c.flat, 0, 1000, oc.flat), min: num(c.min, 0, 1000, oc.min), max: num(c.max, 0, 100000, oc.max), freeUpTo: num(c.freeUpTo, 0, 100000, oc.freeUpTo || 0),
       label: str(c.label, 40, oc.label) || 'UPI charge', effectiveFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(c.effectiveFrom || '')) ? c.effectiveFrom : '', reason: str(c.reason, 200, oc.reason) },
@@ -6601,7 +6615,7 @@ app.get('/api/upi/settings', async (req, res) => {
     const s = await upiSettings();
     if (upiIsStaff(req)) return res.status(200).json(s);
     if (!upiIsParent(req) || !s.enabled) return res.status(200).json({ enabled: false });
-    return res.status(200).json({ enabled: true, upiId: s.upiId, payeeName: s.payeeName, qr: s.qr, instructions: s.instructions, requireScreenshot: s.requireScreenshot, maxAgeDays: s.maxAgeDays, charge: s.charge });
+    return res.status(200).json({ enabled: true, upiId: s.upiId, payeeName: s.payeeName, qr: s.qr, qrLink: s.qrLink || '', instructions: s.instructions, requireScreenshot: s.requireScreenshot, maxAgeDays: s.maxAgeDays, charge: s.charge });
   } catch (err) { console.error('upi settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.put('/api/upi/settings', async (req, res) => {
@@ -6609,12 +6623,14 @@ app.put('/api/upi/settings', async (req, res) => {
     if (!req.authUser || !MATERIAL_MGR.includes(req.authUser.role) || req.authUser.impersonatedBy) return res.status(403).json({ error: 'Only the Admin or Principal can change this.' });
     const old = await upiSettings(); const body = req.body || {}; const next = upiNormalize(body, old);
     if (next.upiId && !/^[a-zA-Z0-9.\-_]{2,100}@[a-zA-Z0-9]{2,40}$/.test(next.upiId)) return res.status(400).json({ error: 'That UPI ID does not look right. It should look like name@sbi.' });
+    if (typeof body.qrLink === 'string' && body.qrLink.trim()) { const pr = upiQrLinkProblem(body.qrLink.trim().slice(0, 1600), next.upiId); if (pr) return res.status(400).json({ error: pr }); }
     if (next.enabled && !next.upiId && !next.qr) return res.status(400).json({ error: 'Add the UPI ID or the QR image before switching this on.' });
     const who = req.authUser.name || req.authUser.role, notes = [];
     if (next.enabled !== old.enabled) notes.push(next.enabled ? 'switched ON' : 'switched OFF');
     if (JSON.stringify(next.charge) !== JSON.stringify(old.charge)) { const c = next.charge; notes.push('charge: ' + (c.mode === 'none' ? 'none' : c.mode === 'percent' ? c.percent + '%' : '₹' + c.flat) + (c.freeUpTo ? ' free up to ₹' + c.freeUpTo : '') + (c.min ? ' min ₹' + c.min : '') + (c.max ? ' max ₹' + c.max : '') + (c.effectiveFrom ? ' from ' + c.effectiveFrom : '') + (c.reason ? ' (' + c.reason + ')' : '')); }
     if (next.upiId !== old.upiId) notes.push('UPI ID changed');
     if (next.qr !== old.qr) notes.push('QR image changed');
+    if ((next.qrLink || '') !== (old.qrLink || '')) notes.push(next.qrLink ? 'QR link saved' : 'QR link removed');
     next.changes = (notes.length ? [{ at: new Date().toISOString(), by: who, text: notes.join('; ') }] : []).concat(old.changes || []).slice(0, 30);
     await sql`INSERT INTO kv_store (\`key\`, value) VALUES (${UPI_KEY}, ${JSON.stringify(next)}) ON DUPLICATE KEY UPDATE value = VALUES(value)`;
     _upiCache = { at: 0, v: null };

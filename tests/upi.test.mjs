@@ -10,7 +10,7 @@ const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 const server = rd('server.js'), ui = rd('public/modules/79-upi-pay.js'), idx = rd('public/index.html');
 const a = server.indexOf('const UPI_KEY'), b = server.indexOf('let _upiCache');
 assert.ok(a > 0 && b > a);
-const ctx = {}; vm.createContext(ctx); vm.runInContext(server.slice(a, b) + ';this.calc = upiCalcCharge; this.norm = upiNormalize; this.defs = upiDefaults;', ctx);
+const ctx = { URLSearchParams }; vm.createContext(ctx); vm.runInContext(server.slice(a, b) + ';this.calc = upiCalcCharge; this.norm = upiNormalize; this.defs = upiDefaults; this.qlp = upiQrLinkProblem;', ctx);
 const block = server.slice(server.indexOf('UPI payment claims (parents'), server.indexOf('// ---------- Exam plans'));
 test('UPI is OFF by default and only an explicit true turns it on', () => {
   assert.equal(ctx.defs().enabled, false); assert.equal(ctx.norm({}).enabled, false);
@@ -65,5 +65,29 @@ test('a parent can only claim for their own linked children, never fall back to 
 });
 test('the parent screen never trusts the client for the charge', () => {
   assert.ok(block.includes('upiCalcCharge(feeAmount, s.charge, paidOn)'));
+});
+const REAL = 'upi://pay?pa=9701424177@sbi&pn=RAGHAVAN%20E%20M%20HIGH%20SCHOOL&mc=7407&tr=&tn=&am=&cu=INR&url=&mode=02&purpose=00&orgid=159002&sign=MEUCIQD9slmw+dqQ6zai6zA5lRDzmxUKqHuYy3ssLQuklvz8TAIgX+frdrgJJ5jnbSDtTOHpklATPPAwAzgNOqHUUXGkVos=';
+test('QR link: the school\'s own signed QR link is accepted, others are refused', () => {
+  assert.equal(ctx.qlp(REAL, '9701424177@sbi'), '');
+  assert.equal(ctx.qlp(REAL, '9701424177@SBI'), '');
+  assert.match(ctx.qlp(REAL, 'other@sbi'), /different/);
+  assert.match(ctx.qlp('https://evil.example/pay?pa=9701424177@sbi', '9701424177@sbi'), /does not look like/);
+  assert.match(ctx.qlp('upi://pay?pa=9701424177@sbi&am=500', '9701424177@sbi'), /fixed amount/);
+  assert.match(ctx.qlp('upi://pay?pn=shop', 'a@sbi'), /no UPI ID/);
+});
+test('QR link: saved when valid, dropped when it does not match, kept when not sent', () => {
+  assert.equal(ctx.norm({ upiId: '9701424177@sbi', qrLink: REAL }).qrLink, REAL);
+  assert.equal(ctx.norm({ upiId: 'new@sbi', qrLink: REAL }).qrLink, '');
+  const old = ctx.norm({ upiId: '9701424177@sbi', qrLink: REAL });
+  assert.equal(ctx.norm({ upiId: '9701424177@sbi' }, old).qrLink, REAL);
+  assert.equal(ctx.norm({ upiId: '9701424177@sbi', qrLink: '' }, old).qrLink, '');
+  assert.equal(ctx.defs().qrLink, '');
+});
+test('QR link: parent screen uses it, hides the home-made link when a QR picture exists, offers Save QR; server refuses bad links with a clear error', () => {
+  assert.ok(ui.includes("pset.qrLink ? pset.qrLink : 'upi://pay?pa='"));
+  assert.ok(ui.includes("showLink = mobile && (pset.qrLink || (pset.upiId && !pset.qr))"));
+  assert.ok(ui.includes('download="School-fee-QR.jpg"'));
+  assert.ok(server.includes("qrLink: s.qrLink || ''"));
+  assert.ok(server.includes('upiQrLinkProblem(body.qrLink.trim()'));
 });
 done();
