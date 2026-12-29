@@ -58,6 +58,21 @@ startVendorReporting();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Hosts the app really uses: fonts (Google), script libraries (cdnjs / jsDelivr / unpkg), Razorpay checkout.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://checkout.razorpay.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob:",
+  "connect-src 'self' https://*.razorpay.com",
+  "frame-src 'self' https://*.razorpay.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
+  "report-uri /api/csp-report",
+].join('; ');
 const app = express();
 app.disable('x-powered-by');
 // Browser safety headers on every response. Deliberately modest so nothing in the app breaks:
@@ -68,6 +83,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'");
+  // A stricter policy, in REPORT-ONLY mode: the browser blocks nothing, it only reports what the stricter rules would have blocked
+  // (to /api/csp-report, shown to the Admin). The pages use many inline click handlers, so inline scripts must stay allowed;
+  // this limits where scripts, fonts, frames and connections may come from. It is switched to enforcing only after the reports come back clean.
+  if (!req.path.startsWith('/api/')) res.setHeader('Content-Security-Policy-Report-Only', CSP_REPORT_ONLY);
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   next();
 });
@@ -93,6 +112,7 @@ app.use((req, res, next) => {
 // stuff giant payloads into the database.
 app.use('/api/payments/webhook', express.raw({ type: '*/*', limit: '200kb' }));
 app.use('/api/admission-inquiries', express.json({ limit: '20kb' }));
+app.use('/api/csp-report', express.json({ type: ['application/csp-report', 'application/json', 'application/reports+json'], limit: '20kb' }));
 app.use('/api/alumni-submit', express.json({ limit: '20kb' }));
 // The website's enquiry form is open to the whole internet, so it is throttled: a few per visitor per hour and a
 // school-wide ceiling per hour, so a script cannot fill the database with junk.
@@ -10766,6 +10786,36 @@ app.get('/api/backup', async (req, res) => {
     console.error('backup error:', err);
     return res.status(500).json({ error: 'Could not generate backup.' });
   }
+});
+
+// ---------- Security-policy reports (report-only mode) ----------
+// Browsers send a small report when a page does something the stricter policy (CSP_REPORT_ONLY) would block. Nothing is blocked.
+// Kept as a short list of DISTINCT problems with a count, saved to kv 'csp-reports'; the Admin reads it at /api/csp-reports.
+// Addresses are cut to origin + path (no query string), so no token or personal detail is stored.
+let cspReports = null, cspSaveTimer = null, cspMinute = { n: 0, since: Date.now() };
+const cspClip = v => String(v == null ? '' : v).slice(0, 200);
+const cspAddr = v => { const t = cspClip(v); if (!/^https?:\/\//i.test(t)) return t; try { const u = new URL(t); return u.origin + u.pathname; } catch (e) { return t.split('?')[0]; } };
+async function cspLoad() { if (!cspReports) { const v = await kvRead('csp-reports'); cspReports = Array.isArray(v) ? v : []; } return cspReports; }
+app.post('/api/csp-report', async (req, res) => {
+  try {
+    if (!req.authUser) return res.status(204).end();
+    if (Date.now() - cspMinute.since > 60000) cspMinute = { n: 0, since: Date.now() };
+    if (++cspMinute.n > 300) return res.status(204).end();   // a page stuck in a loop cannot flood the server
+    const r = (req.body && (req.body['csp-report'] || req.body)) || {};
+    const directive = cspClip(r['violated-directive'] || r['effective-directive'] || '').split(' ')[0];
+    if (!directive) return res.status(204).end();
+    const blocked = cspAddr(r['blocked-uri'] || r['blockedURL'] || ''), page = cspAddr(r['document-uri'] || r['documentURL'] || '');
+    const list = await cspLoad(), sig = directive + '|' + blocked;
+    const hit = list.find(x => x.sig === sig);
+    if (hit) { hit.count = (hit.count || 1) + 1; hit.last = new Date().toISOString(); }
+    else if (list.length < 100) list.unshift({ sig, directive, blocked, page, source: cspAddr(r['source-file'] || ''), count: 1, first: new Date().toISOString(), last: new Date().toISOString() });
+    if (!cspSaveTimer) cspSaveTimer = setTimeout(async () => { cspSaveTimer = null; try { await kvWrite('csp-reports', cspReports); } catch (e) { /* best effort */ } }, 30000);
+    return res.status(204).end();
+  } catch (err) { return res.status(204).end(); }
+});
+app.get('/api/csp-reports', async (req, res) => {
+  if (!req.authUser || req.authUser.role !== 'Admin') return res.status(403).json({ error: 'Only the Admin can see this.' });
+  return res.status(200).json({ mode: 'report-only', policy: CSP_REPORT_ONLY, reports: await cspLoad() });
 });
 
 // ---------- Full data export (Admin only): a ZIP of plain CSV files, one per table, that opens in Excel ----------
