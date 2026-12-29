@@ -48,6 +48,15 @@ test('details JSON: photos and secret keys are scrubbed WITHOUT cutting the real
   assert.equal(f.rows[0].extra_fatherName, 'RAVI'); assert.equal(f.rows[1].extra_fatherName, 'X'); assert.equal(f.rows[2].extra_other, 'not json'); assert.equal(f.rows[0].extra_photo, '(photo/file not included)');
   assert.equal(X.flattenExtra([{ a: 1 }], ['a']).columns.length, 1);
 });
+test('a very large photo (12 MB) is removed without a crash', () => {
+  const huge = 'data:image/jpeg;base64,' + 'Qk1+'.repeat(3000000);
+  const t0 = Date.now();
+  assert.equal(X.cellText(huge), '(photo/file not included)');
+  const t = X.cellText(JSON.stringify({ name: 'A', photo: huge, nested: [{ pic: huge }], father: 'RAVI' })); assert.ok(t.length < 300); assert.equal(JSON.parse(t).father, 'RAVI');
+  assert.equal(X.stripDataUrls('a data:text/plain;base64,QUJD b'), 'a data:text/plain;base64,QUJD b');   // short data URLs are normal text
+  assert.equal(X.stripDataUrls('x ' + huge + ' y ' + huge), 'x (photo/file not included) y (photo/file not included)');
+  assert.ok(Date.now() - t0 < 5000);
+});
 test('the raw settings table is never exported as a table (its safe entries are in settings-and-lists)', () => { assert.equal(X.wantTable('kv_store'), false); });
 test('server: Admin only, not while viewing as, one at a time, audit-logged, no secrets selected', () => {
   const s = rd('server.js'), a0 = s.indexOf('// ---------- Full data export'), all = s.slice(a0, s.indexOf('// ---------- Bulk student/parent logins', a0));

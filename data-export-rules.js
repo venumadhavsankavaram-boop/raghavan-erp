@@ -13,9 +13,22 @@ export const isSecretKey = k => SECRET_KEY.test(String(k));
 export const wantTable = n => /^[A-Za-z0-9_]+$/.test(String(n)) && !SKIP_TABLES.includes(n);
 
 // Removes what must never leave: secret keys inside JSON, and photos/files embedded as data: URLs (also inside longer text).
-const DATA_URL = /data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]{200,}/gi;
+const DATA_PREFIX = /data:[a-z]+\/[a-z0-9.+-]+;base64,/gi;
+const isB64 = c => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 43 || c === 47 || c === 61;
+// Replaces every embedded data: URL (a photo or file) that carries 200+ characters of data. A plain loop, not one big pattern:
+// a pattern over a multi-megabyte photo overflows the regex stack.
+export function stripDataUrls(s) {
+  if (typeof s !== 'string' || s.indexOf('data:') < 0) return s;
+  let out = '', last = 0, m; DATA_PREFIX.lastIndex = 0;
+  while ((m = DATA_PREFIX.exec(s))) {
+    let i = m.index + m[0].length; const start = i;
+    while (i < s.length && isB64(s.charCodeAt(i))) i++;
+    if (i - start >= 200) { out += s.slice(last, m.index) + '(photo/file not included)'; last = i; DATA_PREFIX.lastIndex = i; }
+  }
+  return last === 0 ? s : out + s.slice(last);
+}
 export function scrubValue(v) {
-  if (typeof v === 'string') return v.replace(DATA_URL, '(photo/file not included)');
+  if (typeof v === 'string') return stripDataUrls(v);
   if (Array.isArray(v)) return v.map(scrubValue);
   if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (isSecretColumn(k)) continue; o[k] = scrubValue(v[k]); } return o; }
   return v;
@@ -26,7 +39,7 @@ function cleanText(s) {
   if ((t[0] === '{' && t[t.length - 1] === '}') || (t[0] === '[' && t[t.length - 1] === ']')) {
     try { return JSON.stringify(scrubValue(JSON.parse(t))); } catch (e) { /* not JSON: fall through */ }
   }
-  return s.replace(DATA_URL, '(photo/file not included)');
+  return stripDataUrls(s);
 }
 // One cell as text. Dates become YYYY-MM-DD HH:MM; objects become JSON; photos and other embedded files are replaced by a note.
 export function cellText(v) {
