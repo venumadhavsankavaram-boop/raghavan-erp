@@ -6716,7 +6716,7 @@ app.get('/api/users/activity', async (req, res) => {
 const UPI_KEY = 'upi-settings';
 const UPI_STAFF = ['Admin', 'Principal', 'Accountant'];
 function upiDefaults() {
-  return { enabled: false, upiId: '', payeeName: '', qr: '', qrLink: '', instructions: '', requireScreenshot: false, maxAgeDays: 10,
+  return { enabled: false, upiId: '', payeeName: '', qr: '', qrLink: '', instructions: '', requireScreenshot: false, autoAmount: false, maxAgeDays: 10,
     charge: { mode: 'none', percent: 0, flat: 0, min: 0, max: 0, freeUpTo: 0, label: 'UPI charge', effectiveFrom: '', reason: '' }, changes: [] };
 }
 function upiCalcCharge(fee, charge, onDate) {
@@ -6752,7 +6752,7 @@ function upiNormalize(b, old) {
   const qrLinkRaw = typeof b.qrLink === 'string' ? b.qrLink.trim().slice(0, 1600) : (o.qrLink || '');
   const qrLink = upiQrLinkProblem(qrLinkRaw, upiId) ? '' : qrLinkRaw;
   return { enabled: b.enabled === true, upiId, payeeName: str(b.payeeName, 80, o.payeeName), qr, qrLink, instructions: str(b.instructions, 600, o.instructions),
-    requireScreenshot: b.requireScreenshot === true, maxAgeDays: Math.round(num(b.maxAgeDays, 1, 60, o.maxAgeDays || 10)),
+    requireScreenshot: b.requireScreenshot === true, autoAmount: b.autoAmount === true, maxAgeDays: Math.round(num(b.maxAgeDays, 1, 60, o.maxAgeDays || 10)),
     charge: { mode, percent: num(c.percent, 0, 10, oc.percent), flat: num(c.flat, 0, 1000, oc.flat), min: num(c.min, 0, 1000, oc.min), max: num(c.max, 0, 100000, oc.max), freeUpTo: num(c.freeUpTo, 0, 100000, oc.freeUpTo || 0),
       label: str(c.label, 40, oc.label) || 'UPI charge', effectiveFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(c.effectiveFrom || '')) ? c.effectiveFrom : '', reason: str(c.reason, 200, oc.reason) },
     changes: Array.isArray(o.changes) ? o.changes.slice(0, 30) : [] };
@@ -6801,7 +6801,7 @@ app.get('/api/upi/settings', async (req, res) => {
     const s = await upiSettings();
     if (upiIsStaff(req)) return res.status(200).json(s);
     if (!upiIsParent(req) || !s.enabled) return res.status(200).json({ enabled: false });
-    return res.status(200).json({ enabled: true, upiId: s.upiId, payeeName: s.payeeName, qr: s.qr, qrLink: s.qrLink || '', instructions: s.instructions, requireScreenshot: s.requireScreenshot, maxAgeDays: s.maxAgeDays, charge: s.charge });
+    return res.status(200).json({ enabled: true, upiId: s.upiId, payeeName: s.payeeName, qr: s.qr, qrLink: s.qrLink || '', instructions: s.instructions, requireScreenshot: s.requireScreenshot, autoAmount: s.autoAmount === true, maxAgeDays: s.maxAgeDays, charge: s.charge });
   } catch (err) { console.error('upi settings error:', err); return res.status(500).json({ error: 'Something went wrong on the server.' }); }
 });
 app.put('/api/upi/settings', async (req, res) => {
