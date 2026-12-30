@@ -287,3 +287,8 @@ test('parent card shows only a friendly label, the schedule, the teacher\'s firs
   assert.equal(G.parentView({ status: 'paused', subject: 'Maths', checkins: [] }), null); assert.equal(G.parentView({ status: 'closed', subject: 'Maths', checkins: [] }), null);
   assert.equal(G.parentView({ status: 'exited', subject: 'Maths', checkins: [] }).status, 'finished');
 });
+
+test('first-phase classes are cleaned: trimmed, de-duplicated, empty means whole school', () => {
+  assert.deepEqual(G.normalizeSettings({ pilotClasses: [' 1st Class ', '1st Class', '', '2nd Class'] }).pilotClasses, ['1st Class', '2nd Class']);
+  assert.deepEqual(G.normalizeSettings({}).pilotClasses, []); assert.deepEqual(G.normalizeSettings({ pilotClasses: 'x' }).pilotClasses, []);
+});

@@ -45,6 +45,12 @@ test('the Admin: settings has the deadlines, the parent switch and the threshold
   els['view-learnsupport'] = { style: {}, dataset: {}, innerHTML: '' }; await win.initLearnSupportView(); win.lsTab('settings');
   const h = els['view-learnsupport'].innerHTML; assert.match(h, /Levels checked by/); assert.match(h, /Plans started by/); assert.match(h, /Parents see a small/); assert.match(h, /id="st_screenBy"/); assert.match(h, /id="st_parentTellDays"/);
 });
+test('Admin: first-phase class ticks; a neutral banner (not "on track") when no deadlines are set', async () => {
+  const { win, els } = boot('Admin', { '/api/learning-support/overview': data({ view: true, create: true, edit: true, approve: true, settings: true, manage: true }, { allClasses: ['1st Class', '2nd Class'], pilot: ['1st Class'], goals: [], settings: { ...SET, screenBy: '', planBy: '', pilotClasses: ['1st Class'] } }) });
+  els['view-learnsupport'] = { style: {}, dataset: {}, innerHTML: '' }; await win.initLearnSupportView();
+  let h = els['view-learnsupport'].innerHTML; assert.match(h, /No deadlines are set yet/); assert.doesNotMatch(h, /on track/); assert.match(h, /First phase: Learning Support is running for 1st Class only/);
+  win.lsTab('settings'); h = els['view-learnsupport'].innerHTML; assert.match(h, /First phase/); assert.match(h, /class="st_pilot" value="1st Class" checked/); assert.match(h, /class="st_pilot" value="2nd Class" >/);
+});
 test('switched OFF: only the explanation (and the Admin\'s switch)', async () => {
   const { win, els } = boot('Admin', { '/api/learning-support/overview': { enabled: false, settings: SET, can: { settings: true }, lists: {} } });
   els['view-learnsupport'] = { style: {}, dataset: {}, innerHTML: '' }; await win.initLearnSupportView();

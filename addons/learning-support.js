@@ -41,6 +41,7 @@ export const DEFAULT_SETTINGS = {
   enabled: false,
   screenBy: '',           // date by which every teacher must have screened their children (empty = no deadline yet)
   planBy: '',             // date by which every urgent / needs-help child on a teacher's list must have a plan
+  pilotClasses: [],       // first phase: only these classes are in the programme (empty = the whole school)
   parentVisible: false,   // parents see a small "extra support" card in their portal (OFF until the Admin decides)
   maxPlansPerTeacher: 12, // above this a teacher is overloaded
   parentTellDays: 7,      // a teacher must tell the parents within this many days of starting a plan
@@ -63,6 +64,7 @@ export function normalizeSettings(b) {
   o.parentVisible = o.parentVisible === true || o.parentVisible === 1 || o.parentVisible === 'true';
   ['screenBy', 'planBy'].forEach((k) => { o[k] = /^\d{4}-\d{2}-\d{2}$/.test(String(o[k] || '')) ? String(o[k]) : ''; });
   r('maxPlansPerTeacher', 3, 40); r('parentTellDays', 1, 30);
+  o.pilotClasses = Array.isArray(o.pilotClasses) ? [...new Set(o.pilotClasses.map((x) => String(x).trim().slice(0, 40)).filter(Boolean))].slice(0, 40) : [];
   r('passPct', 20, 60); r('weakPct', 30, 80); r('dropPts', 5, 40); r('attDays', 14, 90); r('attLow', 50, 95); r('attVeryLow', 30, 90);
   r('hwDays', 7, 60); r('hwRepeat', 2, 15); r('watchPoints', 2, 8); r('followUpDays', 3, 21); r('escalateDays', 5, 45);
   r('reviewWeeks', 3, 12); r('minSessions', 3, 20); r('minAttendPct', 40, 100); r('groupMax', 3, 20);
@@ -612,7 +614,8 @@ export function installRoutes(app, d) {
     }
     return { role, ov, mgr, settings, scope, staffId, name: req.authUser.name || '' };
   }
-  const inScope = (c, st) => c.mgr || !c.scope || c.scope.has(st.class_name + '|' + st.section);
+  const pilotOk = (c, st) => { const p = c.settings && c.settings.pilotClasses; return !p || !p.length || p.includes(st.class_name); };
+  const inScope = (c, st) => pilotOk(c, st) && (c.mgr || !c.scope || c.scope.has(st.class_name + '|' + st.section));
   const mayCase = (c, row, st) => c.mgr || (c.staffId && row.owner_staff_id === c.staffId) || (st && inScope(c, st));
 
   async function loadStudents(c) {
@@ -725,7 +728,7 @@ export function installRoutes(app, d) {
       if (!noImp(req, res)) return;
       const before = c.settings, next = normalizeSettings(Object.assign({}, before, req.body || {}));
       for (const k of Object.keys(next)) await sql`INSERT INTO ls_settings (k, v) VALUES (${k}, ${JSON.stringify(next[k])}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
-      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
+      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : JSON.stringify(before.pilotClasses) !== JSON.stringify(next.pilotClasses) ? `Learning Support first-phase classes: ${next.pilotClasses.length ? next.pilotClasses.join(', ') : 'whole school'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
       return res.json({ settings: next });
     } catch (e) { return fail(res, e, 'settings save'); }
   });
@@ -746,7 +749,8 @@ export function installRoutes(app, d) {
         improved: cases.filter((x) => x.status === 'exited').length, tier3: live.filter((x) => x.tier === 3).length };
       const prog = await programme(c, S, t, cases, watch, students, groups);
       return res.json({ enabled: true, settings: S, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, today: t, lists: lists(), kpis, watch, cases, groups: gs, staff: c.mgr ? await staffList() : [],
-        goals: prog.goals, advice: prog.advice, orphans: prog.orphans, left: prog.left });
+        goals: prog.goals, advice: prog.advice, orphans: prog.orphans, left: prog.left, pilot: S.pilotClasses,
+        allClasses: c.role === 'Admin' ? (await sql.query(`SELECT DISTINCT class_name FROM students WHERE ${ACTIVE_STU} ORDER BY class_name`, [])).map((r) => r.class_name).filter(Boolean) : [] });
     } catch (e) { return fail(res, e, 'overview'); }
   });
 

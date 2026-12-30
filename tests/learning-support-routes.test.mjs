@@ -20,10 +20,10 @@ const call = async (routes, key, { user, params = {}, query = {}, body = {} } = 
   await hit({ authUser: user, params, query, body, ip: '1.1.1.1' }, res); return res;
 };
 /** answers: [[regex, rows | (text, vals) => rows]] ; first match wins; every query is recorded */
-function boot({ on = true, enabled = true, parentOn = false, override, scopeOf, answers = [] } = {}) {
+function boot({ on = true, enabled = true, parentOn = false, pilot, override, scopeOf, answers = [] } = {}) {
   const log = []; const audits = [];
   const find = (text, vals) => { const h = answers.find(([re]) => re.test(text)); const v = h ? h[1] : []; return typeof v === 'function' ? v(text, vals) : v; };
-  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }, ...(parentOn ? [{ k: 'parentVisible', v: 'true' }] : [])] : []; return find(text, vals); };
+  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }, ...(parentOn ? [{ k: 'parentVisible', v: 'true' }] : []), ...(pilot ? [{ k: 'pilotClasses', v: JSON.stringify(pilot) }] : [])] : []; return find(text, vals); };
   sql.query = async (text, vals = []) => { log.push({ text, vals }); return find(text, vals); };
   const { app, routes } = makeApp();
   L.installRoutes(app, { sql, addonOn: () => on, myStudents: async () => [{ id: 's1', name: 'Asha K' }], crypto, log() {}, getRoleOverride: async () => override, auditNote: async (...a) => { audits.push(a); }, todayInSchoolTz: () => '2026-12-30',
@@ -215,4 +215,16 @@ test('a plan for a child who has left is flagged and not counted; the overview c
   assert.equal(r.body.kpis.active, 1, 'only the child still in school is counted');
   assert.deepEqual(r.body.left, ['cL']); assert.ok(r.body.advice.some((a) => a.id === 'left'));
   assert.ok(Array.isArray(r.body.goals) && Array.isArray(r.body.advice));
+});
+
+test('first phase: only the chosen classes appear for everyone; empty means the whole school', async () => {
+  const all = boot({ answers: [studentsQ] });
+  assert.deepEqual((await call(all.routes, 'GET /api/learning-support/roster', { user: U.principal })).body.classes.map((c) => c.className), ['Class 3', 'Class 6']);
+  const ph = boot({ pilot: ['Class 6'], answers: [studentsQ] });
+  assert.deepEqual((await call(ph.routes, 'GET /api/learning-support/roster', { user: U.principal })).body.classes.map((c) => c.className), ['Class 6']);
+  assert.deepEqual((await call(ph.routes, 'GET /api/learning-support/roster', { user: U.teacher })).body.classes, [], 'a teacher whose class is not in the first phase sees nothing yet');
+  const ov = await call(ph.routes, 'GET /api/learning-support/overview', { user: U.admin });
+  assert.deepEqual(ov.body.pilot, ['Class 6']); assert.ok(Array.isArray(ov.body.allClasses));
+  const st = await call(ph.routes, 'GET /api/learning-support/student/:id', { user: U.principal, params: { id: 's1' }, answers: [] });
+  assert.equal(st.code, 404, 'a child outside the first phase is not opened');
 });
