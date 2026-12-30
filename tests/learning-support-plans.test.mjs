@@ -107,3 +107,85 @@ test('screen wiring: the form fills itself from the template and running plans s
   const ui = fs.readFileSync(new URL('../public/modules/94c-learning-support-ui.js', import.meta.url), 'utf8');
   assert.match(ui, /plan-template\?/); assert.match(ui, /lsPlanFill/); assert.match(ui, /function weekBox/); assert.match(ui, /maxlength="2000"/);
 });
+
+/* ---- planned tests ---- */
+test('every plan has a start test, a check for each teaching week, a mid-point test and a final test, with real questions', () => {
+  for (const f of L.FOCUS) for (const skill of f.skills) {
+    const key = L.focusKey(f.subject, skill);
+    for (let lv = 1; lv <= 5; lv++) assert.ok((L.TEST_BANK[key] || {})[lv] && L.TEST_BANK[key][lv].length > 20, `${key} level ${lv} has test questions`);
+    for (const weeks of [4, 5, 6, 7, 8]) for (const lv of [1, 2, 3, 4]) {
+      const t = L.buildPlanTemplate({ subject: f.subject, skill, className: 'Class 4', level: lv, weeks });
+      assert.equal(t.tests.length, weeks, 'one test slot per week');
+      assert.deepEqual(t.tests.map((x) => x.week), Array.from({ length: weeks }, (_, i) => i + 1));
+      assert.equal(t.tests[0].kind, 'baseline'); assert.equal(t.tests.at(-1).kind, 'final');
+      assert.equal(t.tests.filter((x) => x.kind === 'mid').length, 1);
+      assert.ok(t.tests.every((x) => x.items && x.pass <= x.total && x.pass >= 1));
+      assert.equal(t.tests[0].level, lv); assert.equal(t.tests.at(-1).level, t.target);
+      assert.ok(t.plan.length <= 2000 && /Tests: start test Week 1/.test(t.plan));
+    }
+  }
+});
+
+test('test scores are validated: kind, week, whole-number score within the total, date', () => {
+  const ok = (b, w = 6) => L.checkTestWrite(b, '2026-12-30', w);
+  assert.equal(ok({ kind: 'final', week: 6, score: 4 }).v.total, 5); assert.equal(ok({ kind: 'weekly', week: 2, score: 3 }).v.total, 3);
+  assert.ok(ok({ kind: 'weekly', week: 2, score: 4 }).error, 'weekly check is out of 3');
+  assert.ok(ok({ kind: 'final', week: 6, score: 6 }).error); assert.ok(ok({ kind: 'final', week: 6, score: -1 }).error); assert.ok(ok({ kind: 'final', week: 6, score: 2.5 }).error);
+  assert.ok(ok({ kind: 'final', week: 6, score: 'x' }).error); assert.ok(ok({ kind: 'exam', week: 6, score: 1 }).error);
+  assert.ok(ok({ kind: 'final', week: 9, score: 3 }).error, 'week beyond the plan'); assert.ok(ok({ kind: 'final', week: 0, score: 3 }).error);
+  assert.ok(ok({ kind: 'final', week: 6, score: 3, date: '2027-01-02' }).error, 'future'); assert.ok(ok({ kind: 'final', week: 6, score: 3, date: '2026-01-01' }).error, 'too old');
+});
+
+test('every score gives the teacher a clear next step', () => {
+  const d = L.testDecision;
+  assert.equal(d('baseline', 4, 5, 2).status, 'ok'); assert.equal(d('baseline', 3, 5, 2).status, 'ok');
+  assert.equal(d('baseline', 2, 5, 3).status, 'low'); assert.match(d('baseline', 2, 5, 3).message, /Level 2 check/);
+  assert.match(d('baseline', 1, 5, 1).message, /Tier 3/);
+  assert.equal(d('weekly', 2, 3).status, 'ok'); assert.equal(d('weekly', 1, 3).status, 'low'); assert.match(d('weekly', 0, 3).message, /repeat/);
+  assert.equal(d('mid', 3, 5).status, 'ok'); assert.equal(d('mid', 2, 5).status, 'ok'); assert.equal(d('mid', 1, 5).status, 'low'); assert.equal(d('mid', 0, 5).status, 'fail');
+  assert.equal(d('final', 5, 5).status, 'pass'); assert.equal(d('final', 4, 5).status, 'pass'); assert.equal(d('final', 3, 5).status, 'low'); assert.equal(d('final', 2, 5).status, 'fail');
+  assert.match(d('final', 4, 5).message, /Complete/); assert.match(d('final', 3, 5).message, /Extend/);
+});
+
+test('the weekly guide lists due and missed tests and attaches the decision to done ones', () => {
+  const c = { startDate: '2026-12-01', reviewOn: '2027-01-12', tier: 2, subject: 'Maths', skill: '', baselineLevel: 2, targetLevel: 3, className: 'Class 3' };
+  const w1 = L.weekGuide(c, [], '2026-12-03', []); assert.deepEqual(w1.testsDue.map((x) => x.kind), ['baseline']); assert.equal(w1.testsMissed, 0);
+  const w2 = L.weekGuide(c, [], '2026-12-10', [{ kind: 'baseline', week: 1, score: 4, total: 5 }]);
+  assert.deepEqual(w2.testsDue.map((x) => x.kind), ['weekly']); assert.equal(w2.tests[0].done.decision.status, 'ok'); assert.equal(w2.testsMissed, 0);
+  const w4 = L.weekGuide(c, [], '2026-12-24', [{ kind: 'baseline', week: 1, score: 1, total: 5 }]);
+  assert.equal(w4.testsMissed, 1, 'the mid-point test (week 3) was skipped'); assert.equal(w4.tests[0].done.decision.status, 'low');
+  const end = L.weekGuide(c, [], '2027-01-14', []); assert.equal(end.state, 'retest'); assert.ok(end.testsDue.some((x) => x.kind === 'final'));
+});
+
+test('advice flags skipped tests and badly failed tests', () => {
+  const mk = (g) => L.programmeAdvice({ today: '2026-12-30', settings: {}, mgr: true, studentsTotal: 100, watchTotal: 5, active: [{ ownerStaffId: 'a', ownerName: 'A', parentTold: true, groupId: 'g', tier: 2, guide: g }], groups: [], teachers: [] });
+  assert.ok(mk({ state: 'ok', testsMissed: 1, tests: [] }).some((a) => a.id === 'testsmissed'));
+  assert.ok(mk({ state: 'ok', testsMissed: 0, tests: [{ done: { decision: { status: 'fail' } } }] }).some((a) => a.id === 'testfail'));
+  const quiet = mk({ state: 'ok', testsMissed: 0, tests: [{ done: { decision: { status: 'ok' } } }] }); assert.ok(!quiet.some((a) => a.id === 'testsmissed' || a.id === 'testfail'));
+});
+
+test('test route: records a score, gives the next step, and refuses bad scores, finished plans and other teachers\' children', async () => {
+  const caseRow = { id: 'c1', student_id: 's1', subject: 'Maths', skill: '', status: 'active', tier: 2, owner_staff_id: 'st1', owner_name: 'Ravi Sir', start_date: '2026-12-01', review_on: '2027-01-12', baseline_level: 2, target_level: 3 };
+  const logq = []; const mk = (row, stu = STU1) => { const routes = {}; const app = {}; ['get', 'post', 'put'].forEach((v) => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; });
+    const sql = async (strings, ...vals) => { const text = strings.join('?'); logq.push({ text, vals }); return /FROM ls_settings/.test(text) ? [{ k: 'enabled', v: 'true' }] : []; };
+    sql.query = async (text) => (/FROM ls_cases WHERE id/.test(text) ? [row] : /FROM students WHERE id/.test(text) ? [stu] : []);
+    L.installRoutes(app, { sql, addonOn: () => true, myStudents: async () => [], crypto, log() {}, getRoleOverride: async () => undefined, auditNote: async () => {}, todayInSchoolTz: () => '2026-12-30',
+      getTeacherScope: async () => ({ staffId: 'st1', classTeacherOf: { className: 'Class 3', section: 'A' }, subjectSections: [] }) }); return routes; };
+  const post = async (routes, user, body) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    await routes['POST /api/learning-support/cases/:id/test']({ authUser: user, params: { id: 'c1' }, query: {}, body, ip: '1.1.1.1' }, res); return res; };
+  const r = mk(caseRow);
+  const ok = await post(r, teacher, { kind: 'baseline', week: 1, score: 1, date: '2026-12-29' });
+  assert.equal(ok.code, 200); assert.equal(ok.body.decision.status, 'low'); assert.match(ok.body.decision.message, /Level 1 check/);
+  const ins = logq.find((q) => /INSERT INTO ls_tests/.test(q.text)); assert.ok(ins && ins.vals.includes(1) && ins.vals.includes(5) && ins.vals.includes('2026-12-29'));
+  assert.ok(logq.some((q) => /INSERT INTO ls_log/.test(q.text) && q.vals.includes('test')), 'the test is written to the plan history');
+  const fin = await post(r, teacher, { kind: 'final', week: 6, score: 4 }); assert.equal(fin.body.decision.status, 'pass');
+  assert.equal((await post(r, teacher, { kind: 'final', week: 6, score: 9 })).code, 400);
+  assert.equal((await post(r, parent, { kind: 'final', week: 6, score: 3 })).code, 403);
+  assert.equal((await post(mk({ ...caseRow, status: 'exited' }), teacher, { kind: 'final', week: 6, score: 3 })).code, 409);
+  assert.equal((await post(mk({ ...caseRow, owner_staff_id: 'other' }, { id: 's9', class_name: 'Class 8', section: 'C' }), teacher, { kind: 'final', week: 6, score: 3 })).code, 403);
+});
+
+test('screen wiring: planned tests can be recorded from the plan', () => {
+  const ui = fs.readFileSync(new URL('../public/modules/94c-learning-support-ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /window\.lsTest/); assert.match(ui, /Record test/); assert.match(ui, /cases\/\$\{id\}\/test/); assert.match(ui, /What to ask/);
+});

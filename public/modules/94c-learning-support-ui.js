@@ -221,11 +221,14 @@
       <p class="ls-muted">${list.length} plan${list.length === 1 ? '' : 's'} shown.</p>
       ${list.length ? list.map(planCard).join('') : '<div class="ls-empty">No plans here yet.</div>'}`;
   }
-  function weekBox(g){
+  function weekBox(g, c){
     if(g.state === 'before') return '';
     const head = g.state === 'retest' ? '📝 Re-test time — record the Re-test in Level checks, then Complete the plan' : `📅 Week ${g.weekNo} of ${g.totalWeeks} — ${esc(g.title)}`;
     const pace = g.state === 'behind' ? `<span class="ls-chip r">Behind by ${g.behind} session${g.behind === 1 ? '' : 's'}</span>` : `<span class="ls-chip g">${g.doneThisWeek} of ${g.sessionsPerWeek} sessions this week</span>`;
-    return `<details class="ls-guide" ${g.state === 'behind' ? 'open' : ''}><summary><b>${head}</b> ${pace}</summary>${g.activities.length && g.state !== 'retest' ? '<ul style="margin:6px 0 0 18px">' + g.activities.map(a => `<li>${esc(a)}</li>`).join('') + '</ul><small class="ls-muted">' + g.sessionsPerWeek + ' sessions a week × ' + g.minutes + ' min. A session counts when you add a session note.</small>' : ''}</details>`;
+    const due = (g.testsDue || []).map(x => `<div class="ls-row sp" style="margin-top:6px"><span>🧪 <b>${esc(x.label)} due</b> — ${esc(x.total)} questions, pass ${x.pass}+</span>${can('create') ? `<button class="ls-btn sm" onclick="lsTest('${c.id}','${x.kind}',${x.week})">Record test</button>` : ''}</div>`).join('');
+    const doneT = (g.tests || []).filter(x => x.done).map(x => `<span class="ls-chip ${x.done.decision.status === 'fail' ? 'r' : x.done.decision.status === 'low' ? 'y' : 'g'}" title="${esc(x.done.decision.message)}">${esc(x.label)} W${x.week}: ${x.done.score}/${x.done.total}</span>`).join(' ');
+    const missed = g.testsMissed ? `<div class="ls-chip r" style="margin-top:6px">${g.testsMissed} planned test${g.testsMissed === 1 ? '' : 's'} not done</div>` : '';
+    return `<details class="ls-guide" ${g.state === 'behind' || g.testsMissed || (g.testsDue || []).length ? 'open' : ''}><summary><b>${head}</b> ${pace}</summary>${g.activities.length && g.state !== 'retest' ? '<ul style="margin:6px 0 0 18px">' + g.activities.map(a => `<li>${esc(a)}</li>`).join('') + '</ul><small class="ls-muted">' + g.sessionsPerWeek + ' sessions a week × ' + g.minutes + ' min. A session counts when you add a session note.</small>' : ''}${due}${missed}${doneT ? '<div style="margin-top:6px">' + doneT + '</div>' : ''}</details>`;
   }
   function planCard(c){
     const f = c.follow || {}; const cls = c.status === 'exited' || c.status === 'closed' ? 'done' : f.escalate ? 'late' : c.tier === 3 ? 'hi' : '';
@@ -236,7 +239,7 @@
       <div style="margin:6px 0">🎯 ${esc(c.goal)}${c.baselineLevel ? ` <small>· Level ${c.baselineLevel}${c.targetLevel ? ' → ' + c.targetLevel : ''}${c.exitLevel ? ' · now ' + c.exitLevel : ''}</small>` : ''}</div>
       <div class="ls-row sp"><div>${dots(c)} <small>${f.sessions || 0} session${f.sessions === 1 ? '' : 's'}${f.attendPct != null ? ' · attended ' + f.attendPct + '%' : ''}${f.last ? ' · last ' + dmy(f.last) : ''}</small></div>
         <small>Started ${dmy(c.startDate)} · Re-test ${dmy(c.reviewOn)}</small></div>
-      ${c.status === 'active' && c.guide ? weekBox(c.guide) : ''}
+      ${c.status === 'active' && c.guide ? weekBox(c.guide, c) : ''}
       ${f.suggestTier3 ? `<div class="ls-guide">⚠ This child is not responding to the group. Consider Tier 3 (one-to-one) or a different approach.</div>` : ''}
       <div class="ls-row" style="margin-top:8px"><button class="ls-btn sm alt" onclick="lsStudent('${c.studentId}')">Records</button>
         ${live && can('edit') ? `<button class="ls-btn sm alt" onclick="lsPlanForm('${c.studentId}','${c.id}')">Edit plan</button>` : ''}
@@ -322,6 +325,20 @@
   };
   /* Ready-made plan: asks the server to write the whole plan from this child's class, subject / skill and level. auto = only when the teacher has not typed anything yet. */
   let tplSeq = 0;
+  window.lsTest = function(id, kind, week){
+    const c = findCase(id); if(!c || !c.guide) return; const x = (c.guide.tests || []).find(y => y.kind === kind && y.week === week); if(!x) return;
+    const o = modal(`<h3 style="margin:0">${esc(x.label)} — week ${x.week}</h3><p><b>${esc(c.name)}</b> · ${esc(focusName(c.subject, c.skill))}</p>
+      <div class="ls-guide"><b>What to ask (same for every child, so scores can be compared):</b><br>${esc(x.items)}<br><small class="ls-muted">Pass mark: ${x.pass} of ${x.total}. Do it one-to-one, no help, about 5 minutes.</small></div>
+      <div class="ls-form"><label>Date</label><input type="date" id="ltDate" value="${today()}" max="${today()}"><label>How many did the child get right? (0 to ${x.total})</label><input type="number" id="ltScore" min="0" max="${x.total}" step="1" style="max-width:120px">
+      <label>Note (optional)</label><input type="text" id="ltNote" maxlength="200">${errBox('ltErr')}<div id="ltOut"></div><div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="ltSave">Save</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div></div>`);
+    $('ltSave').onclick = async () => {
+      err('ltErr', ''); const sc = $('ltScore').value; if(sc === ''){ err('ltErr', 'Please enter the score.'); return; }
+      $('ltSave').disabled = true;
+      try{ const j = await api('POST', `/api/learning-support/cases/${id}/test`, { kind, week, score: Number(sc), date: $('ltDate').value, note: $('ltNote').value });
+        $('ltOut').innerHTML = `<div class="ls-guide"><b>What to do next:</b> ${esc(j.decision.message)}</div>`; $('ltSave').outerHTML = '<button class="ls-btn" onclick="lsClose0()">Done</button>'; await load(); }
+      catch(e){ err('ltErr', e.message); $('ltSave').disabled = false; }
+    };
+  };
   window.lsPlanFill = async function(auto){
     const o = $('lsOv'); if(!o || o.dataset.cid) return;                       // new plans only; edits keep the teacher's own text
     const sid = o.dataset.sid || ($('lpStu') && $('lpStu').value); if(!sid){ if(!auto) toast('Choose the child first.'); return; }
@@ -338,7 +355,7 @@
       $('lpReview').value = j.reviewOn;
       $('lpTpl').innerHTML = `<div class="ls-guide"><b>✅ Ready-made plan for ${esc(t.name)} · ${esc(t.bandLabel)}</b> — Level ${t.level} → ${t.target}, ${t.sessionsPerWeek} sessions a week × ${t.minutes} min, ${t.weeks} weeks.
         ${t.assumedLevel ? `<br><span class="ls-chip y">No level check recorded</span> I assumed Level ${t.level}. Do a quick check, choose the real "Starting level" above and press "Fill the ready-made plan" again.` : (j.levelFrom === 'level check' ? '<br><small class="ls-muted">Starting level taken from the latest level check.</small>' : '')}
-        <br>👩‍🏫 ${esc(t.bandNote)}<br>📋 ${esc(t.exitCheck)}<br>👥 ${esc(t.groupHint)}<br>🧰 ${esc(t.materials.join(' · '))}<br><small class="ls-muted">You can edit any line below. Press Start plan to begin: each week the plan shows what to do.</small></div>`;
+        <br>👩‍🏫 ${esc(t.bandNote)}<br>🧪 ${t.tests.length} planned tests: a start test, a short check most weeks, a mid-point test (Week ${(t.tests.find(x => x.kind === 'mid') || {}).week}) and a final test (Week ${t.weeks}). Each one tells you what to do next.<br>📋 ${esc(t.exitCheck)}<br>👥 ${esc(t.groupHint)}<br>🧰 ${esc(t.materials.join(' · '))}<br><small class="ls-muted">You can edit any line below. Press Start plan to begin: each week the plan shows what to do.</small></div>`;
     }catch(e){ if(seq === tplSeq && $('lpTpl')) $('lpTpl').innerHTML = `<div class="ls-chip r">${esc(e.message)}</div>`; }
   };
   window.lsPickClass = async function(first){

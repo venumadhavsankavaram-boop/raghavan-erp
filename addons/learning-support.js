@@ -246,6 +246,64 @@ const SESSION_MIN = { foundation: 20, bridge: 25, middle: 30, senior: 30 };
 const WEEK_TITLES = { first: 'Settle in and check the starting point', last: 'Revise and re-test' };
 const trim = (s, n) => { s = String(s || ''); return s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…'; };
 
+/* ---------- planned tests: what to ask, when, what counts as a pass, and what to do with the score ---------- */
+/** The 5 things to ask a child to prove a level (same wording for every teacher, so a score means the same thing). */
+export const TEST_BANK = {
+  'English|Listening': { 1: 'Say 5 one-step commands ("stand up", "touch your nose"): child does each', 2: 'Say 5 two-step commands: child does both steps in order', 3: 'Tell a 4-line story, then ask 5 questions: child answers each in a word or phrase', 4: 'Read a 1-minute passage aloud, then ask 5 who / what / where / why questions', 5: 'Read a grade-level passage once, then ask 5 questions including one "why" and one "what next"' },
+  'English|Speaking': { 1: 'Show 5 picture cards: child says the English word for each', 2: 'Ask 5 simple questions (name, age, class, village, favourite colour): child answers in a short sentence', 3: 'Show a picture: child says 5 connected sentences about it', 4: 'Child talks for 1 minute on a familiar topic using 5 prompts', 5: 'Child gives a 2-minute talk with a start, middle and end and answers 3 questions' },
+  'English|Reading': { 1: 'Show 5 letters: child says the sound of each', 2: 'Show 5 three-letter words (cat, pen, sun…): child blends and reads each', 3: 'Show 5 short sentences: child reads each aloud with at most one mistake', 4: 'Give a 6-line passage: child reads it aloud, then answers 5 questions', 5: 'Give a grade-level passage: child reads fluently, then answers 5 questions including one "why"' },
+  'English|Writing': { 1: 'Dictate 5 letters: child writes each so it can be read', 2: 'Dictate 5 simple words: child writes each with the right letters', 3: 'Show a picture: child writes 5 words or 2 sentences about it', 4: 'Child writes a 4-5 sentence paragraph; check 5 things: capital, full stop, spelling, sense, neatness', 5: 'Child writes a grade-level paragraph or answer; check the same 5 things plus linking words' },
+  'Maths|': { 1: 'Show 5 numbers 1-9: child names each and counts that many objects', 2: 'Ask 5 sums or take-aways within 20 and 5 place-value questions (tens and ones)', 3: 'Ask 5 sums with carry or borrow written on paper', 4: 'Ask 5 questions: 2 table facts, 2 divisions, 1 simple word problem', 5: 'Give 5 grade-level problems including one word problem needing two steps' },
+  'Science|': { 1: 'Show 5 pictures: child says living or non-living and names each', 2: 'Ask 5 questions on names and parts (plant parts, body parts, food, water, air)', 3: 'Ask 5 "what" questions from the current chapter; child answers in own words', 4: 'Ask 5 "why / how" questions from the current chapter and one labelled diagram', 5: 'Give 5 application questions (what would happen if…) from the current chapter' },
+  'Telugu|Reading': { 1: 'Show 5 aksharalu: child says each', 2: 'Show 5 aksharam+gunintam combinations: child reads each', 3: 'Show 5 simple words: child reads each', 4: 'Give 5 sentences: child reads each with at most one mistake', 5: 'Give a grade-level paragraph: child reads fluently and answers 5 questions' },
+  'Telugu|Writing': { 1: 'Dictate 5 aksharalu: child writes each so it can be read', 2: 'Dictate 5 simple words: child writes each correctly', 3: 'Show a picture: child writes 5 words or 2 sentences', 4: 'Child writes 4-5 sentences; check 5 things: spelling, gunintalu, full stop, sense, neatness', 5: 'Child writes a grade-level answer; check the same 5 things' },
+  'Hindi|Reading': { 1: 'Show 5 letters from the varnamala: child says each', 2: 'Show 5 letter+matra combinations: child reads each', 3: 'Show 5 simple words: child reads each', 4: 'Give 5 sentences: child reads each with at most one mistake', 5: 'Give a grade-level paragraph: child reads fluently and answers 5 questions' },
+  'Hindi|Writing': { 1: 'Dictate 5 letters: child writes each so it can be read', 2: 'Dictate 5 simple words: child writes each correctly', 3: 'Show a picture: child writes 5 words or 2 sentences', 4: 'Child writes 4-5 sentences; check 5 things: spelling, matras, full stop, sense, neatness', 5: 'Child writes a grade-level answer; check the same 5 things' },
+  'Social|': { 1: 'Show 5 pictures (family, home, school, market, village): child names each', 2: 'Ask 5 questions matching places and people to what they do', 3: 'Ask 5 "what" questions from the current chapter; child answers in own words', 4: 'Ask 4 "why" questions and 1 map or timeline question from the current chapter', 5: 'Give 5 questions with a map, a timeline and a reason-based answer from the current chapter' },
+};
+export const TEST_KINDS = ['baseline', 'weekly', 'mid', 'final'];
+export const TEST_LABEL = { baseline: 'Start test', weekly: 'Weekly check', mid: 'Mid-point test', final: 'Final test' };
+const PASS = { baseline: 3, weekly: 2, mid: 2, final: 4 }, TOTAL = { baseline: 5, weekly: 3, mid: 5, final: 5 };
+
+/** The planned tests for a plan of `weeks` weeks starting at `lv` going to `target`. Same plan always has the same tests. */
+export function testSchedule(key, weeks, lv, target, weekActs) {
+  const firstHalf = Math.ceil((weeks - 2) / 2), midWeek = 1 + firstHalf, bank = TEST_BANK[key] || {};
+  const out = [{ kind: 'baseline', week: 1, level: lv, total: 5, pass: PASS.baseline, items: bank[lv] || '' }];
+  for (let w = 2; w < weeks; w++) {
+    if (w === midWeek) out.push({ kind: 'mid', week: w, level: target, total: 5, pass: PASS.mid, items: bank[target] || '' });
+    else out.push({ kind: 'weekly', week: w, level: lv, total: 3, pass: PASS.weekly, items: `3 questions on this week's activities: ${(weekActs && weekActs[w - 1] || []).slice(0, 2).map((a) => trim(a, 60)).join(' / ')}` });
+  }
+  out.push({ kind: 'final', week: weeks, level: target, total: 5, pass: PASS.final, items: bank[target] || '' });
+  return out.map((x) => ({ ...x, label: TEST_LABEL[x.kind] }));
+}
+
+/** Validates a test result entered by the teacher. */
+export function checkTestWrite(b, today, weeks) {
+  const kind = clip(b && b.kind, 10); if (!TEST_KINDS.includes(kind)) return { error: 'Please choose the kind of test.' };
+  const week = Math.round(num(b && b.week, NaN)); if (!(week >= 1 && week <= Math.max(1, weeks || 12))) return { error: 'Please give the plan week for this test.' };
+  const total = TOTAL[kind], score = Number(b && b.score);
+  if (!Number.isInteger(score) || score < 0 || score > total) return { error: `The score must be a whole number from 0 to ${total}.` };
+  const date = clip(b && b.date, 10) || today;
+  if (!isIso(date)) return { error: 'Please give a valid date.' };
+  if (date > today) return { error: 'The date cannot be in the future.' };
+  if (dayNo(today) - dayNo(date) > 45) return { error: 'A test can be recorded for the last 45 days only.' };
+  return { v: { kind, week, score, total, date, note: clip(b && b.note, 200) } };
+}
+
+/** What the score means and what the teacher must do next. status: ok | high | low | fail | pass */
+export function testDecision(kind, score, total, level) {
+  const s = Number(score), t = Number(total) || 1, p = s / t;
+  if (kind === 'baseline') return p >= 0.6 ? { status: 'ok', message: `${s} of ${t}: starting level confirmed. Carry on with the plan.` }
+    : { status: 'low', message: level > 1 ? `${s} of ${t}: the child cannot yet do Level ${level} work. Record a Level ${level - 1} check in Level checks and restart the plan from there.` : `${s} of ${t}: the child needs intensive help. Consider Tier 3 (one-to-one) and ask the Principal about a specialist check (vision, hearing, learning difficulty).` };
+  if (kind === 'weekly') return p >= 0.66 ? { status: 'ok', message: `${s} of ${t}: this week's work is understood. Move on.` } : { status: 'low', message: `${s} of ${t}: repeat this week's activities for 2 more sessions before moving on.` };
+  if (kind === 'mid') return p >= 0.4 ? { status: 'ok', message: `${s} of ${t}: on track for the target. Continue.` }
+    : p >= 0.2 ? { status: 'low', message: `${s} of ${t}: behind. Add one extra session a week and ask the parents to do the home task every day.` }
+    : { status: 'fail', message: `${s} of ${t}: not responding. Change the activities, or move to Tier 3, and ask the Principal about a specialist check.` };
+  return p >= 0.8 ? { status: 'pass', message: `${s} of ${t}: target reached on the test. Record the Re-test in Level checks, then press Complete.` }
+    : p >= 0.6 ? { status: 'low', message: `${s} of ${t}: close. Extend the plan by 2 weeks once (Edit plan → re-test date) and repeat the last two weeks' activities.` }
+    : { status: 'fail', message: `${s} of ${t}: target not reached. Ask the Principal for a review: consider Tier 3 or a specialist check.` };
+}
+
 /**
  * A complete, ready-to-run plan for one child: written from the class group, the subject / skill and the level the child is at.
  * Steps up one level halfway so the second half of the plan moves towards the target. Same input always gives the same plan.
@@ -276,18 +334,21 @@ export function buildPlanTemplate(i) {
   const out = [{ week: 1, title: WEEK_TITLES.first, activities: [`Ask 5 questions from the Level ${lv} description (see "What the levels mean") to confirm where the child really is`, same[0] || 'Do the easiest activity together to build confidence', 'Tell the child the goal in simple words and let them choose a sticker or star chart'] }];
   mid.forEach((w, k) => out.push({ week: k + 2, title: w.title, activities: w.activities }));
   out.push({ week: weeks, title: WEEK_TITLES.last, activities: ['Revise the two activities the child enjoyed most', `Mock re-test: 5 questions at Level ${target}; note which are still hard`, 'Record the Re-test in Level checks, then press Complete if the target is reached'] });
+  const tests = testSchedule(key, weeks, lv, target, out.map((w) => w.activities));
+  const midW = (tests.find((x) => x.kind === 'mid') || {}).week;
   const rhythm = 'Every session: 5 min recap, then the activity, then a 5 min quick check, then tick the progress.';
   const head = `Tier ${tier}${tier === 2 ? ' small group' : ' one-to-one'} · ${spw} sessions a week × ${minutes} min · ${weeks} weeks. ${rhythm}`;
   const lines = out.map((w) => `Week ${w.week} — ${w.title}: ${w.activities.map((a) => trim(a, 110)).join('; ')}`);
-  let plan = [head, ...lines].join('\n');
+  const testLine = `Tests: start test Week 1 (3 of 5 confirms the level) · 3-question check every other week (2 of 3) · mid test Week ${midW} · final test Week ${weeks} (4 of 5 to pass).`;
+  let plan = [head, testLine, ...lines].join('\n');
   if (plan.length > 2000) plan = trim(plan, 2000);
   const homeTask = (HOME_TASKS[key] || [])[lv <= 2 ? 0 : 1] || '';
   return {
     key, name, band, bandLabel: BAND_LABEL[band], expected: exp, level: lv, assumedLevel: assumed, target, tier, weeks, sessionsPerWeek: spw, minutes,
     gap: clip(`Now at Level ${lv}${guide[lv - 1] ? ': ' + guide[lv - 1] : ''}. ${BAND_LABEL[band]} are expected to be at Level ${exp}.`, 300),
     goal: clip(`Reaches Level ${target} in ${name}${guide[target - 1] ? ' (' + guide[target - 1].replace(/\.$/, '') + ')' : ''} at the re-test in ${weeks} weeks`, 300),
-    plan, weeksPlan: out, rhythm, bandNote: BAND_NOTE[band], parentNote: clip(homeTask, 300),
-    exitCheck: `At the re-test the child needs a recorded Level ${target} check and at least ${Math.max(3, Math.floor(weeks * spw * 0.5))} sessions attended.`,
+    plan, weeksPlan: out, tests, rhythm, bandNote: BAND_NOTE[band], parentNote: clip(homeTask, 300),
+    exitCheck: `At the re-test the child needs 4 of 5 on the final test, a recorded Level ${target} check and at least ${Math.max(3, Math.floor(weeks * spw * 0.5))} sessions attended.`,
     groupHint: tier === 2 ? 'Put this child in a group with other children who are at Level ' + lv + ' in ' + name + ' (Groups tab): one teacher can cover 5-6 children at once.' : 'One-to-one is intensive: keep it to the children who stay at Level 1 or 2.',
     materials: ['4-line notebook or slate', 'Picture / word cards (the teacher can make them from old charts)', 'A simple star chart on the wall'].concat(book ? ['The child\'s own class textbook'] : []),
   };
@@ -298,7 +359,7 @@ function focusName0(subject, skill) { return subject + (skill ? ' ' + skill : ''
  * Where a running plan should be this week, compared with what the teacher has actually done.
  * c: { startDate, reviewOn, tier, subject, skill, baselineLevel, targetLevel, className }, checkins: [{date}]
  */
-export function weekGuide(c, checkins, today) {
+export function weekGuide(c, checkins, today, testRows) {
   if (!c || !isIso(c.startDate) || !isIso(c.reviewOn) || !isIso(today)) return null;
   const total = Math.min(12, Math.max(1, Math.round((dayNo(c.reviewOn) - dayNo(c.startDate)) / 7)));
   const tpl = buildPlanTemplate({ subject: c.subject, skill: c.skill, className: c.className, level: c.baselineLevel || undefined, targetLevel: c.targetLevel || undefined, tier: c.tier, weeks: Math.min(8, Math.max(4, total)) });
@@ -311,7 +372,11 @@ export function weekGuide(c, checkins, today) {
   const doneThisWeek = dates.filter((d) => d >= weekStart).length;
   const expectedSoFar = Math.max(0, weekNo - 1) * tpl.sessionsPerWeek;
   const behind = Math.max(0, expectedSoFar - dates.length);
-  return { weekNo, totalWeeks: total, title: wk ? wk.title : '', activities: wk ? wk.activities : [], sessionsPerWeek: tpl.sessionsPerWeek, minutes: tpl.minutes, doneThisWeek, sessionsDone: dates.length, expectedSoFar, behind,
+  const done = new Map((testRows || []).map((r) => [r.kind + ':' + r.week, r]));
+  const sched = tpl.tests.map((x) => { const d = done.get(x.kind + ':' + x.week); return { ...x, done: d ? { score: Number(d.score), total: Number(d.total), date: d.taken_on || d.date || '', decision: testDecision(x.kind, d.score, d.total, x.level) } : null }; });
+  const dueNow = weekNo >= 1 ? sched.filter((x) => !x.done && x.week === (late ? tpl.weeks : weekNo)) : [];
+  const missed = weekNo >= 1 ? sched.filter((x) => !x.done && (x.kind === 'baseline' || x.kind === 'mid') && x.week < weekNo) : [];
+  return { tests: sched, testsDue: dueNow, testsMissed: missed.length, weekNo, totalWeeks: total, title: wk ? wk.title : '', activities: wk ? wk.activities : [], sessionsPerWeek: tpl.sessionsPerWeek, minutes: tpl.minutes, doneThisWeek, sessionsDone: dates.length, expectedSoFar, behind,
     state: late ? 'retest' : weekNo === 0 ? 'before' : behind >= tpl.sessionsPerWeek ? 'behind' : 'ok' };
 }
 
@@ -627,6 +692,8 @@ export function programmeAdvice(i) {
   const noTime = groups.filter((g) => !(g.days || '').trim() || !(g.slot || '').trim()); if (noTime.length) add('med', 'notime', `${noTime.length} group${noTime.length === 1 ? ' has' : 's have'} no fixed day or period`, noTime.slice(0, 4).map((g) => g.name).join(', '), 'Put a regular period in the timetable (same time across sections works best), 3 days a week, and write it on the group.');
   const quiet = groups.filter((g) => g.memberCount && g.lastSession && dayDiff(g.lastSession, t) > S.followUpDays); if (quiet.length) add('med', 'quiet', `${quiet.length} group${quiet.length === 1 ? ' has' : 's have'} not met recently`, quiet.slice(0, 4).map((g) => `${g.name} (${dayDiff(g.lastSession, t)} days)`).join(', '), 'Ask the teacher what stopped it (exams, substitutions?) and fix the period.');
   const slow = active.filter((c) => c.guide && c.guide.state === 'behind'); if (slow.length) add('high', 'pace', `${slow.length} plan${slow.length === 1 ? ' is' : 's are'} behind the weekly schedule`, 'The ready-made plan expects a set number of sessions each week. These plans have fallen at least a full week behind, so the child will not reach the target by the re-test.', 'Open the plan: fix the group day / period, or hand it to another teacher. Sessions only count when a session note is added.');
+  const miss = active.filter((c) => c.guide && c.guide.testsMissed > 0); if (miss.length) add('high', 'testsmissed', `${miss.length} plan${miss.length === 1 ? ' has' : 's have'} a planned test not done`, 'The start test confirms the level and the mid-point test shows whether the plan is working. Without them nobody knows if the child is improving.', 'Open the plan and press "Record test" for the test that is due.');
+  const failed = active.filter((c) => c.guide && (c.guide.tests || []).some((x) => x.done && x.done.decision && x.done.decision.status === 'fail')); if (failed.length) add('high', 'testfail', `${failed.length} child${failed.length === 1 ? '' : 'ren'} failed a planned test badly`, 'A very low mid-point or final test score means the current activities are not working for this child.', 'Open the plan: change the activities, move to Tier 3, or ask for a specialist check.');
   const untold = active.filter((c) => !c.parentTold && c.startDate && dayDiff(c.startDate, t) >= S.parentTellDays).length; if (untold) add('med', 'untold', `${untold} plan${untold === 1 ? '' : 's'} where the parents have not been told`, 'Support works far better when the family helps at home.', 'Teacher: speak to the parent, then tick "I have told the parents" on the plan.');
   const order = { high: 0, med: 1, info: 2 };
   return A.sort((a, b) => order[a.level] - order[b.level]);
@@ -675,6 +742,8 @@ export function installRoutes(app, d) {
       updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_ls_cases_stu (student_id), INDEX idx_ls_cases_status (status))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_checkins (id VARCHAR(40) PRIMARY KEY, case_id VARCHAR(40) NOT NULL, sess_date VARCHAR(10) NOT NULL, present TINYINT NOT NULL, progress VARCHAR(10),
       note VARCHAR(200), topic VARCHAR(160), by_name VARCHAR(200), by_staff_id VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_ls_checkin (case_id, sess_date))`;
+    await sql`CREATE TABLE IF NOT EXISTS ls_tests (id VARCHAR(40) PRIMARY KEY, case_id VARCHAR(40) NOT NULL, kind VARCHAR(10) NOT NULL, week_no TINYINT NOT NULL, score TINYINT NOT NULL, total TINYINT NOT NULL, taken_on VARCHAR(10) NOT NULL,
+      note VARCHAR(200), by_name VARCHAR(200), by_staff_id VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_ls_test (case_id, kind, week_no))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_log (id VARCHAR(40) PRIMARY KEY, case_id VARCHAR(40) NOT NULL, action VARCHAR(30), note VARCHAR(400), by_name VARCHAR(200), by_role VARCHAR(40),
       at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_ls_log_case (case_id))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_dismiss (student_id VARCHAR(191) NOT NULL, subject VARCHAR(20) NOT NULL, until VARCHAR(10), reason VARCHAR(300), by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (student_id, subject))`;
@@ -731,7 +800,7 @@ export function installRoutes(app, d) {
     const rows = await sql.query(`SELECT id, first_name, last_name, class_name, section, extra FROM students WHERE ${ACTIVE_STU}`, []);
     return rows.filter((s) => inScope(c, s));
   }
-  const shapeCase = (r, st, checkins, S, t, levels) => {
+  const shapeCase = (r, st, checkins, S, t, levels, tests) => {
     const ch = (checkins || []).map((x) => ({ date: x.sess_date, present: !!Number(x.present), progress: x.progress || '', note: x.note || '', topic: x.topic || '', by: x.by_name || '' }));
     const base = { id: r.id, studentId: r.student_id, name: st ? nameOf(st) : '', className: st ? st.class_name : '', section: st ? st.section : '', rollNo: st ? rollOf(st) : '',
       subject: r.subject, skill: r.skill || '', status: r.status, tier: Number(r.tier), source: r.source, gap: r.gap || '', goal: r.goal || '', plan: r.plan || '',
@@ -741,7 +810,7 @@ export function installRoutes(app, d) {
       parentTold: !!Number(r.parent_told), parentNote: r.parent_note || '', by: r.created_by || '', checkins: ch.slice(0, 8),
       studentLeft: !!(st && (st.deleted_at || (st.stu_status && String(st.stu_status).toLowerCase() !== 'active'))) };
     try { base.reasons = JSON.parse(r.reasons || '[]'); } catch (_) { base.reasons = []; }
-    base.guide = r.status === 'active' ? weekGuide({ startDate: r.start_date, reviewOn: r.review_on, tier: r.tier, subject: r.subject, skill: r.skill, baselineLevel: r.baseline_level, targetLevel: r.target_level, className: base.className }, ch, t) : null;
+    base.guide = r.status === 'active' ? weekGuide({ startDate: r.start_date, reviewOn: r.review_on, tier: r.tier, subject: r.subject, skill: r.skill, baselineLevel: r.baseline_level, targetLevel: r.target_level, className: base.className }, ch, t, tests) : null;
     base.follow = followUpState({ status: r.status, tier: r.tier, startDate: r.start_date, reviewOn: r.review_on }, ch.map((x) => ({ date: x.date, present: x.present, progress: x.progress })), t, S);
     if (levels) base.ready = r.status === 'active' ? exitCheck({ subject: r.subject, skill: r.skill, startDate: r.start_date, baselineLevel: r.baseline_level, targetLevel: r.target_level }, ch.map((x) => ({ present: x.present })), levels, S, base.className) : null;
     return base;
@@ -757,12 +826,14 @@ export function installRoutes(app, d) {
     const cp = rows.map((_, i) => `$${i + 1}`).join(',');
     const chk = await sql.query(`SELECT * FROM ls_checkins WHERE case_id IN (${cp}) ORDER BY sess_date DESC`, rows.map((r) => r.id));
     const chBy = new Map(); chk.forEach((x) => { if (!chBy.has(x.case_id)) chBy.set(x.case_id, []); chBy.get(x.case_id).push(x); });
+    const ts = await sql.query(`SELECT case_id, kind, week_no AS week, score, total, taken_on FROM ls_tests WHERE case_id IN (${cp})`, rows.map((r) => r.id));
+    const tsBy = new Map(); ts.forEach((x) => { if (!tsBy.has(x.case_id)) tsBy.set(x.case_id, []); tsBy.get(x.case_id).push({ kind: x.kind, week: Number(x.week), score: x.score, total: x.total, taken_on: x.taken_on }); });
     const lv = await sql.query(`SELECT student_id, subject, skill, level, assessed_on FROM ls_levels WHERE student_id IN (${sp})`, stuIds);
     const lvBy = new Map(); lv.forEach((x) => { if (!lvBy.has(x.student_id)) lvBy.set(x.student_id, []); lvBy.get(x.student_id).push({ subject: x.subject, skill: x.skill, level: x.level, assessedOn: x.assessed_on }); });
     const out = [];
     for (const r of rows) {
       const st = stuBy.get(r.student_id); if (!st || !mayCase(c, r, st)) continue;
-      out.push(shapeCase(r, st, chBy.get(r.id), S, t, lvBy.get(r.student_id) || []));
+      out.push(shapeCase(r, st, chBy.get(r.id), S, t, lvBy.get(r.student_id) || [], tsBy.get(r.id) || []));
     }
     return out;
   }
@@ -1119,6 +1190,22 @@ export function installRoutes(app, d) {
         ON DUPLICATE KEY UPDATE present = VALUES(present), progress = VALUES(progress), note = VALUES(note), topic = VALUES(topic), by_name = VALUES(by_name), by_staff_id = VALUES(by_staff_id)`;
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'checkin'); }
+  });
+
+  /* ---- a planned test result (start / weekly / mid-point / final) ---- */
+  app.post('/api/learning-support/cases/:id/test', async (req, res) => {
+    try { const c = await ctx(req, res, 'create'); if (!c) return; const f = await loadCase(c, req, res); if (!f) return;
+      if (f.row.status !== 'active') return res.status(409).json({ error: 'Only an active plan can have tests.' });
+      const weeks = Math.min(12, Math.max(1, Math.round((dayNo(f.row.review_on) - dayNo(f.row.start_date)) / 7)));
+      const r = checkTestWrite(req.body || {}, today(), weeks); if (r.error) return res.status(400).json({ error: r.error });
+      const v = r.v;
+      await sql`INSERT INTO ls_tests (id, case_id, kind, week_no, score, total, taken_on, note, by_name, by_staff_id) VALUES (${'ts_' + rnd(8)}, ${f.row.id}, ${v.kind}, ${v.week}, ${v.score}, ${v.total}, ${v.date}, ${v.note}, ${c.name}, ${c.staffId})
+        ON DUPLICATE KEY UPDATE score = VALUES(score), total = VALUES(total), taken_on = VALUES(taken_on), note = VALUES(note), by_name = VALUES(by_name), by_staff_id = VALUES(by_staff_id)`;
+      const level = v.kind === 'baseline' ? Number(f.row.baseline_level) || 2 : Number(f.row.target_level) || (Number(f.row.baseline_level) || 1) + 1;
+      const decision = testDecision(v.kind, v.score, v.total, level);
+      await logCase(req, c.role, f.row.id, 'test', `${TEST_LABEL[v.kind]} (week ${v.week}): ${v.score} of ${v.total}`);
+      return res.json({ ok: true, decision });
+    } catch (e) { return fail(res, e, 'test'); }
   });
 
   /* ---- the teacher's own card (My Day) ---- */
