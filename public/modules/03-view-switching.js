@@ -30,6 +30,7 @@ function switchView(view){
     else if(adminOnlyPages.includes(view)) permitted = currentUser.role === 'Admin';
     else if(view === 'spoken') permitted = (allowed.includes('spoken_english') || ['Student','Parent'].includes(currentUser.role)) && typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (typeof window.seVisible !== 'function' || window.seVisible());
     else if(view === 'admretention') permitted = allowed.includes('adm_retention') && typeof window.initAdmRetentionView === 'function';
+    else if(view === 'learnsupport') permitted = allowed.includes('learn_support') && typeof window.initLearnSupportView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport')) && (typeof window.lsVisible !== 'function' || window.lsVisible());
     else if(view === 'staffappraisal') permitted = allowed.includes('staff_appraisal') && typeof window.initAppraisalView === 'function';
     else if(STAFF_SUBVIEWS[view]){
       const stab = STAFF_SUBVIEWS[view];
@@ -79,6 +80,7 @@ function switchView(view){
     document.getElementById('view-hostel').style.display = view === 'hostel' ? 'block' : 'none';
     { const v = document.getElementById('view-spoken'); if(v) v.style.display = view === 'spoken' ? 'block' : 'none'; }
     { const v = document.getElementById('view-admretention'); if(v) v.style.display = view === 'admretention' ? 'block' : 'none'; }
+    { const v = document.getElementById('view-learnsupport'); if(v) v.style.display = view === 'learnsupport' ? 'block' : 'none'; }
     { const v = document.getElementById('view-staffappraisal'); if(v) v.style.display = view === 'staffappraisal' ? 'block' : 'none'; }
     { const v = document.getElementById('view-scouts'); if(v) v.style.display = view === 'scouts' ? 'block' : 'none'; }
     document.getElementById('view-accounting').style.display = view === 'accounting' ? 'block' : 'none';
@@ -125,6 +127,7 @@ function switchView(view){
     document.getElementById('navHostel').classList.toggle('active', view === 'hostel');
     { const b = document.getElementById('navSpoken'); if(b) b.classList.toggle('active', view === 'spoken'); }
     { const b = document.getElementById('navAdmRetention'); if(b) b.classList.toggle('active', view === 'admretention'); }
+    { const b = document.getElementById('navLearnSupport'); if(b) b.classList.toggle('active', view === 'learnsupport'); }
     { const b = document.getElementById('navStaffAppraisal'); if(b) b.classList.toggle('active', view === 'staffappraisal'); }
     { const b = document.getElementById('navScouts'); if(b) b.classList.toggle('active', view === 'scouts'); }
     document.getElementById('navAccounting').classList.toggle('active', view === 'accounting');
@@ -164,6 +167,7 @@ function switchView(view){
     if(view === 'hostel'){ initHostelView(); }
     if(view === 'spoken' && typeof window.initSpokenView === 'function'){ window.initSpokenView(); }
     if(view === 'admretention' && typeof window.initAdmRetentionView === 'function'){ window.initAdmRetentionView(); }
+    if(view === 'learnsupport' && typeof window.initLearnSupportView === 'function'){ window.initLearnSupportView(); }
     if(view === 'staffappraisal' && typeof window.initAppraisalView === 'function'){ window.initAppraisalView(); }
     if(view === 'scouts' && typeof initScoutsView === 'function'){ initScoutsView(); }
     if(view === 'accounting'){ initAccountingView(); }
