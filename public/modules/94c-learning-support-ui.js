@@ -53,6 +53,11 @@
     .ls-ready{list-style:none;padding:0;margin:8px 0}.ls-ready li{padding:3px 0}.ls-ready li:before{content:'✗ ';color:#d63a5a;font-weight:700}.ls-ready li.ok:before{content:'✓ ';color:#188f86}
     .ls-empty{padding:26px 12px;text-align:center;opacity:.75}.ls-lv{display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:1px 6px;font-weight:700;background:#e3ebfb;color:#27437d}
     .ls-lv.l1,.ls-lv.l2{background:#fde4ea;color:#a3163a}.ls-lv.l3{background:#fdf1d3;color:#8a5d00}.ls-lv.l4,.ls-lv.l5{background:#d9f3ef;color:#0f6a63}
+    .ls-goal{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line,#eef0f5)}.ls-goal:last-child{border-bottom:0}.ls-goal .ls-bar{flex:1;min-width:120px}
+    .ls-banner{background:#fde4ea;color:#7a1030;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}.ls-banner.ok{background:#d9f3ef;color:#0f6a63}
+    .ls-adv{border-left:6px solid #e0a21b;background:var(--card,#fff);border-radius:12px;padding:10px 14px;margin:8px 0;border-top:1px solid var(--line,#e3e7f0);border-right:1px solid var(--line,#e3e7f0);border-bottom:1px solid var(--line,#e3e7f0)}.ls-adv.high{border-left-color:#d63a5a}.ls-adv b{display:block}.ls-adv .do{margin-top:4px;color:#0f6a63;font-weight:600}
+    .ls-nb{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:#e0a21b;color:#fff;font-size:.74rem;font-weight:700;margin-left:6px;text-align:center}.ls-nb.red{background:#d63a5a}
+    .ls-pc{background:linear-gradient(135deg,#e8f6f4,#fff);border:1px solid #bfe3de;border-radius:14px;padding:12px 14px;margin:0 0 12px}
     @media(max-width:640px){.ls-tabs button{padding:7px 11px;font-size:.88rem}.ls-btn{padding:9px 12px}.ls-modal{padding:14px 12px}}`;
     document.head.appendChild(st);
   }
@@ -79,6 +84,7 @@
       body = `<div class="ls-tabs">${visibleTabs().map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="lsTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="lsBody">${tabBody()}</div>`;
     }
     v.innerHTML = `<div class="ls-wrap"><h2>🌱 Learning Support</h2><p class="ls-sub">Spot early · find the real gap · small groups with a plan · one-tap follow-up · prove it with a re-test.</p>${body}</div>`;
+    try{ setBadge(); }catch(e){}
     if(d && d.enabled !== false && S.tab === 'dash' && !S.dash) loadDash();
   }
   function offCard(){
@@ -112,6 +118,41 @@
   }
   const who = o => `${esc(o.name)} <small>· ${esc(o.className)}${o.section ? ' ' + esc(o.section) : ''}${o.rollNo ? ' · Roll ' + esc(o.rollNo) : ''}</small>`;
 
+
+  /* ---------- goals (what each teacher must finish) and suggestions ---------- */
+  const stClass = st => ({ done: 'g', ontrack: 'g', soon: 'y', overdue: 'r', open: 'b' }[st] || 'b');
+  const dueTxt = g => g.state === 'done' ? 'Done ✓' : !g.due ? 'No deadline set yet' : g.days < 0 ? `${-g.days} day${g.days === -1 ? '' : 's'} overdue (was ${dmy(g.due)})` : g.days === 0 ? 'due today' : `due ${dmy(g.due)} (${g.days} days)`;
+  function goalRows(g){
+    const rows = [];
+    rows.push(`<div class="ls-goal"><div style="min-width:210px"><b>1 · Check every child's skill level</b><br><small class="ls-muted">${g.screen.done} of ${g.screen.total} done</small></div><div class="ls-bar"><i style="width:${g.screen.pct}%"></i></div><span class="ls-chip ${stClass(g.screen.state)}">${dueTxt(g.screen)}</span>${g.screen.remaining ? `<button class="ls-btn sm" onclick="lsTab('levels')">Do it now</button>` : ''}</div>`);
+    rows.push(`<div class="ls-goal"><div style="min-width:210px"><b>2 · Start a plan for every child who needs help</b><br><small class="ls-muted">${g.plan.urgent} urgent · ${g.plan.medium} need help — without a plan</small></div><div style="flex:1"></div><span class="ls-chip ${stClass(g.plan.state)}">${dueTxt(g.plan)}</span>${g.plan.remaining ? `<button class="ls-btn sm" onclick="lsGo('watch','none')">Open list</button>` : ''}</div>`);
+    rows.push(`<div class="ls-goal"><div style="min-width:210px"><b>3 · Write a note after every session</b><br><small class="ls-muted">${g.active} running plan${g.active === 1 ? '' : 's'}</small></div><div style="flex:1"></div><span class="ls-chip ${g.followOverdue ? 'r' : 'g'}">${g.followOverdue ? g.followOverdue + ' overdue' : 'Up to date ✓'}</span>${g.followOverdue ? `<button class="ls-btn sm" onclick="lsGo('plans','late')">Open</button>` : ''}</div>`);
+    rows.push(`<div class="ls-goal"><div style="min-width:210px"><b>4 · Re-test when it is due</b></div><div style="flex:1"></div><span class="ls-chip ${g.reviewsDue ? 'y' : 'g'}">${g.reviewsDue ? g.reviewsDue + ' due' : 'None due ✓'}</span>${g.reviewsDue ? `<button class="ls-btn sm" onclick="lsGo('plans','review')">Open</button>` : ''}</div>`);
+    rows.push(`<div class="ls-goal"><div style="min-width:210px"><b>5 · Tell the parents</b></div><div style="flex:1"></div><span class="ls-chip ${g.untold ? 'y' : 'g'}">${g.untold ? g.untold + ' not told yet' : 'All told ✓'}</span>${g.untold ? `<button class="ls-btn sm" onclick="lsGo('plans','open')">Open</button>` : ''}</div>`);
+    return rows.join('');
+  }
+  function goalsCard(){
+    const d = S.d, gs = d.goals || [];
+    if(can('manage')){
+      const late = gs.filter(g => g.blocking);
+      return `<div class="ls-banner ${late.length ? '' : 'ok'}">${late.length ? `⚠ ${late.length} teacher${late.length === 1 ? ' is' : 's are'} behind on their goals — ${esc(late.slice(0, 4).map(g => g.name).join(', '))}${late.length > 4 ? '…' : ''}. ` : '✓ Every teacher is on track with their goals. '}<a href="#" onclick="lsTab('dash');return false" style="color:inherit;text-decoration:underline">Open the dashboard</a></div>`;
+    }
+    const g = gs[0]; if(!g) return '';
+    return `<div class="ls-banner ${g.blocking ? '' : 'ok'}">${g.blocking ? '⚠ You are behind on your Learning Support goals. Please finish them — the Principal can see this.' : g.open ? 'Your goals for the programme — please keep them up to date.' : '✓ You are on top of every goal. Thank you!'}</div>
+      <div class="ls-card" style="border-left-color:${g.blocking ? '#d63a5a' : '#188f86'}"><b>🎯 Your goals</b>${goalRows(g)}</div>`;
+  }
+  function adviceCard(title, list){
+    if(!list || !list.length) return '';
+    return `<h3>${title}</h3>${list.map(a => `<div class="ls-adv ${a.level}"><b>${a.level === 'high' ? '🔴' : '🟠'} ${esc(a.title)}</b><span class="ls-muted">${esc(a.why)}</span><div class="do">→ ${esc(a.do)}</div></div>`).join('')}`;
+  }
+  function setBadge(){
+    const b = $('navLearnSupport'); if(!b || !S.d || S.d.enabled === false) return;
+    const g = can('manage') ? null : (S.d.goals || [])[0]; const n = can('manage') ? (S.d.goals || []).filter(x => x.blocking).length : (g ? g.open : 0);
+    let nb = b.querySelector('.ls-nb'); if(!n){ if(nb) nb.remove(); return; }
+    if(!nb){ nb = document.createElement('span'); nb.className = 'ls-nb'; b.appendChild(nb); }
+    nb.textContent = n; nb.className = 'ls-nb' + ((can('manage') || (g && g.blocking)) ? ' red' : '');
+  }
+
   /* ---------- TODAY ---------- */
   function tToday(){
     const d = S.d, k = d.kpis || {};
@@ -122,10 +163,12 @@
       ['plans', k.overdue, 'Follow-ups overdue', k.overdue ? 'warn' : 'good', 'late'], ['plans', k.reviewsDue, 'Re-tests due', '', 'review'],
       ['plans', k.improved, 'Children improved', 'good', 'done'], ['plans', k.tier3, 'In Tier 3 (intensive)', '', 't3']];
     const today = (d.groups || []).filter(g => (g.days || '').toLowerCase().includes(new Date().toLocaleDateString('en-US', { weekday: 'short' }).toLowerCase()) && (can('manage') || g.ownerStaffId === (d.me && d.me.staffId)));
-    return `<div class="ls-kpis">${tiles.map(t => `<button class="ls-kpi ${t[3]}" onclick="lsGo('${t[0]}','${t[4]}')"><b>${t[1] || 0}</b><span>${t[2]}</span></button>`).join('')}</div>
+    const tipList = (d.advice || []).filter(a => !can('manage') ? true : false);
+    return `${goalsCard()}<div class="ls-kpis">${tiles.map(t => `<button class="ls-kpi ${t[3]}" onclick="lsGo('${t[0]}','${t[4]}')"><b>${t[1] || 0}</b><span>${t[2]}</span></button>`).join('')}</div>
       ${today.length ? `<h3>Today's groups</h3>${today.map(g => `<div class="ls-card"><div class="ls-row sp"><div><b>${esc(g.name)}</b> <small>· ${esc(g.slot || '')} · ${g.members.length} children</small></div><button class="ls-btn" onclick="lsSession('${g.id}')">Take today's session</button></div></div>`).join('')}` : ''}
       ${late.length ? `<h3>Needs your follow-up</h3>${late.map(planCard).join('')}` : ''}
       ${rev.length ? `<h3>Re-test due</h3>${rev.map(planCard).join('')}` : ''}
+      ${adviceCard('Suggestions for you', tipList)}
       ${!today.length && !late.length && !rev.length ? `<div class="ls-card"><b>Nothing needs you right now.</b><p class="ls-muted">Open the <a href="#" onclick="lsTab('watch');return false">Watch list</a> to see children who may need support, or record level checks for a class.</p></div>` : ''}
       <details class="ls-card" style="border-left-color:#27437d"><summary><b>How this works</b></summary><ol class="ls-muted" style="margin:8px 0 0 18px"><li><b>Spot</b> — the Watch list shows who is falling behind and why (marks, attendance, homework, skill level).</li><li><b>Find the gap</b> — record a Level 1–5 for the skill (English listening, speaking, reading, writing, Maths, Science, languages).</li><li><b>Support</b> — start a plan and put the child in a small group (Tier 2) or one-to-one (Tier 3). Sessions are short and frequent.</li><li><b>Follow up</b> — after each session mark Better / Same / Worse. A quiet plan is chased automatically.</li><li><b>Prove it</b> — re-test. A child leaves the programme only when the re-test reaches the target.</li></ol></details>`;
   }
@@ -245,7 +288,7 @@
       <label>Plan — what is done each week <button type="button" class="ls-btn sm alt" onclick="lsPlanSuggest(true)">Suggest activities</button></label><textarea id="lpPlan" maxlength="1200">${esc(c ? c.plan : '')}</textarea>
       ${ownerSel}
       <div class="ls-row"><div style="flex:1;min-width:150px"><label>Re-test date</label><input type="date" id="lpReview" value="${esc(c ? c.reviewOn : '')}"></div></div>
-      <label><input type="checkbox" id="lpTold" ${c && c.parentTold ? 'checked' : ''}> I have told the parents</label><input type="text" id="lpPNote" maxlength="300" placeholder="What the parents agreed to do at home (optional)" value="${esc(c ? c.parentNote : '')}">
+      <label><input type="checkbox" id="lpTold" ${c && c.parentTold ? 'checked' : ''}> I have told the parents</label><input type="text" id="lpPNote" maxlength="300" placeholder="What parents can do at home, in simple words (parents will see this once you tick the box)" value="${esc(c ? c.parentNote : '')}"><div class="ls-muted" style="font-size:.78rem">Parents never see levels, tiers, marks or the watch list. Write this note knowing the parent will read it.</div>
       ${c ? `<label>Why are you changing the tier? (only if you change it)</label><input type="text" id="lpWhy" maxlength="160">` : ''}
       ${errBox('lpErr')}<div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="lpSave">${c ? 'Save changes' : 'Start plan'}</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div></div>`, true);
     o.dataset.sid = studentId || ''; o.dataset.cid = caseId || '';
@@ -365,7 +408,9 @@
     if(!S.roster) { api('GET', '/api/learning-support/roster').then(r => { S.roster = r; if(S.tab === 'levels') draw(); }).catch(e => toast(e.message)); return '<div class="ls-empty">Loading…</div>'; }
     const cur = classes.find(c => c.className === sc.cls);
     const guide = (L().LEVEL_GUIDE || {})[sc.subj + '|' + (sc.skill || '')] || [];
-    return `<p class="ls-muted">Screen a whole class in a few minutes: pick the class and skill, give each child a level from 1 to 5 (hear them read, count, speak…), then save once.</p>
+    const gaps = ((S.d.goals || []).find(g => g.staffId === (S.d.me || {}).staffId) || { screen: { gaps: [] } }).screen.gaps || [];
+    const gapChips = gaps.length ? `<div class="ls-guide"><b>Still to check:</b> ${gaps.map(x => { const [c, sec] = x.key.split('|'); return `<button class="ls-btn sm alt" onclick="lsGap('${esc(c).replace(/'/g, "\\'")}','${esc(sec).replace(/'/g, "\\'")}')">${esc(c)} ${esc(sec)} — ${x.missing} left</button>`; }).join(' ')}</div>` : '';
+    return `${gapChips}<p class="ls-muted">Screen a whole class in a few minutes: pick the class and skill, give each child a level from 1 to 5 (hear them read, count, speak…), then save once.</p>
       <div class="ls-filters"><select onchange="lsScr('cls',this.value)"><option value="">Class…</option>${classes.map(c => `<option ${sc.cls === c.className ? 'selected' : ''}>${esc(c.className)}</option>`).join('')}</select>
       <select onchange="lsScr('sec',this.value)"><option value="">All sections</option>${cur ? cur.sections.map(s => `<option ${sc.sec === s ? 'selected' : ''}>${esc(s)}</option>`).join('') : ''}</select>
       <select onchange="lsScr('subj',this.value)">${focus.map(x => `<option ${sc.subj === x.subject ? 'selected' : ''}>${x.subject}</option>`).join('')}</select>
@@ -382,6 +427,7 @@
     if(sc.cls){ try{ const r = await api('GET', `/api/learning-support/roster?className=${encodeURIComponent(sc.cls)}${sc.sec ? '&section=' + encodeURIComponent(sc.sec) : ''}&subject=${encodeURIComponent(sc.subj)}&skill=${encodeURIComponent(sc.skill || '')}`); sc.rows = r.students.map(s => Object.assign(s, { pick: null })); }catch(e){ toast(e.message); } } else sc.rows = [];
     draw();
   };
+  window.lsGap = async function(c, sec){ S.screen.cls = c; S.screen.sec = sec; await lsScr('sec', sec); };
   window.lsScrPick = function(i, n){ const r = S.screen.rows[i]; r.pick = r.pick === n ? null : n; const b = $('lsBody'); if(b) b.innerHTML = tabBody(); };
   window.lsScrSave = async function(){
     const sc = S.screen, entries = sc.rows.filter(r => r.pick).map(r => ({ studentId: r.id, subject: sc.subj, skill: sc.skill || '', level: r.pick }));
@@ -471,6 +517,8 @@
       <button class="ls-kpi ${j.overdue.length ? 'warn' : 'good'}" onclick="lsGo('plans','late')"><b>${j.overdue.length}</b><span>No teacher note for ${S.d.settings.escalateDays}+ days</span></button>
       <button class="ls-kpi" onclick="lsGo('plans','review')"><b>${j.reviewsDue.length}</b><span>Re-tests due</span></button></div>
       <p class="ls-muted">The watch list covers ${j.watchTotal} of ${j.studentsTotal} children. Tap any tile to open the records behind it.</p>
+      ${adviceCard('🩺 Programme health — what may go wrong, and what to do', j.advice)}${(j.advice || []).length ? '' : '<div class="ls-banner ok">✓ Nothing needs attention in the programme right now.</div>'}
+      <h3>Teacher goals</h3>${j.goals && j.goals.length ? `<div class="ls-wr"><table class="ls-t"><thead><tr><th>Teacher</th><th>Levels checked</th><th>Plans started</th><th>Notes overdue</th><th>Re-tests due</th><th>Parents not told</th></tr></thead><tbody>${j.goals.map(g => `<tr><td>${esc(g.name)} ${g.blocking ? '<span class="ls-chip r">behind</span>' : ''}</td><td><span class="ls-chip ${stClass(g.screen.state)}">${g.screen.done}/${g.screen.total}</span> <small>${g.screen.state === 'overdue' ? 'overdue' : g.screen.state === 'done' ? '' : esc(dueTxt(g.screen))}</small></td><td>${g.plan.remaining ? `<span class="ls-chip ${stClass(g.plan.state)}">${g.plan.remaining} still to start</span>` : '<span class="ls-chip g">✓</span>'}</td><td>${g.followOverdue ? `<b style="color:#d63a5a">${g.followOverdue}</b>` : 0}</td><td>${g.reviewsDue}</td><td>${g.untold}</td></tr>`).join('')}</tbody></table></div>` : '<p class="ls-muted">No teacher has children or plans in the programme yet.</p>'}
       <h3>Teacher follow-up</h3>${s.teachers.length ? `<div class="ls-wr"><table class="ls-t"><thead><tr><th>Teacher</th><th>Active plans</th><th>Overdue</th><th>No note yet</th><th>Avg attendance</th></tr></thead><tbody>${s.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${t.active}</td><td>${t.overdue ? `<b style="color:#d63a5a">${t.overdue}</b>` : 0}</td><td>${t.noNote}</td><td>${t.avgAttendPct != null ? t.avgAttendPct + '%' : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="ls-muted">No active plans yet.</p>'}
       <h3>Not following up (with the Principal)</h3>${list(j.overdue, 'All teachers are up to date. 🎉')}
       <h3>Not responding to support</h3>${list(j.notResponding, 'Nobody is stuck right now.')}
@@ -483,14 +531,18 @@
     const s = S.d.settings;
     const num = (k, label, hint, lo, hi) => `<div><label>${label}</label><input type="number" id="st_${k}" value="${s[k]}" min="${lo}" max="${hi}"><div class="ls-muted" style="font-size:.78rem">${hint}</div></div>`;
     return `<div class="ls-card"><div class="ls-row sp"><div><b>Learning Support is ${s.enabled ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">Nothing is sent to parents. Teachers see only the children they teach.</p></div><button class="ls-btn ${s.enabled ? 'red' : ''}" onclick="lsSwitch(${!s.enabled})">Switch ${s.enabled ? 'OFF' : 'ON'}</button></div></div>
+      <div class="ls-card"><div class="ls-row sp"><div><b>Parents see a small "extra help" card: ${s.parentVisible ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">A parent sees only: the subject, the days and the teacher's first name, a gentle word (Just started / Making progress / Doing well / Needs a little more time) and the home note the teacher wrote after telling them. No levels, tiers, marks or watch-list.</p></div><button class="ls-btn ${s.parentVisible ? 'red' : ''}" onclick="lsParentSwitch(${!s.parentVisible})">Switch ${s.parentVisible ? 'OFF' : 'ON'}</button></div></div>
+      <h3>Deadlines every teacher must meet</h3><div class="ls-form ls-row" style="align-items:flex-start;gap:14px"><div><label>Levels checked by</label><input type="date" id="st_screenBy" value="${esc(s.screenBy)}"><div class="ls-muted" style="font-size:.78rem">Every class and subject teacher records a level for each child</div></div><div><label>Plans started by</label><input type="date" id="st_planBy" value="${esc(s.planBy)}"><div class="ls-muted" style="font-size:.78rem">Every urgent / needs-help child has a plan</div></div>${num('parentTellDays', 'Tell the parents within (days)', 'After a plan starts', 1, 30)}${num('maxPlansPerTeacher', 'Most plans for one teacher', 'Above this = overloaded', 3, 40)}</div>
       <h3>Who joins the watch list</h3><div class="ls-form ls-row" style="align-items:flex-start;gap:14px">${num('passPct', 'Pass mark (%)', 'Below this = "below pass"', 20, 60)}${num('weakPct', 'Weak mark (%)', 'Below this = "weak"', 30, 80)}${num('dropPts', 'Marks fell by (points)', 'Between the last two exams', 5, 40)}${num('attLow', 'Low attendance (%)', 'Last ' + s.attDays + ' days', 50, 95)}${num('attVeryLow', 'Very low attendance (%)', '', 30, 90)}${num('hwRepeat', 'Homework "not done" times', 'Last ' + s.hwDays + ' days', 2, 15)}${num('watchPoints', 'Points to join the list', 'Higher = fewer children', 2, 8)}</div>
       <h3>Follow-up and exit</h3><div class="ls-form ls-row" style="align-items:flex-start;gap:14px">${num('followUpDays', 'Teacher reminder after (days)', 'No session note for this long', 3, 21)}${num('escalateDays', 'Goes to the Principal after (days)', '', 5, 45)}${num('reviewWeeks', 'Re-test after (weeks)', 'Default for a new plan', 3, 12)}${num('minSessions', 'Sessions before a child can exit', '', 3, 20)}${num('minAttendPct', 'Attendance needed to exit (%)', '', 40, 100)}${num('groupMax', 'Largest group', '', 3, 20)}</div>
       ${errBox('stErr')}<div class="ls-row" style="margin-top:12px"><button class="ls-btn" onclick="lsSaveSettings()">Save settings</button></div>
       <p class="ls-muted">Who can do what: Roles &amp; Permissions → Learning Support. Teachers can view, add and edit; only the Principal and Admin can close a plan or see the dashboard.</p>`;
   }
+  window.lsParentSwitch = async function(on){ try{ await api('PUT', '/api/learning-support/settings', { parentVisible: on }); toast(on ? 'Parents can now see the small card.' : 'Parent card is OFF.'); await load(); S.tab = 'settings'; draw(); }catch(e){ toast(e.message); } };
   window.lsSaveSettings = async function(){
-    const keys = ['passPct', 'weakPct', 'dropPts', 'attLow', 'attVeryLow', 'hwRepeat', 'watchPoints', 'followUpDays', 'escalateDays', 'reviewWeeks', 'minSessions', 'minAttendPct', 'groupMax'], b = {};
+    const keys = ['parentTellDays', 'maxPlansPerTeacher', 'passPct', 'weakPct', 'dropPts', 'attLow', 'attVeryLow', 'hwRepeat', 'watchPoints', 'followUpDays', 'escalateDays', 'reviewWeeks', 'minSessions', 'minAttendPct', 'groupMax'], b = {};
     keys.forEach(k => { const el = $('st_' + k); if(el) b[k] = Number(el.value); });
+    ['screenBy', 'planBy'].forEach(k => { const el = $('st_' + k); if(el) b[k] = el.value || ''; });
     try{ await api('PUT', '/api/learning-support/settings', b); toast('Settings saved.'); await load(); S.tab = 'settings'; draw(); }catch(e){ err('stErr', e.message); }
   };
 
@@ -509,8 +561,29 @@
     const k = vKey(); if(!k || k === visKey) return;
     const now = await checkVisible(), b = $('navLearnSupport'); if(!b) return;
     if(!now && me().role !== 'Admin') b.style.display = 'none';
-    if(now){ try{ const allowed = getRoleViews(me().role) || []; if(allowed.includes('learn_support') && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport'))) b.style.display = 'flex'; }catch(e){} }
+    if(now){ try{ const allowed = getRoleViews(me().role) || []; if(allowed.includes('learn_support') && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport'))) b.style.display = 'flex'; }catch(e){}
+      try{ if(me().role === 'Teacher'){ const m = await fetch('/api/learning-support/mine', { headers: hdr() }).then(r => r.ok ? r.json() : null); if(m && m.on && m.open){ let nb = b.querySelector('.ls-nb'); if(!nb){ nb = document.createElement('span'); b.appendChild(nb); } nb.textContent = m.open; nb.className = 'ls-nb' + (m.blocking ? ' red' : ''); } } }catch(e){} }
   }
   setInterval(applyVisible, 1500);
   window.lsRecheckVisible = () => { visKey = ''; return applyVisible(); };
+
+  /* ---------- the small card a parent sees on the portal home (only when the Admin has switched it on) ---------- */
+  async function parentCard(body){
+    if(!body || !window.currentUser || currentUser.role !== 'Parent') return;
+    css(); const old = $('lsParent'); if(old) old.remove();
+    let j; try{ j = await fetch('/api/learning-support/parent', { headers: hdr() }).then(r => r.ok ? r.json() : { items: [] }); }catch(e){ return; }
+    if(!j.items || !j.items.length) return;
+    const te = (() => { try{ return localStorage.getItem('portalLang') === 'te'; }catch(e){ return false; } })();
+    const T = te ? { h: 'ప్రత్యేక సహాయం', t: 'టీచర్', w: 'ఎప్పుడు', home: 'ఇంట్లో మీరు చేయగలిగినది', fin: 'పూర్తయింది — మంచి పురోగతి!' } : { h: 'Extra help for your child', t: 'Teacher', w: 'When', home: 'What you can do at home', fin: 'Finished — wonderful progress!' };
+    const box = document.createElement('div'); box.id = 'lsParent';
+    box.innerHTML = j.items.map(i => `<div class="ls-pc"><b>🌱 ${esc(T.h)} — ${esc(i.childName)}</b><div style="margin-top:4px">${esc(i.label)}${i.status === 'finished' ? ` · <b>${esc(T.fin)}</b>` : ` · <b>${esc(i.progress)}</b>`}</div>${i.when ? `<small>${esc(T.w)}: ${esc(i.when)}</small>` : ''}${i.teacher ? `<small> · ${esc(T.t)}: ${esc(i.teacher)}</small>` : ''}${i.homeNote ? `<div style="margin-top:4px"><small><b>${esc(T.home)}:</b> ${esc(i.homeNote)}</small></div>` : ''}</div>`).join('');
+    body.insertBefore(box, body.firstChild);
+  }
+  function wrapPortal(){
+    if(typeof window.renderMyProfileBody !== 'function' || window.renderMyProfileBody.__ls) return;
+    const o = window.renderMyProfileBody;
+    window.renderMyProfileBody = async function(){ const r = await o.apply(this, arguments); try{ await parentCard($('myProfileBody')); }catch(e){} return r; };
+    window.renderMyProfileBody.__ls = true;
+  }
+  wrapPortal(); window.addEventListener('load', wrapPortal);
 })();

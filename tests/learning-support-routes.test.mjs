@@ -20,13 +20,13 @@ const call = async (routes, key, { user, params = {}, query = {}, body = {} } = 
   await hit({ authUser: user, params, query, body, ip: '1.1.1.1' }, res); return res;
 };
 /** answers: [[regex, rows | (text, vals) => rows]] ; first match wins; every query is recorded */
-function boot({ on = true, enabled = true, override, scopeOf, answers = [] } = {}) {
+function boot({ on = true, enabled = true, parentOn = false, override, scopeOf, answers = [] } = {}) {
   const log = []; const audits = [];
   const find = (text, vals) => { const h = answers.find(([re]) => re.test(text)); const v = h ? h[1] : []; return typeof v === 'function' ? v(text, vals) : v; };
-  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }] : []; return find(text, vals); };
+  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }, ...(parentOn ? [{ k: 'parentVisible', v: 'true' }] : [])] : []; return find(text, vals); };
   sql.query = async (text, vals = []) => { log.push({ text, vals }); return find(text, vals); };
   const { app, routes } = makeApp();
-  L.installRoutes(app, { sql, addonOn: () => on, crypto, log() {}, getRoleOverride: async () => override, auditNote: async (...a) => { audits.push(a); }, todayInSchoolTz: () => '2026-12-30',
+  L.installRoutes(app, { sql, addonOn: () => on, myStudents: async () => [{ id: 's1', name: 'Asha K' }], crypto, log() {}, getRoleOverride: async () => override, auditNote: async (...a) => { audits.push(a); }, todayInSchoolTz: () => '2026-12-30',
     getTeacherScope: async (id) => (scopeOf ? scopeOf(id) : { staffId: 'st1', classTeacherOf: { className: 'Class 3', section: 'A' }, subjectSections: [] }) });
   return { routes, log, audits };
 }
@@ -189,4 +189,30 @@ test('wiring: menu entry, view, permissions row, role lists, script tag and serv
   assert.ok(srv.includes("addons/learning-support.js") && srv.includes('learnAddon.ADDON') && srv.includes('learnAddon.installRoutes'));
   assert.deepEqual(L.ADDON.scripts, ['94c-learning-support-ui.js']);
   assert.ok(fs.existsSync(new URL('../public/modules/' + L.ADDON.scripts[0], import.meta.url)));
+});
+
+test('parents: nothing until the Admin switches the parent card on; then only the safe fields, only for their own child', async () => {
+  const pc = { id: 'c1', student_id: 's1', subject: 'English', skill: 'Reading', status: 'active', tier: 3, gap: 'cannot decode words', goal: 'Level 2 to 3', plan: 'secret plan', owner_name: 'Ravi Kumar', parent_told: 1, parent_note: 'Read together for 10 minutes', group_id: 'g1', reasons: '["fail"]' };
+  const ans = [[/FROM ls_cases WHERE student_id IN/, [pc]], [/FROM ls_checkins WHERE case_id/, [{ sess_date: '2026-12-29', present: 1, progress: 'better' }, { sess_date: '2026-12-28', present: 1, progress: 'better' }, { sess_date: '2026-12-26', present: 1, progress: 'better' }]], [/FROM ls_groups WHERE id = \$1/, [{ days: 'Mon, Wed', slot: 'Period 6' }]]];
+  const off = boot({ answers: ans });
+  assert.deepEqual((await call(off.routes, 'GET /api/learning-support/parent', { user: U.parent })).body.items, [], 'switch is OFF by default');
+  const on = boot({ parentOn: true, answers: ans });
+  const r = await call(on.routes, 'GET /api/learning-support/parent', { user: U.parent });
+  assert.equal(r.body.items.length, 1);
+  const it = r.body.items[0]; assert.equal(it.label, 'Extra help with English reading'); assert.equal(it.progress, 'Doing well'); assert.equal(it.when, 'Mon, Wed · Period 6'); assert.equal(it.teacher, 'Ravi');
+  assert.ok(!/Tier|tier|Level|decode|secret|fail|reasons|goal|gap/.test(JSON.stringify(r.body)), 'no tier, level, gap, goal, plan or watch reasons reach a parent');
+  const q = on.log.find((x) => /FROM ls_cases WHERE student_id IN/.test(x.text)); assert.deepEqual(q.vals, ['s1'], 'only the parent\'s own child is asked for');
+  assert.equal((await call(on.routes, 'GET /api/learning-support/parent', { user: U.teacher })).code, 403);
+  assert.equal((await call(on.routes, 'GET /api/learning-support/parent', { user: null })).code, 401);
+  assert.equal((await call(on.routes, 'GET /api/learning-support/overview', { user: U.parent })).code, 403, 'staff screens stay closed to parents');
+});
+
+test('a plan for a child who has left is flagged and not counted; the overview carries goals and suggestions', async () => {
+  const e = boot({ answers: [studentsQ, [/FROM ls_cases WHERE status IN/, [row({ id: 'cL', student_id: 's9', status: 'active' }), row({ id: 'cK', student_id: 's1', status: 'active' })]],
+    [/FROM students WHERE id IN/, [{ ...STU[0], stu_status: 'Active' }, { id: 's9', first_name: 'Gone', last_name: 'Kid', class_name: 'Class 3', section: 'A', extra: '{}', stu_status: 'Left', deleted_at: null }]]] });
+  const r = await call(e.routes, 'GET /api/learning-support/overview', { user: U.principal });
+  assert.equal(r.code, 200, JSON.stringify(r.body));
+  assert.equal(r.body.kpis.active, 1, 'only the child still in school is counted');
+  assert.deepEqual(r.body.left, ['cL']); assert.ok(r.body.advice.some((a) => a.id === 'left'));
+  assert.ok(Array.isArray(r.body.goals) && Array.isArray(r.body.advice));
 });

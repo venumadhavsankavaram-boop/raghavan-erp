@@ -39,6 +39,11 @@ const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; 
 /* ---------- settings (Admin only; the whole add-on is OFF until the Admin switches it on) ---------- */
 export const DEFAULT_SETTINGS = {
   enabled: false,
+  screenBy: '',           // date by which every teacher must have screened their children (empty = no deadline yet)
+  planBy: '',             // date by which every urgent / needs-help child on a teacher's list must have a plan
+  parentVisible: false,   // parents see a small "extra support" card in their portal (OFF until the Admin decides)
+  maxPlansPerTeacher: 12, // above this a teacher is overloaded
+  parentTellDays: 7,      // a teacher must tell the parents within this many days of starting a plan
   passPct: 35,            // below this in a subject = "below pass"
   weakPct: 50,            // below this (but passing) = "weak"
   dropPts: 15,            // a fall of this many points between the last two exams
@@ -55,6 +60,9 @@ export function normalizeSettings(b) {
   const o = Object.assign({}, DEFAULT_SETTINGS, b && typeof b === 'object' ? b : {});
   const r = (k, lo, hi) => { o[k] = Math.min(hi, Math.max(lo, Math.round(num(o[k], DEFAULT_SETTINGS[k])))); };
   o.enabled = o.enabled === true || o.enabled === 1 || o.enabled === 'true';
+  o.parentVisible = o.parentVisible === true || o.parentVisible === 1 || o.parentVisible === 'true';
+  ['screenBy', 'planBy'].forEach((k) => { o[k] = /^\d{4}-\d{2}-\d{2}$/.test(String(o[k] || '')) ? String(o[k]) : ''; });
+  r('maxPlansPerTeacher', 3, 40); r('parentTellDays', 1, 30);
   r('passPct', 20, 60); r('weakPct', 30, 80); r('dropPts', 5, 40); r('attDays', 14, 90); r('attLow', 50, 95); r('attVeryLow', 30, 90);
   r('hwDays', 7, 60); r('hwRepeat', 2, 15); r('watchPoints', 2, 8); r('followUpDays', 3, 21); r('escalateDays', 5, 45);
   r('reviewWeeks', 3, 12); r('minSessions', 3, 20); r('minAttendPct', 40, 100); r('groupMax', 3, 20);
@@ -439,6 +447,104 @@ export function dashboardStats(cases, checkinsByCase, today, settings, staffName
 }
 
 /* ===================================================================================================================
+   Teacher goals: what every teacher has to finish, and by when. Nothing here changes data; it counts what is still open
+   so the teacher is shown it every time, and the Principal sees who is behind.
+   =================================================================================================================== */
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000);
+/** The school year starts on 1 June; screening counts only from then, so it is done afresh every year. */
+export const yearStartOf = (today) => { const y = Number(String(today).slice(0, 4)), m = Number(String(today).slice(5, 7)); return (m >= 6 ? y : y - 1) + '-06-01'; };
+export function goalState(due, remaining, today) {
+  if (!remaining) return { state: 'done', due: due || '', days: null };
+  if (!due) return { state: 'open', due: '', days: null };
+  const d = dayDiff(today, due);
+  return { state: d < 0 ? 'overdue' : d <= 7 ? 'soon' : 'ontrack', due, days: d };
+}
+/**
+ * staff: [{id, name, sections:[{key, subjects:[focus subjects they must screen in that section]}]}]
+ * students: [{id, key}]   haveLevel: Set of "studentId|subject" recorded this school year
+ * watch: [{studentId, key, severity, hasCase}]   cases: running plans [{ownerStaffId, parentTold, startDate, follow, studentLeft}]
+ */
+export function teacherGoals({ today, settings, staff, students, haveLevel, watch, cases }) {
+  const S = normalizeSettings(settings);
+  const byKey = new Map(); (students || []).forEach((st) => { if (!byKey.has(st.key)) byKey.set(st.key, []); byKey.get(st.key).push(st); });
+  const live = (cases || []).filter((c) => !c.studentLeft);
+  const out = [];
+  for (const t of staff || []) {
+    let total = 0, done = 0; const gaps = [];
+    for (const sec of t.sections || []) {
+      const kids = byKey.get(sec.key) || []; let secMissing = 0;
+      for (const kid of kids) for (const sub of sec.subjects || []) { total++; if (haveLevel.has(kid.id + '|' + sub)) done++; else secMissing++; }
+      if (secMissing) gaps.push({ key: sec.key, missing: secMissing });
+    }
+    const keys = new Set((t.sections || []).map((x) => x.key));
+    const mine = (watch || []).filter((w) => keys.has(w.key) && !w.hasCase);
+    const urgent = mine.filter((w) => w.severity === 'high').length, medium = mine.filter((w) => w.severity === 'medium').length;
+    const my = live.filter((c) => c.ownerStaffId === t.id);
+    const followOverdue = my.filter((c) => c.follow && c.follow.escalate).length, reviewsDue = my.filter((c) => c.follow && c.follow.reviewDue).length;
+    const untold = my.filter((c) => !c.parentTold && c.startDate && dayDiff(c.startDate, today) >= S.parentTellDays).length;
+    if (!total && !my.length && !urgent && !medium) continue;
+    const screen = Object.assign({ done, total, remaining: total - done, pct: total ? Math.round((done / total) * 100) : 100, gaps }, goalState(S.screenBy, total - done, today));
+    const plan = Object.assign({ urgent, medium, remaining: urgent + medium }, goalState(S.planBy, urgent + medium, today));
+    const blocking = screen.state === 'overdue' || plan.state === 'overdue' || followOverdue > 0;
+    const open = (screen.remaining ? 1 : 0) + (plan.remaining ? 1 : 0) + (followOverdue ? 1 : 0) + (reviewsDue ? 1 : 0) + (untold ? 1 : 0);
+    out.push({ staffId: t.id, name: t.name, screen, plan, followOverdue, reviewsDue, untold, active: my.length, blocking, open });
+  }
+  return out.sort((a, b) => Number(b.blocking) - Number(a.blocking) || b.open - a.open || String(a.name).localeCompare(String(b.name)));
+}
+
+/* ===================================================================================================================
+   Programme health: what could go wrong, spotted from the numbers, each with what to do about it.
+   =================================================================================================================== */
+export function programmeAdvice(i) {
+  const S = normalizeSettings(i.settings), t = i.today, A = [];
+  const add = (level, id, title, why, doIt) => A.push({ level, id, title, why, do: doIt });
+  const active = i.active || [], groups = i.groups || [], teachers = i.teachers || [];
+  if (i.mgr) {
+    if (i.studentsTotal >= 30 && i.watchTotal / i.studentsTotal > 0.25) add('high', 'toomany', 'The watch list is very long', `${i.watchTotal} of ${i.studentsTotal} children (${Math.round((i.watchTotal / i.studentsTotal) * 100)}%) are on it. When a quarter of the school is "behind", the thresholds are usually too sensitive and teachers will give up.`, 'Settings: raise "Points to join the list" by 1, or lower the weak-mark cut. Start with the urgent children only.');
+    const load = new Map(); active.forEach((c) => { const k = c.ownerStaffId || c.ownerName || ''; if (k) load.set(k, { n: (load.get(k) || { n: 0 }).n + 1, name: c.ownerName || '' }); });
+    [...load.values()].filter((x) => x.n > S.maxPlansPerTeacher).forEach((x) => add('high', 'overload-' + x.name, `${x.name || 'A teacher'} has ${x.n} plans`, `More than ${S.maxPlansPerTeacher} plans means sessions get skipped and children are not followed properly.`, 'Move some plans to another teacher (open the plan → Edit plan → who runs it), or put children in groups so one session covers many.'));
+    const ghosts = i.orphans || []; if (ghosts.length) add('high', 'orphans', `${ghosts.length} plan${ghosts.length === 1 ? ' has' : 's have'} no active teacher`, 'The teacher who ran these has left or is not active, so nobody is following the child.', 'Open each plan → Edit plan → choose a new teacher.');
+    const lefts = i.left || []; if (lefts.length) add('med', 'left', `${lefts.length} plan${lefts.length === 1 ? ' is' : 's are'} for children who left the school`, 'These are not counted in the figures, but they stay open until someone closes them.', 'Close them with the reason "Left the school".');
+    const stuck = (i.notResponding || []); const bySub = {}; stuck.forEach((c) => { bySub[c.subject] = (bySub[c.subject] || 0) + 1; });
+    Object.entries(bySub).filter(([, n]) => n >= 3).forEach(([sub, n]) => add('high', 'method-' + sub, `${n} children are not improving in ${sub}`, 'When several children stall in the same subject, the activities or the way it is taught is the likely cause, not the children.', 'Change the activities for that subject, sit in on one session, or ask a stronger teacher to take the group. Move stuck children to Tier 3.'));
+    const t3 = active.filter((c) => Number(c.tier) === 3).length; if (active.length >= 8 && t3 / active.length > 0.3) add('med', 'tier3', 'Many children need intensive (Tier 3) help', `${t3} of ${active.length} running plans are Tier 3. One-to-one time is limited.`, 'Pick the most urgent for one-to-one; consider a specialist or counsellor assessment for children who stay at Level 1 after 8 weeks (it can be a learning difficulty, vision or hearing, not effort).');
+    const lowAtt = active.filter((c) => c.follow && c.follow.attendPct != null && c.follow.sessions >= 4 && c.follow.attendPct < S.minAttendPct); if (lowAtt.length) add('med', 'attend', `${lowAtt.length} child${lowAtt.length === 1 ? ' is' : 'ren are'} missing most support sessions`, 'A child who is absent cannot improve, and cannot complete the plan.', 'Talk to the family. If the session clashes with something (bus, lunch), move the group time.');
+    if (i.everStarted >= 20 && i.improved != null && i.firstStartDate && dayDiff(i.firstStartDate, t) >= 56 && i.improved / i.everStarted < 0.1) add('high', 'working', 'The programme is not showing results yet', `After ${Math.floor(dayDiff(i.firstStartDate, t) / 7)} weeks only ${i.improved} of ${i.everStarted} children have improved.`, 'Review the sessions: are they happening 3 days a week, in school time, with the right level activities? Re-test a sample of children.');
+    const late = teachers.filter((g) => g.blocking); if (late.length) add('high', 'goalsLate', `${late.length} teacher${late.length === 1 ? ' is' : 's are'} behind on their goals`, late.slice(0, 5).map((g) => g.name).join(', ') + (late.length > 5 ? '…' : ''), 'Talk to them this week. If the load is the problem, give them fewer children.');
+    if (!S.screenBy && !(i.anyLevels)) add('med', 'nodeadline', 'No screening deadline is set', 'Without a date nobody knows when screening must be finished.', 'Settings: set "Screening finished by" and "Plans started by".');
+  }
+  const noGroup = active.filter((c) => !c.groupId && Number(c.tier) === 2).length; if (noGroup >= 3) add('med', 'nogroup', `${noGroup} Tier 2 children are not in a group`, 'Small groups are what make this affordable; one teacher with 5–6 children is far better than five separate plans.', 'Groups → New group, then add the children who are at the same level.');
+  const noTime = groups.filter((g) => !(g.days || '').trim() || !(g.slot || '').trim()); if (noTime.length) add('med', 'notime', `${noTime.length} group${noTime.length === 1 ? ' has' : 's have'} no fixed day or period`, noTime.slice(0, 4).map((g) => g.name).join(', '), 'Put a regular period in the timetable (same time across sections works best), 3 days a week, and write it on the group.');
+  const quiet = groups.filter((g) => g.memberCount && g.lastSession && dayDiff(g.lastSession, t) > S.followUpDays); if (quiet.length) add('med', 'quiet', `${quiet.length} group${quiet.length === 1 ? ' has' : 's have'} not met recently`, quiet.slice(0, 4).map((g) => `${g.name} (${dayDiff(g.lastSession, t)} days)`).join(', '), 'Ask the teacher what stopped it (exams, substitutions?) and fix the period.');
+  const untold = active.filter((c) => !c.parentTold && c.startDate && dayDiff(c.startDate, t) >= S.parentTellDays).length; if (untold) add('med', 'untold', `${untold} plan${untold === 1 ? '' : 's'} where the parents have not been told`, 'Support works far better when the family helps at home.', 'Teacher: speak to the parent, then tick "I have told the parents" on the plan.');
+  const order = { high: 0, med: 1, info: 2 };
+  return A.sort((a, b) => order[a.level] - order[b.level]);
+}
+
+/* ===================================================================================================================
+   What a parent may see. Deliberately small: no tiers, levels, watch-list reasons, marks, notes, or other children.
+   =================================================================================================================== */
+const PARENT_LABEL = { Listening: 'listening', Speaking: 'speaking', Reading: 'reading', Writing: 'writing' };
+export function parentLabel(subject, skill) {
+  if (subject === 'English') return 'Extra help with English' + (skill ? ' ' + PARENT_LABEL[skill] : '');
+  if (subject === 'Telugu' || subject === 'Hindi') return 'Extra help with ' + subject + (skill ? ' ' + PARENT_LABEL[skill] : '');
+  return 'Extra help with ' + subject;
+}
+export function parentProgressWord(checkins) {
+  const recent = (checkins || []).filter((k) => k.present && k.progress).slice(0, 5);
+  if (recent.length < 3) return 'Just started';
+  const better = recent.filter((k) => k.progress === 'better').length, worse = recent.filter((k) => k.progress === 'worse').length;
+  if (better >= 3 && worse === 0) return 'Doing well';
+  if (worse >= 2) return 'Needs a little more time';
+  return 'Making progress';
+}
+export function parentView(c) {
+  if (c.status === 'exited') return { label: parentLabel(c.subject, c.skill), status: 'finished', progress: 'Doing well', when: '', teacher: '', homeNote: '' };
+  if (c.status !== 'active') return null;
+  return { label: parentLabel(c.subject, c.skill), status: 'running', progress: parentProgressWord(c.checkins), when: c.groupWhen || '', teacher: String(c.ownerName || '').split(' ')[0] || '', homeNote: c.parentTold ? String(c.parentNote || '').slice(0, 300) : '' };
+}
+
+/* ===================================================================================================================
    Server routes
    =================================================================================================================== */
 export function installRoutes(app, d) {
@@ -520,7 +626,8 @@ export function installRoutes(app, d) {
       ownerStaffId: r.owner_staff_id || '', ownerName: r.owner_name || '', groupId: r.group_id || '', startDate: r.start_date || '', reviewOn: r.review_on || '',
       baselineLevel: r.baseline_level == null ? null : Number(r.baseline_level), targetLevel: r.target_level == null ? null : Number(r.target_level),
       exitLevel: r.exit_level == null ? null : Number(r.exit_level), exitOn: r.exit_on || '', exitNote: r.exit_note || '', closeReason: r.close_reason || '',
-      parentTold: !!Number(r.parent_told), parentNote: r.parent_note || '', by: r.created_by || '', checkins: ch.slice(0, 8) };
+      parentTold: !!Number(r.parent_told), parentNote: r.parent_note || '', by: r.created_by || '', checkins: ch.slice(0, 8),
+      studentLeft: !!(st && (st.deleted_at || (st.stu_status && String(st.stu_status).toLowerCase() !== 'active'))) };
     try { base.reasons = JSON.parse(r.reasons || '[]'); } catch (_) { base.reasons = []; }
     base.follow = followUpState({ status: r.status, tier: r.tier, startDate: r.start_date, reviewOn: r.review_on }, ch.map((x) => ({ date: x.date, present: x.present, progress: x.progress })), t, S);
     if (levels) base.ready = r.status === 'active' ? exitCheck({ subject: r.subject, skill: r.skill, startDate: r.start_date, baselineLevel: r.baseline_level, targetLevel: r.target_level }, ch.map((x) => ({ present: x.present })), levels, S, base.className) : null;
@@ -532,7 +639,7 @@ export function installRoutes(app, d) {
     if (!rows.length) return [];
     const stuIds = [...new Set(rows.map((r) => r.student_id))];
     const sp = stuIds.map((_, i) => `$${i + 1}`).join(',');
-    const stus = await sql.query(`SELECT id, first_name, last_name, class_name, section, extra FROM students WHERE id IN (${sp})`, stuIds);
+    const stus = await sql.query(`SELECT id, first_name, last_name, class_name, section, extra, status AS stu_status, deleted_at FROM students WHERE id IN (${sp})`, stuIds);
     const stuBy = new Map(stus.map((s) => [s.id, s]));
     const cp = rows.map((_, i) => `$${i + 1}`).join(',');
     const chk = await sql.query(`SELECT * FROM ls_checkins WHERE case_id IN (${cp}) ORDER BY sess_date DESC`, rows.map((r) => r.id));
@@ -569,6 +676,40 @@ export function installRoutes(app, d) {
     });
   }
   const canOf = (c) => ({ view: can(c.role, c.ov, 'view'), create: can(c.role, c.ov, 'create'), edit: can(c.role, c.ov, 'edit'), approve: can(c.role, c.ov, 'approve'), settings: c.role === 'Admin', manage: c.mgr });
+
+  /** Who has to screen which children: class teachers screen English + Maths for their section; subject teachers their own subject. */
+  async function responsibilities() {
+    const staffRows = await sql.query(`SELECT id, first_name, last_name, status, extra FROM staff`, []);
+    const subjectRows = await sql.query(`SELECT name, class_name, section_staff FROM subjects`, []);
+    const active = (r) => !r.status || ['active', ''].includes(String(r.status).toLowerCase());
+    const map = new Map();
+    const ensureT = (r) => { if (!map.has(r.id)) map.set(r.id, { id: r.id, name: staffName(r), sections: new Map() }); return map.get(r.id); };
+    const addLine = (t, key, sub) => { if (!t.sections.has(key)) t.sections.set(key, new Set()); if (sub) t.sections.get(key).add(sub); };
+    const by = new Map(staffRows.map((r) => [r.id, r]));
+    for (const r of staffRows) { if (!active(r)) continue; let ex = r.extra; if (typeof ex === 'string') { try { ex = JSON.parse(ex); } catch (_) { ex = {}; } } ex = ex || {};
+      if (ex.classTeacherClass && ex.classTeacherSection) { const t = ensureT(r), key = ex.classTeacherClass + '|' + ex.classTeacherSection; addLine(t, key, 'English'); addLine(t, key, 'Maths'); } }
+    for (const sr of subjectRows) { const fs = focusSubjectOf(sr.name); if (!fs) continue; let ss = sr.section_staff; if (typeof ss === 'string') { try { ss = JSON.parse(ss); } catch (_) { ss = {}; } }
+      for (const [section, ids] of Object.entries(ss || {})) for (const id of Array.isArray(ids) ? ids : []) { const r = by.get(id); if (!r || !active(r)) continue; addLine(ensureT(r), sr.class_name + '|' + section, fs); } }
+    const staff = [...map.values()].map((t) => ({ id: t.id, name: t.name, sections: [...t.sections.entries()].map(([key, subs]) => ({ key, subjects: [...subs] })) }));
+    return { staff, activeIds: new Set(staffRows.filter(active).map((r) => r.id)) };
+  }
+  /** Goals + suggestions for whoever is asking (a teacher: their own; Principal/Admin: everyone). */
+  async function programme(c, S, t, cases, watch, students, groups) {
+    const resp = await responsibilities();
+    const lv = await sql.query(`SELECT student_id, subject FROM ls_levels WHERE assessed_on >= $1`, [yearStartOf(t)]);
+    const haveLevel = new Set(lv.map((x) => x.student_id + '|' + x.subject));
+    const staff = c.mgr ? resp.staff : resp.staff.filter((x) => x.id === c.staffId);
+    const live = cases.filter((x) => x.status === 'active' && !x.studentLeft);
+    const goals = teacherGoals({ today: t, settings: S, staff, students: students.map((x) => ({ id: x.id, key: x.class_name + '|' + x.section })),
+      haveLevel, watch: watch.map((w) => ({ studentId: w.studentId, key: w.className + '|' + w.section, severity: w.severity, hasCase: w.hasCase })), cases: live });
+    const orphans = live.filter((x) => !x.ownerStaffId || !resp.activeIds.has(x.ownerStaffId));
+    const left = cases.filter((x) => ['active', 'paused'].includes(x.status) && x.studentLeft);
+    const gl = groups.map((g) => { const ms = live.filter((x) => x.groupId === g.id); return { id: g.id, name: g.name, days: g.days, slot: g.slot, memberCount: ms.length, lastSession: ms.map((x) => (x.follow && x.follow.last) || '').sort().pop() || '' }; });
+    const exited = cases.filter((x) => x.status === 'exited'), started = cases.filter((x) => ['active', 'paused', 'exited', 'closed'].includes(x.status));
+    const advice = programmeAdvice({ today: t, settings: S, mgr: c.mgr, studentsTotal: students.length, watchTotal: watch.length, active: live, groups: c.mgr ? gl : gl.filter((g) => g.memberCount), teachers: goals, orphans, left,
+      notResponding: live.filter((x) => x.follow && (x.follow.stalled || x.follow.suggestTier3)), everStarted: started.length, improved: exited.length, firstStartDate: started.map((x) => x.startDate).filter(Boolean).sort()[0] || '', anyLevels: lv.length > 0 });
+    return { goals, advice, orphans: orphans.map((x) => x.id), left: left.map((x) => x.id) };
+  }
   async function staffList() { const r = await sql.query(`SELECT id, first_name, last_name, designation FROM staff WHERE status IS NULL OR LOWER(status) IN ('active','')`, []); return r.map((s) => ({ id: s.id, name: staffName(s), designation: s.designation || '' })).filter((s) => s.name).sort((a, b) => a.name.localeCompare(b.name)); }
   const lists = () => ({ FOCUS, LEVEL_GUIDE, BAND_LABEL, EXPECTED_LEVEL, CLOSE_REASONS, PROGRESS, ACTIVITY_BANK });
 
@@ -584,7 +725,7 @@ export function installRoutes(app, d) {
       if (!noImp(req, res)) return;
       const before = c.settings, next = normalizeSettings(Object.assign({}, before, req.body || {}));
       for (const k of Object.keys(next)) await sql`INSERT INTO ls_settings (k, v) VALUES (${k}, ${JSON.stringify(next[k])}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
-      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
+      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
       return res.json({ settings: next });
     } catch (e) { return fail(res, e, 'settings save'); }
   });
@@ -600,10 +741,12 @@ export function installRoutes(app, d) {
         sql.query(`SELECT * FROM ls_groups WHERE active = 1 ORDER BY name`, []),
       ]);
       const gs = groups.filter((g) => c.mgr || (c.staffId && g.owner_staff_id === c.staffId) || cases.some((x) => x.groupId === g.id)).map((g) => ({ id: g.id, name: g.name, subject: g.subject, skill: g.skill || '', tier: Number(g.tier), ownerStaffId: g.owner_staff_id || '', ownerName: g.owner_name || '', days: g.days || '', slot: g.slot || '', members: cases.filter((x) => x.groupId === g.id && x.status === 'active').map((x) => x.id) }));
-      const live = cases.filter((x) => x.status === 'active');
+      const live = cases.filter((x) => x.status === 'active' && !x.studentLeft);
       const kpis = { onWatch: watch.filter((w) => !w.hasCase).length, active: live.length, overdue: live.filter((x) => x.follow.escalate).length, reviewsDue: live.filter((x) => x.follow.reviewDue).length,
         improved: cases.filter((x) => x.status === 'exited').length, tier3: live.filter((x) => x.tier === 3).length };
-      return res.json({ enabled: true, settings: S, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, today: t, lists: lists(), kpis, watch, cases, groups: gs, staff: c.mgr ? await staffList() : [] });
+      const prog = await programme(c, S, t, cases, watch, students, groups);
+      return res.json({ enabled: true, settings: S, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, today: t, lists: lists(), kpis, watch, cases, groups: gs, staff: c.mgr ? await staffList() : [],
+        goals: prog.goals, advice: prog.advice, orphans: prog.orphans, left: prog.left });
     } catch (e) { return fail(res, e, 'overview'); }
   });
 
@@ -858,9 +1001,35 @@ export function installRoutes(app, d) {
       const groups = await sql.query(`SELECT * FROM ls_groups WHERE active = 1 AND owner_staff_id = $1`, [c.staffId]);
       const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t + 'T12:00:00Z').getUTCDay()];
       const todayGroups = groups.filter((g) => String(g.days || '').toLowerCase().includes(dow.toLowerCase())).map((g) => ({ id: g.id, name: g.name, slot: g.slot || '', children: mine.filter((x) => x.groupId === g.id).length, done: mine.filter((x) => x.groupId === g.id).every((x) => x.checkins.some((k) => k.date === t)) }));
-      return res.json({ on: true, active: mine.length, todayGroups, overdue: mine.filter((x) => x.follow.escalate).map((x) => ({ id: x.id, name: x.name, className: x.className, subject: x.subject, quietDays: x.follow.quietDays })),
+      const students = await loadStudents(c), watch = await watchFor(c, S, t, students);
+      const prog = await programme(c, S, t, mine, watch, students, groups);
+      return res.json({ on: true, goals: prog.goals[0] || null, open: prog.goals[0] ? prog.goals[0].open : 0, blocking: !!(prog.goals[0] && prog.goals[0].blocking), active: mine.length, todayGroups, overdue: mine.filter((x) => x.follow.escalate).map((x) => ({ id: x.id, name: x.name, className: x.className, subject: x.subject, quietDays: x.follow.quietDays })),
         reviewsDue: mine.filter((x) => x.follow.reviewDue).map((x) => ({ id: x.id, name: x.name, className: x.className, subject: x.subject, reviewOn: x.reviewOn })), noGroup: mine.filter((x) => !x.groupId && x.tier === 2).length });
     } catch (e) { return fail(res, e, 'mine'); }
+  });
+
+
+  /* ---- parents: one small, safe card per child (only when the Admin has switched the parent card ON) ---- */
+  app.get('/api/learning-support/parent', async (req, res) => {
+    try {
+      if (!req.authUser) return res.status(401).json({ error: 'Please sign in.' });
+      if (req.authUser.role !== 'Parent') return res.status(403).json({ error: 'This is for parents.' });
+      if (!addonOn(ADDON.id) || typeof d.myStudents !== 'function') return res.json({ items: [] });
+      await ensure(); const S = await readSettings();
+      if (!S.enabled || !S.parentVisible) return res.json({ items: [] });
+      const kids = await d.myStudents(req); if (!kids.length) return res.json({ items: [] });
+      const ids = kids.map((k) => k.id), ph = ids.map((_, i) => `$${i + 1}`).join(',');
+      const rows = await sql.query(`SELECT * FROM ls_cases WHERE student_id IN (${ph}) AND status IN ('active', 'exited') AND student_id IS NOT NULL ORDER BY created_at DESC`, ids);
+      const out = [];
+      for (const r of rows) {
+        const chk = await sql.query(`SELECT sess_date, present, progress FROM ls_checkins WHERE case_id = $1 ORDER BY sess_date DESC`, [r.id]);
+        const grp = r.group_id ? (await sql.query(`SELECT days, slot FROM ls_groups WHERE id = $1`, [r.group_id]))[0] : null;
+        const v = parentView({ status: r.status, subject: r.subject, skill: r.skill, ownerName: r.owner_name, parentTold: !!Number(r.parent_told), parentNote: r.parent_note,
+          checkins: chk.map((x) => ({ present: !!Number(x.present), progress: x.progress || '' })), groupWhen: grp ? [grp.days, grp.slot].filter(Boolean).join(' · ') : '' });
+        if (v) out.push({ childName: (kids.find((k) => k.id === r.student_id) || {}).name || '', ...v });
+      }
+      return res.json({ items: out });
+    } catch (e) { return fail(res, e, 'parent card'); }
   });
 
   /* ---- Principal's dashboard ---- */
@@ -871,13 +1040,15 @@ export function installRoutes(app, d) {
       const all = await casesWithData({ ...c, mgr: true, scope: null }, S, t, ['watch', 'active', 'paused', 'exited', 'closed']);
       const chBy = {}; all.forEach((x) => { chBy[x.id] = x.checkins.map((k) => ({ date: k.date, present: k.present, progress: k.progress })); });
       const staff = await staffList(); const nm = (id) => (staff.find((s) => s.id === id) || {}).name || '';
-      const stats = dashboardStats(all.map((x) => ({ ...x, ownerStaffId: x.ownerStaffId, ownerName: x.ownerName })), chBy, t, S, nm);
+      const stats = dashboardStats(all.filter((x) => !x.studentLeft).map((x) => ({ ...x, ownerStaffId: x.ownerStaffId, ownerName: x.ownerName })), chBy, t, S, nm);
       const students = await loadStudents({ ...c, mgr: true, scope: null });
       const watch = await watchFor({ ...c, mgr: true, scope: null }, S, t, students);
       const byId = new Map(all.map((x) => [x.id, x]));
       const detail = (arr) => arr.map((a) => { const x = byId.get(a.caseId); return x ? { id: x.id, name: x.name, className: x.className, section: x.section, subject: x.subject, ownerName: x.ownerName, quietDays: a.quietDays || x.follow.quietDays } : null; }).filter(Boolean);
       const bands = {}; watch.forEach((w) => { bands[w.band] = (bands[w.band] || 0) + 1; });
-      return res.json({ stats, overdue: detail(stats.overdueToPrincipal), reviewsDue: detail(stats.reviewsDue), notResponding: detail(stats.notResponding),
+      const groupsAll = await sql.query(`SELECT * FROM ls_groups WHERE active = 1`, []);
+      const prog = await programme({ ...c, mgr: true, scope: null }, S, t, all, watch, students, groupsAll);
+      return res.json({ goals: prog.goals, advice: prog.advice, stats, overdue: detail(stats.overdueToPrincipal), reviewsDue: detail(stats.reviewsDue), notResponding: detail(stats.notResponding),
         watchTotal: watch.length, watchNoPlan: watch.filter((w) => !w.hasCase).length, watchHigh: watch.filter((w) => w.severity === 'high' && !w.hasCase).length, watchByBand: bands, studentsTotal: students.length });
     } catch (e) { return fail(res, e, 'dashboard'); }
   });

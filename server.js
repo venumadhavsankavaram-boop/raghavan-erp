@@ -8023,7 +8023,7 @@ appraisalAddon.installRoutes(app, {
 helperAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, crypto, log: console.error, getMyStaffRow });
 retentionAddon.installRoutes(app, { sql, addonOn, portalFlag, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, auditNote, today: () => todayInSchoolTz() });
 // Learning Support (optional add-on, see addons/learning-support.js): watch list, skill levels, plans, groups, follow-up, Principal dashboard. OFF until the Admin switches it on.
-learnAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, getRoleOverride, getTeacherScope, auditNote, todayInSchoolTz });
+learnAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getTeacherScope, auditNote, todayInSchoolTz });
 // Spoken English add-on: course for teachers and students, placement, lessons, assignments, dashboards. Rules live in addons/spoken-english.js.
 spokenAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote, today: () => todayInSchoolTz(), teacherScope: getTeacherScope });
 

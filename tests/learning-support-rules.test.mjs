@@ -226,3 +226,64 @@ test('dashboard counts tiers, results and who is not following up', () => {
   assert.equal(d.teachers[0].name, 'Ravi'); assert.equal(d.teachers[0].noNote, 1);
   assert.deepEqual(d.bySubject, { Maths: 1, English: 1 });
 });
+
+/* ---------- teacher goals, programme health, parent card ---------- */
+import * as G from '../addons/learning-support.js';
+const gstaff = [{ id: 'st1', name: 'Ravi Sir', sections: [{ key: 'Class 3|A', subjects: ['English', 'Maths'] }] }];
+const gkids = [{ id: 'a', key: 'Class 3|A' }, { id: 'b', key: 'Class 3|A' }];
+test('goal: screening counts children x subjects this year, and turns overdue after the Admin\'s date', () => {
+  const base = { today: '2026-12-30', settings: { screenBy: '2027-01-10', planBy: '' }, staff: gstaff, students: gkids, watch: [], cases: [] };
+  let g = G.teacherGoals({ ...base, haveLevel: new Set(['a|English', 'a|Maths', 'b|English']) })[0];
+  assert.equal(g.screen.total, 4); assert.equal(g.screen.done, 3); assert.equal(g.screen.remaining, 1); assert.equal(g.screen.state, 'ontrack'); assert.equal(g.blocking, false);
+  g = G.teacherGoals({ ...base, settings: { screenBy: '2026-12-20' }, haveLevel: new Set() })[0];
+  assert.equal(g.screen.state, 'overdue'); assert.equal(g.blocking, true); assert.equal(g.screen.gaps[0].missing, 4);
+  g = G.teacherGoals({ ...base, haveLevel: new Set(['a|English', 'a|Maths', 'b|English', 'b|Maths']) })[0];
+  assert.equal(g.screen.state, 'done'); assert.equal(g.open, 0);
+  assert.equal(G.teacherGoals({ ...base, settings: {}, haveLevel: new Set() })[0].screen.state, 'open', 'no deadline set yet');
+});
+test('goal: urgent / needs-help children without a plan, overdue follow-ups, parents not told', () => {
+  const g = G.teacherGoals({ today: '2026-12-30', settings: { planBy: '2026-12-15', parentTellDays: 7 }, staff: gstaff, students: gkids, haveLevel: new Set(['a|English', 'a|Maths', 'b|English', 'b|Maths']),
+    watch: [{ studentId: 'a', key: 'Class 3|A', severity: 'high', hasCase: false }, { studentId: 'b', key: 'Class 3|A', severity: 'medium', hasCase: false }, { studentId: 'c', key: 'Class 9|A', severity: 'high', hasCase: false }],
+    cases: [{ ownerStaffId: 'st1', parentTold: false, startDate: '2026-12-01', follow: { escalate: 'teacher' } }, { ownerStaffId: 'st1', parentTold: true, startDate: '2026-12-29', follow: {}, studentLeft: true }] })[0];
+  assert.equal(g.plan.urgent, 1); assert.equal(g.plan.medium, 1); assert.equal(g.plan.state, 'overdue');
+  assert.equal(g.followOverdue, 1); assert.equal(g.untold, 1); assert.equal(g.active, 1, 'a child who left is not counted'); assert.equal(g.blocking, true);
+});
+test('goal: yearStartOf is 1 June', () => { assert.equal(G.yearStartOf('2026-12-30'), '2026-06-01'); assert.equal(G.yearStartOf('2027-03-01'), '2026-06-01'); assert.equal(G.yearStartOf('2027-06-02'), '2027-06-01'); });
+test('settings: dates and the parent switch are cleaned', () => {
+  const s = G.normalizeSettings({ screenBy: 'tomorrow', planBy: '2027-01-15', parentVisible: 'true', maxPlansPerTeacher: 999 });
+  assert.equal(s.screenBy, ''); assert.equal(s.planBy, '2027-01-15'); assert.equal(s.parentVisible, true); assert.equal(s.maxPlansPerTeacher, 40);
+  assert.equal(G.normalizeSettings({}).parentVisible, false, 'parents see nothing until the Admin switches it on');
+});
+const mk = (o) => ({ ownerStaffId: 'st1', ownerName: 'Ravi Sir', tier: 2, startDate: '2026-11-01', parentTold: true, groupId: 'g', follow: { sessions: 8, attendPct: 80 }, ...o });
+test('advice: each fallback is spotted and says what to do', () => {
+  const ids = (i) => G.programmeAdvice({ today: '2026-12-30', settings: {}, mgr: true, studentsTotal: 100, watchTotal: 10, active: [], groups: [], teachers: [], ...i }).map((a) => a.id);
+  assert.ok(ids({ watchTotal: 40 }).includes('toomany'));
+  assert.ok(ids({ active: Array.from({ length: 13 }, () => mk()) }).some((x) => x.startsWith('overload-')));
+  assert.ok(ids({ orphans: [{}] }).includes('orphans')); assert.ok(ids({ left: [{}] }).includes('left'));
+  assert.ok(ids({ notResponding: [{ subject: 'English' }, { subject: 'English' }, { subject: 'English' }] }).includes('method-English'));
+  assert.ok(!ids({ notResponding: [{ subject: 'English' }, { subject: 'Maths' }] }).some((x) => x.startsWith('method-')), 'two different subjects is not a pattern');
+  assert.ok(ids({ active: Array.from({ length: 10 }, (_, i) => mk({ tier: i < 4 ? 3 : 2 })) }).includes('tier3'));
+  assert.ok(ids({ active: [mk({ follow: { sessions: 6, attendPct: 30 } })] }).includes('attend'));
+  assert.ok(ids({ active: [mk({ groupId: '' }), mk({ groupId: '' }), mk({ groupId: '' })] }).includes('nogroup'));
+  assert.ok(ids({ groups: [{ id: 'g', name: 'C3', days: '', slot: '', memberCount: 4 }] }).includes('notime'));
+  assert.ok(ids({ groups: [{ id: 'g', name: 'C3', days: 'Mon', slot: 'P6', memberCount: 4, lastSession: '2026-12-01' }] }).includes('quiet'));
+  assert.ok(ids({ active: [mk({ parentTold: false })] }).includes('untold'));
+  assert.ok(ids({ teachers: [{ name: 'X', blocking: true }] }).includes('goalsLate'));
+  assert.ok(ids({ everStarted: 30, improved: 1, firstStartDate: '2026-10-01' }).includes('working'));
+  assert.ok(ids({ settings: { screenBy: '' }, anyLevels: false }).includes('nodeadline'));
+  const a = G.programmeAdvice({ today: '2026-12-30', settings: {}, mgr: true, studentsTotal: 100, watchTotal: 40, active: [], groups: [], teachers: [] });
+  assert.ok(a[0].do.length > 10 && a[0].why.length > 10, 'every suggestion says why and what to do');
+  assert.deepEqual(G.programmeAdvice({ today: '2026-12-30', settings: {}, mgr: false, studentsTotal: 100, watchTotal: 90, active: [], groups: [], teachers: [{ name: 'X', blocking: true }] }), [], 'school-wide advice is for the Principal only');
+});
+test('parent card shows only a friendly label, the schedule, the teacher\'s first name and a gentle progress word', () => {
+  const v = G.parentView({ status: 'active', subject: 'English', skill: 'Reading', tier: 3, gap: 'cannot decode', goal: 'Level 2 to 3', plan: 'x', ownerName: 'Ravi Kumar', parentTold: true, parentNote: 'Read together 10 minutes', groupWhen: 'Mon, Wed · P6',
+    checkins: [{ present: true, progress: 'better' }, { present: true, progress: 'better' }, { present: true, progress: 'better' }] });
+  assert.deepEqual(Object.keys(v).sort(), ['homeNote', 'label', 'progress', 'status', 'teacher', 'when']);
+  assert.equal(v.label, 'Extra help with English reading'); assert.equal(v.progress, 'Doing well'); assert.equal(v.teacher, 'Ravi'); assert.equal(v.homeNote, 'Read together 10 minutes');
+  assert.ok(!JSON.stringify(v).match(/Tier|Level|gap|decode|worse|watch/i));
+  assert.equal(G.parentView({ status: 'active', subject: 'Maths', ownerName: 'A', parentTold: false, parentNote: 'secret', checkins: [] }).homeNote, '', 'the home note appears only after the teacher has told the parents');
+  assert.equal(G.parentProgressWord([{ present: true, progress: 'worse' }, { present: true, progress: 'worse' }, { present: true, progress: 'same' }]), 'Needs a little more time');
+  assert.equal(G.parentProgressWord([{ present: true, progress: 'better' }]), 'Just started');
+  assert.equal(G.parentView({ status: 'paused', subject: 'Maths', checkins: [] }), null); assert.equal(G.parentView({ status: 'closed', subject: 'Maths', checkins: [] }), null);
+  assert.equal(G.parentView({ status: 'exited', subject: 'Maths', checkins: [] }).status, 'finished');
+});
