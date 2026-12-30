@@ -221,6 +221,12 @@
       <p class="ls-muted">${list.length} plan${list.length === 1 ? '' : 's'} shown.</p>
       ${list.length ? list.map(planCard).join('') : '<div class="ls-empty">No plans here yet.</div>'}`;
   }
+  function weekBox(g){
+    if(g.state === 'before') return '';
+    const head = g.state === 'retest' ? '📝 Re-test time — record the Re-test in Level checks, then Complete the plan' : `📅 Week ${g.weekNo} of ${g.totalWeeks} — ${esc(g.title)}`;
+    const pace = g.state === 'behind' ? `<span class="ls-chip r">Behind by ${g.behind} session${g.behind === 1 ? '' : 's'}</span>` : `<span class="ls-chip g">${g.doneThisWeek} of ${g.sessionsPerWeek} sessions this week</span>`;
+    return `<details class="ls-guide" ${g.state === 'behind' ? 'open' : ''}><summary><b>${head}</b> ${pace}</summary>${g.activities.length && g.state !== 'retest' ? '<ul style="margin:6px 0 0 18px">' + g.activities.map(a => `<li>${esc(a)}</li>`).join('') + '</ul><small class="ls-muted">' + g.sessionsPerWeek + ' sessions a week × ' + g.minutes + ' min. A session counts when you add a session note.</small>' : ''}</details>`;
+  }
   function planCard(c){
     const f = c.follow || {}; const cls = c.status === 'exited' || c.status === 'closed' ? 'done' : f.escalate ? 'late' : c.tier === 3 ? 'hi' : '';
     const live = c.status === 'active' || c.status === 'paused';
@@ -230,6 +236,7 @@
       <div style="margin:6px 0">🎯 ${esc(c.goal)}${c.baselineLevel ? ` <small>· Level ${c.baselineLevel}${c.targetLevel ? ' → ' + c.targetLevel : ''}${c.exitLevel ? ' · now ' + c.exitLevel : ''}</small>` : ''}</div>
       <div class="ls-row sp"><div>${dots(c)} <small>${f.sessions || 0} session${f.sessions === 1 ? '' : 's'}${f.attendPct != null ? ' · attended ' + f.attendPct + '%' : ''}${f.last ? ' · last ' + dmy(f.last) : ''}</small></div>
         <small>Started ${dmy(c.startDate)} · Re-test ${dmy(c.reviewOn)}</small></div>
+      ${c.status === 'active' && c.guide ? weekBox(c.guide) : ''}
       ${f.suggestTier3 ? `<div class="ls-guide">⚠ This child is not responding to the group. Consider Tier 3 (one-to-one) or a different approach.</div>` : ''}
       <div class="ls-row" style="margin-top:8px"><button class="ls-btn sm alt" onclick="lsStudent('${c.studentId}')">Records</button>
         ${live && can('edit') ? `<button class="ls-btn sm alt" onclick="lsPlanForm('${c.studentId}','${c.id}')">Edit plan</button>` : ''}
@@ -281,13 +288,13 @@
     const o = modal(`<h3 style="margin:0 0 4px">${c ? 'Edit plan' : 'Start a support plan'}</h3>${pick}
       <div class="ls-form"><div class="ls-row"><div style="flex:1;min-width:150px"><label>Subject</label><select id="lpSubj" onchange="lsPlanSubj()" ${c ? 'disabled' : ''}>${focus.map(f => `<option ${f.subject === firstSubj ? 'selected' : ''}>${f.subject}</option>`).join('')}</select></div>
         <div style="flex:1;min-width:150px" id="lpSkillBox"></div></div>
-      <div class="ls-row"><div style="flex:1;min-width:140px"><label>Support tier</label><select id="lpTier"><option value="2" ${c && c.tier === 2 ? 'selected' : ''}>Tier 2 — small group</option><option value="3" ${(c && c.tier === 3) || (!c && w && w.suggestedTier === 3) ? 'selected' : ''}>Tier 3 — intensive / one-to-one</option></select></div>
+      <div class="ls-row"><div style="flex:1;min-width:140px"><label>Support tier</label><select id="lpTier" onchange="lsPlanSuggest()"><option value="2" ${c && c.tier === 2 ? 'selected' : ''}>Tier 2 — small group</option><option value="3" ${(c && c.tier === 3) || (!c && w && w.suggestedTier === 3) ? 'selected' : ''}>Tier 3 — intensive / one-to-one</option></select></div>
         <div style="flex:1;min-width:110px"><label>Starting level</label><select id="lpBase" onchange="lsPlanSuggest()" ${c ? 'disabled' : ''}><option value="">—</option>${[1, 2, 3, 4, 5].map(n => `<option ${c && c.baselineLevel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div style="flex:1;min-width:110px"><label>Target level</label><select id="lpTarget"><option value="">Automatic</option>${[2, 3, 4, 5].map(n => `<option ${c && c.targetLevel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+        <div style="flex:1;min-width:110px"><label>Target level</label><select id="lpTarget" onchange="lsPlanSuggest()"><option value="">Automatic</option>${[2, 3, 4, 5].map(n => `<option ${c && c.targetLevel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       <div class="ls-guide" id="lpGuide"></div>
       <label>What is the gap? (one line)</label><input type="text" id="lpGap" maxlength="300" value="${esc(c ? c.gap : (w ? w.reasons.map(r => r.label).join('; ') : ''))}">
       <label>Goal (what will the child be able to do, and by when?)</label><input type="text" id="lpGoal" maxlength="300" value="${esc(c ? c.goal : '')}" placeholder="Reads 5 simple sentences aloud by the re-test date">
-      <label>Plan — what is done each week <button type="button" class="ls-btn sm alt" onclick="lsPlanSuggest(true)">Suggest activities</button></label><textarea id="lpPlan" maxlength="1200">${esc(c ? c.plan : '')}</textarea>
+      <label>Plan — what is done each week <button type="button" class="ls-btn sm alt" onclick="lsPlanFill(false)">Fill the ready-made plan</button></label><div id="lpTpl"></div><textarea id="lpPlan" maxlength="2000" rows="9" oninput="this.closest('.ls-ov').dataset.edited='1'">${esc(c ? c.plan : '')}</textarea>
       ${ownerSel}
       <div class="ls-row"><div style="flex:1;min-width:150px"><label>Re-test date</label><input type="date" id="lpReview" value="${esc(c ? c.reviewOn : '')}"></div></div>
       <label><input type="checkbox" id="lpTold" ${c && c.parentTold ? 'checked' : ''}> I have told the parents</label><input type="text" id="lpPNote" maxlength="300" placeholder="What parents can do at home, in simple words (parents will see this once you tick the box)" value="${esc(c ? c.parentNote : '')}"><div class="ls-muted" style="font-size:.78rem">Parents never see levels, tiers, marks or the watch list. Write this note knowing the parent will read it.</div>
@@ -297,7 +304,7 @@
     lsPlanSubj(c && c.skill);
     if(!studentId) lsPickClass(true);
     $('lpSave').onclick = () => lsPlanSave(o);
-    if(!c && w) lsPlanSuggest(false);
+    if($('lpStu')) $('lpStu').onchange = () => lsPlanSuggest();
   };
   window.lsPlanSubj = function(keep){
     const f = (L().FOCUS || []).find(x => x.subject === $('lpSubj').value); const box = $('lpSkillBox'); if(!f || !box) return;
@@ -310,12 +317,29 @@
     const subj = $('lpSubj') && $('lpSubj').value, skill = $('lpSkill') ? $('lpSkill').value : '', base = Number($('lpBase') && $('lpBase').value) || 0;
     const key = subj + '|' + (skill || ''), guide = (L().LEVEL_GUIDE || {})[key] || [], g = $('lpGuide');
     if(g) g.innerHTML = guide.length ? '<b>What the levels mean:</b> ' + guide.map((t, i) => `<br><b>${i + 1}</b> — ${esc(t)}`).join('') : '';
-    if(fill === true){
-      const acts = (((L().ACTIVITY_BANK || {})[key]) || {})[Math.min(4, Math.max(1, base || 1))] || [];
-      if(!acts.length) return toast('Pick the subject and starting level first.');
-      const ta = $('lpPlan'); ta.value = (ta.value ? ta.value.trim() + '\n' : '') + acts.map(a => '• ' + a).join('\n');
-      if(!$('lpGoal').value && base){ const t = Number($('lpTarget').value) || Math.min(5, base + 1); $('lpGoal').value = `Moves from Level ${base} to Level ${t} in ${focusName(subj, skill)}`; }
-    }
+    if(fill === true) return lsPlanFill(false);
+    lsPlanFill(true);
+  };
+  /* Ready-made plan: asks the server to write the whole plan from this child's class, subject / skill and level. auto = only when the teacher has not typed anything yet. */
+  let tplSeq = 0;
+  window.lsPlanFill = async function(auto){
+    const o = $('lsOv'); if(!o || o.dataset.cid) return;                       // new plans only; edits keep the teacher's own text
+    const sid = o.dataset.sid || ($('lpStu') && $('lpStu').value); if(!sid){ if(!auto) toast('Choose the child first.'); return; }
+    if(auto && o.dataset.edited === '1') return;
+    const subj = $('lpSubj').value, skill = $('lpSkill') ? $('lpSkill').value : '', seq = ++tplSeq;
+    const q = `studentId=${encodeURIComponent(sid)}&subject=${encodeURIComponent(subj)}&skill=${encodeURIComponent(skill)}&tier=${$('lpTier').value}` + ($('lpBase').value ? '&level=' + $('lpBase').value : '') + ($('lpTarget').value ? '&target=' + $('lpTarget').value : '');
+    try{
+      const j = await api('GET', '/api/learning-support/plan-template?' + q); if(seq !== tplSeq || !$('lpPlan')) return;
+      const t = j.template;
+      $('lpGap').value = t.gap; $('lpGoal').value = t.goal; $('lpPlan').value = t.plan; o.dataset.edited = '';
+      if(!$('lpPNote').value || auto) $('lpPNote').value = t.parentNote;
+      if(!$('lpBase').value && !t.assumedLevel) $('lpBase').value = String(t.level);
+      if(!$('lpTarget').value) $('lpTarget').value = '';
+      $('lpReview').value = j.reviewOn;
+      $('lpTpl').innerHTML = `<div class="ls-guide"><b>✅ Ready-made plan for ${esc(t.name)} · ${esc(t.bandLabel)}</b> — Level ${t.level} → ${t.target}, ${t.sessionsPerWeek} sessions a week × ${t.minutes} min, ${t.weeks} weeks.
+        ${t.assumedLevel ? `<br><span class="ls-chip y">No level check recorded</span> I assumed Level ${t.level}. Do a quick check, choose the real "Starting level" above and press "Fill the ready-made plan" again.` : (j.levelFrom === 'level check' ? '<br><small class="ls-muted">Starting level taken from the latest level check.</small>' : '')}
+        <br>👩‍🏫 ${esc(t.bandNote)}<br>📋 ${esc(t.exitCheck)}<br>👥 ${esc(t.groupHint)}<br>🧰 ${esc(t.materials.join(' · '))}<br><small class="ls-muted">You can edit any line below. Press Start plan to begin: each week the plan shows what to do.</small></div>`;
+    }catch(e){ if(seq === tplSeq && $('lpTpl')) $('lpTpl').innerHTML = `<div class="ls-chip r">${esc(e.message)}</div>`; }
   };
   window.lsPickClass = async function(first){
     try{

@@ -207,6 +207,114 @@ export function suggestActivities(subject, skill, level) {
   return (bank[l] || bank[Math.max(1, l - 1)] || []).slice();
 }
 
+/* ---------- ready-made plans: class group x subject x skill x level -> a week-by-week programme ---------- */
+/** One simple thing a parent can do at home, in plain words (index 0 = child is at Level 1-2, 1 = Level 3-4). No scores or labels. */
+export const HOME_TASKS = {
+  'English|Listening': ['Talk to your child in simple English for 10 minutes a day: name things in the house and ask "Where is the ___?".', 'Read or tell a short story in English each evening and ask 2 questions about it.'],
+  'English|Speaking': ['Ask your child to say 3 English sentences each evening about the day, and clap for every try.', 'Ask your child to talk for one minute about a favourite thing, in English. Listen without correcting every mistake.'],
+  'English|Reading': ['Sit with your child for 10 minutes: point to a letter and say its sound together. Four new sounds a week is enough.', 'Ask your child to read 5 lines aloud every day, from any English book. Listen and praise.'],
+  'English|Writing': ['Let your child copy 3 letters or words neatly each day on a four-line notebook. Praise neatness.', 'Ask your child to write 3 sentences about the day in a notebook. Do not worry about spelling at first.'],
+  'Maths|': ['Count things together every day (steps, spoons, fruits). Ask "how many?" and "one more?".', 'Ask 5 quick table or sum questions at dinner time, and let your child ask you too.'],
+  'Science|': ['Walk around the house or street and ask your child to name living and non-living things.', 'Ask your child to explain today\'s science lesson to you in their own words, for 2 minutes.'],
+  'Telugu|Reading': ['Point to aksharalu on a chart or newspaper and read 5 together every day.', 'Ask your child to read one short paragraph of Telugu aloud every day.'],
+  'Telugu|Writing': ['Let your child trace and copy 3 aksharalu neatly each day.', 'Ask your child to write 3 Telugu sentences about the day.'],
+  'Hindi|Reading': ['Point to letters on a chart and read 5 together every day.', 'Ask your child to read one short paragraph of Hindi aloud every day.'],
+  'Hindi|Writing': ['Let your child trace and copy 3 letters neatly each day.', 'Ask your child to write 3 Hindi sentences about the day.'],
+  'Social|': ['Talk about your family, village or town and ask your child to name 5 places nearby.', 'Ask your child to tell you one thing learnt in Social today and why it happened.'],
+};
+/** Older children must not be given "baby" material: this keeps the practice tied to their own class textbook. */
+export const TEXTBOOK_TASK = {
+  'English|Listening': 'Read aloud the first 6 lines of the next lesson from the child\'s own English textbook; child answers 3 questions',
+  'English|Speaking': 'Child explains one paragraph of today\'s lesson in 3 English sentences to a partner',
+  'English|Reading': 'Child reads the first 6 lines of the next lesson from the own English textbook; teacher marks 5 words to learn',
+  'English|Writing': 'Child writes answers to 2 textbook questions in full sentences; teacher checks capitals and full stops',
+  'Maths|': 'Take 3 sums from the child\'s own textbook exercise, at the step they can do, and solve them aloud before writing',
+  'Science|': 'Child draws and labels one diagram from the current chapter, then explains it in 2 sentences',
+  'Telugu|Reading': 'Child reads one paragraph of the next Telugu lesson; teacher marks 5 words to learn',
+  'Telugu|Writing': 'Child writes 3 sentences from a textbook picture or answer',
+  'Hindi|Reading': 'Child reads one paragraph of the next Hindi lesson; teacher marks 5 words to learn',
+  'Hindi|Writing': 'Child writes 3 sentences from a textbook picture or answer',
+  'Social|': 'Child makes a 5-line timeline or map label from the current chapter and explains it',
+};
+export const BAND_NOTE = {
+  foundation: 'Use pictures, real objects and songs. Keep every activity short and cheerful.',
+  bridge: 'Mix games with short written tasks. Praise effort at the end of every session.',
+  middle: 'Use the child\'s own class books, not baby books. Call it "practice time" so the child does not feel singled out.',
+  senior: 'Use the child\'s own class books and past question papers. Keep it private and respectful, and link each activity to exam marks.',
+};
+const SESSION_MIN = { foundation: 20, bridge: 25, middle: 30, senior: 30 };
+const WEEK_TITLES = { first: 'Settle in and check the starting point', last: 'Revise and re-test' };
+const trim = (s, n) => { s = String(s || ''); return s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…'; };
+
+/**
+ * A complete, ready-to-run plan for one child: written from the class group, the subject / skill and the level the child is at.
+ * Steps up one level halfway so the second half of the plan moves towards the target. Same input always gives the same plan.
+ * in: { subject, skill, className, level, targetLevel, tier, weeks }
+ */
+export function buildPlanTemplate(i) {
+  const subject = clip(i && i.subject, 20), skill = clip(i && i.skill, 20);
+  if (!validFocus(subject, skill)) return { error: 'Please choose the subject' + (subject === 'English' ? ' and skill.' : '.') };
+  const key = focusKey(subject, skill), name = focusName0(subject, skill);
+  const band = bandOf(i.className), exp = EXPECTED_LEVEL[band];
+  const given = Math.round(num(i.level, NaN)), assumed = !(given >= 1 && given <= 5);
+  const lv = assumed ? Math.max(1, Math.min(4, exp - 2)) : given;
+  if (lv >= 5) return { error: 'This child is already at grade level in ' + name + '. No plan is needed.' };
+  const tier = Math.round(num(i.tier, 2)) === 3 ? 3 : 2;
+  const weeks = Math.min(8, Math.max(4, Math.round(num(i.weeks, 6))));
+  let target = Math.round(num(i.targetLevel, NaN)); if (!(target > lv && target <= 5)) target = Math.min(5, lv + 1);
+  const spw = tier === 3 ? 5 : 3, minutes = tier === 3 ? Math.max(15, SESSION_MIN[band] - 5) : SESSION_MIN[band];
+  const guide = LEVEL_GUIDE[key] || [];
+  const same = suggestActivities(subject, skill, lv), up = suggestActivities(subject, skill, Math.min(4, lv + 1));
+  const book = (band === 'middle' || band === 'senior') ? TEXTBOOK_TASK[key] : '';
+  const mid = []; const m = weeks - 2, firstHalf = Math.ceil(m / 2);
+  for (let k = 0; k < m; k++) {
+    const set = (k < firstHalf ? same : up).slice(); const rot = k % Math.max(1, set.length);
+    const acts = set.slice(rot).concat(set.slice(0, rot));
+    if (book) acts[acts.length - 1] = book;                       // older children: one activity from their own textbook every week
+    mid.push({ title: k < firstHalf ? `Build Level ${lv}` : `Step up towards Level ${target}`, activities: acts });
+  }
+  const out = [{ week: 1, title: WEEK_TITLES.first, activities: [`Ask 5 questions from the Level ${lv} description (see "What the levels mean") to confirm where the child really is`, same[0] || 'Do the easiest activity together to build confidence', 'Tell the child the goal in simple words and let them choose a sticker or star chart'] }];
+  mid.forEach((w, k) => out.push({ week: k + 2, title: w.title, activities: w.activities }));
+  out.push({ week: weeks, title: WEEK_TITLES.last, activities: ['Revise the two activities the child enjoyed most', `Mock re-test: 5 questions at Level ${target}; note which are still hard`, 'Record the Re-test in Level checks, then press Complete if the target is reached'] });
+  const rhythm = 'Every session: 5 min recap, then the activity, then a 5 min quick check, then tick the progress.';
+  const head = `Tier ${tier}${tier === 2 ? ' small group' : ' one-to-one'} · ${spw} sessions a week × ${minutes} min · ${weeks} weeks. ${rhythm}`;
+  const lines = out.map((w) => `Week ${w.week} — ${w.title}: ${w.activities.map((a) => trim(a, 110)).join('; ')}`);
+  let plan = [head, ...lines].join('\n');
+  if (plan.length > 2000) plan = trim(plan, 2000);
+  const homeTask = (HOME_TASKS[key] || [])[lv <= 2 ? 0 : 1] || '';
+  return {
+    key, name, band, bandLabel: BAND_LABEL[band], expected: exp, level: lv, assumedLevel: assumed, target, tier, weeks, sessionsPerWeek: spw, minutes,
+    gap: clip(`Now at Level ${lv}${guide[lv - 1] ? ': ' + guide[lv - 1] : ''}. ${BAND_LABEL[band]} are expected to be at Level ${exp}.`, 300),
+    goal: clip(`Reaches Level ${target} in ${name}${guide[target - 1] ? ' (' + guide[target - 1].replace(/\.$/, '') + ')' : ''} at the re-test in ${weeks} weeks`, 300),
+    plan, weeksPlan: out, rhythm, bandNote: BAND_NOTE[band], parentNote: clip(homeTask, 300),
+    exitCheck: `At the re-test the child needs a recorded Level ${target} check and at least ${Math.max(3, Math.floor(weeks * spw * 0.5))} sessions attended.`,
+    groupHint: tier === 2 ? 'Put this child in a group with other children who are at Level ' + lv + ' in ' + name + ' (Groups tab): one teacher can cover 5-6 children at once.' : 'One-to-one is intensive: keep it to the children who stay at Level 1 or 2.',
+    materials: ['4-line notebook or slate', 'Picture / word cards (the teacher can make them from old charts)', 'A simple star chart on the wall'].concat(book ? ['The child\'s own class textbook'] : []),
+  };
+}
+function focusName0(subject, skill) { return subject + (skill ? ' ' + skill : ''); }
+
+/**
+ * Where a running plan should be this week, compared with what the teacher has actually done.
+ * c: { startDate, reviewOn, tier, subject, skill, baselineLevel, targetLevel, className }, checkins: [{date}]
+ */
+export function weekGuide(c, checkins, today) {
+  if (!c || !isIso(c.startDate) || !isIso(c.reviewOn) || !isIso(today)) return null;
+  const total = Math.min(12, Math.max(1, Math.round((dayNo(c.reviewOn) - dayNo(c.startDate)) / 7)));
+  const tpl = buildPlanTemplate({ subject: c.subject, skill: c.skill, className: c.className, level: c.baselineLevel || undefined, targetLevel: c.targetLevel || undefined, tier: c.tier, weeks: Math.min(8, Math.max(4, total)) });
+  if (tpl.error) return null;
+  const days = dayNo(today) - dayNo(c.startDate);
+  const weekNo = days < 0 ? 0 : Math.min(total, Math.floor(days / 7) + 1), late = days >= total * 7;
+  const wk = weekNo >= 1 ? (tpl.weeksPlan[Math.min(tpl.weeksPlan.length, Math.max(1, Math.round(weekNo * tpl.weeksPlan.length / total))) - 1]) : null;
+  const dates = (checkins || []).map((x) => String(x.date || '').slice(0, 10)).filter(Boolean);
+  const weekStart = addDays(c.startDate, Math.max(0, weekNo - 1) * 7);
+  const doneThisWeek = dates.filter((d) => d >= weekStart).length;
+  const expectedSoFar = Math.max(0, weekNo - 1) * tpl.sessionsPerWeek;
+  const behind = Math.max(0, expectedSoFar - dates.length);
+  return { weekNo, totalWeeks: total, title: wk ? wk.title : '', activities: wk ? wk.activities : [], sessionsPerWeek: tpl.sessionsPerWeek, minutes: tpl.minutes, doneThisWeek, sessionsDone: dates.length, expectedSoFar, behind,
+    state: late ? 'retest' : weekNo === 0 ? 'before' : behind >= tpl.sessionsPerWeek ? 'behind' : 'ok' };
+}
+
 /* ---------- writes: levels ---------- */
 export function checkLevelWrite(b, today) {
   const studentId = clip(b && b.studentId, 191);
@@ -337,7 +445,7 @@ export function checkCaseWrite(b, ctx) {
   if (!validFocus(subject, skill)) return { error: 'Please choose the subject' + (subject === 'English' ? ' and skill.' : '.') };
   const tier = Math.round(num(b && b.tier, 2));
   if (![2, 3].includes(tier)) return { error: 'Support tier must be 2 (small group) or 3 (intensive).' };
-  const goal = clip(b && b.goal, 300), plan = clip(b && b.plan, 1200), gap = clip(b && b.gap, 300);
+  const goal = clip(b && b.goal, 300), plan = clip(b && b.plan, 2000), gap = clip(b && b.gap, 300);
   if (goal.length < 8) return { error: 'Please write the goal (for example "Reads 5 simple sentences by Feb").' };
   if (plan.length < 10) return { error: 'Please write what will be done each week.' };
   const startDate = clip(b && b.startDate, 10) || today;
@@ -518,6 +626,7 @@ export function programmeAdvice(i) {
   const noGroup = active.filter((c) => !c.groupId && Number(c.tier) === 2).length; if (noGroup >= 3) add('med', 'nogroup', `${noGroup} Tier 2 children are not in a group`, 'Small groups are what make this affordable; one teacher with 5–6 children is far better than five separate plans.', 'Groups → New group, then add the children who are at the same level.');
   const noTime = groups.filter((g) => !(g.days || '').trim() || !(g.slot || '').trim()); if (noTime.length) add('med', 'notime', `${noTime.length} group${noTime.length === 1 ? ' has' : 's have'} no fixed day or period`, noTime.slice(0, 4).map((g) => g.name).join(', '), 'Put a regular period in the timetable (same time across sections works best), 3 days a week, and write it on the group.');
   const quiet = groups.filter((g) => g.memberCount && g.lastSession && dayDiff(g.lastSession, t) > S.followUpDays); if (quiet.length) add('med', 'quiet', `${quiet.length} group${quiet.length === 1 ? ' has' : 's have'} not met recently`, quiet.slice(0, 4).map((g) => `${g.name} (${dayDiff(g.lastSession, t)} days)`).join(', '), 'Ask the teacher what stopped it (exams, substitutions?) and fix the period.');
+  const slow = active.filter((c) => c.guide && c.guide.state === 'behind'); if (slow.length) add('high', 'pace', `${slow.length} plan${slow.length === 1 ? ' is' : 's are'} behind the weekly schedule`, 'The ready-made plan expects a set number of sessions each week. These plans have fallen at least a full week behind, so the child will not reach the target by the re-test.', 'Open the plan: fix the group day / period, or hand it to another teacher. Sessions only count when a session note is added.');
   const untold = active.filter((c) => !c.parentTold && c.startDate && dayDiff(c.startDate, t) >= S.parentTellDays).length; if (untold) add('med', 'untold', `${untold} plan${untold === 1 ? '' : 's'} where the parents have not been told`, 'Support works far better when the family helps at home.', 'Teacher: speak to the parent, then tick "I have told the parents" on the plan.');
   const order = { high: 0, med: 1, info: 2 };
   return A.sort((a, b) => order[a.level] - order[b.level]);
@@ -632,6 +741,7 @@ export function installRoutes(app, d) {
       parentTold: !!Number(r.parent_told), parentNote: r.parent_note || '', by: r.created_by || '', checkins: ch.slice(0, 8),
       studentLeft: !!(st && (st.deleted_at || (st.stu_status && String(st.stu_status).toLowerCase() !== 'active'))) };
     try { base.reasons = JSON.parse(r.reasons || '[]'); } catch (_) { base.reasons = []; }
+    base.guide = r.status === 'active' ? weekGuide({ startDate: r.start_date, reviewOn: r.review_on, tier: r.tier, subject: r.subject, skill: r.skill, baselineLevel: r.baseline_level, targetLevel: r.target_level, className: base.className }, ch, t) : null;
     base.follow = followUpState({ status: r.status, tier: r.tier, startDate: r.start_date, reviewOn: r.review_on }, ch.map((x) => ({ date: x.date, present: x.present, progress: x.progress })), t, S);
     if (levels) base.ready = r.status === 'active' ? exitCheck({ subject: r.subject, skill: r.skill, startDate: r.start_date, baselineLevel: r.baseline_level, targetLevel: r.target_level }, ch.map((x) => ({ present: x.present })), levels, S, base.className) : null;
     return base;
@@ -815,6 +925,24 @@ export function installRoutes(app, d) {
       await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-levels', null, `${vals.length} level check${vals.length === 1 ? '' : 's'} recorded`, req.ip);
       return res.json({ saved: vals.length });
     } catch (e) { return fail(res, e, 'levels'); }
+  });
+
+  /* ---- a ready-made plan for one child (class group + subject / skill + level) ---- */
+  app.get('/api/learning-support/plan-template', async (req, res) => {
+    try { const c = await ctx(req, res, 'create'); if (!c) return;
+      const q = req.query || {}, studentId = clip(q.studentId, 191), subject = clip(q.subject, 20), skill = clip(q.skill, 20);
+      if (!studentId) return res.status(400).json({ error: 'Please choose the child first.' });
+      const st = (await sql.query(`SELECT id, class_name, section FROM students WHERE id = $1 AND ${ACTIVE_STU}`, [studentId]))[0];
+      if (!st || !inScope(c, st)) return res.status(403).json({ error: 'You can start plans only for the children you teach.' });
+      let level = q.level != null && q.level !== '' ? Math.round(num(q.level, NaN)) : NaN, from = 'you';
+      if (!(level >= 1 && level <= 5)) {
+        const lv = (await sql.query(`SELECT level FROM ls_levels WHERE student_id = $1 AND subject = $2 AND skill = $3 ORDER BY assessed_on DESC LIMIT 1`, [studentId, subject, skill]))[0];
+        if (lv) { level = Number(lv.level); from = 'level check'; } else from = 'none';
+      }
+      const t = today(), tpl = buildPlanTemplate({ subject, skill, className: st.class_name, level, tier: q.tier, targetLevel: q.target, weeks: c.settings.reviewWeeks });
+      if (tpl.error) return res.status(400).json({ error: tpl.error });
+      return res.json({ template: tpl, levelFrom: from, startDate: t, reviewOn: addDays(t, tpl.weeks * 7) });
+    } catch (e) { return fail(res, e, 'plan-template'); }
   });
 
   /* ---- plans ---- */
