@@ -25,8 +25,14 @@
     report(e && e.message, e && e.filename, e && e.lineno);
   });
   window.addEventListener('unhandledrejection', function (e) {
-    var r = e && e.reason;
-    report('Unhandled: ' + ((r && r.message) || r || 'unknown'), r && r.fileName, r && r.lineNumber);
+    var r = e && e.reason, f = r && r.fileName, l = r && r.lineNumber;
+    // Browsers give no file/line for a rejected promise, but the error's stack does: take the first frame
+    // that is one of our own scripts, so "Server problems" says where it broke.
+    if (!f && r && typeof r.stack === 'string') {
+      var m = r.stack.match(/([\w.\-]+\.js)(?:\?[^:\s)]*)?:(\d+)(?::\d+)?/);
+      if (m) { f = m[1]; l = Number(m[2]); }
+    }
+    report('Unhandled: ' + ((r && r.message) || r || 'unknown'), f, l);
   });
   window.__reportClientError = report;
 })();
