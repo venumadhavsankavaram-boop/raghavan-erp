@@ -698,3 +698,5 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'training list'); }
   });
 }
+
+// deploy-sync 2026-12-31

@@ -178,3 +178,5 @@ export function ratingPart(rows, opts = {}) {
     rows: cap(avgs.sort((x, y) => y.r.month.localeCompare(x.r.month)).map((x) => ({ date: x.r.month, what: `${Math.round(x.a * 10) / 10} of 4${x.r.note ? ' - ' + x.r.note : ''}` }))),
   };
 }
+
+// deploy-sync 2026-12-31

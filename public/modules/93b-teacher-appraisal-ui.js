@@ -510,3 +510,5 @@
   /* the portal files load after this one on some pages: try again once everything is ready */
   window.addEventListener('load', () => { wrapReports(); wrapPortal(); });
 })();
+
+// deploy-sync 2026-12-31

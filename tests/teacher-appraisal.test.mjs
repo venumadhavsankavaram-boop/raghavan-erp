@@ -267,3 +267,5 @@ const run = async () => {
 };
 await run();
 done();
+
+// deploy-sync 2026-12-31

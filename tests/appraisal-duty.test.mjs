@@ -312,3 +312,5 @@ test('screen as Admin: Profiles lists class teachers only; Other staff lists the
 });
 
 done();
+
+// deploy-sync 2026-12-31

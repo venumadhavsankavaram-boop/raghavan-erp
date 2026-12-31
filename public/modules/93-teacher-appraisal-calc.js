@@ -119,3 +119,5 @@
 
   window.AppraisalCalc = { GROUPS, autoGroup, groupOf, fromFour, resultsPart, recordPart, composite, band, rank, LABELS, ORDER };
 })();
+
+// deploy-sync 2026-12-31

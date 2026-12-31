@@ -127,3 +127,5 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// deploy-sync 2026-12-31
