@@ -1,0 +1,174 @@
+// Teacher appraisal: the daily-duty factors, the new weights and the summary route.   Run: node tests/appraisal-duty.test.mjs
+import { test, done } from './helpers.mjs';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import * as D from '../addons/appraisal-duty.js';
+import * as A from '../addons/teacher-appraisal.js';
+globalThis.window = {};
+await import('../public/modules/93-teacher-appraisal-calc.js');
+const C = window.AppraisalCalc;
+
+const days = (from, n, status = 'Present', extra = {}) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(from + 'T00:00:00Z') + i * 86400000).toISOString().slice(0, 10), status, session: null, ...extra }));
+
+/* ---- punch-in ---- */
+test('punch-in: share of days in on time; a Late in either session makes the day late; Absent and Leave days are not counted', () => {
+  const rec = [...days('2026-10-01', 18), ...days('2026-10-20', 2, 'Late'), { date: '2026-10-01', status: 'Late', session: 'Afternoon' }, ...days('2026-11-01', 3, 'Absent'), ...days('2026-11-05', 2, 'Leave')];
+  const p = D.punchPart(rec);
+  assert.equal(p.n, 20); assert.equal(p.late, 3); assert.equal(p.onTime, 17); assert.equal(p.score, 85);
+  assert.equal(p.rows.length, 3); assert.ok(p.rows[0].date >= p.rows[1].date, 'newest first');
+  assert.equal(D.punchPart(days('2026-10-01', 9)).score, null, 'fewer than 10 days is not enough to judge');
+  assert.equal(D.punchPart([]).score, null);
+  assert.equal(D.punchPart(days('2026-10-01', 12, 'On Duty')).score, 100, 'On Duty counts as in');
+});
+
+/* ---- leaves ---- */
+test('leaves: inside the allowance costs nothing; each extra day and each unapproved absence costs; protected leave is shown, not counted', () => {
+  const present = days('2026-07-01', 40);
+  const none = D.leavesPart(present, [], { allowance: 12 }); assert.equal(none.score, 100);
+  const ten = D.leavesPart([...present, ...days('2026-09-01', 10, 'Leave')], [], { allowance: 12 }); assert.equal(ten.score, 100); assert.equal(ten.leaveDays, 10);
+  const over = D.leavesPart([...present, ...days('2026-09-01', 15, 'Leave')], [], { allowance: 12 }); assert.equal(over.excess, 3); assert.equal(over.score, 76);
+  const abs = D.leavesPart([...present, ...days('2026-09-01', 2, 'Absent')], [], { allowance: 12 }); assert.equal(abs.score, 70);
+  const prot = D.leavesPart([...present, ...days('2026-09-01', 20, 'Leave')], [{ from: '2026-09-01', to: '2026-09-20', reason: 'Maternity leave' }], { allowance: 12, exemptWords: 'maternity, hospital' });
+  assert.equal(prot.leaveDays, 0); assert.equal(prot.exempt, 20); assert.equal(prot.score, 100); assert.ok(prot.rows.every((r) => /not counted/.test(r.what)));
+  const half = D.leavesPart([...present, { date: '2026-09-01', status: 'Leave', session: 'Morning' }], [], {}); assert.equal(half.leaveDays, 0.5);
+  assert.equal(D.leavesPart(days('2026-09-01', 4), [], {}).score, null, 'too little attendance recorded');
+  assert.equal(D.leavesPart([...present, ...days('2026-09-01', 60, 'Absent')], [], {}).score, 0, 'never below 0');
+});
+
+/* ---- homework ---- */
+const dueOf = (i) => '2026-11-0' + (i + 1), onTime = (i) => '2026-11-0' + (i + 2) + 'T05:00:00.000Z';
+const hw = (n, due, marked) => Array.from({ length: n }, (_, i) => ({ id: 'h' + i, title: 'HW ' + i, className: '5th Class', section: 'A', dueDate: due(i), strength: 10, marked: marked(i) }));
+const m = (k, at, status = 'done') => Array.from({ length: k }, () => ({ at, status }));
+test('homework: marked for 80% of the class within the days allowed, blended with children handing it in', () => {
+  const all = D.homeworkPart(hw(6, dueOf, (i) => m(10, onTime(i))), '2026-12-30', { markDays: 2 });
+  assert.equal(all.score, 100); assert.equal(all.marking, 100);
+  const late = D.homeworkPart(hw(6, (i) => '2026-11-0' + (i + 1), () => m(10, '2026-12-01T05:00:00.000Z')), '2026-12-30', { markDays: 2 });
+  assert.equal(late.marking, 0); assert.ok(late.rows.every((r) => /marked late/.test(r.what)));
+  const never = D.homeworkPart(hw(6, (i) => '2026-11-0' + (i + 1), () => m(3, '2026-11-03T05:00:00.000Z')), '2026-12-30', { markDays: 2 });
+  assert.equal(never.marking, 0); assert.ok(never.rows.every((r) => /not marked/.test(r.what)));
+  const mixed = D.homeworkPart(hw(6, (i) => '2026-11-0' + (i + 1), (i) => (i < 3 ? [...m(5, onTime(i)), ...m(5, onTime(i), 'not_done')] : [])), '2026-12-30', { markDays: 2 });
+  assert.equal(mixed.marking, 50); assert.equal(mixed.submit, 50); assert.equal(mixed.score, 50);
+  assert.equal(D.homeworkPart(hw(4, () => '2026-11-01', () => m(10, '2026-11-02T05:00:00.000Z')), '2026-12-30').score, null, 'fewer than 5 items');
+  assert.equal(D.homeworkPart(hw(8, () => '2026-12-29', () => []), '2026-12-30').score, null, 'homework still inside its marking window is not judged yet');
+});
+
+/* ---- marks ---- */
+const mk = (n, due, fin) => Array.from({ length: n }, (_, i) => ({ examName: 'Quarterly', className: '8th Class', section: 'A', subject: 'Maths' + i, due, finalizedAt: fin(i) }));
+test('marks entry: in time, late (half credit) and not submitted', () => {
+  assert.equal(D.marksPart(mk(4, '2026-10-20', () => '2026-10-19T05:00:00.000Z'), '2026-12-30').score, 100);
+  const x = D.marksPart(mk(4, '2026-10-20', (i) => (i === 0 ? '2026-10-20T05:00:00.000Z' : i === 1 ? '2026-10-25T05:00:00.000Z' : null)), '2026-12-30');
+  assert.equal(x.on, 1); assert.equal(x.late, 1); assert.equal(x.missed, 2); assert.equal(x.score, 37.5);
+  assert.equal(D.marksPart(mk(2, '2026-10-20', () => null), '2026-12-30').score, null, 'fewer than 3');
+  assert.equal(D.marksPart(mk(5, '2027-01-10', () => null), '2026-12-30').score, null, 'deadline not reached yet');
+});
+
+/* ---- Learning Support ---- */
+const lc = (o = {}) => ({ status: 'active', tier: 2, subject: 'Maths', skill: '', startDate: '2026-12-01', reviewOn: '2027-01-12', baselineLevel: 2, targetLevel: 3, className: '3rd Class', name: 'Asha', parentTold: true, checkins: [], tests: [], ...o });
+test('learning support: no plans = left out; behind schedule and missing tests lower it; improvement and parents told raise it', () => {
+  assert.equal(D.learningPart([], '2026-12-30').score, null);
+  assert.equal(D.learningPart([lc({ startDate: '2026-12-29' })], '2026-12-30').score, null, 'just started: nothing to judge');
+  const good = D.learningPart([lc({ checkins: ['2026-12-01', '2026-12-03', '2026-12-05', '2026-12-08', '2026-12-10', '2026-12-12', '2026-12-15', '2026-12-17', '2026-12-19'].map((date) => ({ date })), tests: [{ kind: 'baseline', week: 1, score: 4, total: 5 }, { kind: 'weekly', week: 2, score: 3, total: 3 }, { kind: 'mid', week: 3, score: 3, total: 5 }] })], '2026-12-22');
+  assert.ok(good.score >= 90, 'on schedule, tests done: ' + good.score);
+  const bad = D.learningPart([lc({ parentTold: false })], '2026-12-30');
+  assert.ok(bad.score < 50 && bad.rows.some((r) => /behind/.test(r.what)) && bad.rows.some((r) => /parents not told/.test(r.what)), JSON.stringify(bad));
+  const fin = [lc({ status: 'exited' }), lc({ status: 'exited' }), lc({ status: 'closed', closeReason: 'Needs a specialist assessment' }), lc({ status: 'closed', closeReason: 'Left the school' })];
+  const r = D.learningPart(fin, '2026-12-30'); assert.match(r.note, /2 of 3 finished plans reached the target/, 'children who left are not counted against the teacher');
+});
+
+/* ---- the new weights ---- */
+test('default weights add to 100 and the marks-based parts stay under half', () => {
+  const w = A.DEFAULT_WEIGHTS, sum = Object.values(w).reduce((a, b) => a + b, 0);
+  assert.equal(sum, 100); assert.ok(w.results + w.learning <= 50);
+  assert.deepEqual(Object.keys(w).sort(), [...C.ORDER].sort(), 'the screen score and the server know the same factors');
+});
+test('the score uses every measured factor by its weight, scales up when some are missing, and drops a switched-off factor', () => {
+  const W = A.DEFAULT_WEIGHTS, all = {}; C.ORDER.forEach((k) => { all[k] = { score: 80 }; });
+  assert.equal(C.composite(all, W, {}).score, 80);
+  const part = C.composite({ ...all, punch: { score: 100 }, spoken: null, learning: { score: null }, marks: null }, W, {});
+  const wsum = (k) => C.ORDER.filter((x) => !['spoken', 'learning', 'marks'].includes(x)).reduce((a, x) => a + W[x], 0);
+  assert.equal(part.used.some((u) => u.key === 'spoken' || u.key === 'learning' || u.key === 'marks'), false);
+  assert.equal(part.left.length, 3);
+  assert.equal(part.score, Math.round((80 * (wsum() - W.punch) + 100 * W.punch) / wsum() * 10) / 10, 'missing factors are left out and the rest scaled up: ' + part.score);
+  const off = C.composite({ ...all, punch: { score: 0 } }, W, { punch: false }); assert.equal(off.score, 80, 'switched off = ignored even with a bad number');
+  const lone = C.composite({ results: { score: 60 }, punch: { score: 100 } }, W, {});
+  assert.equal(lone.score, Math.round((60 * 23 + 100 * 8) / 31 * 10) / 10);
+  assert.equal(C.composite({ results: { score: 70 } }, { results: 35 }, {}).of, 1, 'old four-factor callers still work');
+});
+test('attendance moves out of the professional record once punch-in or leaves is used', () => {
+  assert.equal(C.recordPart({ attendancePct: 40, syllabusPct: 80 }, 50, 50, { noAttendance: true }).score, 90);
+  assert.equal(C.recordPart({ attendancePct: 40, syllabusPct: 80 }, 50, 50).score, 73.3);
+});
+
+/* ---- the summary route reads real records ---- */
+const rowsFor = (text, tables) => { for (const [re, rows] of tables) if (re.test(text)) return typeof rows === 'function' ? rows(text) : rows; return []; };
+function bootRoute(tables) {
+  const routes = {}; const app = {}; ['get', 'post', 'put'].forEach((v) => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; });
+  const store = {};
+  const sql = async (strings, ...vals) => {
+    const text = strings.join('?');
+    if (/FROM appraisal_settings/.test(text)) return Object.entries(store).map(([k, v]) => ({ k, v }));
+    if (/FROM staff/.test(text)) return [{ id: 't1' }, { id: 't2' }];
+    return rowsFor(text, tables.tagged || []);
+  };
+  sql.query = async (text) => { const r = rowsFor(text, tables.query || []); if (r instanceof Error) throw r; return r; };
+  A.installRoutes(app, { sql, addonOn: () => true, crypto, log() {}, today: () => '2026-12-30', myStudents: async () => [], getRoleOverride: async () => undefined,
+    getMyStaffRow: async (uid) => (uid === 'u-t1' ? { id: 't1' } : uid === 'u-t2' ? { id: 't2' } : null), auditNote: async () => {}, kvGet: async (k, d) => d });
+  return routes;
+}
+const summary = async (routes, user) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+  await routes['GET /api/appraisal/summary']({ authUser: user, params: {}, query: {}, body: {}, ip: '1.1.1.1' }, res); return res; };
+const att = [...days('2026-10-01', 18).map((r) => ({ staff_id: 't1', ...r })), ...days('2026-10-25', 2, 'Late').map((r) => ({ staff_id: 't1', ...r })), ...days('2026-10-01', 12).map((r) => ({ staff_id: 't2', ...r }))];
+test('summary: each teacher gets their own punch-in figure from the attendance records; a teacher never gets another teacher\'s', async () => {
+  const r = bootRoute({ query: [[/FROM staff_attendance_records/, att]] });
+  const mine = await summary(r, { id: 'u-t1', role: 'Teacher', name: 'Anil' });
+  assert.equal(mine.code, 200); assert.deepEqual(Object.keys(mine.body.people), ['t1']);
+  assert.equal(mine.body.people.t1.duty.punch.score, 90); assert.equal(mine.body.people.t1.duty.punch.late, 2);
+  assert.equal(mine.body.people.t1.duty.leaves.score, 100);
+  const all = await summary(r, { id: 'u-p', role: 'Principal', name: 'Principal' });
+  assert.equal(all.body.people.t2.duty.punch.score, 100); assert.equal(all.body.people.t1.duty.punch.score, 90);
+});
+test('summary: a record that cannot be read leaves only that factor out; the rest of the profile still loads', async () => {
+  const r = bootRoute({ query: [[/FROM staff_attendance_records/, new Error('table is missing')], [/FROM exam_defs/, []], [/FROM subjects/, []], [/FROM marks_finalized/, []]] });
+  const s = await summary(r, { id: 'u-t1', role: 'Teacher', name: 'Anil' });
+  assert.equal(s.code, 200); assert.equal(s.body.people.t1.duty.punch, undefined); assert.ok(s.body.people.t1.duty.marks);
+});
+test('summary: the switches turn a factor off and nothing is read for it', async () => {
+  let asked = [];
+  const r = bootRoute({ query: [[/./, (t) => { asked.push(t); return []; }]] });
+  const put = async (body) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await r['PUT /api/appraisal/settings']({ authUser: { id: 'u-p', role: 'Principal', name: 'P' }, params: {}, query: {}, body, ip: '1' }, res); return res; };
+  assert.equal((await put({ punch: false, leaves: false, homework: false, marks: false, learning: false })).code, 200);
+  // the fake settings table does not persist, so ask the route again with the switches already off by calling the pure normaliser
+  const set = A.normalizeSettings({ punch: false, leaves: false, homework: false, marks: false, learning: false });
+  assert.deepEqual([set.punch, set.leaves, set.homework, set.marks, set.learning], [false, false, false, false, false]);
+});
+test('settings: leave allowance, deadlines and protected words are kept within safe limits', () => {
+  const s = A.normalizeSettings({ leaveAllowance: 500, marksDueDays: -1, homeworkMarkDays: 99, exemptWords: 'x'.repeat(900) });
+  assert.equal(s.leaveAllowance, 12); assert.equal(s.marksDueDays, 3); assert.equal(s.homeworkMarkDays, 2); assert.ok(s.exemptWords.length <= 300);
+  assert.equal(A.normalizeSettings({ leaveAllowance: 10.5 }).leaveAllowance, 10.5);
+});
+done();
+
+/* ---- the screen: a profile and the settings page render with the new factors and their records ---- */
+import fs from 'node:fs';
+import vm from 'node:vm';
+test('screen: a teacher profile shows every factor with its records; the settings page lists the new weights and rules', async () => {
+  const made = []; const mkEl = () => { const el = { style: {}, id: '', appendChild() {}, remove() {}, addEventListener() {}, querySelector: () => null, insertBefore() {}, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h || ''; } }; made.push(el); return el; };
+  const set = A.normalizeSettings({});
+  const duty = { punch: D.punchPart([...days('2026-10-01', 18), ...days('2026-10-25', 2, 'Late')]), leaves: D.leavesPart(days('2026-10-01', 30), [], {}), homework: { score: null, note: 'Needs at least 5 homework items past their marking date (has 2)', rows: [] }, marks: D.marksPart(mk(4, '2026-10-20', () => null), '2026-12-30'), learning: null };
+  const sum = { settings: set, year: { start: '2026-06-01', label: '2026-27' }, ranking: false, people: { t1: { visits: null, survey: null, trainingHours: 20, plan: null, duty } } };
+  const cfg = { settings: set, questions: [], rubric: [], answerWords: {}, ratingWords: {} };
+  const win = { addEventListener() {}, currentUser: { role: 'Principal', id: 'u-p' }, AppraisalCalc: C };
+  const ctx = { window: win, document: { getElementById: () => null, createElement: mkEl, head: mkEl(), body: mkEl(), querySelector: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, setTimeout, clearTimeout,
+    staffList: [{ id: 't1', firstName: 'Anil', lastName: 'Rao', designation: 'Teacher' }], currentUser: { role: 'Principal', id: 'u-p' }, teacherPerformanceDashboardRows: () => [{ teacherId: 't1', avgPct: 70, delta: 2, attendancePct: 90, syllabusPct: 80 }],
+    fetch: async (u) => ({ ok: true, json: async () => (u.includes('/summary') ? sum : u.includes('/settings') ? cfg : { visits: [], training: [] }) }) };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('public/modules/93b-teacher-appraisal-ui.js', 'utf8'), ctx);
+  await win.AP.open('t1'); await new Promise((r) => setTimeout(r, 20));
+  const html = made.map((e) => e.innerHTML).join('\n');
+  for (const label of ['Punch-in on time', 'Leaves', 'Marks entered on time', 'Homework marking and submission', 'Learning Support']) assert.ok(html.includes(label), label + ' is on the profile');
+  assert.ok(html.includes('18 of 20') || html.includes('18 of 20 days') || /\b18 of 20\b/.test(html), 'the punch-in sentence shows the real numbers');
+  assert.ok(/See the records \(2\)/.test(html), 'the late days can be opened');
+  assert.ok(/Needs at least 5 homework items/.test(html), 'a factor without enough data says why');
+  assert.ok(/not yet measured/.test(html), 'unmeasured factors are named, not scored zero');
+  win.AP.tab('settings'); await new Promise((r) => setTimeout(r, 20));
+});

@@ -118,10 +118,12 @@
     const visits = { score: calc.fromFour(visitsAvg), avg: visitsAvg, n: p.visits ? p.visits.visits : 0, observers: p.visits ? p.visits.observers : 0, second: !!(p.visits && p.visits.needsSecondObserver) };
     const sv = p.survey || null;
     const survey = { score: sv && !sv.hidden ? calc.fromFour(sv.avg) : null, avg: sv && !sv.hidden ? sv.avg : null, n: sv ? sv.n : 0, hidden: !!(sv && sv.hidden), need: sv ? sv.need : 0, perQ: sv && sv.perQ };
-    const record = calc.recordPart(row, p.trainingHours || 0, set.trainingTarget || 50);
+    const d = p.duty || {};
+    const record = calc.recordPart(row, p.trainingHours || 0, set.trainingTarget || 50, { noAttendance: !!(set.punch || set.leaves) });
     const se = S.spoken && S.spoken.on && S.spoken.people ? S.spoken.people[id] || null : null;
-    const comp = calc.composite({ results, visits, survey, record }, set.weights, { visits: set.visits, survey: set.survey, record: set.record }, se ? { score: se.score, weight: S.spoken.weight, label: 'Spoken English' } : null);
-    return { id, row, growth: g, results, visits, survey, record, comp, spoken: se, plan: p.plan || null, hours: p.trainingHours || 0 };
+    const parts = { results, visits, survey, record, learning: d.learning || null, homework: d.homework || null, punch: d.punch || null, marks: d.marks || null, leaves: d.leaves || null, spoken: se ? { score: se.score } : null };
+    const comp = calc.composite(parts, set.weights, { visits: set.visits, survey: set.survey, record: set.record, learning: set.learning, homework: set.homework, punch: set.punch, marks: set.marks, leaves: set.leaves, spoken: set.spoken });
+    return { id, row, growth: g, results, visits, survey, record, duty: d, comp, spoken: se, plan: p.plan || null, hours: p.trainingHours || 0 };
   }
   const staffName = id => nameOf(staffs().find(s => s.id === id));
 
@@ -143,6 +145,15 @@
       ${isMgr() && !v.voided ? `<div style="margin-top:6px"><button class="btn-edit-text" onclick="AP.voidVisit('${v.id}')">Cancel this form…</button></div>` : ''}
     </div>`).join('');
   }
+  /* a daily-duty factor: the score, what it rests on, and the records behind it (every figure opens its records) */
+  function dutyCard(key, part, set){
+    if(!set[key]) return '';
+    const label = C().LABELS[key];
+    if(!part) return partCard(label, null, ['No records could be read for this yet']);
+    const rows = part.rows || [];
+    const more = rows.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">See the records (${rows.length}${rows.length >= 40 ? '+' : ''})</summary><div style="max-height:170px;overflow:auto;margin-top:4px">${rows.map(r => `<div>${dmy(r.date)} — ${esc(r.what)}</div>`).join('')}</div></details>` : '';
+    return partCard(label, part.score, [esc(part.note || ''), more].filter(Boolean));
+  }
   function profileHtml(id, own){
     const P = profileOf(id), c = P.comp, set = S.settings;
     const growthWords = window.TeacherGrowthCalc ? window.TeacherGrowthCalc.words(P.growth) : '';
@@ -157,10 +168,11 @@
         ${set.visits ? partCard(C().LABELS.visits, P.visits.score, [P.visits.n ? `${P.visits.n} visit${P.visits.n > 1 ? 's' : ''} by ${P.visits.observers} observer${P.visits.observers > 1 ? 's' : ''} · average ${P.visits.avg} of 4` : 'No visits recorded yet', P.visits.second ? 'Only one observer so far: a second observer is recommended' : ''].filter(Boolean)) : ''}
         ${set.survey ? partCard(C().LABELS.survey, P.survey.score, [P.survey.hidden ? `${P.survey.n} student${P.survey.n === 1 ? '' : 's'} answered. Results show after ${P.survey.need}, to keep every child anonymous.` : P.survey.n ? `${P.survey.n} students answered · average ${P.survey.avg} of 4` : 'Feedback not collected yet'].filter(Boolean)) : ''}
         ${set.record ? partCard(C().LABELS.record, P.record.score, [esc(P.record.note)].concat(P.record.parts.map(x => esc(x.label) + ': ' + Math.round(x.value) + '%'))) : ''}
-        ${P.spoken ? partCard('Spoken English (adds only)', P.spoken.score, P.spoken.lines.map(x => esc(x.label) + ': ' + Math.round(x.value)).concat([
+        ${dutyCard('learning', P.duty.learning, set)}${dutyCard('homework', P.duty.homework, set)}${dutyCard('punch', P.duty.punch, set)}${dutyCard('marks', P.duty.marks, set)}${dutyCard('leaves', P.duty.leaves, set)}
+        ${P.spoken && set.spoken ? partCard('Spoken English', P.spoken.score, P.spoken.lines.map(x => esc(x.label) + ': ' + Math.round(x.value)).concat([
           P.spoken.lessonsDone + ' lesson' + (P.spoken.lessonsDone === 1 ? '' : 's') + ' done' + (P.spoken.voiceNotes ? ' · ' + P.spoken.voiceNotes + ' voice note' + (P.spoken.voiceNotes === 1 ? '' : 's') + ' marked' : ''),
           P.spoken.sections.length ? 'English classes: ' + esc(P.spoken.sections.join(', ')) + ' (' + P.spoken.practising + ' of ' + P.spoken.students + ' students practising)' : '',
-          c.used.some(u => u.key === 'spoken') ? 'Counted, because it raises the overall score' : esc(c.extraNote || 'Not counted: it would not raise the overall score')].filter(Boolean))) : ''}
+          ].filter(Boolean))) : ''}
       </div>
       ${P.survey.perQ ? `<div class="tga-card"><h4>What students said (average of 4)</h4>${S.questions.map((q, i) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:.82rem;padding:3px 0"><span>${esc(q.en)}</span><b>${P.survey.perQ[i]}</b></div>`).join('')}</div>` : ''}
       <div class="tga-card"><h4>Growth plan</h4>${planHtml(P, own)}</div>
@@ -240,10 +252,16 @@
     const s = S.settings, w = s.weights;
     return `<div class="tga-card"><h4>Settings</h4><p class="tga-hint">The marks part is always on. Switch off any other part this school does not use; the remaining parts are scaled up so nobody is marked down for something not measured.</p>
       <div style="display:grid;gap:8px"><label><input type="checkbox" id="apSwV" ${s.visits ? 'checked' : ''}> Class visits</label><label><input type="checkbox" id="apSwS" ${s.survey ? 'checked' : ''}> Student feedback</label><label><input type="checkbox" id="apSwR" ${s.record ? 'checked' : ''}> Professional record (attendance, syllabus, training)</label>
+      <div style="display:grid;gap:8px;margin-top:8px"><label><input type="checkbox" id="apSwL" ${s.learning ? 'checked' : ''}> Learning Support (plans on schedule, tests recorded, children improving)</label><label><input type="checkbox" id="apSwH" ${s.homework ? 'checked' : ''}> Homework marking and submission</label><label><input type="checkbox" id="apSwP" ${s.punch ? 'checked' : ''}> Punch-in on time (biometric / attendance)</label><label><input type="checkbox" id="apSwM" ${s.marks ? 'checked' : ''}> Marks entered on time</label><label><input type="checkbox" id="apSwLv" ${s.leaves ? 'checked' : ''}> Leaves</label><label><input type="checkbox" id="apSwSp" ${s.spoken ? 'checked' : ''}> Spoken English (only teachers who take the course)</label></div>
       <label><input type="checkbox" id="apSwK" ${s.ranking ? 'checked' : ''}> Show a ranked list (Admin and Principal only; teachers never see it)</label></div>
-      <h4 style="margin-top:14px">How much each part counts</h4><p class="tga-hint">Research on teacher evaluation found that putting too much weight on test marks makes the result unstable. The starting values keep marks at about one third. Only the parts in use are counted, so these numbers do not have to add to 100.</p>
+      <h4 style="margin-top:14px">How much each part counts</h4><p class="tga-hint">Research on teacher evaluation found that putting too much weight on test marks makes the result unstable. The starting values keep the marks-based parts (students' performance and Learning Support) at about one third. Only the parts in use are counted, so these numbers do not have to add to 100.</p>
       <div class="tga-row"><div class="f-field"><label>Results (marks and progress)</label><input type="number" id="apWr" min="0" max="100" value="${w.results}"></div><div class="f-field"><label>Class visits</label><input type="number" id="apWv" min="0" max="100" value="${w.visits}"></div>
       <div class="f-field"><label>Student feedback</label><input type="number" id="apWs" min="0" max="100" value="${w.survey}"></div><div class="f-field"><label>Professional record</label><input type="number" id="apWc" min="0" max="100" value="${w.record}"></div></div>
+      <div class="tga-row"><div class="f-field"><label>Learning Support</label><input type="number" id="apWl" min="0" max="100" value="${w.learning}"></div><div class="f-field"><label>Homework</label><input type="number" id="apWh" min="0" max="100" value="${w.homework}"></div><div class="f-field"><label>Punch-in on time</label><input type="number" id="apWp" min="0" max="100" value="${w.punch}"></div><div class="f-field"><label>Marks entered on time</label><input type="number" id="apWm" min="0" max="100" value="${w.marks}"></div></div>
+      <div class="tga-row"><div class="f-field"><label>Leaves</label><input type="number" id="apWlv" min="0" max="100" value="${w.leaves}"></div><div class="f-field"><label>Spoken English</label><input type="number" id="apWsp" min="0" max="100" value="${w.spoken}"></div></div>
+      <h4 style="margin-top:14px">Rules for the daily-duty parts</h4><p class="tga-hint">Leaves inside the yearly allowance cost nothing. Leave the school treats as protected (the words below, found in the leave reason) is shown but never counted.</p>
+      <div class="tga-row"><div class="f-field"><label>Leave days allowed a year</label><input type="number" id="apLeave" min="0" max="60" step="0.5" value="${s.leaveAllowance}"></div><div class="f-field"><label>Marks due this many days after the exam ends</label><input type="number" id="apMdue" min="0" max="30" value="${s.marksDueDays}"></div><div class="f-field"><label>Homework to be marked within (days after due date)</label><input type="number" id="apHdays" min="0" max="14" value="${s.homeworkMarkDays}"></div></div>
+      <div class="f-field"><label>Protected leave words (comma separated)</label><input id="apExempt" maxlength="300" value="${esc(s.exemptWords)}"></div>
       <h4 style="margin-top:14px">School year counted in every profile</h4><p class="tga-hint">Visits, training hours and student feedback are counted only from this school year, so last year's figures never mix in. Change it when the new school year starts.</p>
       <div class="tga-row"><div class="f-field"><label>Year name (e.g. 2026-27)</label><input id="apYl" maxlength="40" value="${esc(S.year.label)}"></div><div class="f-field"><label>Year starts on</label><input type="date" id="apYs" value="${esc(S.year.start)}"></div></div>
       <h4 style="margin-top:14px">Feedback and training</h4>
@@ -340,7 +358,9 @@
       const n = id => Number($(id).value);
       try{
         await put('/api/appraisal/settings', { visits: $('apSwV').checked, survey: $('apSwS').checked, record: $('apSwR').checked, ranking: $('apSwK').checked,
-          weights: { results: n('apWr'), visits: n('apWv'), survey: n('apWs'), record: n('apWc') }, term: $('apTerm').value, yearLabel: $('apYl').value, yearStart: $('apYs').value, minResponses: n('apMin'), minClassNo: n('apCls'), trainingTarget: n('apTgt') });
+          learning: $('apSwL').checked, homework: $('apSwH').checked, punch: $('apSwP').checked, marks: $('apSwM').checked, leaves: $('apSwLv').checked, spoken: $('apSwSp').checked,
+          leaveAllowance: n('apLeave'), marksDueDays: n('apMdue'), homeworkMarkDays: n('apHdays'), exemptWords: $('apExempt').value,
+          weights: { results: n('apWr'), visits: n('apWv'), survey: n('apWs'), record: n('apWc'), learning: n('apWl'), homework: n('apWh'), punch: n('apWp'), marks: n('apWm'), leaves: n('apWlv'), spoken: n('apWsp') }, term: $('apTerm').value, yearLabel: $('apYl').value, yearStart: $('apYs').value, minResponses: n('apMin'), minClassNo: n('apCls'), trainingTarget: n('apTgt') });
         toast('Settings saved.'); await load(); paintManager();
       }catch(e){ toast(e.message); }
     },

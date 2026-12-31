@@ -37,17 +37,17 @@
   }
 
   /* rec = { attendancePct, syllabusPct } from the dashboard row; hours = verified training hours; target = hours per year */
-  function recordPart(rec, hours, target){
+  function recordPart(rec, hours, target, opts){
     const parts = [];
-    if(rec && num(rec.attendancePct) !== null) parts.push(['Own attendance', clamp(num(rec.attendancePct), 0, 100)]);
+    if(!(opts && opts.noAttendance) && rec && num(rec.attendancePct) !== null) parts.push(['Own attendance', clamp(num(rec.attendancePct), 0, 100)]);
     if(rec && num(rec.syllabusPct) !== null) parts.push(['Syllabus completed', clamp(num(rec.syllabusPct), 0, 100)]);
     if(num(hours) !== null && num(target) > 0 && (hours > 0 || parts.length)) parts.push(['Training hours', clamp(hours / target * 100, 0, 100)]);
     if(!parts.length) return { score: null, parts: [], note: 'Nothing recorded yet' };
     return { score: r1(parts.reduce((a, p) => a + p[1], 0) / parts.length), parts: parts.map(p => ({ label: p[0], value: r1(p[1]) })), note: 'Average of ' + parts.map(p => p[0].toLowerCase()).join(', ') };
   }
 
-  const LABELS = { results: 'Students\' results and progress', visits: 'Class visits', survey: 'Student feedback', record: 'Professional record' };
-  const ORDER = ['results', 'visits', 'survey', 'record'];
+  const LABELS = { results: 'Students\' performance', learning: 'Learning Support', visits: 'Class visits', survey: 'Student feedback', homework: 'Homework marking and submission', punch: 'Punch-in on time', marks: 'Marks entered on time', leaves: 'Leaves', record: 'Syllabus and training', spoken: 'Spoken English' };
+  const ORDER = ['results', 'visits', 'learning', 'survey', 'homework', 'punch', 'marks', 'leaves', 'record', 'spoken'];
 
   /* parts = { results:{score}, visits:{score}, survey:{score}, record:{score} }; weights = {results,visits,survey,record}; on = switches.
      extra (optional) = { score, weight, label }: the Spoken English part. It is ADD-ONLY: it joins the score only when it raises it,
@@ -57,6 +57,7 @@
     const used = [], left = [];
     ORDER.forEach(k => {
       const p = parts[k], w = num(weights && weights[k]) || 0;
+      if(k !== 'results' && num(weights && weights[k]) === null && !(p && num(p.score) !== null)) return;   // a factor this school has no weight for is not listed at all
       const enabled = k === 'results' || on[k] !== false;
       if(!enabled) return;
       if(p && num(p.score) !== null && w > 0) used.push({ key: k, label: LABELS[k], score: p.score, weight: w });

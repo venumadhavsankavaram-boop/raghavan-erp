@@ -10,8 +10,12 @@ test('settings: minimum answers can never be set below 5, weights are kept sane'
   assert.equal(A.normalizeSettings({ minResponses: 5 }).minResponses, 5);
   assert.equal(A.normalizeSettings({ minResponses: 80 }).minResponses, 10);
   const w = A.normalizeSettings({ weights: { results: 50, visits: 'x', survey: -4, record: 500 } }).weights;
-  assert.deepEqual(w, { results: 50, visits: 25, survey: 20, record: 20 });
-  assert.deepEqual(A.normalizeSettings({ weights: { results: 0, visits: 0, survey: 0, record: 0 } }).weights, A.DEFAULT_WEIGHTS);
+  assert.deepEqual(w, { ...A.DEFAULT_WEIGHTS, results: 50 }, 'bad values fall back to each default; new factors keep theirs');
+  const zero = {}; Object.keys(A.DEFAULT_WEIGHTS).forEach((k) => { zero[k] = 0; });
+  assert.deepEqual(A.normalizeSettings({ weights: zero }).weights, A.DEFAULT_WEIGHTS);
+  assert.deepEqual(A.normalizeSettings({ weights: A.OLD_WEIGHTS }).weights, A.DEFAULT_WEIGHTS, 'an untouched first-version copy is upgraded');
+  assert.equal(A.normalizeSettings({ weights: { ...A.OLD_WEIGHTS, results: 40 } }).weights.results, 40, 'a customised copy is kept');
+  assert.equal(Object.values(A.DEFAULT_WEIGHTS).reduce((a, b) => a + b, 0), 100);
   assert.equal(A.normalizeSettings({}).ranking, false, 'ranked list is off unless switched on');
 });
 const goodVisit = () => ({ staffId: 't1', date: '2026-12-01', className: '8th', section: 'A', subject: 'Maths', ratings: { planning: 3, explain: 4, engage: 3, manage: 3, notebooks: 2, aids: 3 }, strengths: 'Clear board work', improve: 'Ask more students' });
@@ -213,7 +217,7 @@ const run = async () => {
     const e = boot();
     assert.equal((await call(e.routes, 'PUT /api/appraisal/settings', { user: U.t1, body: { minResponses: 5 } })).code, 403);
     const r = await call(e.routes, 'PUT /api/appraisal/settings', { user: U.principal, body: { minResponses: 2, weights: { results: 40 } } });
-    assert.equal(r.body.settings.minResponses, 10, 'a value below 5 is not accepted'); assert.equal(r.body.settings.weights.results, 40); assert.equal(r.body.settings.weights.visits, 25);
+    assert.equal(r.body.settings.minResponses, 10, 'a value below 5 is not accepted'); assert.equal(r.body.settings.weights.results, 40); assert.equal(r.body.settings.weights.visits, 13);
     assert.ok(e.audits.some(a => a[3] === 'teacher-appraisal-settings'));
   });
   t('training and growth plan: manager writes, teacher reads and acknowledges their own', async () => {
