@@ -66,3 +66,8 @@ test('warnings: too fast, same option every time, big level jump, a whole class 
   assert.equal(T.identicalScores(same.map((t, i) => ({ ...t, right: i }))).length, 0);
   assert.equal(T.identicalScores(same.slice(0, 4)).length, 0);
 });
+
+test('options that differ only by capital letters are different options (capital-letter questions are allowed), exact repeats are not', () => {
+  assert.ok(T.normalizeQuestion({ ...goodQ, options: ['My name is Asha.', 'my name is Asha.', 'My Name Is Asha.'], correct: 0 }).v);
+  assert.ok(T.normalizeQuestion({ ...goodQ, options: ['same', 'same', 'other'], correct: 0 }).error);
+});

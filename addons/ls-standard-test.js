@@ -27,7 +27,7 @@ export function normalizeQuestion(b) {
   if (!(level >= 1 && level <= 5)) return { error: 'The level must be 1 to 5.' };
   if (text.length < 5) return { error: 'The question is too short.' };
   if (options.length < 3 || options.length > 4 || options.some((x) => !x)) return { error: 'Give 3 or 4 answer options, none of them empty.' };
-  if (new Set(options.map((x) => x.toLowerCase())).size !== options.length) return { error: 'Two options are the same.' };
+  if (new Set(options).size !== options.length) return { error: 'Two options are the same.' };
   if (!(correct >= 0 && correct < options.length)) return { error: 'Please mark which option is correct.' };
   if (!topic) return { error: 'Please name the chapter or learning outcome this question tests.' };
   return { v: { className, subject, skill, level, text, options, correct, topic } };
