@@ -4649,6 +4649,11 @@ async function handleAttendanceSettings(req, res) {
     return res.status(200).json(out);
   }
   if (req.method === 'PUT') {
+    /* The attendance rules (threshold, working days, session mode) are school-wide: only Admin / Principal, or a role the Admin
+       has deliberately given "Attendance Settings" in Roles & Permissions. Hiding the tab is not enough, so the server checks too. */
+    if (!(await subPagePerm(req, 'attendance_settings', 'edit', req.authUser && req.authUser.role === 'Principal'))) {
+      return res.status(403).json({ error: "Only the Admin or Principal can change the attendance settings." });
+    }
     const s = req.body || {};
     const mdOk = v => (typeof v === 'string' && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) ? v : null;
     const sf = mdOk(s.singleFrom), st = mdOk(s.singleTo);

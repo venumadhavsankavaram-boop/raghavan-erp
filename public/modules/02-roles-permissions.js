@@ -378,10 +378,15 @@ const CUSTOM_ROLES_KEY = "custom-roles";
   // nothing that used to work silently breaks the moment a sub-module is
   // introduced — an admin only sees a behavior change once they deliberately
   // narrow a specific sub-module down in Roles & Permissions.
+  // School-wide rules that only the Admin / Principal should change unless the Admin deliberately gives them to another role
+  // (Roles & Permissions). With no choice saved, these do NOT follow the parent module, so a teacher who may mark attendance
+  // does not also get to change the attendance rules.
+  const MANAGER_ONLY_SUBS = ['attendance_settings'];
   function getSubModuleAccess(role, subKey, parentKey, action){
     action = action || 'view';
     const ov = findRoleOverride(role);
     if(ov && ov.permissions[subKey] !== undefined) return !!ov.permissions[subKey][action];
+    if(MANAGER_ONLY_SUBS.indexOf(subKey) >= 0) return role === 'Admin' || role === 'Principal';
     return getRolePermission(role, parentKey, action);
   }
   // Thin, named wrappers kept for every existing call site + readability —
