@@ -12,11 +12,6 @@
      everyone only if Roles & Permissions gives it "Staff appraisal - see every teacher".
    The matching screens are public/modules/93b-teacher-appraisal-ui.js (and 93-teacher-appraisal-calc.js for the score). */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { punchPart, leavesPart, homeworkPart, marksPart, learningPart, ratingPart, validateRating, RATING_ITEMS } from './appraisal-duty.js';
-
 export const ADDON = {
   id: 'appraisal',
   moduleKey: 'staff_appraisal',
@@ -47,20 +42,9 @@ export const QUESTIONS = [
 ];
 export const ANSWER_WORDS = { 1: 'Never', 2: 'Sometimes', 3: 'Mostly', 4: 'Always' };
 
-export const OLD_WEIGHTS = { results: 35, visits: 25, survey: 20, record: 20 };   // the first version; an untouched saved copy is upgraded to the new defaults
-export const DEFAULT_WEIGHTS = { results: 23, visits: 13, learning: 10, survey: 8, homework: 10, punch: 8, marks: 6, leaves: 4, record: 8, spoken: 10 };
-export const DUTY_KEYS = ['learning', 'homework', 'punch', 'marks', 'leaves', 'spoken'];
-/* Staff who are not class teachers are scored on the factors that fit their work. A factor with no weight here is simply not used for that group. */
-export const GROUP_WEIGHTS = {
-  specialist: { visits: 15, survey: 10, punch: 20, leaves: 10, rating: 20, record: 15, spoken: 10 },
-  support: { punch: 30, leaves: 15, rating: 40, record: 15 },
-};
-export const GROUP_KEYS = Object.keys(GROUP_WEIGHTS);
-const GROUPS = ['teaching', 'specialist', 'support', 'excluded'];
+export const DEFAULT_WEIGHTS = { results: 35, visits: 25, survey: 20, record: 20 };
 export const DEFAULT_SETTINGS = {
-  rating: true, excludePrincipal: true, groupWeights: GROUP_WEIGHTS, staffGroups: {},
-  visits: true, survey: true, record: true, ranking: false, learning: true, homework: true, punch: true, marks: true, leaves: true, spoken: true,
-  leaveAllowance: 12, marksDueDays: 3, homeworkMarkDays: 2, exemptWords: 'maternity, paternity, bereavement, hospital, surgery, medical certificate',
+  visits: true, survey: true, record: true, ranking: false,
   weights: DEFAULT_WEIGHTS, minResponses: 10, minClassNo: 6,
   term: 'Term 1', surveyOpen: false, trainingTarget: 50, yearStart: '', yearLabel: '',
 };
@@ -88,30 +72,12 @@ export function can(role, override, key, action, defaults) {
 }
 
 /* ---------- settings ---------- */
-const mergeGW = (a, b) => { const o = {}; for (const g of GROUP_KEYS) o[g] = Object.assign({}, a && a[g], b && b[g]); return o; };
-function normGroupWeights(raw) {
-  const out = {};
-  for (const g of GROUP_KEYS) {
-    const src = raw && typeof raw === 'object' && raw[g] && typeof raw[g] === 'object' ? raw[g] : {};
-    const o = {}; let sum = 0;
-    for (const k of Object.keys(GROUP_WEIGHTS[g])) { const n = Number(src[k]); o[k] = Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : GROUP_WEIGHTS[g][k]; sum += o[k]; }
-    out[g] = sum > 0 ? o : { ...GROUP_WEIGHTS[g] };
-  }
-  return out;
-}
-function normStaffGroups(raw) {
-  const out = {};
-  if (raw && typeof raw === 'object') for (const [id, g] of Object.entries(raw).slice(0, 2000)) if (GROUPS.includes(g) && String(id).length <= 191) out[String(id)] = g;
-  return out;
-}
 export function normalizeSettings(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
   const w = {};
   let sum = 0;
-  const saved = s.weights && typeof s.weights === 'object' ? s.weights : null;
-  const untouchedOld = saved && Object.keys(OLD_WEIGHTS).every((k) => Number(saved[k]) === OLD_WEIGHTS[k]) && !DUTY_KEYS.some((k) => k in saved);
   for (const k of Object.keys(DEFAULT_WEIGHTS)) {
-    const n = untouchedOld ? NaN : Number(s.weights && s.weights[k]);
+    const n = Number(s.weights && s.weights[k]);
     w[k] = Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : DEFAULT_WEIGHTS[k];
     sum += w[k];
   }
@@ -120,15 +86,7 @@ export function normalizeSettings(raw) {
   const minC = Number(s.minClassNo);
   return {
     visits: s.visits !== false, survey: s.survey !== false, record: s.record !== false, ranking: s.ranking === true,
-    learning: s.learning !== false, homework: s.homework !== false, punch: s.punch !== false, marks: s.marks !== false, leaves: s.leaves !== false, spoken: s.spoken !== false,
-    leaveAllowance: Number.isFinite(Number(s.leaveAllowance)) && Number(s.leaveAllowance) >= 0 && Number(s.leaveAllowance) <= 60 ? Math.round(Number(s.leaveAllowance) * 2) / 2 : DEFAULT_SETTINGS.leaveAllowance,
-    marksDueDays: Number.isInteger(Number(s.marksDueDays)) && Number(s.marksDueDays) >= 0 && Number(s.marksDueDays) <= 30 ? Number(s.marksDueDays) : DEFAULT_SETTINGS.marksDueDays,
-    homeworkMarkDays: Number.isInteger(Number(s.homeworkMarkDays)) && Number(s.homeworkMarkDays) >= 0 && Number(s.homeworkMarkDays) <= 14 ? Number(s.homeworkMarkDays) : DEFAULT_SETTINGS.homeworkMarkDays,
-    exemptWords: s.exemptWords === undefined ? DEFAULT_SETTINGS.exemptWords : clean(s.exemptWords, 300),
     weights,
-    rating: s.rating !== false, excludePrincipal: s.excludePrincipal !== false,
-    groupWeights: normGroupWeights(s.groupWeights),
-    staffGroups: normStaffGroups(s.staffGroups),
     minResponses: Number.isInteger(min) && min >= 5 && min <= 50 ? min : DEFAULT_SETTINGS.minResponses,   // never below 5, so a result cannot point at one child
     minClassNo: Number.isInteger(minC) && minC >= 0 && minC <= 12 ? minC : DEFAULT_SETTINGS.minClassNo,
     term: clean(s.term, MAX.label) || DEFAULT_SETTINGS.term,
@@ -244,28 +202,6 @@ export function validatePlan(b) {
 /* ======================================================================================================
    Routes
    ====================================================================================================== */
-/* The score formula lives in the screen file (so the Admin's screen can show it), but a teacher's weights must never reach the teacher's
-   browser. So for a teacher the SERVER puts the parts together, using the same file, and sends back only the score and the band. */
-let _calc = null;
-function calcLib() {
-  if (_calc) return _calc;
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const src = fs.readFileSync(path.join(here, '..', 'public', 'modules', '93-teacher-appraisal-calc.js'), 'utf8');
-  const w = {}; new Function('window', src)(w); _calc = w.AppraisalCalc; return _calc;
-}
-const SWITCHES = ['visits', 'survey', 'record', 'learning', 'homework', 'punch', 'marks', 'leaves', 'rating', 'spoken'];
-/** Only the figures a teacher already sees on their own profile go in; weights and shares never come out. */
-export const weightsFor = (set, group) => group === 'excluded' ? {} : (group && group !== 'teaching' && set.groupWeights && set.groupWeights[group]) || set.weights;
-export function composeHidden(parts, set, group) {
-  const clean = {};
-  for (const k of calcLib().ORDER) { const p = parts && parts[k]; const n = p && p.score !== null && p.score !== undefined ? Number(p.score) : NaN; clean[k] = Number.isFinite(n) ? { score: Math.max(0, Math.min(100, n)) } : null; }
-  const on = {}; SWITCHES.forEach((k) => { on[k] = set[k] !== false; });
-  const c = calcLib().composite(clean, weightsFor(set, group), on);
-  return { score: c.score, band: c.band, left: c.left, of: c.of, basis: c.basis, used: c.used.map((u) => ({ key: u.key, label: u.label })) };
-}
-/** A teacher never receives the weights. */
-export const withoutWeights = (set) => { const o = { ...set }; delete o.weights; delete o.groupWeights; delete o.staffGroups; return o; };
-
 export function installRoutes(app, d) {
   const { sql, addonOn, crypto, log, myStudents, getRoleOverride, getMyStaffRow, auditNote, today, kvGet } = d;
   /* Admin Tools > Teacher portal / Parent portal switches. Off by default for a school; tests and old callers that pass nothing keep today's behaviour. */
@@ -282,8 +218,6 @@ export function installRoutes(app, d) {
       PRIMARY KEY (term, student_id, teacher_id, subject))`;
     await sql`CREATE TABLE IF NOT EXISTS appraisal_survey_answers (id VARCHAR(40) PRIMARY KEY, term VARCHAR(40) NOT NULL, teacher_id VARCHAR(191) NOT NULL, subject VARCHAR(40) NOT NULL, answers VARCHAR(40) NOT NULL,
       INDEX idx_apa_teacher (teacher_id, term))`;
-    await sql`CREATE TABLE IF NOT EXISTS appraisal_ratings (id VARCHAR(40) PRIMARY KEY, staff_id VARCHAR(191) NOT NULL, rating_month CHAR(7) NOT NULL, ratings TEXT NOT NULL, note TEXT,
-      rated_by VARCHAR(200), rated_by_id VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_apr (staff_id, rating_month))`;
     await sql`CREATE TABLE IF NOT EXISTS appraisal_training (id VARCHAR(40) PRIMARY KEY, staff_id VARCHAR(191) NOT NULL, title VARCHAR(200), hours DOUBLE, attended_on DATE, entered_by VARCHAR(200),
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, voided TINYINT(1) NOT NULL DEFAULT 0, INDEX idx_apt_staff (staff_id))`;
     await sql`CREATE TABLE IF NOT EXISTS appraisal_plans (id VARCHAR(40) PRIMARY KEY, staff_id VARCHAR(191) NOT NULL, year_label VARCHAR(40), strengths TEXT, focus TEXT, actions TEXT, written_by VARCHAR(200),
@@ -326,7 +260,7 @@ export function installRoutes(app, d) {
 
   /* settings: everyone signed in may read the switches (the screen needs them); only a manager changes them */
   app.get('/api/appraisal/settings', async (req, res) => {
-    try { const c = await ctx(req, res); if (!c) return; return res.json({ settings: c.all ? await settings() : withoutWeights(await settings()), questions: QUESTIONS, rubric: RUBRIC, answerWords: ANSWER_WORDS, ratingWords: RATING_WORDS }); }
+    try { const c = await ctx(req, res); if (!c) return; return res.json({ settings: await settings(), questions: QUESTIONS, rubric: RUBRIC, answerWords: ANSWER_WORDS, ratingWords: RATING_WORDS }); }
     catch (e) { return fail(res, e, 'settings'); }
   });
   app.put('/api/appraisal/settings', async (req, res) => {
@@ -335,7 +269,7 @@ export function installRoutes(app, d) {
       if (!noImpersonation(req, res)) return;
       if (!canManage(c.role, c.ov)) return res.status(403).json({ error: 'Only the Admin or Principal can change these settings.' });
       const before = await settings();
-      const next = normalizeSettings(Object.assign({}, before, req.body || {}, { weights: Object.assign({}, before.weights, (req.body || {}).weights || {}), groupWeights: mergeGW(before.groupWeights, (req.body || {}).groupWeights) }));
+      const next = normalizeSettings(Object.assign({}, before, req.body || {}, { weights: Object.assign({}, before.weights, (req.body || {}).weights || {}) }));
       for (const k of Object.keys(next)) await sql`INSERT INTO appraisal_settings (k, v) VALUES (${k}, ${JSON.stringify(next[k])}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
       if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'teacher-appraisal-settings', null, 'Appraisal settings changed', req.ip);
       return res.json({ settings: next });
@@ -513,162 +447,6 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'plan ack'); }
   });
 
-
-  /* ---- the daily-duty factors: worked out here from the school's own records, so the browser cannot change them ---- */
-  async function dutyData(ids, yr, set, t) {
-    const out = {}; ids.forEach((id) => { out[id] = {}; });
-    const want = new Set(ids.map(String));
-    const safe = async (fn) => { try { return await fn(); } catch (e) { try { log('appraisal duty', e && e.message); } catch (_) { /* ignore */ } return null; } };
-    const group = (rows, key) => { const m = new Map(); (rows || []).forEach((r) => { const k = String(r[key]); if (!want.has(k)) return; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; };
-    const json = (v, d) => { if (typeof v === 'string') { try { return JSON.parse(v); } catch (_) { return d; } } return v == null ? d : v; };
-    if (set.punch || set.leaves) {
-      const att = await safe(() => sql.query(`SELECT staff_id, date, status, session FROM staff_attendance_records WHERE date >= $1 AND date <= $2`, [yr.start, t]));
-      const reqs = set.leaves ? await safe(() => sql.query(`SELECT staff_id, from_date, to_date, reason FROM staff_leave_requests WHERE status = 'Approved'`, [])) : null;
-      const ab = group(att, 'staff_id'), rb = group(reqs, 'staff_id');
-      for (const id of ids) {
-        const a = (ab.get(String(id)) || []).map((r) => ({ date: String(r.date).slice(0, 10), status: r.status, session: r.session }));
-        if (att && set.punch) out[id].punch = punchPart(a);
-        if (att && set.leaves) out[id].leaves = leavesPart(a, (rb.get(String(id)) || []).map((r) => ({ from: r.from_date, to: r.to_date, reason: r.reason })), { allowance: set.leaveAllowance, exemptWords: set.exemptWords });
-      }
-    }
-    if (set.homework) {
-      const cond = `COALESCE(NULLIF(h.due_date, ''), NULLIF(h.assigned_date, '')) >= $1 AND COALESCE(NULLIF(h.due_date, ''), NULLIF(h.assigned_date, '')) <= $2`;
-      const items = await safe(() => sql.query(`SELECT h.id, h.staff_id, h.class_name, h.section, h.title, COALESCE(NULLIF(h.due_date, ''), NULLIF(h.assigned_date, '')) AS due FROM homework_items h WHERE ${cond}`, [yr.start, t]));
-      const marks = items && await safe(() => sql.query(`SELECT m.homework_id, m.status, m.marked_at FROM homework_marks m JOIN homework_items h ON h.id = m.homework_id WHERE m.status IS NOT NULL AND ${cond}`, [yr.start, t]));
-      const size = items && await safe(() => sql.query(`SELECT class_name, section, COUNT(*) AS c FROM students WHERE deleted_at IS NULL AND (status IS NULL OR LOWER(status) = 'active') GROUP BY class_name, section`, []));
-      if (items && marks && size) {
-        const sz = new Map(size.map((r) => [r.class_name + '|' + r.section, Number(r.c)]));
-        const mk = new Map(); marks.forEach((m) => { if (!mk.has(m.homework_id)) mk.set(m.homework_id, []); mk.get(m.homework_id).push({ status: m.status, at: m.marked_at ? new Date(m.marked_at).toISOString() : '' }); });
-        const by = group(items, 'staff_id');
-        for (const id of ids) out[id].homework = homeworkPart((by.get(String(id)) || []).map((h) => ({ id: h.id, title: h.title, className: h.class_name, section: h.section, dueDate: h.due, strength: sz.get(h.class_name + '|' + h.section) || 0, marked: mk.get(h.id) || [] })).filter((h) => h.strength > 0), t, { markDays: set.homeworkMarkDays });
-      }
-    }
-    if (set.marks) {
-      const exams = await safe(() => sql.query(`SELECT id, name, end_date, class_subjects FROM exam_defs`, []));
-      const subs = exams && await safe(() => sql.query(`SELECT name, class_name, section_staff FROM subjects`, []));
-      const fin = exams && await safe(() => sql.query(`SELECT exam_id, class_name, section, subject, finalized_at FROM marks_finalized`, []));
-      if (exams && subs && fin) {
-        const fm = new Map(fin.map((f) => [[f.exam_id, f.class_name, f.section, String(f.subject).toLowerCase()].join('|'), f.finalized_at]));
-        const teach = new Map();   // class|section|subject -> staff ids
-        subs.forEach((r) => { const ss = json(r.section_staff, {}) || {}; for (const [sec, list] of Object.entries(ss)) teach.set([r.class_name, sec, String(r.name).toLowerCase()].join('|'), Array.isArray(list) ? list.map(String) : []); });
-        const per = new Map(ids.map((id) => [String(id), []]));
-        for (const ex of exams) {
-          const end = String(ex.end_date || '').slice(0, 10); if (!isIsoDate(end) || end < yr.start) continue;
-          const due = new Date(Date.parse(end + 'T00:00:00Z') + set.marksDueDays * 86400000).toISOString().slice(0, 10);
-          const cs = json(ex.class_subjects, {}) || {};
-          for (const [key, list] of Object.entries(cs)) {
-            const [cn, sec] = key.split('||'); if (!cn || !sec || !Array.isArray(list)) continue;
-            for (const sub of list) {
-              const nm = String(sub && sub.name || ''); if (!nm) continue;
-              const fa = fm.get([ex.id, cn, sec, nm.toLowerCase()].join('|'));
-              for (const sid of teach.get([cn, sec, nm.toLowerCase()].join('|')) || []) if (per.has(sid)) per.get(sid).push({ examName: ex.name, className: cn, section: sec, subject: nm, due, finalizedAt: fa ? new Date(fa).toISOString() : null });
-            }
-          }
-        }
-        for (const id of ids) out[id].marks = marksPart(per.get(String(id)) || [], t);
-      }
-    }
-    if (set.learning) {
-      const cases = await safe(() => sql.query(`SELECT c.*, s.class_name AS stu_class, s.first_name, s.last_name FROM ls_cases c LEFT JOIN students s ON s.id = c.student_id WHERE c.start_date >= $1 AND c.status <> 'watch'`, [yr.start]));
-      if (cases) {
-        const ck = (await safe(() => sql.query(`SELECT case_id, sess_date FROM ls_checkins`, []))) || [], ts = (await safe(() => sql.query(`SELECT case_id, kind, week_no AS week, score, total, taken_on FROM ls_tests`, []))) || [];
-        const ckBy = new Map(), tsBy = new Map();
-        ck.forEach((x) => { if (!ckBy.has(x.case_id)) ckBy.set(x.case_id, []); ckBy.get(x.case_id).push({ date: x.sess_date }); });
-        ts.forEach((x) => { if (!tsBy.has(x.case_id)) tsBy.set(x.case_id, []); tsBy.get(x.case_id).push({ kind: x.kind, week: Number(x.week), score: x.score, total: x.total, taken_on: x.taken_on }); });
-        const by = group(cases, 'owner_staff_id');
-        for (const id of ids) out[id].learning = learningPart((by.get(String(id)) || []).map((c) => ({ status: c.status, tier: Number(c.tier), subject: c.subject, skill: c.skill || '', startDate: c.start_date, reviewOn: c.review_on, baselineLevel: c.baseline_level == null ? null : Number(c.baseline_level), targetLevel: c.target_level == null ? null : Number(c.target_level),
-          className: c.stu_class || '', name: [c.first_name, c.last_name].filter(Boolean).join(' ') || 'A child', parentTold: !!Number(c.parent_told), closeReason: c.close_reason || '', checkins: ckBy.get(c.id) || [], tests: tsBy.get(c.id) || [] })), t);
-      }
-    }
-    if (set.rating) {
-      const rr = await safe(() => sql.query(`SELECT staff_id, rating_month, ratings, note FROM appraisal_ratings WHERE rating_month >= $1`, [String(yr.start).slice(0, 7)]));
-      const rb = group(rr, 'staff_id');
-      for (const id of ids) { const rows = (rb.get(String(id)) || []).map((r) => ({ month: r.rating_month, ratings: json(r.ratings, {}), note: r.note || '' })); if (rows.length) out[id].rating = ratingPart(rows); }
-    }
-    return out;
-  }
-
-  async function personFor(id, set, yr, duty, designation) {
-    const visits = (await sql`SELECT * FROM appraisal_visits WHERE staff_id = ${id} AND visit_date >= ${yr.start}`).map(r => ({ observerId: r.observer_id, voided: !!r.voided, ratings: JSON.parse(r.ratings || '{}') }));
-    const training = await sql`SELECT hours FROM appraisal_training WHERE staff_id = ${id} AND voided = 0 AND attended_on >= ${yr.start}`;
-    const plan = (await sql`SELECT id, year_label, strengths, focus, actions, written_by, created_at, acknowledged_at FROM appraisal_plans WHERE staff_id = ${id} ORDER BY created_at DESC LIMIT 1`)[0] || null;
-    return {
-      group: calcLib().groupOf(designation, set.staffGroups && set.staffGroups[id], set),
-      visits: set.visits ? aggregateVisits(visits) : null,
-      survey: set.survey ? await surveyFor(id, yr.label, set) : null,
-      trainingHours: training.reduce((a, r) => a + Number(r.hours || 0), 0),
-      duty: duty[id] || {},
-      plan: plan ? { id: plan.id, year: plan.year_label, strengths: plan.strengths, focus: plan.focus, actions: plan.actions, by: plan.written_by, at: plan.created_at, acknowledgedAt: plan.acknowledged_at || null } : null,
-    };
-  }
-
-  /* A teacher's score is put together here so the weights never leave the server. Everything the server itself holds (visits, feedback,
-     punch-in, leaves, homework, marks entry, Learning Support) is taken from the records, never from the browser, so asking again with
-     made-up numbers cannot be used to work the weights out. Only what the server cannot see (marks results, syllabus, Spoken English) is
-     accepted from the screen, and a teacher can ask only a few times a minute. */
-  const askLog = new Map();
-  const tooMany = (uid) => { const now = Date.now(), r = (askLog.get(uid) || []).filter(t => now - t < 60000); r.push(now); askLog.set(uid, r); return r.length > 12; };
-  app.post('/api/appraisal/compose', async (req, res) => {
-    try {
-      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
-      if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
-      if (c.all) return res.status(400).json({ error: 'Managers work the score out on their own screen.' });
-      if (!c.staffId) return res.json({ composite: composeHidden({}, await settings()) });
-      if (tooMany(String(req.authUser.id))) return res.status(429).json({ error: 'Please wait a minute and try again.' });
-      const set = await settings(), yr = appraisalYear(set, todayStr());
-      const duty = await dutyData([c.staffId], yr, set, todayStr());
-      const dz = (await sql`SELECT designation FROM staff WHERE id = ${c.staffId}`)[0];
-      const p = await personFor(c.staffId, set, yr, duty, dz && dz.designation);
-      if (p.group === 'excluded') return res.json({ composite: composeHidden({}, set, 'excluded') });
-      const given = (req.body && req.body.parts) || {};
-      const fromScreen = (k) => (given[k] && given[k].score !== null && given[k].score !== undefined ? { score: given[k].score } : null);
-      const dd = p.duty || {}, sc = (x) => (x && x.score !== null && x.score !== undefined ? { score: x.score } : null);
-      const lib = calcLib();
-      const parts = {
-        results: fromScreen('results'), record: fromScreen('record'), spoken: fromScreen('spoken'),
-        visits: p.visits && p.visits.avg != null ? { score: lib.fromFour(p.visits.avg) } : null,
-        survey: p.survey && !p.survey.hidden && p.survey.avg != null ? { score: lib.fromFour(p.survey.avg) } : null,
-        learning: sc(dd.learning), rating: sc(dd.rating), homework: sc(dd.homework), punch: sc(dd.punch), marks: sc(dd.marks), leaves: sc(dd.leaves),
-      };
-      return res.json({ composite: composeHidden(parts, set, p.group), group: p.group });
-    } catch (e) { return fail(res, e, 'compose'); }
-  });
-
-  /* ---- monthly rating of non-teaching staff and specialists by their supervisor ---- */
-  app.get('/api/appraisal/ratings', async (req, res) => {
-    try {
-      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
-      if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
-      const staffId = c.all ? String(req.query.staffId || '') : c.staffId;
-      if (!c.all && req.query.staffId && String(req.query.staffId) !== c.staffId) return res.status(403).json({ error: 'You can see only your own ratings.' });
-      if (!staffId) return res.json({ ratings: [], items: RATING_ITEMS });
-      const rows = await sql`SELECT id, staff_id, rating_month, ratings, note, rated_by, created_at FROM appraisal_ratings WHERE staff_id = ${staffId} ORDER BY rating_month DESC`;
-      return res.json({ items: RATING_ITEMS, ratings: rows.map(r => ({ id: r.id, month: r.rating_month, ratings: typeof r.ratings === 'string' ? JSON.parse(r.ratings || '{}') : (r.ratings || {}), note: r.note || '', by: r.rated_by || '', at: r.created_at })) });
-    } catch (e) { return fail(res, e, 'ratings'); }
-  });
-  app.post('/api/appraisal/ratings', async (req, res) => {
-    try {
-      const c = await ctx(req, res); if (!c) return;
-      if (!noImpersonation(req, res)) return;
-      if (!(await settings()).rating) return res.status(400).json({ error: 'Monthly ratings are switched off.' });
-      if (!canRecordVisit(c.role, c.ov)) return res.status(403).json({ error: 'You do not have permission to record staff ratings.' });
-      const v = validateRating(req.body, todayStr().slice(0, 7));
-      if (v.error) return res.status(400).json({ error: v.error });
-      const o = v.ok;
-      if (o.staffId && o.staffId === c.staffId) return res.status(403).json({ error: 'You cannot rate yourself.' });
-      const st = (await sql`SELECT id, designation FROM staff WHERE id = ${o.staffId}`)[0];
-      if (!st) return res.status(400).json({ error: 'That staff member was not found.' });
-      const set = await settings();
-      if (calcLib().groupOf(st.designation, set.staffGroups && set.staffGroups[o.staffId], set) === 'excluded') return res.status(400).json({ error: 'This person is not part of the appraisal.' });
-      const dup = await sql`SELECT id FROM appraisal_ratings WHERE staff_id = ${o.staffId} AND rating_month = ${o.month}`;
-      if (dup.length) return res.status(409).json({ error: 'This month is already rated. A rating is written once and cannot be edited.' });
-      const id = 'rat_' + rnd(8);
-      await sql`INSERT INTO appraisal_ratings (id, staff_id, rating_month, ratings, note, rated_by, rated_by_id) VALUES (${id}, ${o.staffId}, ${o.month}, ${JSON.stringify(o.ratings)}, ${o.note}, ${String(req.authUser.name || '').slice(0, 200)}, ${String(req.authUser.id)})`;
-      await auditNote(req.authUser.name, c.role, 'POST', 'teacher-appraisal-rating', id, `Monthly rating ${o.month} recorded for staff ${o.staffId}`, req.ip);
-      return res.json({ ok: true, id });
-    } catch (e) { return fail(res, e, 'rating save'); }
-  });
-
   /* ---- one summary the screen turns into profiles. A teacher gets only their own row; managers get everyone. ---- */
   app.get('/api/appraisal/summary', async (req, res) => {
     try {
@@ -676,15 +454,23 @@ export function installRoutes(app, d) {
       if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
       const set = await settings();
       const wanted = c.all ? null : (c.staffId ? [c.staffId] : []);
-      if (wanted && !wanted.length) return res.json({ settings: c.all ? set : withoutWeights(set), people: {}, ranking: false });
+      if (wanted && !wanted.length) return res.json({ settings: set, people: {}, ranking: false });
       const yr = appraisalYear(set, todayStr());
-      const staff = await sql`SELECT id, designation FROM staff`;
-      const desig = new Map(staff.map(s => [String(s.id), s.designation]));
+      const staff = await sql`SELECT id FROM staff`;
       const ids = (wanted || staff.map(s => String(s.id)));
-      const duty = await dutyData(ids, yr, set, todayStr());
       const people = {};
-      for (const id of ids) people[id] = await personFor(id, set, yr, duty, desig.get(String(id)));
-      return res.json({ settings: c.all ? set : withoutWeights(set), year: yr, people, ranking: set.ranking && canSeeRanking(c.role) });
+      for (const id of ids) {
+        const visits = (await sql`SELECT * FROM appraisal_visits WHERE staff_id = ${id} AND visit_date >= ${yr.start}`).map(r => ({ observerId: r.observer_id, voided: !!r.voided, ratings: JSON.parse(r.ratings || '{}') }));
+        const training = await sql`SELECT hours FROM appraisal_training WHERE staff_id = ${id} AND voided = 0 AND attended_on >= ${yr.start}`;
+        const plan = (await sql`SELECT id, year_label, strengths, focus, actions, written_by, created_at, acknowledged_at FROM appraisal_plans WHERE staff_id = ${id} ORDER BY created_at DESC LIMIT 1`)[0] || null;
+        people[id] = {
+          visits: set.visits ? aggregateVisits(visits) : null,
+          survey: set.survey ? await surveyFor(id, yr.label, set) : null,
+          trainingHours: training.reduce((a, r) => a + Number(r.hours || 0), 0),
+          plan: plan ? { id: plan.id, year: plan.year_label, strengths: plan.strengths, focus: plan.focus, actions: plan.actions, by: plan.written_by, at: plan.created_at, acknowledgedAt: plan.acknowledged_at || null } : null,
+        };
+      }
+      return res.json({ settings: set, year: yr, people, ranking: set.ranking && canSeeRanking(c.role) });
     } catch (e) { return fail(res, e, 'summary'); }
   });
   app.get('/api/appraisal/training', async (req, res) => {
@@ -698,5 +484,3 @@ export function installRoutes(app, d) {
     } catch (e) { return fail(res, e, 'training list'); }
   });
 }
-
-// deploy-sync 2026-12-31

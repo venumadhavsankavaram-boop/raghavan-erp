@@ -8,7 +8,7 @@
      - The page itself ('/') is always asked for fresh, but if the network is slow (4 s) or down, the last saved
        copy is shown instead of a blank screen.
    Bump CACHE_NAME whenever this file's behaviour changes so old caches get cleared. */
-const CACHE_NAME = 'school-erp-shell-v122';
+const CACHE_NAME = 'school-erp-shell-v118';
 const SHELL_URLS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -127,5 +127,3 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
-
-// deploy-sync 2026-12-31
