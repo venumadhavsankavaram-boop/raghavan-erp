@@ -553,12 +553,46 @@ export function installRoutes(app, d) {
     return out;
   }
 
-  /* ---- a teacher's own score, put together here so the weights stay on the server ---- */
+  async function personFor(id, set, yr, duty) {
+    const visits = (await sql`SELECT * FROM appraisal_visits WHERE staff_id = ${id} AND visit_date >= ${yr.start}`).map(r => ({ observerId: r.observer_id, voided: !!r.voided, ratings: JSON.parse(r.ratings || '{}') }));
+    const training = await sql`SELECT hours FROM appraisal_training WHERE staff_id = ${id} AND voided = 0 AND attended_on >= ${yr.start}`;
+    const plan = (await sql`SELECT id, year_label, strengths, focus, actions, written_by, created_at, acknowledged_at FROM appraisal_plans WHERE staff_id = ${id} ORDER BY created_at DESC LIMIT 1`)[0] || null;
+    return {
+      visits: set.visits ? aggregateVisits(visits) : null,
+      survey: set.survey ? await surveyFor(id, yr.label, set) : null,
+      trainingHours: training.reduce((a, r) => a + Number(r.hours || 0), 0),
+      duty: duty[id] || {},
+      plan: plan ? { id: plan.id, year: plan.year_label, strengths: plan.strengths, focus: plan.focus, actions: plan.actions, by: plan.written_by, at: plan.created_at, acknowledgedAt: plan.acknowledged_at || null } : null,
+    };
+  }
+
+  /* A teacher's score is put together here so the weights never leave the server. Everything the server itself holds (visits, feedback,
+     punch-in, leaves, homework, marks entry, Learning Support) is taken from the records, never from the browser, so asking again with
+     made-up numbers cannot be used to work the weights out. Only what the server cannot see (marks results, syllabus, Spoken English) is
+     accepted from the screen, and a teacher can ask only a few times a minute. */
+  const askLog = new Map();
+  const tooMany = (uid) => { const now = Date.now(), r = (askLog.get(uid) || []).filter(t => now - t < 60000); r.push(now); askLog.set(uid, r); return r.length > 12; };
   app.post('/api/appraisal/compose', async (req, res) => {
     try {
       const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
       if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
-      return res.json({ composite: composeHidden(req.body && req.body.parts, await settings()) });
+      if (c.all) return res.status(400).json({ error: 'Managers work the score out on their own screen.' });
+      if (!c.staffId) return res.json({ composite: composeHidden({}, await settings()) });
+      if (tooMany(String(req.authUser.id))) return res.status(429).json({ error: 'Please wait a minute and try again.' });
+      const set = await settings(), yr = appraisalYear(set, todayStr());
+      const duty = await dutyData([c.staffId], yr, set, todayStr());
+      const p = await personFor(c.staffId, set, yr, duty);
+      const given = (req.body && req.body.parts) || {};
+      const fromScreen = (k) => (given[k] && given[k].score !== null && given[k].score !== undefined ? { score: given[k].score } : null);
+      const dd = p.duty || {}, sc = (x) => (x && x.score !== null && x.score !== undefined ? { score: x.score } : null);
+      const lib = calcLib();
+      const parts = {
+        results: fromScreen('results'), record: fromScreen('record'), spoken: fromScreen('spoken'),
+        visits: p.visits && p.visits.avg != null ? { score: lib.fromFour(p.visits.avg) } : null,
+        survey: p.survey && !p.survey.hidden && p.survey.avg != null ? { score: lib.fromFour(p.survey.avg) } : null,
+        learning: sc(dd.learning), homework: sc(dd.homework), punch: sc(dd.punch), marks: sc(dd.marks), leaves: sc(dd.leaves),
+      };
+      return res.json({ composite: composeHidden(parts, set) });
     } catch (e) { return fail(res, e, 'compose'); }
   });
 
@@ -575,18 +609,7 @@ export function installRoutes(app, d) {
       const ids = (wanted || staff.map(s => String(s.id)));
       const duty = await dutyData(ids, yr, set, todayStr());
       const people = {};
-      for (const id of ids) {
-        const visits = (await sql`SELECT * FROM appraisal_visits WHERE staff_id = ${id} AND visit_date >= ${yr.start}`).map(r => ({ observerId: r.observer_id, voided: !!r.voided, ratings: JSON.parse(r.ratings || '{}') }));
-        const training = await sql`SELECT hours FROM appraisal_training WHERE staff_id = ${id} AND voided = 0 AND attended_on >= ${yr.start}`;
-        const plan = (await sql`SELECT id, year_label, strengths, focus, actions, written_by, created_at, acknowledged_at FROM appraisal_plans WHERE staff_id = ${id} ORDER BY created_at DESC LIMIT 1`)[0] || null;
-        people[id] = {
-          visits: set.visits ? aggregateVisits(visits) : null,
-          survey: set.survey ? await surveyFor(id, yr.label, set) : null,
-          trainingHours: training.reduce((a, r) => a + Number(r.hours || 0), 0),
-          duty: duty[id] || {},
-          plan: plan ? { id: plan.id, year: plan.year_label, strengths: plan.strengths, focus: plan.focus, actions: plan.actions, by: plan.written_by, at: plan.created_at, acknowledgedAt: plan.acknowledged_at || null } : null,
-        };
-      }
+      for (const id of ids) people[id] = await personFor(id, set, yr, duty);
       return res.json({ settings: c.all ? set : withoutWeights(set), year: yr, people, ranking: set.ranking && canSeeRanking(c.role) });
     } catch (e) { return fail(res, e, 'summary'); }
   });

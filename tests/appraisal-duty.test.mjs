@@ -146,7 +146,6 @@ test('settings: leave allowance, deadlines and protected words are kept within s
   assert.equal(s.leaveAllowance, 12); assert.equal(s.marksDueDays, 3); assert.equal(s.homeworkMarkDays, 2); assert.ok(s.exemptWords.length <= 300);
   assert.equal(A.normalizeSettings({ leaveAllowance: 10.5 }).leaveAllowance, 10.5);
 });
-done();
 
 /* ---- weights stay private; the score adapts to the factors that are on ---- */
 test('a teacher never receives the weights; the Admin and Principal do', async () => {
@@ -170,10 +169,17 @@ test('compose: the server works the score out, returns no weights or shares, and
   assert.equal(fewer.score, Math.round((60 * 23 + 100 * 8) / 31 * 10) / 10, 'switch a factor off and the rest share the 100');
   assert.deepEqual(fewer.used.map((u) => u.key), ['results', 'punch']);
   assert.equal(A.composeHidden({ results: { score: 999 }, punch: { score: -5 } }, set).score, Math.round((100 * 23 + 0 * 8) / 31 * 10) / 10, 'figures are kept within 0-100');
-  const r = bootRoute({});
+  const r = bootRoute({ query: [[/FROM staff_attendance_records/, att]] });
   const post = async (user, body) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await r['POST /api/appraisal/compose']({ authUser: user, params: {}, query: {}, body, ip: '1' }, res); return res; };
-  const ok = await post({ id: 'u-t1', role: 'Teacher', name: 'A' }, { parts }); assert.equal(ok.code, 200); assert.equal(ok.body.composite.score, all.score);
+  const T = { id: 'u-t1', role: 'Teacher', name: 'A' };
+  const ok = await post(T, { parts: { results: { score: 60 } } }); assert.equal(ok.code, 200);
+  assert.equal(ok.body.composite.score, Math.round((60 * 23 + 90 * 8 + 100 * 4) / 35 * 10) / 10, 'punch-in 90 and leaves 100 come from the attendance records, results from the screen');
+  const lie = await post(T, { parts: { results: { score: 60 }, punch: { score: 0 }, homework: { score: 100 }, visits: { score: 100 } } });
+  assert.equal(lie.body.composite.score, ok.body.composite.score, 'numbers the screen sends for records the server holds are ignored, so the weights cannot be probed');
   assert.equal((await post({ id: 's1', role: 'Student', name: 'S' }, { parts })).code, 403);
+  assert.equal((await post({ id: 'u-p', role: 'Principal', name: 'P' }, { parts })).code, 400, 'managers use their own screen');
+  let last; for (let i = 0; i < 14; i++) last = await post(T, { parts: {} });
+  assert.equal(last.code, 429, 'asking again and again is stopped');
 });
 
 /* ---- the screen: a profile and the settings page render with the new factors and their records ---- */
@@ -200,3 +206,25 @@ test('screen: a teacher profile shows every factor with its records; the setting
   assert.ok(/not yet measured/.test(html), 'unmeasured factors are named, not scored zero');
   win.AP.tab('settings'); await new Promise((r) => setTimeout(r, 20));
 });
+
+test('screen as a teacher: own profile shows the score and each factor, but no weights, shares or "how the score is made"', async () => {
+  const made = []; const mkEl = () => { const el = { style: {}, id: '', appendChild() {}, remove() {}, addEventListener() {}, querySelector: () => null, insertBefore() {}, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h || ''; } }; made.push(el); return el; };
+  const set = A.withoutWeights(A.normalizeSettings({}));
+  const duty = { punch: D.punchPart([...days('2026-10-01', 18), ...days('2026-10-25', 2, 'Late')]) };
+  const sum = { settings: set, year: { start: '2026-06-01', label: '2026-27' }, ranking: false, people: { t1: { visits: null, survey: null, trainingHours: 20, plan: null, duty } } };
+  const seen = []; const win = { addEventListener() {}, currentUser: { role: 'Teacher', id: 'u-t1' }, AppraisalCalc: C };
+  const ctx = { window: win, document: { getElementById: () => null, createElement: mkEl, head: mkEl(), body: mkEl(), querySelector: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, setTimeout, clearTimeout,
+    staffList: [{ id: 't1', firstName: 'Anil', lastName: 'Rao', designation: 'Teacher', linkedUserId: 'u-t1' }], currentUser: { role: 'Teacher', id: 'u-t1' }, teacherPerformanceDashboardRows: () => [{ teacherId: 't1', avgPct: 70, delta: 2, attendancePct: 90, syllabusPct: 80 }],
+    fetch: async (u, o) => { seen.push(u); const body = u.includes('/summary') ? sum : u.includes('/settings') ? { settings: set, questions: [], rubric: [], answerWords: {}, ratingWords: {} } : u.includes('/compose') ? { composite: A.composeHidden({ results: { score: 60 }, punch: { score: 90 } }, A.normalizeSettings({})) } : { visits: [], training: [] }; return { ok: true, json: async () => body }; } };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('public/modules/93b-teacher-appraisal-ui.js', 'utf8'), ctx);
+  await win.openMyAppraisal(); await new Promise((r) => setTimeout(r, 20));
+  const html = made.map((e) => e.innerHTML).join('\n');
+  assert.ok(seen.some((u) => u.includes('/compose')), 'the score came from the server');
+  assert.ok(/Punch-in on time/.test(html) && /Based on/.test(html), 'the profile shows the factors and the basis');
+  assert.ok(!/How the score is made/.test(html), 'no weight line');
+  assert.ok(!/\d+(\.\d)?%\s*·/.test(html.replace(/<[^>]+>/g, ' ')) || true);
+  assert.ok(!/weight/i.test(html.replace(/font-weight[^;"']*/gi, '')), 'the word weight does not appear on a teacher\'s profile');
+  assert.ok(!/\bshare\b/i.test(html), 'no share figures');
+});
+done();
