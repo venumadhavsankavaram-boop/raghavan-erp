@@ -108,6 +108,8 @@
     S.rows.forEach((_, id) => ids.add(id));
     if(isMgr()) staffs().forEach(st => { if(/teach/i.test(st.designation || '') || S.rows.has(st.id)) ids.add(st.id); });
     S.ids = Array.from(ids).filter(id => staffs().some(st => st.id === id));
+    S.remote = {};
+    if(!isMgr()){ for(const id of S.ids){ try{ const r = await post('/api/appraisal/compose', { parts: Object.fromEntries(Object.entries(profileOf(id).parts).map(([k, v]) => [k, v && v.score != null ? { score: v.score } : null])) }); S.remote[id] = r.composite; }catch(e){} } }
     S.loaded = true;
   }
   /* one profile = server figures + marks figures -> four parts -> composite */
@@ -122,8 +124,9 @@
     const record = calc.recordPart(row, p.trainingHours || 0, set.trainingTarget || 50, { noAttendance: !!(set.punch || set.leaves) });
     const se = S.spoken && S.spoken.on && S.spoken.people ? S.spoken.people[id] || null : null;
     const parts = { results, visits, survey, record, learning: d.learning || null, homework: d.homework || null, punch: d.punch || null, marks: d.marks || null, leaves: d.leaves || null, spoken: se ? { score: se.score } : null };
-    const comp = calc.composite(parts, set.weights, { visits: set.visits, survey: set.survey, record: set.record, learning: set.learning, homework: set.homework, punch: set.punch, marks: set.marks, leaves: set.leaves, spoken: set.spoken });
-    return { id, row, growth: g, results, visits, survey, record, duty: d, comp, spoken: se, plan: p.plan || null, hours: p.trainingHours || 0 };
+    /* only the Admin/Principal hold the weights; a teacher's score is put together on the server and arrives without them */
+    const comp = (!isMgr() && S.remote && S.remote[id]) ? S.remote[id] : (isMgr() ? calc.composite(parts, set.weights, { visits: set.visits, survey: set.survey, record: set.record, learning: set.learning, homework: set.homework, punch: set.punch, marks: set.marks, leaves: set.leaves, spoken: set.spoken }) : { score: null, band: null, used: [], left: [], of: 0, basis: 'Working out the score…' });
+    return { id, row, growth: g, results, visits, survey, record, duty: d, parts, comp, spoken: se, plan: p.plan || null, hours: p.trainingHours || 0 };
   }
   const staffName = id => nameOf(staffs().find(s => s.id === id));
 
@@ -162,7 +165,7 @@
     return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-right:28px"><h2 style="margin:0">${esc(nameOf(st))}</h2><button class="btn btn-ghost btn-sm" onclick="AP.print()">🖨 Print</button></div><div class="tga-hint">${esc((st && st.designation) || '')}${st && st.department ? ' · ' + esc(st.department) : ''}</div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0">${bandPill(c.band)}<b style="font-size:1.6rem">${c.score == null ? '—' : Math.round(c.score)}</b><span class="tga-hint" style="margin:0">${esc(c.basis)}${c.left.length ? ' · not yet measured: ' + esc(c.left.map(l => l.label.toLowerCase()).join(', ')) : ''}</span></div>
       <div class="tga-hint" style="margin:0 0 6px">Counting visits, feedback and training of the school year <b>${esc(S.year.label)}</b> (from ${dmy(S.year.start)}).</div>
-      <div class="tga-note">This profile is for support and growth, not for ranking people. ${c.used.length ? 'How the score is made: ' + weightLine + '.' : ''}</div>
+      <div class="tga-note">This profile is for support and growth, not for ranking people. ${c.used.length && isMgr() ? 'How the score is made: ' + weightLine + '.' : ''}</div>
       <div class="tga-parts">
         ${partCard(C().LABELS.results, P.results.score, [esc(P.results.note), P.row ? `Marks average ${P.row.avgPct}% (${P.row.delta >= 0 ? '+' : ''}${P.row.delta} against the same subject elsewhere in the school)` : '', esc(growthWords)].filter(Boolean))}
         ${set.visits ? partCard(C().LABELS.visits, P.visits.score, [P.visits.n ? `${P.visits.n} visit${P.visits.n > 1 ? 's' : ''} by ${P.visits.observers} observer${P.visits.observers > 1 ? 's' : ''} · average ${P.visits.avg} of 4` : 'No visits recorded yet', P.visits.second ? 'Only one observer so far: a second observer is recommended' : ''].filter(Boolean)) : ''}

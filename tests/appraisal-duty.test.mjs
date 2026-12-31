@@ -148,6 +148,34 @@ test('settings: leave allowance, deadlines and protected words are kept within s
 });
 done();
 
+/* ---- weights stay private; the score adapts to the factors that are on ---- */
+test('a teacher never receives the weights; the Admin and Principal do', async () => {
+  const r = bootRoute({ query: [[/FROM staff_attendance_records/, att]] });
+  const t = await summary(r, { id: 'u-t1', role: 'Teacher', name: 'Anil' });
+  assert.equal(t.body.settings.weights, undefined); assert.ok(!JSON.stringify(t.body).includes('"weights"'));
+  const p = await summary(r, { id: 'u-p', role: 'Principal', name: 'P' });
+  assert.deepEqual(p.body.settings.weights, A.DEFAULT_WEIGHTS);
+  const cfg = async (user) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await r['GET /api/appraisal/settings']({ authUser: user, params: {}, query: {}, body: {}, ip: '1' }, res); return res.body; };
+  assert.equal((await cfg({ id: 'u-t1', role: 'Teacher', name: 'A' })).settings.weights, undefined);
+  assert.ok((await cfg({ id: 'u-p', role: 'Principal', name: 'P' })).settings.weights);
+});
+test('compose: the server works the score out, returns no weights or shares, and adapts to the factors that are on', async () => {
+  const set = A.normalizeSettings({});
+  const parts = { results: { score: 60 }, punch: { score: 100 }, homework: { score: 80 } };
+  const all = A.composeHidden(parts, set);
+  assert.equal(all.score, Math.round((60 * 23 + 100 * 8 + 80 * 10) / 41 * 10) / 10);
+  assert.ok(all.used.every((u) => Object.keys(u).sort().join() === 'key,label'), 'only key and label leave the server');
+  assert.ok(!JSON.stringify(all).includes('weight') && !JSON.stringify(all).includes('share'));
+  const fewer = A.composeHidden(parts, A.normalizeSettings({ homework: false }));
+  assert.equal(fewer.score, Math.round((60 * 23 + 100 * 8) / 31 * 10) / 10, 'switch a factor off and the rest share the 100');
+  assert.deepEqual(fewer.used.map((u) => u.key), ['results', 'punch']);
+  assert.equal(A.composeHidden({ results: { score: 999 }, punch: { score: -5 } }, set).score, Math.round((100 * 23 + 0 * 8) / 31 * 10) / 10, 'figures are kept within 0-100');
+  const r = bootRoute({});
+  const post = async (user, body) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await r['POST /api/appraisal/compose']({ authUser: user, params: {}, query: {}, body, ip: '1' }, res); return res; };
+  const ok = await post({ id: 'u-t1', role: 'Teacher', name: 'A' }, { parts }); assert.equal(ok.code, 200); assert.equal(ok.body.composite.score, all.score);
+  assert.equal((await post({ id: 's1', role: 'Student', name: 'S' }, { parts })).code, 403);
+});
+
 /* ---- the screen: a profile and the settings page render with the new factors and their records ---- */
 import fs from 'node:fs';
 import vm from 'node:vm';

@@ -12,6 +12,9 @@
      everyone only if Roles & Permissions gives it "Staff appraisal - see every teacher".
    The matching screens are public/modules/93b-teacher-appraisal-ui.js (and 93-teacher-appraisal-calc.js for the score). */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { punchPart, leavesPart, homeworkPart, marksPart, learningPart } from './appraisal-duty.js';
 
 export const ADDON = {
@@ -214,6 +217,27 @@ export function validatePlan(b) {
 /* ======================================================================================================
    Routes
    ====================================================================================================== */
+/* The score formula lives in the screen file (so the Admin's screen can show it), but a teacher's weights must never reach the teacher's
+   browser. So for a teacher the SERVER puts the parts together, using the same file, and sends back only the score and the band. */
+let _calc = null;
+function calcLib() {
+  if (_calc) return _calc;
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const src = fs.readFileSync(path.join(here, '..', 'public', 'modules', '93-teacher-appraisal-calc.js'), 'utf8');
+  const w = {}; new Function('window', src)(w); _calc = w.AppraisalCalc; return _calc;
+}
+const SWITCHES = ['visits', 'survey', 'record', 'learning', 'homework', 'punch', 'marks', 'leaves', 'spoken'];
+/** Only the figures a teacher already sees on their own profile go in; weights and shares never come out. */
+export function composeHidden(parts, set) {
+  const clean = {};
+  for (const k of calcLib().ORDER) { const p = parts && parts[k]; const n = p && p.score !== null && p.score !== undefined ? Number(p.score) : NaN; clean[k] = Number.isFinite(n) ? { score: Math.max(0, Math.min(100, n)) } : null; }
+  const on = {}; SWITCHES.forEach((k) => { on[k] = set[k] !== false; });
+  const c = calcLib().composite(clean, set.weights, on);
+  return { score: c.score, band: c.band, left: c.left, of: c.of, basis: c.basis, used: c.used.map((u) => ({ key: u.key, label: u.label })) };
+}
+/** A teacher never receives the weights. */
+export const withoutWeights = (set) => { const o = { ...set }; delete o.weights; return o; };
+
 export function installRoutes(app, d) {
   const { sql, addonOn, crypto, log, myStudents, getRoleOverride, getMyStaffRow, auditNote, today, kvGet } = d;
   /* Admin Tools > Teacher portal / Parent portal switches. Off by default for a school; tests and old callers that pass nothing keep today's behaviour. */
@@ -272,7 +296,7 @@ export function installRoutes(app, d) {
 
   /* settings: everyone signed in may read the switches (the screen needs them); only a manager changes them */
   app.get('/api/appraisal/settings', async (req, res) => {
-    try { const c = await ctx(req, res); if (!c) return; return res.json({ settings: await settings(), questions: QUESTIONS, rubric: RUBRIC, answerWords: ANSWER_WORDS, ratingWords: RATING_WORDS }); }
+    try { const c = await ctx(req, res); if (!c) return; return res.json({ settings: c.all ? await settings() : withoutWeights(await settings()), questions: QUESTIONS, rubric: RUBRIC, answerWords: ANSWER_WORDS, ratingWords: RATING_WORDS }); }
     catch (e) { return fail(res, e, 'settings'); }
   });
   app.put('/api/appraisal/settings', async (req, res) => {
@@ -529,6 +553,15 @@ export function installRoutes(app, d) {
     return out;
   }
 
+  /* ---- a teacher's own score, put together here so the weights stay on the server ---- */
+  app.post('/api/appraisal/compose', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return; if (growthOff(c, res)) return;
+      if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
+      return res.json({ composite: composeHidden(req.body && req.body.parts, await settings()) });
+    } catch (e) { return fail(res, e, 'compose'); }
+  });
+
   /* ---- one summary the screen turns into profiles. A teacher gets only their own row; managers get everyone. ---- */
   app.get('/api/appraisal/summary', async (req, res) => {
     try {
@@ -536,7 +569,7 @@ export function installRoutes(app, d) {
       if (['Student', 'Parent'].includes(c.role)) return res.status(403).json({ error: 'Not available.' });
       const set = await settings();
       const wanted = c.all ? null : (c.staffId ? [c.staffId] : []);
-      if (wanted && !wanted.length) return res.json({ settings: set, people: {}, ranking: false });
+      if (wanted && !wanted.length) return res.json({ settings: c.all ? set : withoutWeights(set), people: {}, ranking: false });
       const yr = appraisalYear(set, todayStr());
       const staff = await sql`SELECT id FROM staff`;
       const ids = (wanted || staff.map(s => String(s.id)));
@@ -554,7 +587,7 @@ export function installRoutes(app, d) {
           plan: plan ? { id: plan.id, year: plan.year_label, strengths: plan.strengths, focus: plan.focus, actions: plan.actions, by: plan.written_by, at: plan.created_at, acknowledgedAt: plan.acknowledged_at || null } : null,
         };
       }
-      return res.json({ settings: set, year: yr, people, ranking: set.ranking && canSeeRanking(c.role) });
+      return res.json({ settings: c.all ? set : withoutWeights(set), year: yr, people, ranking: set.ranking && canSeeRanking(c.role) });
     } catch (e) { return fail(res, e, 'summary'); }
   });
   app.get('/api/appraisal/training', async (req, res) => {
