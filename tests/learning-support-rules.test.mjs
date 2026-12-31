@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as L from '../addons/learning-support.js';
+import * as L from '../addons/learning-support-v2.js';
 
 const TODAY = '2026-12-30';
 const S = L.DEFAULT_SETTINGS;
@@ -228,7 +228,7 @@ test('dashboard counts tiers, results and who is not following up', () => {
 });
 
 /* ---------- teacher goals, programme health, parent card ---------- */
-import * as G from '../addons/learning-support.js';
+import * as G from '../addons/learning-support-v2.js';
 const gstaff = [{ id: 'st1', name: 'Ravi Sir', sections: [{ key: 'Class 3|A', subjects: ['English', 'Maths'] }] }];
 const gkids = [{ id: 'a', key: 'Class 3|A' }, { id: 'b', key: 'Class 3|A' }];
 test('goal: screening counts children x subjects this year, and turns overdue after the Admin\'s date', () => {

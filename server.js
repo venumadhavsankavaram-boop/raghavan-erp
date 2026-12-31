@@ -40,7 +40,7 @@ import * as glanceRules from './today-glance-rules.js';
 import * as conflictRules from './edit-conflict-rules.js';
 import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
-import * as learnAddon from './addons/learning-support.js';
+import * as learnAddon from './addons/learning-support-v2.js';
 import * as biometricAddon from './addons/biometric.js';
 import * as appraisalAddon from './addons/teacher-appraisal-v2.js';
 import * as retentionAddon from './addons/admissions-retention.js';
@@ -8027,7 +8027,7 @@ appraisalAddon.installRoutes(app, {
 // Admissions & Retention add-on: enquiry tracker, reasons for leaving, referrals, strength, parent survey. Rules live in addons/admissions-retention.js.
 helperAddon.installRoutes(app, { sql, addonOn, checkModuleAccess, crypto, log: console.error, getMyStaffRow });
 retentionAddon.installRoutes(app, { sql, addonOn, portalFlag, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, auditNote, today: () => todayInSchoolTz() });
-// Learning Support (optional add-on, see addons/learning-support.js): watch list, skill levels, plans, groups, follow-up, Principal dashboard. OFF until the Admin switches it on.
+// Learning Support (optional add-on, see addons/learning-support-v2.js): watch list, skill levels, plans, groups, follow-up, Principal dashboard. OFF until the Admin switches it on.
 learnAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getTeacherScope, auditNote, todayInSchoolTz });
 // Spoken English add-on: course for teachers and students, placement, lessons, assignments, dashboards. Rules live in addons/spoken-english.js.
 spokenAddon.installRoutes(app, { sql, addonOn, crypto, log: console.error, myStudents: appraisalMyStudents, getRoleOverride, getMyStaffRow, auditNote, today: () => todayInSchoolTz(), teacherScope: getTeacherScope });

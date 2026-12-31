@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import * as L from '../addons/learning-support.js';
+import * as L from '../addons/learning-support-v2.js';
 
 const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 'u-p', role: 'Principal', name: 'Principal' }, teacher: { id: 'u-t', role: 'Teacher', name: 'Ravi Sir' },
   other: { id: 'u-o', role: 'Teacher', name: 'Other Sir' }, parent: { id: 'u-par', role: 'Parent', name: 'Parent' }, acct: { id: 'u-ac', role: 'Accountant', name: 'Acct' },
@@ -20,10 +20,10 @@ const call = async (routes, key, { user, params = {}, query = {}, body = {} } = 
   await hit({ authUser: user, params, query, body, ip: '1.1.1.1' }, res); return res;
 };
 /** answers: [[regex, rows | (text, vals) => rows]] ; first match wins; every query is recorded */
-function boot({ on = true, enabled = true, parentOn = false, pilot, override, scopeOf, answers = [] } = {}) {
+function boot({ on = true, enabled = true, teachersOn = true, parentOn = false, pilot, override, scopeOf, answers = [] } = {}) {
   const log = []; const audits = [];
   const find = (text, vals) => { const h = answers.find(([re]) => re.test(text)); const v = h ? h[1] : []; return typeof v === 'function' ? v(text, vals) : v; };
-  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }, ...(parentOn ? [{ k: 'parentVisible', v: 'true' }] : []), ...(pilot ? [{ k: 'pilotClasses', v: JSON.stringify(pilot) }] : [])] : []; return find(text, vals); };
+  const sql = async (strings, ...vals) => { const text = strings.join('?'); log.push({ text, vals }); if (/FROM ls_settings/.test(text)) return enabled ? [{ k: 'enabled', v: 'true' }, ...(teachersOn ? [{ k: 'teachersEnabled', v: 'true' }] : []), ...(parentOn ? [{ k: 'parentVisible', v: 'true' }] : []), ...(pilot ? [{ k: 'pilotClasses', v: JSON.stringify(pilot) }] : [])] : (teachersOn ? [{ k: 'teachersEnabled', v: 'true' }] : []); return find(text, vals); };
   sql.query = async (text, vals = []) => { log.push({ text, vals }); return find(text, vals); };
   const { app, routes } = makeApp();
   L.installRoutes(app, { sql, addonOn: () => on, myStudents: async () => [{ id: 's1', name: 'Asha K' }], crypto, log() {}, getRoleOverride: async () => override, auditNote: async (...a) => { audits.push(a); }, todayInSchoolTz: () => '2026-12-30',
@@ -186,7 +186,7 @@ test('wiring: menu entry, view, permissions row, role lists, script tag and serv
   const roles = read('public/modules/01-sidebar-search-validation-auth.js');
   assert.ok(/Admin: \[[^\]]*'learn_support'/.test(roles) && /Principal: \[[^\]]*'learn_support'/.test(roles) && /Teacher: \['learn_support'/.test(roles));
   const srv = read('server.js');
-  assert.ok(srv.includes("addons/learning-support.js") && srv.includes('learnAddon.ADDON') && srv.includes('learnAddon.installRoutes'));
+  assert.ok(srv.includes("addons/learning-support-v2.js") && srv.includes('learnAddon.ADDON') && srv.includes('learnAddon.installRoutes'));
   assert.deepEqual(L.ADDON.scripts, ['94c-learning-support-ui.js']);
   assert.ok(fs.existsSync(new URL('../public/modules/' + L.ADDON.scripts[0], import.meta.url)));
 });
@@ -227,4 +227,19 @@ test('first phase: only the chosen classes appear for everyone; empty means the 
   assert.deepEqual(ov.body.pilot, ['Class 6']); assert.ok(Array.isArray(ov.body.allClasses));
   const st = await call(ph.routes, 'GET /api/learning-support/student/:id', { user: U.principal, params: { id: 's1' }, answers: [] });
   assert.equal(st.code, 404, 'a child outside the first phase is not opened');
+});
+
+test('teachers switch: with it OFF a Teacher is kept out (and cannot see the sidebar entry) while Admin and Principal can still try everything', async () => {
+  const e = boot({ teachersOn: false });
+  const t = await call(e.routes, 'GET /api/learning-support/overview', { user: U.teacher });
+  assert.equal(t.code, 409); assert.equal(t.body.teachersOff, true);
+  assert.equal((await call(e.routes, 'GET /api/learning-support/settings', { user: U.teacher })).code, 409);
+  assert.equal((await call(e.routes, 'GET /api/learning-support/overview', { user: U.admin })).code, 200);
+  assert.equal((await call(e.routes, 'GET /api/learning-support/overview', { user: U.principal })).code, 200);
+  const ok = await call(e.routes, 'PUT /api/learning-support/settings', { user: U.admin, body: { teachersEnabled: true } });
+  assert.equal(ok.code, 200); assert.equal(ok.body.settings.teachersEnabled, true);
+  assert.equal((await call(e.routes, 'PUT /api/learning-support/settings', { user: U.teacher, body: { teachersEnabled: true } })).code, 409);
+  assert.equal(L.DEFAULT_SETTINGS.teachersEnabled, false);
+  const ui = fs.readFileSync(new URL('../public/modules/94c-learning-support-ui.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('lsTeacherSwitch') && ui.includes('settings.enabled && j.settings.teachersEnabled'));
 });

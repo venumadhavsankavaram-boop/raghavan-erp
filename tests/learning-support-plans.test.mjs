@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import * as L from '../addons/learning-support.js';
+import * as L from '../addons/learning-support-v2.js';
 
 const CLASSES = ['LKG', 'Class 2', 'Class 5', 'Class 7', 'Class 10'];
 test('every class group, subject, skill, level and tier gives a complete plan that fits the plan box', () => {
@@ -77,7 +77,7 @@ const STU1 = { id: 's1', class_name: 'Class 3', section: 'A' };
 function boot(answers = []) {
   const routes = {}; const app = {}; ['get', 'post', 'put'].forEach((v) => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; });
   const find = (text, vals) => { const h = answers.find(([re]) => re.test(text)); return h ? (typeof h[1] === 'function' ? h[1](text, vals) : h[1]) : []; };
-  const sql = async (strings) => (/FROM ls_settings/.test(strings.join('?')) ? [{ k: 'enabled', v: 'true' }] : []);
+  const sql = async (strings) => (/FROM ls_settings/.test(strings.join('?')) ? [{ k: 'enabled', v: 'true' }, { k: 'teachersEnabled', v: 'true' }] : []);
   sql.query = async (text, vals = []) => find(text, vals);
   L.installRoutes(app, { sql, addonOn: () => true, myStudents: async () => [], crypto, log() {}, getRoleOverride: async () => undefined, auditNote: async () => {}, todayInSchoolTz: () => '2026-12-30',
     getTeacherScope: async () => ({ staffId: 'st1', classTeacherOf: { className: 'Class 3', section: 'A' }, subjectSections: [] }) });
@@ -167,7 +167,7 @@ test('advice flags skipped tests and badly failed tests', () => {
 test('test route: records a score, gives the next step, and refuses bad scores, finished plans and other teachers\' children', async () => {
   const caseRow = { id: 'c1', student_id: 's1', subject: 'Maths', skill: '', status: 'active', tier: 2, owner_staff_id: 'st1', owner_name: 'Ravi Sir', start_date: '2026-12-01', review_on: '2027-01-12', baseline_level: 2, target_level: 3 };
   const logq = []; const mk = (row, stu = STU1) => { const routes = {}; const app = {}; ['get', 'post', 'put'].forEach((v) => { app[v] = (p, h) => { routes[v.toUpperCase() + ' ' + p] = h; }; });
-    const sql = async (strings, ...vals) => { const text = strings.join('?'); logq.push({ text, vals }); return /FROM ls_settings/.test(text) ? [{ k: 'enabled', v: 'true' }] : []; };
+    const sql = async (strings, ...vals) => { const text = strings.join('?'); logq.push({ text, vals }); return /FROM ls_settings/.test(text) ? [{ k: 'enabled', v: 'true' }, { k: 'teachersEnabled', v: 'true' }] : []; };
     sql.query = async (text) => (/FROM ls_cases WHERE id/.test(text) ? [row] : /FROM students WHERE id/.test(text) ? [stu] : []);
     L.installRoutes(app, { sql, addonOn: () => true, myStudents: async () => [], crypto, log() {}, getRoleOverride: async () => undefined, auditNote: async () => {}, todayInSchoolTz: () => '2026-12-30',
       getTeacherScope: async () => ({ staffId: 'st1', classTeacherOf: { className: 'Class 3', section: 'A' }, subjectSections: [] }) }); return routes; };
