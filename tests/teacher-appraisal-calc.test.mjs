@@ -1,7 +1,7 @@
 import { test, done } from './helpers.mjs';
 import assert from 'node:assert/strict';
 globalThis.window = {};
-await import('../public/modules/93-teacher-appraisal-calc.js');
+await import('../public/modules/93-teacher-appraisal-calc-v2.js');
 const C = window.AppraisalCalc;
 test('fromFour maps 1..4 to 0..100', () => { assert.equal(C.fromFour(1), 0); assert.equal(C.fromFour(4), 100); assert.equal(C.fromFour(null), null); });
 test('missing parts are left out, not scored zero', () => {

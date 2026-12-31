@@ -148,7 +148,7 @@ test('share to the app: manifest share_target, service worker keeps the picture,
   const man = JSON.parse(rd('public/manifest.json'));
   assert.equal(man.share_target.action, '/share-target'); assert.equal(man.share_target.method, 'POST');
   assert.equal(man.share_target.params.files[0].name, 'shot');
-  const sw = rd('public/sw.js');
+  const sw = rd('public/sw-v2.js');
   assert.ok(sw.includes("pathname === '/share-target'") && sw.includes("form.get('shot')") && sw.includes("'/?upiShare=1'"));
   assert.ok(sw.includes("k !== 'upi-share'"));
   const srv = server;

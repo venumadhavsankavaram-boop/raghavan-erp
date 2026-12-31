@@ -42,7 +42,7 @@ import * as tripRules from './transport-trip-rules.js';
 import * as followupAddon from './addons/followup-hub.js';
 import * as learnAddon from './addons/learning-support.js';
 import * as biometricAddon from './addons/biometric.js';
-import * as appraisalAddon from './addons/teacher-appraisal.js';
+import * as appraisalAddon from './addons/teacher-appraisal-v2.js';
 import * as retentionAddon from './addons/admissions-retention.js';
 import * as spokenAddon from './addons/spoken-english.js';
 import * as helperAddon from './addons/helper-app.js';
@@ -12794,6 +12794,15 @@ app.get(/^\/modules\/([A-Za-z0-9._-]+\.js)$/, (req, res, next) => {
   try { st = fs.statSync(file); } catch (e) { return next(); }
   if (!st.isFile()) return next();
   return sendGzipped(req, res, file, st.mtimeMs + ':' + st.size, 'application/javascript', () => fs.readFileSync(file), String(req.query.v || '') === APP_BUILD);
+});
+// The service worker is kept in public/sw-v2.js and answered here as /sw.js. (The hosting copy of public/sw.js was stuck on an
+// old version, so the current worker lives under a new file name.) Same headers as before: always asked for fresh.
+app.get('/sw.js', (req, res, next) => {
+  const file = path.join(__dirname, 'public', 'sw-v2.js');
+  if (!fs.existsSync(file)) return next();
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.setHeader('Service-Worker-Allowed', '/');
+  return res.type('application/javascript').send(fs.readFileSync(file, 'utf8'));
 });
 app.use(express.static(path.join(__dirname, 'public'), {
   // 'allow' (not the Express default 'ignore') so /.well-known/assetlinks.json
