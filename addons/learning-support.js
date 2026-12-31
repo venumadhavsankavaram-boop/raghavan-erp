@@ -339,7 +339,7 @@ export function buildPlanTemplate(i) {
   const rhythm = 'Every session: 5 min recap, then the activity, then a 5 min quick check, then tick the progress.';
   const head = `Tier ${tier}${tier === 2 ? ' small group' : ' one-to-one'} · ${spw} sessions a week × ${minutes} min · ${weeks} weeks. ${rhythm}`;
   const lines = out.map((w) => `Week ${w.week} — ${w.title}: ${w.activities.map((a) => trim(a, 110)).join('; ')}`);
-  const testLine = `Tests: start test Week 1 (3 of 5 confirms the level) · 3-question check every other week (2 of 3) · mid test Week ${midW} · final test Week ${weeks} (4 of 5 to pass).`;
+  const testLine = `Tests: start test Week 1 (3 of 5 confirms the level) · 3-question check each teaching week (2 of 3) · mid test Week ${midW} · final test Week ${weeks} (4 of 5 to pass).`;
   let plan = [head, testLine, ...lines].join('\n');
   if (plan.length > 2000) plan = trim(plan, 2000);
   const homeTask = (HOME_TASKS[key] || [])[lv <= 2 ? 0 : 1] || '';
