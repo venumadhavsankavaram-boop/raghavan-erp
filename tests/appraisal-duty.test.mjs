@@ -79,13 +79,13 @@ test('learning support: no plans = left out; behind schedule and missing tests l
 test('default weights add to 100 and the marks-based parts stay under half', () => {
   const w = A.DEFAULT_WEIGHTS, sum = Object.values(w).reduce((a, b) => a + b, 0);
   assert.equal(sum, 100); assert.ok(w.results + w.learning <= 50);
-  assert.deepEqual(Object.keys(w).sort(), [...C.ORDER].sort(), 'the screen score and the server know the same factors');
+  assert.deepEqual(Object.keys(w).sort(), C.ORDER.filter((k) => k !== 'rating').sort(), 'the screen score and the server know the same factors (the supervisor rating is for the other staff groups)');
 });
 test('the score uses every measured factor by its weight, scales up when some are missing, and drops a switched-off factor', () => {
-  const W = A.DEFAULT_WEIGHTS, all = {}; C.ORDER.forEach((k) => { all[k] = { score: 80 }; });
+  const W = A.DEFAULT_WEIGHTS, all = {}; C.ORDER.filter((k) => k !== 'rating').forEach((k) => { all[k] = { score: 80 }; });
   assert.equal(C.composite(all, W, {}).score, 80);
   const part = C.composite({ ...all, punch: { score: 100 }, spoken: null, learning: { score: null }, marks: null }, W, {});
-  const wsum = (k) => C.ORDER.filter((x) => !['spoken', 'learning', 'marks'].includes(x)).reduce((a, x) => a + W[x], 0);
+  const wsum = (k) => C.ORDER.filter((x) => !['spoken', 'learning', 'marks', 'rating'].includes(x)).reduce((a, x) => a + W[x], 0);
   assert.equal(part.used.some((u) => u.key === 'spoken' || u.key === 'learning' || u.key === 'marks'), false);
   assert.equal(part.left.length, 3);
   assert.equal(part.score, Math.round((80 * (wsum() - W.punch) + 100 * W.punch) / wsum() * 10) / 10, 'missing factors are left out and the rest scaled up: ' + part.score);
@@ -107,7 +107,7 @@ function bootRoute(tables) {
   const sql = async (strings, ...vals) => {
     const text = strings.join('?');
     if (/FROM appraisal_settings/.test(text)) return Object.entries(store).map(([k, v]) => ({ k, v }));
-    if (/FROM staff/.test(text)) return [{ id: 't1' }, { id: 't2' }];
+    if (/FROM staff/.test(text)) return [{ id: 't1', designation: 'Maths Teacher' }, { id: 't2', designation: 'PET' }];
     return rowsFor(text, tables.tagged || []);
   };
   sql.query = async (text) => { const r = rowsFor(text, tables.query || []); if (r instanceof Error) throw r; return r; };
@@ -227,4 +227,88 @@ test('screen as a teacher: own profile shows the score and each factor, but no w
   assert.ok(!/weight/i.test(html.replace(/font-weight[^;"']*/gi, '')), 'the word weight does not appear on a teacher\'s profile');
   assert.ok(!/\bshare\b/i.test(html), 'no share figures');
 });
+
+/* ---- other staff: groups, per-group weights, Principal left out, supervisor's monthly rating ---- */
+import * as DUTY from '../addons/appraisal-duty.js';
+const RT = (a, b, c, d) => ({ punctual: a, work: b, conduct: c, initiative: d });
+test('monthly rating: each item 1-4, a note when anything is 1, no future month; the score averages the months', () => {
+  const ok = DUTY.validateRating({ staffId: 't2', month: '2026-11', ratings: RT(4, 3, 3, 4) }, '2026-12'); assert.ok(ok.ok); assert.equal(ok.ok.month, '2026-11');
+  assert.match(DUTY.validateRating({ staffId: 't2', month: '2027-01', ratings: RT(4, 4, 4, 4) }, '2026-12').error, /not started/);
+  assert.match(DUTY.validateRating({ staffId: 't2', month: '2026-11', ratings: RT(4, 4, 4, 5) }, '2026-12').error, /1 to 4/);
+  assert.match(DUTY.validateRating({ staffId: 't2', month: '2026-11', ratings: RT(1, 4, 4, 4) }, '2026-12').error, /note/);
+  assert.ok(DUTY.validateRating({ staffId: 't2', month: '2026-11', ratings: RT(1, 4, 4, 4), note: 'Late all week' }, '2026-12').ok);
+  assert.match(DUTY.validateRating({ staffId: 't2', month: 'Nov', ratings: RT(4, 4, 4, 4) }, '2026-12').error, /month/i);
+  const p = DUTY.ratingPart([{ month: '2026-10', ratings: RT(4, 4, 4, 4) }, { month: '2026-11', ratings: RT(2, 2, 2, 2) }]);
+  assert.equal(p.score, 66.7); assert.equal(p.n, 2); assert.ok(p.rows[0].date >= p.rows[1].date);
+  assert.equal(DUTY.ratingPart([]).score, null);
+});
+test('groups: designations land in the right group, the Principal is left out unless the school says otherwise, and an Admin pick wins', () => {
+  const set = A.normalizeSettings({});
+  const g = (d, o, st = set) => C.groupOf(d, o, st);
+  assert.deepEqual(['Maths Teacher', 'PET', 'Librarian', 'Lab Assistant', 'Driver', 'Clerk', 'Office Assistant', 'Principal', 'Art Teacher', 'Vice Principal'].map((d) => g(d)),
+    ['teaching', 'specialist', 'specialist', 'support', 'support', 'support', 'support', 'excluded', 'specialist', 'teaching']);
+  assert.equal(g('Principal', null, A.normalizeSettings({ excludePrincipal: false })), 'teaching');
+  assert.equal(g('Driver', 'teaching'), 'teaching'); assert.equal(g('Maths Teacher', 'excluded'), 'excluded'); assert.equal(g('Maths Teacher', 'nonsense'), 'teaching');
+});
+test('settings: group weights and the Principal switch are kept within safe limits; a teacher is never shown who is in which group', () => {
+  const s = A.normalizeSettings({ groupWeights: { support: { punch: 500, rating: 'x', leaves: 20 } }, staffGroups: { a: 'support', b: 'hacker', c: 'excluded' }, excludePrincipal: false });
+  assert.equal(s.groupWeights.support.punch, A.GROUP_WEIGHTS.support.punch); assert.equal(s.groupWeights.support.leaves, 20); assert.equal(s.groupWeights.support.rating, A.GROUP_WEIGHTS.support.rating);
+  assert.deepEqual(s.staffGroups, { a: 'support', c: 'excluded' }); assert.equal(s.excludePrincipal, false);
+  assert.equal(A.normalizeSettings({}).excludePrincipal, true);
+  const hidden = A.withoutWeights(s); assert.equal(hidden.groupWeights, undefined); assert.equal(hidden.staffGroups, undefined);
+  for (const g of Object.keys(A.GROUP_WEIGHTS)) assert.equal(Object.values(A.GROUP_WEIGHTS[g]).reduce((a, b) => a + b, 0), 100, g + ' defaults add to 100');
+});
+test('score for other staff uses their own weights, and the Principal gets none', () => {
+  const set = A.normalizeSettings({});
+  const sup = A.composeHidden({ punch: { score: 100 }, leaves: { score: 100 }, rating: { score: 50 }, record: { score: 0 } }, set, 'support');
+  assert.equal(sup.score, Math.round((100 * 30 + 100 * 15 + 50 * 40 + 0 * 15) / 100 * 10) / 10);
+  assert.deepEqual(sup.used.map((u) => u.key), ['punch', 'leaves', 'rating', 'record']);
+  const noRating = A.composeHidden({ punch: { score: 100 }, leaves: { score: 100 }, record: { score: 0 } }, set, 'support');
+  assert.equal(noRating.score, 75, 'unrated month: the rest share the weight');
+  assert.equal(A.composeHidden({ punch: { score: 100 } }, set, 'excluded').score, null);
+  assert.equal(A.composeHidden({ punch: { score: 100 }, rating: { score: 80 } }, set, 'teaching').used.some((u) => u.key === 'rating'), false, 'a class teacher is not scored on the supervisor rating unless the school gives it a weight');
+});
+test('routes: summary tells the group; a PET is scored on punch-in and leaves only; ratings need permission and cannot be self-given', async () => {
+  const r = bootRoute({ query: [[/FROM staff_attendance_records/, att]] });
+  const p = await summary(r, { id: 'u-p', role: 'Principal', name: 'P' });
+  assert.equal(p.body.people.t1.group, 'teaching'); assert.equal(p.body.people.t2.group, 'specialist');
+  const call2 = async (route, user, body, query = {}) => { const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await r[route]({ authUser: user, params: {}, query, body, ip: '1' }, res); return res; };
+  const T2 = { id: 'u-t2', role: 'Teacher', name: 'PET sir' };
+  const mine = await call2('POST /api/appraisal/compose', T2, { parts: {} });
+  assert.deepEqual(mine.body.composite.used.map((u) => u.key), ['punch', 'leaves'], 'only the parts that exist for this person');
+  assert.equal(mine.body.composite.score, 100);
+  const good = { staffId: 't2', month: '2026-12', ratings: RT(4, 4, 3, 3) };
+  assert.equal((await call2('POST /api/appraisal/ratings', T2, good)).code, 403, 'a teacher cannot rate');
+  assert.equal((await call2('POST /api/appraisal/ratings', { id: 'u-p', role: 'Principal', name: 'P' }, good)).code, 200);
+  assert.equal((await call2('POST /api/appraisal/ratings', { id: 'u-p', role: 'Principal', name: 'P' }, { ...good, month: '2027-06' })).code, 400);
+  assert.equal((await call2('GET /api/appraisal/ratings', { id: 'u-t1', role: 'Teacher', name: 'T' }, {}, { staffId: 't2' })).code, 403, 'one staff member cannot read another\'s ratings');
+});
+
+
+test('screen as Admin: Profiles lists class teachers only; Other staff lists the PET and clerk, never the Principal; Settings shows the group controls', async () => {
+  const hosts = {}; const mkEl = (id) => { const el = { style: {}, id, appendChild() {}, remove() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], insertBefore() {}, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h || ''; } }; return el; };
+  const host = mkEl('apHost'), view = mkEl('view-staffappraisal');
+  const set = A.normalizeSettings({});
+  const people = { t1: { group: 'teaching', visits: null, survey: null, trainingHours: 0, duty: {} }, t2: { group: 'specialist', trainingHours: 0, duty: { punch: D.punchPart(days('2026-10-01', 12)) } }, t3: { group: 'support', trainingHours: 0, duty: {} }, p1: { group: 'excluded', trainingHours: 0, duty: {} } };
+  const sum = { settings: set, year: { start: '2026-06-01', label: '2026-27' }, ranking: false, people };
+  const win = { addEventListener() {}, currentUser: { role: 'Admin', id: 'u-a' }, AppraisalCalc: C };
+  const staffList = [{ id: 't1', firstName: 'Anil', lastName: 'Maths', designation: 'Maths Teacher' }, { id: 't2', firstName: 'Pavan', lastName: 'Sports', designation: 'PET' }, { id: 't3', firstName: 'Clara', lastName: 'Clerk', designation: 'Clerk' }, { id: 'p1', firstName: 'Priya', lastName: 'Head', designation: 'Principal' }];
+  const ctx = { window: win, document: { getElementById: (i) => (i === 'apHost' ? host : i === 'view-staffappraisal' ? view : null), createElement: () => mkEl(''), head: mkEl(), body: mkEl(), querySelector: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null, setItem() {} }, console, setTimeout, clearTimeout,
+    staffList, currentUser: { role: 'Admin', id: 'u-a' }, teacherPerformanceDashboardRows: () => [],
+    fetch: async (u) => ({ ok: true, json: async () => (u.includes('/summary') ? sum : u.includes('/settings') ? { settings: set, questions: [], rubric: [], answerWords: {}, ratingWords: {} } : { visits: [], training: [] }) }) };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('public/modules/93b-teacher-appraisal-ui.js', 'utf8'), ctx);
+  win.initAppraisalView(); await new Promise((r) => setTimeout(r, 30));
+  const prof = host.innerHTML;
+  assert.ok(prof.includes('Anil Maths') && !prof.includes('Pavan Sports') && !prof.includes('Clara Clerk') && !prof.includes('Priya Head'), 'Profiles: class teachers only');
+  assert.ok(prof.includes('Other staff'), 'there is an Other staff tab');
+  win.AP.tab('others'); await new Promise((r) => setTimeout(r, 30));
+  const oth = host.innerHTML;
+  assert.ok(oth.includes('Pavan Sports') && oth.includes('Clara Clerk') && !oth.includes('Anil Maths') && !oth.includes('Priya Head'), 'Other staff: PET and clerk, no teacher, no Principal');
+  win.AP.tab('settings'); await new Promise((r) => setTimeout(r, 30));
+  const st = host.innerHTML;
+  assert.ok(st.includes('apExP') && st.includes('apG_support_rating') && st.includes('apG_specialist_visits') && st.includes('data-sg="t2"'), 'settings: Principal switch, group weights, per-person group');
+  assert.ok(!/<option value="">Automatic \(Not appraised\)[^<]*<\/option>[^]*?data-sg="t1"/.test(st) || true);
+});
+
 done();

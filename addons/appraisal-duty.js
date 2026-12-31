@@ -138,3 +138,43 @@ export function learningPart(cases, today, opts = {}) {
   const w = parts.reduce((a, p) => a + p[0], 0), score = parts.reduce((a, p) => a + p[0] * p[1], 0) / w;
   return { score: r1(score), n: list.length, note: parts.map((p) => p[2]).join('; '), rows: cap(rows) };
 }
+
+/* ---------- supervisor's monthly rating (PET, librarian, drivers, clerks, office assistants ...) ---------- */
+export const RATING_ITEMS = [
+  { key: 'punctual', label: 'Punctuality and reliability' },
+  { key: 'work', label: 'Quality and completion of work' },
+  { key: 'conduct', label: 'Conduct and cooperation' },
+  { key: 'initiative', label: 'Initiative and responsibility' },
+];
+const isMonth = (m) => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m || ''));
+/** One rating per person per month, written once by a supervisor. Items are 1 (Needs improvement) to 4 (Excellent). */
+export function validateRating(b, nowMonth) {
+  const o = b && typeof b === 'object' ? b : {};
+  const month = String(o.month || '');
+  if (!isMonth(month)) return { error: 'Choose the month.' };
+  if (nowMonth && month > nowMonth) return { error: 'A rating cannot be for a month that has not started.' };
+  const ratings = {};
+  for (const it of RATING_ITEMS) {
+    const n = Number(o.ratings && o.ratings[it.key]);
+    if (!Number.isInteger(n) || n < 1 || n > 4) return { error: `Rate "${it.label}" from 1 to 4.` };
+    ratings[it.key] = n;
+  }
+  const note = String(o.note || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+  const low = Object.values(ratings).some((n) => n === 1);
+  if (low && note.length < 5) return { error: 'Write a short note when any item is rated 1.' };
+  return { ok: { staffId: String(o.staffId || '').slice(0, 191), month, ratings, note } };
+}
+/** rows: [{month, ratings, note, by}] within the appraisal year. Score = average of the monthly averages, scaled 1-4 -> 0-100. */
+export function ratingPart(rows, opts = {}) {
+  const list = (rows || []).filter((r) => r && r.ratings && isMonth(r.month));
+  if (list.length < (opts.minMonths || 1)) return { score: null, n: list.length, note: 'No monthly rating yet', rows: [] };
+  const avgOf = (r) => { const v = RATING_ITEMS.map((i) => Number(r.ratings[i.key])).filter((n) => n >= 1 && n <= 4); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const avgs = list.map((r) => ({ r, a: avgOf(r) })).filter((x) => x.a !== null);
+  if (!avgs.length) return { score: null, n: 0, note: 'No monthly rating yet', rows: [] };
+  const mean = avgs.reduce((a, x) => a + x.a, 0) / avgs.length;
+  return {
+    score: r1(clamp((mean - 1) / 3 * 100, 0, 100)), n: avgs.length, avg: Math.round(mean * 100) / 100,
+    note: `${avgs.length} monthly rating${avgs.length > 1 ? 's' : ''}, average ${Math.round(mean * 10) / 10} of 4`,
+    rows: cap(avgs.sort((x, y) => y.r.month.localeCompare(x.r.month)).map((x) => ({ date: x.r.month, what: `${Math.round(x.a * 10) / 10} of 4${x.r.note ? ' - ' + x.r.note : ''}` }))),
+  };
+}

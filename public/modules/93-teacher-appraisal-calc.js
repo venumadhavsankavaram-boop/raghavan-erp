@@ -46,8 +46,34 @@
     return { score: r1(parts.reduce((a, p) => a + p[1], 0) / parts.length), parts: parts.map(p => ({ label: p[0], value: r1(p[1]) })), note: 'Average of ' + parts.map(p => p[0].toLowerCase()).join(', ') };
   }
 
-  const LABELS = { results: 'Students\' performance', learning: 'Learning Support', visits: 'Class visits', survey: 'Student feedback', homework: 'Homework marking and submission', punch: 'Punch-in on time', marks: 'Marks entered on time', leaves: 'Leaves', record: 'Syllabus and training', spoken: 'Spoken English' };
-  const ORDER = ['results', 'visits', 'learning', 'survey', 'homework', 'punch', 'marks', 'leaves', 'record', 'spoken'];
+
+  /* ---------- staff groups: teaching / specialist (PET, librarian...) / support (drivers, clerks...) / excluded (Principal, if the school wants) ---------- */
+  const GROUPS = ['teaching', 'specialist', 'support', 'excluded'];
+  const GROUP_WORDS = {
+    owner: ['principal', 'head master', 'headmaster', 'head mistress', 'headmistress', 'director', 'correspondent', 'chairman', 'chairperson', 'owner', 'secretary', 'manager'],
+    specialist: ['pet', 'p.e.t', 'physical', 'sports', 'librarian', 'library', 'art teacher', 'drawing', 'music', 'dance', 'yoga', 'craft', 'counsellor', 'counselor'],
+    support: ['driver', 'clerk', 'office', 'assistant', 'attender', 'attendant', 'peon', 'accountant', 'cashier', 'cook', 'watchman', 'security', 'helper', 'ayah', 'aya', 'sweeper', 'cleaner', 'gardener', 'conductor', 'lab', 'receptionist', 'typist', 'warden'],
+  };
+  const hasWord = (d, list) => list.some(w => (w.length <= 3 ? new RegExp('(^|[^a-z])' + w.replace('.', '\\.') + '([^a-z]|$)') : new RegExp(w.replace('.', '\\.'))).test(d));
+  /* A word like "teacher" always wins for the ordinary teacher, except "art teacher", "music teacher", "PET" and similar specialists. */
+  function autoGroup(designation){
+    const d = String(designation || '').toLowerCase().trim();
+    if(hasWord(d, GROUP_WORDS.owner) && !/vice|assistant manager/.test(d) && !/teach/.test(d)) return 'owner';
+    if(hasWord(d, GROUP_WORDS.specialist)) return 'specialist';
+    if(/teach|lecturer|tutor|faculty/.test(d)) return 'teaching';
+    if(hasWord(d, GROUP_WORDS.support)) return 'support';
+    return 'teaching';
+  }
+  /** override = the Admin's pick for this person ('teaching'|'specialist'|'support'|'excluded'); set.excludePrincipal hides the Principal/owner. */
+  function groupOf(designation, override, set){
+    if(GROUPS.indexOf(override) >= 0) return override;
+    const g = autoGroup(designation);
+    if(g === 'owner') return (set && set.excludePrincipal === false) ? 'teaching' : 'excluded';
+    return g;
+  }
+
+  const LABELS = { results: 'Students\' performance', learning: 'Learning Support', visits: 'Class visits', survey: 'Student feedback', homework: 'Homework marking and submission', punch: 'Punch-in on time', marks: 'Marks entered on time', leaves: 'Leaves', rating: 'Supervisor\'s monthly rating', record: 'Syllabus and training', spoken: 'Spoken English' };
+  const ORDER = ['results', 'visits', 'learning', 'survey', 'homework', 'punch', 'marks', 'leaves', 'rating', 'record', 'spoken'];
 
   /* parts = { results:{score}, visits:{score}, survey:{score}, record:{score} }; weights = {results,visits,survey,record}; on = switches.
      extra (optional) = { score, weight, label }: the Spoken English part. It is ADD-ONLY: it joins the score only when it raises it,
@@ -57,7 +83,7 @@
     const used = [], left = [];
     ORDER.forEach(k => {
       const p = parts[k], w = num(weights && weights[k]) || 0;
-      if(k !== 'results' && num(weights && weights[k]) === null && !(p && num(p.score) !== null)) return;   // a factor this school has no weight for is not listed at all
+      if(num(weights && weights[k]) === null && !(p && num(p.score) !== null)) return;   // a factor this school has no weight for is not listed at all
       const enabled = k === 'results' || on[k] !== false;
       if(!enabled) return;
       if(p && num(p.score) !== null && w > 0) used.push({ key: k, label: LABELS[k], score: p.score, weight: w });
@@ -91,5 +117,5 @@
     return scored.map(x => ({ item: x, no: x.composite.used.filter(u => !(u && u.addOnly)).length >= 2 ? ++n : null }));
   }
 
-  window.AppraisalCalc = { fromFour, resultsPart, recordPart, composite, band, rank, LABELS, ORDER };
+  window.AppraisalCalc = { GROUPS, autoGroup, groupOf, fromFour, resultsPart, recordPart, composite, band, rank, LABELS, ORDER };
 })();
