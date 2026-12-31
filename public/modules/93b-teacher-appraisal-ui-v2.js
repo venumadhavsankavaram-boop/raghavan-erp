@@ -23,13 +23,15 @@
   const post = (u, b) => api(u, { method: 'POST', body: JSON.stringify(b || {}) });
   const put = (u, b) => api(u, { method: 'PUT', body: JSON.stringify(b || {}) });
   const C = () => window.AppraisalCalc;
-  const role = () => (window.currentUser && currentUser.role) || '';
+  /* The signed-in person is the page's global `currentUser` (a plain global, not always a property of window), so read it safely. */
+  const me0 = () => { try { return (typeof currentUser !== 'undefined' && currentUser) || window.currentUser || null; } catch (e) { return window.currentUser || null; } };
+  const role = () => (me0() && me0().role) || '';
   const isMgr = () => ['Admin', 'Principal'].indexOf(role()) >= 0;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dmy = s => /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : (s || '');
   const staffs = () => (typeof staffList !== 'undefined' && Array.isArray(staffList)) ? staffList : [];
   const nameOf = s => s ? (((s.firstName || '') + ' ' + (s.lastName || '')).trim() || '(no name)') : '(unknown)';
-  const myStaff = () => staffs().find(s => s.linkedUserId === (window.currentUser || {}).id) || null;
+  const myStaff = () => staffs().find(s => s.linkedUserId === (me0() || {}).id) || null;
 
   let S = { loaded: false, settings: null, people: {}, ranking: false, tab: 'profiles', questions: [], rubric: [], answerWords: {}, ratingWords: {}, rows: new Map(), growth: new Map(), ids: [], visitsOf: {}, trainingOf: {} };
 
@@ -469,7 +471,7 @@
   let fb = { items: [], questions: [], answerWords: {}, term: '', te: !!TE, picks: {} };
   const tr = k => T[fb.te ? 'te' : 'en'][k];
   async function feedbackCard(body){
-    if(!body || !window.currentUser || ['Student', 'Parent'].indexOf(currentUser.role) < 0) return;
+    if(!body || !me0() || ['Student', 'Parent'].indexOf(me0().role) < 0) return;
     let d; try{ d = await get('/api/appraisal/survey/open'); }catch(e){ return; }
     if(!d || !d.open || !d.items || !d.items.some(i => !i.answered)) return;
     css(); fb.items = d.items; fb.questions = d.questions; fb.answerWords = d.answerWords; fb.term = d.term;

@@ -191,7 +191,7 @@ test('screen: a teacher profile shows every factor with its records; the setting
   const duty = { punch: D.punchPart([...days('2026-10-01', 18), ...days('2026-10-25', 2, 'Late')]), leaves: D.leavesPart(days('2026-10-01', 30), [], {}), homework: { score: null, note: 'Needs at least 5 homework items past their marking date (has 2)', rows: [] }, marks: D.marksPart(mk(4, '2026-10-20', () => null), '2026-12-30'), learning: null };
   const sum = { settings: set, year: { start: '2026-06-01', label: '2026-27' }, ranking: false, people: { t1: { visits: null, survey: null, trainingHours: 20, plan: null, duty } } };
   const cfg = { settings: set, questions: [], rubric: [], answerWords: {}, ratingWords: {} };
-  const win = { addEventListener() {}, currentUser: { role: 'Principal', id: 'u-p' }, AppraisalCalc: C };
+  const win = { addEventListener() {}, AppraisalCalc: C }; /* like the live page: currentUser is a plain global, not a property of window */
   const ctx = { window: win, document: { getElementById: () => null, createElement: mkEl, head: mkEl(), body: mkEl(), querySelector: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, setTimeout, clearTimeout,
     staffList: [{ id: 't1', firstName: 'Anil', lastName: 'Rao', designation: 'Teacher' }], currentUser: { role: 'Principal', id: 'u-p' }, teacherPerformanceDashboardRows: () => [{ teacherId: 't1', avgPct: 70, delta: 2, attendancePct: 90, syllabusPct: 80 }],
     fetch: async (u) => ({ ok: true, json: async () => (u.includes('/summary') ? sum : u.includes('/settings') ? cfg : { visits: [], training: [] }) }) };
@@ -204,6 +204,7 @@ test('screen: a teacher profile shows every factor with its records; the setting
   assert.ok(/See the records \(2\)/.test(html), 'the late days can be opened');
   assert.ok(/Needs at least 5 homework items/.test(html), 'a factor without enough data says why');
   assert.ok(/not yet measured/.test(html), 'unmeasured factors are named, not scored zero');
+  assert.ok(/How the score is made/.test(html), 'a Principal (currentUser is a plain global, not on window) is treated as a manager and sees the weights line');
   win.AP.tab('settings'); await new Promise((r) => setTimeout(r, 20));
 });
 
@@ -212,7 +213,7 @@ test('screen as a teacher: own profile shows the score and each factor, but no w
   const set = A.withoutWeights(A.normalizeSettings({}));
   const duty = { punch: D.punchPart([...days('2026-10-01', 18), ...days('2026-10-25', 2, 'Late')]) };
   const sum = { settings: set, year: { start: '2026-06-01', label: '2026-27' }, ranking: false, people: { t1: { visits: null, survey: null, trainingHours: 20, plan: null, duty } } };
-  const seen = []; const win = { addEventListener() {}, currentUser: { role: 'Teacher', id: 'u-t1' }, AppraisalCalc: C };
+  const seen = []; const win = { addEventListener() {}, AppraisalCalc: C };
   const ctx = { window: win, document: { getElementById: () => null, createElement: mkEl, head: mkEl(), body: mkEl(), querySelector: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, setTimeout, clearTimeout,
     staffList: [{ id: 't1', firstName: 'Anil', lastName: 'Rao', designation: 'Teacher', linkedUserId: 'u-t1' }], currentUser: { role: 'Teacher', id: 'u-t1' }, teacherPerformanceDashboardRows: () => [{ teacherId: 't1', avgPct: 70, delta: 2, attendancePct: 90, syllabusPct: 80 }],
     fetch: async (u, o) => { seen.push(u); const body = u.includes('/summary') ? sum : u.includes('/settings') ? { settings: set, questions: [], rubric: [], answerWords: {}, ratingWords: {} } : u.includes('/compose') ? { composite: A.composeHidden({ results: { score: 60 }, punch: { score: 90 } }, A.normalizeSettings({})) } : { visits: [], training: [] }; return { ok: true, json: async () => body }; } };
