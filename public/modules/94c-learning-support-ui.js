@@ -89,7 +89,7 @@
   }
   function offCard(){
     const d = S.d;
-    return `<div class="ls-card"><b>Learning Support is switched off.</b><p class="ls-muted">${d.can && d.can.settings ? 'When you switch it on, teachers see the watch list and can start plans. Nothing is sent to parents.' : 'The Admin can switch it on in Learning Support → Settings.'}</p>
+    return `<div class="ls-card"><b>Learning Support is switched off.</b><p class="ls-muted">${d.can && d.can.settings ? 'When you switch it on, only you and the Principal can see and try it. Teachers will NOT see it until you also switch on "Teachers can use Learning Support" in Settings. Nothing is sent to parents.' : 'The Admin can switch it on in Learning Support → Settings.'}</p>
       ${d.can && d.can.settings ? `<button class="ls-btn" onclick="lsSwitch(true)">Switch ON</button>` : ''}</div>`;
   }
   window.lsSwitch = async function(on){ try{ await api('PUT', '/api/learning-support/settings', { enabled: on }); toast(on ? 'Learning Support is ON.' : 'Learning Support is OFF.'); await load(); }catch(e){ toast(e.message); } };
