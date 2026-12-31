@@ -132,7 +132,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'staff_activity', label:'Staff Activity (monitoring dashboard; Admin and Principal by default)', icon:'📊', category:'Staff', isNew:true },
     { key:'staff_reports',    label:'Staff Reports',    icon:'📈', category:'Staff' },
     { key:'adm_retention', label:'Admissions & Retention (enquiry tracker, reasons for leaving, referrals, strength, parent survey)', icon:'🎯', category:'Academics', isNew:true },
-    { key:'learn_support', label:'Learning Support (add-on: watch list, skill levels, plans, groups, follow-up; approve = close a plan)', icon:'🌱', category:'Academics', isNew:true },
+    { key:'learn_support', label:'Learning Support (add-on: watch list, skill levels, plans, groups, follow-up; approve = close a plan, approve test questions, cancel a test)', icon:'🌱', category:'Academics', isNew:true },
     { key:'spoken_english', label:'Spoken English (add-on; who can do what inside it: Spoken English → Settings)', icon:'🗣️', category:'Academics', isNew:true },
     { key:'staff_appraisal',  label:'Teacher Profiles & Growth (class visits, feedback, training, plans)', icon:'🌱', category:'Staff', isNew:true },
     { key:'staff_appraisal_all', label:'Teacher Profiles: see every teacher (others see only their own)', icon:'👥', category:'Staff', parent:'staff_appraisal', isNew:true },

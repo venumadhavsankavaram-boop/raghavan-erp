@@ -10,6 +10,8 @@
 
 export const ADDON = { id: 'learnsupport', moduleKey: 'learn_support', kvKeys: [], scripts: ['94c-learning-support-ui.js'] };
 
+import * as ST from './ls-standard-test.js';
+
 const DAY = 86400000;
 export const ACTIONS = ['view', 'create', 'edit', 'approve'];
 export const MANAGERS = ['Admin', 'Principal'];
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS = {
   screenBy: '',           // date by which every teacher must have screened their children (empty = no deadline yet)
   planBy: '',             // date by which every urgent / needs-help child on a teacher's list must have a plan
   pilotClasses: [],       // first phase: only these classes are in the programme (empty = the whole school)
+  standardTest: false,    // teachers must use the standard level test (fresh paper per child) wherever an approved question bank exists; OFF until the Admin switches it on
   teachersEnabled: false, // teachers can use it (OFF until the Admin has tried it out; Admin and Principal always can while the add-on is ON)
   parentVisible: false,   // parents see a small "extra support" card in their portal (OFF until the Admin decides)
   maxPlansPerTeacher: 12, // above this a teacher is overloaded
@@ -62,6 +65,7 @@ export function normalizeSettings(b) {
   const o = Object.assign({}, DEFAULT_SETTINGS, b && typeof b === 'object' ? b : {});
   const r = (k, lo, hi) => { o[k] = Math.min(hi, Math.max(lo, Math.round(num(o[k], DEFAULT_SETTINGS[k])))); };
   o.enabled = o.enabled === true || o.enabled === 1 || o.enabled === 'true';
+  o.standardTest = o.standardTest === true || o.standardTest === 1 || o.standardTest === 'true';
   o.teachersEnabled = o.teachersEnabled === true || o.teachersEnabled === 1 || o.teachersEnabled === 'true';
   o.parentVisible = o.parentVisible === true || o.parentVisible === 1 || o.parentVisible === 'true';
   ['screenBy', 'planBy'].forEach((k) => { o[k] = /^\d{4}-\d{2}-\d{2}$/.test(String(o[k] || '')) ? String(o[k]) : ''; });
@@ -746,6 +750,13 @@ export function installRoutes(app, d) {
       note VARCHAR(200), topic VARCHAR(160), by_name VARCHAR(200), by_staff_id VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_ls_checkin (case_id, sess_date))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_tests (id VARCHAR(40) PRIMARY KEY, case_id VARCHAR(40) NOT NULL, kind VARCHAR(10) NOT NULL, week_no TINYINT NOT NULL, score TINYINT NOT NULL, total TINYINT NOT NULL, taken_on VARCHAR(10) NOT NULL,
       note VARCHAR(200), by_name VARCHAR(200), by_staff_id VARCHAR(191), created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_ls_test (case_id, kind, week_no))`;
+    await sql`CREATE TABLE IF NOT EXISTS ls_qbank (id VARCHAR(40) PRIMARY KEY, class_name VARCHAR(60) NOT NULL, subject VARCHAR(20) NOT NULL, skill VARCHAR(20) NOT NULL DEFAULT '', level TINYINT NOT NULL,
+      qtext VARCHAR(600) NOT NULL, options TEXT NOT NULL, correct TINYINT NOT NULL, topic VARCHAR(160), status VARCHAR(10) NOT NULL DEFAULT 'draft', created_by VARCHAR(200), approved_by VARCHAR(200),
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_ls_qbank_focus (class_name, subject, skill, status))`;
+    await sql`CREATE TABLE IF NOT EXISTS ls_stdtests (id VARCHAR(40) PRIMARY KEY, student_id VARCHAR(191) NOT NULL, class_name VARCHAR(60), section VARCHAR(20), subject VARCHAR(20) NOT NULL, skill VARCHAR(20) NOT NULL DEFAULT '',
+      paper TEXT NOT NULL, answers TEXT, status VARCHAR(8) NOT NULL DEFAULT 'open', right_count TINYINT NULL, total TINYINT NULL, level TINYINT NULL, per_level VARCHAR(200), flags VARCHAR(300),
+      secs INT NULL, started_ms BIGINT NULL, level_row_id VARCHAR(40), by_name VARCHAR(200), by_staff_id VARCHAR(191), void_reason VARCHAR(300), void_by VARCHAR(200),
+      started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, finished_at DATETIME NULL, INDEX idx_ls_stdt_stu (student_id), INDEX idx_ls_stdt_status (status))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_log (id VARCHAR(40) PRIMARY KEY, case_id VARCHAR(40) NOT NULL, action VARCHAR(30), note VARCHAR(400), by_name VARCHAR(200), by_role VARCHAR(40),
       at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_ls_log_case (case_id))`;
     await sql`CREATE TABLE IF NOT EXISTS ls_dismiss (student_id VARCHAR(191) NOT NULL, subject VARCHAR(20) NOT NULL, until VARCHAR(10), reason VARCHAR(300), by_name VARCHAR(200), at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (student_id, subject))`;
@@ -912,7 +923,7 @@ export function installRoutes(app, d) {
       if (!noImp(req, res)) return;
       const before = c.settings, next = normalizeSettings(Object.assign({}, before, req.body || {}));
       for (const k of Object.keys(next)) await sql`INSERT INTO ls_settings (k, v) VALUES (${k}, ${JSON.stringify(next[k])}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
-      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.teachersEnabled !== next.teachersEnabled ? `Learning Support for teachers switched ${next.teachersEnabled ? 'ON' : 'OFF'}` : JSON.stringify(before.pilotClasses) !== JSON.stringify(next.pilotClasses) ? `Learning Support first-phase classes: ${next.pilotClasses.length ? next.pilotClasses.join(', ') : 'whole school'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
+      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.standardTest !== next.standardTest ? `Learning Support standard level test switched ${next.standardTest ? 'ON' : 'OFF'}` : before.teachersEnabled !== next.teachersEnabled ? `Learning Support for teachers switched ${next.teachersEnabled ? 'ON' : 'OFF'}` : JSON.stringify(before.pilotClasses) !== JSON.stringify(next.pilotClasses) ? `Learning Support first-phase classes: ${next.pilotClasses.length ? next.pilotClasses.join(', ') : 'whole school'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
       return res.json({ settings: next });
     } catch (e) { return fail(res, e, 'settings save'); }
   });
@@ -995,6 +1006,12 @@ export function installRoutes(app, d) {
       const stus = await sql.query(`SELECT id, class_name, section FROM students WHERE id IN (${ids.map((_, i) => `$${i + 1}`).join(',')})`, ids);
       const by = new Map(stus.map((s) => [s.id, s]));
       for (const v of vals) { const s = by.get(v.studentId); if (!s || !inScope(c, s)) return res.status(403).json({ error: 'You can record level checks only for the children you teach.' }); }
+      if (c.settings.standardTest && !c.mgr) {      // wherever a ready question bank exists, a teacher's level comes from the standard test, not from a typed number
+        const seenFocus = new Map();
+        for (const v of vals) { const s = by.get(v.studentId), k = [s.class_name, v.subject, v.skill].join('|');
+          if (!seenFocus.has(k)) seenFocus.set(k, (await readyFor(s.class_name, v.subject, v.skill)).ready);
+          if (seenFocus.get(k)) return res.status(409).json({ error: `For ${s.class_name} ${v.subject}${v.skill ? ' ' + v.skill : ''} the level comes from the standard test. Please use "Start test" for each child.`, useTest: true }); }
+      }
       for (const v of vals) await sql`INSERT INTO ls_levels (id, student_id, subject, skill, level, assessed_on, note, by_name, by_staff_id) VALUES (${'lv_' + rnd(8)}, ${v.studentId}, ${v.subject}, ${v.skill}, ${v.level}, ${v.assessedOn}, ${v.note}, ${c.name}, ${c.staffId})`;
       await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-levels', null, `${vals.length} level check${vals.length === 1 ? '' : 's'} recorded`, req.ip);
       return res.json({ saved: vals.length });
@@ -1274,4 +1291,162 @@ export function installRoutes(app, d) {
         watchTotal: watch.length, watchNoPlan: watch.filter((w) => !w.hasCase).length, watchHigh: watch.filter((w) => w.severity === 'high' && !w.hasCase).length, watchByBand: bands, studentsTotal: students.length });
     } catch (e) { return fail(res, e, 'dashboard'); }
   });
+  /* =========================================================================================================
+     STANDARD LEVEL TEST — locked question bank (Admin / Principal) and a fresh paper for each child (teacher)
+     ========================================================================================================= */
+  const parseJ = (v, dflt) => { try { return typeof v === 'string' ? JSON.parse(v) : (v == null ? dflt : v); } catch (_) { return dflt; } };
+  const qOut = (r, key) => ({ id: r.id, className: r.class_name, subject: r.subject, skill: r.skill || '', level: Number(r.level), text: r.qtext, options: parseJ(r.options, []), ...(key ? { correct: Number(r.correct) } : {}), topic: r.topic || '', status: r.status, createdBy: r.created_by || '', approvedBy: r.approved_by || '' });
+  const stdOn = (c, res) => { if (!c.settings.standardTest) { res.status(409).json({ error: 'The standard level test is switched off. The Admin can switch it on in Learning Support → Settings.', stdOff: true }); return false; } return true; };
+  const mgrOnly = (c, res, action) => { if (!c.mgr || !can(c.role, c.ov, action)) { res.status(403).json({ error: 'Only the Admin or Principal can do this.' }); return false; } return true; };
+  const approvedPool = async (className, subject, skill) => (await sql.query(`SELECT * FROM ls_qbank WHERE class_name = $1 AND subject = $2 AND skill = $3 AND status = 'approved'`, [className, subject, skill || ''])).map((r) => qOut(r, true));
+  const readyFor = async (className, subject, skill) => {
+    if (ST.NOT_TESTABLE_SKILLS.includes(skill || '')) return { ready: false, counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, short: [1, 2, 3, 4, 5] };
+    const counts = ST.countByLevel(await approvedPool(className, subject, skill)); return { counts, ...ST.bankReady(counts) };
+  };
+  const paperOut = (t, bank) => {
+    const items = parseJ(t.paper, []), ans = parseJ(t.answers, {});
+    return items.map((it, i) => { const q = bank.get(it.q); return { qid: it.q, n: i + 1, text: q ? q.text : '(question removed)', options: it.o.map((oi) => (q ? q.options[oi] : '')), answered: ans[it.q] === undefined ? null : ans[it.q] }; });
+  };
+  const bankFor = async (ids) => { if (!ids.length) return new Map(); const rows = await sql.query(`SELECT * FROM ls_qbank WHERE id IN (${ids.map((_, i) => `$${i + 1}`).join(',')})`, ids); return new Map(rows.map((r) => [r.id, qOut(r, true)])); };
+  const resultOut = (t) => ({ id: t.id, level: t.level == null ? null : Number(t.level), right: t.right_count == null ? null : Number(t.right_count), total: t.total == null ? null : Number(t.total), perLevel: parseJ(t.per_level, null), status: t.status });
+
+  /* is a bank ready for this class + subject + skill? (any signed-in staff who may view) */
+  app.get('/api/learning-support/tests/ready', async (req, res) => {
+    try { const c = await ctx(req, res, 'view'); if (!c) return;
+      const q = req.query || {}, className = clip(q.className, 60), subject = clip(q.subject, 20), skill = clip(q.skill, 20);
+      if (!c.settings.standardTest || !className || !validFocus(subject, skill)) return res.json({ ready: false, on: !!c.settings.standardTest });
+      const r = await readyFor(className, subject, skill); return res.json({ on: true, ready: r.ready, short: r.short });
+    } catch (e) { return fail(res, e, 'tests ready'); }
+  });
+
+  /* ---- the question bank (Admin / Principal only; the answer key never reaches a teacher) ---- */
+  app.get('/api/learning-support/qbank', async (req, res) => {
+    try { const c = await ctx(req, res, 'view', { allowOff: true }); if (!c) return; if (!mgrOnly(c, res, 'view')) return;
+      const q = req.query || {}, className = clip(q.className, 60), subject = clip(q.subject, 20), skill = clip(q.skill, 20), status = clip(q.status, 10);
+      const all = await sql.query(`SELECT class_name, subject, skill, level, status, COUNT(*) AS n FROM ls_qbank WHERE status IN ('approved','draft') GROUP BY class_name, subject, skill, level, status`, []);
+      const cov = new Map();
+      all.forEach((r) => { const k = [r.class_name, r.subject, r.skill || ''].join('|'); if (!cov.has(k)) cov.set(k, { className: r.class_name, subject: r.subject, skill: r.skill || '', approved: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, draft: 0 }); const x = cov.get(k); if (r.status === 'approved') x.approved[Number(r.level)] = Number(r.n); else x.draft += Number(r.n); });
+      const coverage = [...cov.values()].map((x) => ({ ...x, ...ST.bankReady(x.approved) })).sort((a, b) => String(a.className).localeCompare(String(b.className), undefined, { numeric: true }) || a.subject.localeCompare(b.subject));
+      let list = [];
+      if (className && subject) list = (await sql.query(`SELECT * FROM ls_qbank WHERE class_name = $1 AND subject = $2 AND skill = $3 AND status IN ('approved','draft'${status === 'retired' ? ",'retired'" : ''}) ORDER BY level, created_at LIMIT 500`, [className, subject, skill])).map((r) => qOut(r, true));
+      const classes = (await sql.query(`SELECT DISTINCT class_name FROM students WHERE ${ACTIVE_STU} ORDER BY class_name`, [])).map((r) => r.class_name).filter(Boolean);
+      return res.json({ coverage, list, classes, rules: { perLevel: ST.PER_LEVEL, minPool: ST.MIN_POOL_PER_LEVEL } });
+    } catch (e) { return fail(res, e, 'qbank'); }
+  });
+  app.post('/api/learning-support/qbank', async (req, res) => {
+    try { const c = await ctx(req, res, 'create', { allowOff: true }); if (!c) return; if (!mgrOnly(c, res, 'create')) return;
+      const b = req.body || {}; let rows = [], errors = [];
+      if (b.bulk) { const r = ST.parseBulk(b.bulk, { className: b.className, subject: b.subject, skill: b.skill }); rows = r.rows; errors = r.errors; }
+      else { const r = ST.normalizeQuestion(b); if (r.error) return res.status(400).json({ error: r.error }); rows = [r.v]; }
+      if (!rows.length) return res.status(400).json({ error: errors.length ? `Nothing saved. Line ${errors[0].line}: ${errors[0].error}` : 'Nothing to save.', errors });
+      if (rows.length > 300) return res.status(400).json({ error: 'Add up to 300 questions at a time.' });
+      for (const v of rows) { if (!validFocus(v.subject, v.skill)) return res.status(400).json({ error: 'Please choose a valid subject and skill.' });
+        await sql`INSERT INTO ls_qbank (id, class_name, subject, skill, level, qtext, options, correct, topic, status, created_by) VALUES (${'qb_' + rnd(8)}, ${v.className}, ${v.subject}, ${v.skill}, ${v.level}, ${v.text}, ${JSON.stringify(v.options)}, ${v.correct}, ${v.topic}, ${'draft'}, ${c.name})`; }
+      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-qbank', null, `${rows.length} test question${rows.length === 1 ? '' : 's'} added as draft`, req.ip);
+      return res.json({ saved: rows.length, errors });
+    } catch (e) { return fail(res, e, 'qbank add'); }
+  });
+  app.put('/api/learning-support/qbank/:id', async (req, res) => {
+    try { const c = await ctx(req, res, 'edit', { allowOff: true }); if (!c) return; if (!mgrOnly(c, res, 'edit')) return; if (!noImp(req, res)) return;
+      const [row] = await sql.query(`SELECT * FROM ls_qbank WHERE id = $1`, [clip(req.params.id, 40)]); if (!row) return res.status(404).json({ error: 'Question not found.' });
+      const r = ST.normalizeQuestion({ className: row.class_name, subject: row.subject, skill: row.skill, ...(req.body || {}) }); if (r.error) return res.status(400).json({ error: r.error });
+      const v = r.v;   // an edited question goes back to draft and must be approved again
+      await sql`UPDATE ls_qbank SET level = ${v.level}, qtext = ${v.text}, options = ${JSON.stringify(v.options)}, correct = ${v.correct}, topic = ${v.topic}, status = ${'draft'}, approved_by = ${null} WHERE id = ${row.id}`;
+      await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-qbank', null, 'A test question was edited (back to draft)', req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'qbank edit'); }
+  });
+  app.post('/api/learning-support/qbank/:id/:action', async (req, res) => {
+    try { const act = req.params.action; if (!['approve', 'retire'].includes(act)) return res.status(404).json({ error: 'Not found.' });
+      const c = await ctx(req, res, 'approve', { allowOff: true }); if (!c) return; if (!mgrOnly(c, res, 'approve')) return; if (!noImp(req, res)) return;
+      const ids = act === 'approve' && Array.isArray(req.body && req.body.ids) ? req.body.ids.slice(0, 300).map((x) => clip(x, 40)) : [clip(req.params.id, 40)];
+      let n = 0;
+      for (const id of ids) { const [row] = await sql.query(`SELECT id, status FROM ls_qbank WHERE id = $1`, [id]); if (!row || row.status === 'retired') continue;
+        if (act === 'approve') { if (row.status === 'draft') { await sql`UPDATE ls_qbank SET status = ${'approved'}, approved_by = ${c.name} WHERE id = ${id}`; n++; } }
+        else { await sql`UPDATE ls_qbank SET status = ${'retired'} WHERE id = ${id}`; n++; } }
+      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-qbank', null, `${n} test question${n === 1 ? '' : 's'} ${act === 'approve' ? 'approved' : 'retired'}`, req.ip);
+      return res.json({ done: n });
+    } catch (e) { return fail(res, e, 'qbank action'); }
+  });
+
+  /* ---- start (or resume) a test for ONE child ---- */
+  app.post('/api/learning-support/tests/start', async (req, res) => {
+    try { const c = await ctx(req, res, 'create'); if (!c) return; if (!stdOn(c, res)) return; if (!noImp(req, res)) return;
+      const b = req.body || {}, studentId = clip(b.studentId, 191), subject = clip(b.subject, 20), skill = clip(b.skill, 20);
+      if (!studentId || !validFocus(subject, skill)) return res.status(400).json({ error: 'Please choose the child and the subject.' });
+      const [st] = await sql.query(`SELECT id, class_name, section FROM students WHERE id = $1 AND ${ACTIVE_STU}`, [studentId]);
+      if (!st || !inScope(c, st)) return res.status(403).json({ error: 'You can test only the children you teach.' });
+      const open = (await sql.query(`SELECT * FROM ls_stdtests WHERE student_id = $1 AND subject = $2 AND skill = $3 AND status = 'open' ORDER BY started_at DESC LIMIT 1`, [studentId, subject, skill]))[0];
+      if (open) { if (open.by_staff_id && c.staffId && open.by_staff_id !== c.staffId && !c.mgr) return res.status(409).json({ error: `${open.by_name || 'Another teacher'} has already started this child's test.` });
+        const bank = await bankFor(parseJ(open.paper, []).map((x) => x.q)); return res.json({ test: { id: open.id, resumed: true, items: paperOut(open, bank) } }); }
+      const pool = await approvedPool(st.class_name, subject, skill), rd = ST.bankReady(ST.countByLevel(pool));
+      if (!rd.ready) return res.status(409).json({ error: `There is no approved question bank for ${st.class_name} ${subject}${skill ? ' ' + skill : ''} yet. Record the level as before, or ask the Principal.`, noBank: true });
+      const seen = new Set(); (await sql.query(`SELECT paper FROM ls_stdtests WHERE student_id = $1 AND subject = $2 AND skill = $3 AND status <> 'void'`, [studentId, subject, skill])).forEach((r) => parseJ(r.paper, []).forEach((x) => seen.add(x.q)));
+      const paper = ST.drawPaper(pool, seen, () => crypto.randomInt(0, 1e9) / 1e9); if (paper.error) return res.status(409).json({ error: paper.error });
+      const id = 'st_' + rnd(8);
+      await sql`INSERT INTO ls_stdtests (id, student_id, class_name, section, subject, skill, paper, answers, status, by_name, by_staff_id, started_ms) VALUES (${id}, ${studentId}, ${st.class_name}, ${st.section || ''}, ${subject}, ${skill}, ${JSON.stringify(paper.items)}, ${'{}'}, ${'open'}, ${c.name}, ${c.staffId || ''}, ${Date.now()})`;
+      const bank = new Map(pool.map((q) => [q.id, q]));
+      return res.json({ test: { id, resumed: false, items: paperOut({ paper: JSON.stringify(paper.items), answers: '{}' }, bank) } });
+    } catch (e) { return fail(res, e, 'tests start'); }
+  });
+  /* ---- lock one answer: the option the CHILD chose (it cannot be changed afterwards) ---- */
+  app.post('/api/learning-support/tests/:id/answer', async (req, res) => {
+    try { const c = await ctx(req, res, 'create'); if (!c) return; if (!stdOn(c, res)) return; if (!noImp(req, res)) return;
+      const [t] = await sql.query(`SELECT * FROM ls_stdtests WHERE id = $1`, [clip(req.params.id, 40)]); if (!t) return res.status(404).json({ error: 'Test not found.' });
+      if (t.status !== 'open') return res.status(409).json({ error: 'This test is already finished and locked.' });
+      if (!c.mgr && t.by_staff_id !== (c.staffId || '')) return res.status(403).json({ error: 'This test belongs to another teacher.' });
+      const qid = clip(req.body && req.body.qid, 40), pos = Math.round(Number(req.body && req.body.shown));
+      const item = parseJ(t.paper, []).find((x) => x.q === qid); if (!item) return res.status(400).json({ error: 'That question is not in this paper.' });
+      if (!(pos >= 0 && pos < item.o.length)) return res.status(400).json({ error: 'Please tap one of the options.' });
+      const ans = parseJ(t.answers, {}); if (ans[qid] !== undefined) return res.status(409).json({ error: 'This answer is already locked and cannot be changed.' });
+      ans[qid] = pos;
+      await sql.query(`UPDATE ls_stdtests SET answers = $1 WHERE id = $2 AND status = 'open' AND (answers = $3 OR answers IS NULL)`, [JSON.stringify(ans), t.id, t.answers || '{}']);
+      const [after] = await sql.query(`SELECT answers FROM ls_stdtests WHERE id = $1`, [t.id]);   // two taps at once: only the one that really landed counts
+      if (!after || parseJ(after.answers, {})[qid] !== pos) return res.status(409).json({ error: 'That answer was just saved. Please reload the test.' });
+      return res.json({ ok: true, answered: Object.keys(ans).length });
+    } catch (e) { return fail(res, e, 'tests answer'); }
+  });
+  /* ---- finish: the ERP marks it, works out the level and saves it ---- */
+  app.post('/api/learning-support/tests/:id/finish', async (req, res) => {
+    try { const c = await ctx(req, res, 'create'); if (!c) return; if (!stdOn(c, res)) return; if (!noImp(req, res)) return;
+      const [t] = await sql.query(`SELECT * FROM ls_stdtests WHERE id = $1`, [clip(req.params.id, 40)]); if (!t) return res.status(404).json({ error: 'Test not found.' });
+      if (t.status !== 'open') return res.status(409).json({ error: 'This test is already finished and locked.' });
+      if (!c.mgr && t.by_staff_id !== (c.staffId || '')) return res.status(403).json({ error: 'This test belongs to another teacher.' });
+      const items = parseJ(t.paper, []), ans = parseJ(t.answers, {});
+      if (items.some((x) => ans[x.q] === undefined)) return res.status(409).json({ error: 'Please record the child\'s answer to every question first.' });
+      const bank = await bankFor(items.map((x) => x.q)), sc = ST.scorePaper(items, ans, bank);
+      const secs = t.started_ms ? Math.max(0, Math.round((Date.now() - Number(t.started_ms)) / 1000)) : null;
+      const prev = (await sql.query(`SELECT level FROM ls_levels WHERE student_id = $1 AND subject = $2 AND skill = $3 ORDER BY assessed_on DESC, created_at DESC LIMIT 1`, [t.student_id, t.subject, t.skill || '']))[0];
+      const flags = ST.testFlags({ secs, total: sc.total, answersShown: ans, prevLevel: prev ? Number(prev.level) : null, level: sc.level });
+      const lvId = 'lv_' + rnd(8);
+      await sql`INSERT INTO ls_levels (id, student_id, subject, skill, level, assessed_on, note, by_name, by_staff_id) VALUES (${lvId}, ${t.student_id}, ${t.subject}, ${t.skill || ''}, ${sc.level}, ${today()}, ${`Standard test: ${sc.right} of ${sc.total} right`}, ${c.name}, ${c.staffId || ''})`;
+      await sql.query(`UPDATE ls_stdtests SET status = 'done', right_count = $1, total = $2, level = $3, per_level = $4, flags = $5, secs = $6, level_row_id = $7, finished_at = CURRENT_TIMESTAMP WHERE id = $8 AND status = 'open'`, [sc.right, sc.total, sc.level, JSON.stringify(sc.per), flags.join('; '), secs, lvId, t.id]);
+      const [fin] = await sql.query(`SELECT level_row_id FROM ls_stdtests WHERE id = $1`, [t.id]);
+      if (!fin || fin.level_row_id !== lvId) { await sql`DELETE FROM ls_levels WHERE id = ${lvId}`; return res.status(409).json({ error: 'This test was just finished.' }); }
+      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-test', null, `Standard test finished: level ${sc.level} (${sc.right}/${sc.total})${flags.length ? ' — ' + flags.join('; ') : ''}`, req.ip);
+      return res.json({ result: { id: t.id, level: sc.level, right: sc.right, total: sc.total, perLevel: sc.per, flags: c.mgr ? flags : [] } });
+    } catch (e) { return fail(res, e, 'tests finish'); }
+  });
+  /* ---- Admin / Principal only: cancel a finished test (with a written reason); its level is removed and a new paper can be given ---- */
+  app.post('/api/learning-support/tests/:id/void', async (req, res) => {
+    try { const c = await ctx(req, res, 'approve'); if (!c) return; if (!mgrOnly(c, res, 'approve')) return; if (!noImp(req, res)) return;
+      const reason = clip(req.body && req.body.reason, 300); if (reason.length < 8) return res.status(400).json({ error: 'Please write the reason (at least a few words).' });
+      const [t] = await sql.query(`SELECT * FROM ls_stdtests WHERE id = $1`, [clip(req.params.id, 40)]); if (!t) return res.status(404).json({ error: 'Test not found.' });
+      if (t.status === 'void') return res.status(409).json({ error: 'This test is already cancelled.' });
+      await sql`UPDATE ls_stdtests SET status = ${'void'}, void_reason = ${reason}, void_by = ${c.name} WHERE id = ${t.id}`;
+      if (t.level_row_id) await sql`DELETE FROM ls_levels WHERE id = ${t.level_row_id}`;
+      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-test', null, `Standard test cancelled (${reason})`, req.ip);
+      return res.json({ ok: true });
+    } catch (e) { return fail(res, e, 'tests void'); }
+  });
+  /* ---- Admin / Principal: recent tests, warnings, and whole classes with identical scores ---- */
+  app.get('/api/learning-support/tests/review', async (req, res) => {
+    try { const c = await ctx(req, res, 'view', { allowOff: true }); if (!c) return; if (!mgrOnly(c, res, 'view')) return;
+      const rows = await sql.query(`SELECT t.*, s.first_name, s.last_name FROM ls_stdtests t LEFT JOIN students s ON s.id = t.student_id WHERE t.status IN ('done','void') ORDER BY t.started_at DESC LIMIT 150`, []);
+      const tests = rows.map((t) => ({ id: t.id, child: ((t.last_name || '') + ' ' + (t.first_name || '')).trim(), className: t.class_name, section: t.section || '', subject: t.subject, skill: t.skill || '', level: t.level == null ? null : Number(t.level), right: t.right_count == null ? null : Number(t.right_count), total: t.total == null ? null : Number(t.total), flags: t.flags ? String(t.flags).split('; ') : [], by: t.by_name || '', byStaffId: t.by_staff_id || '', status: t.status, secs: t.secs == null ? null : Number(t.secs), at: t.finished_at || t.started_at, voidReason: t.void_reason || '' }));
+      const recent = tests.filter((t) => t.status === 'done' && String(t.at) >= addDays(today(), -14));
+      return res.json({ tests, identical: ST.identicalScores(recent) });
+    } catch (e) { return fail(res, e, 'tests review'); }
+  });
+
 }

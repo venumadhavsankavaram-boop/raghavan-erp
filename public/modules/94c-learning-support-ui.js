@@ -17,7 +17,7 @@
     return j;
   }
   const S = { tab: 'today', d: null, loading: false, f: { sev: '', cls: '', q: '', subj: '', plan: 'open', wp: 'none' }, dash: null, roster: null, screen: { cls: '', sec: '', subj: 'English', skill: 'Reading', rows: [] } };
-  const TABS = [['today', '🏠 Today'], ['watch', '👀 Watch list'], ['plans', '📋 Plans'], ['groups', '👥 Groups'], ['levels', '🎯 Level checks'], ['dash', '📊 Dashboard'], ['settings', '⚙ Settings']];
+  const TABS = [['today', '🏠 Today'], ['watch', '👀 Watch list'], ['plans', '📋 Plans'], ['groups', '👥 Groups'], ['levels', '🎯 Level checks'], ['stdtest', '🧪 Test bank'], ['dash', '📊 Dashboard'], ['settings', '⚙ Settings']];
   const SUBJ_ICON = { English: '🔤', Maths: '➗', Science: '🔬', Telugu: '📖', Hindi: '📖', Social: '🌏' };
   const focusName = (s, k) => s + (k ? ' ' + k : '');
   const L = () => (S.d && S.d.lists) || {};
@@ -70,7 +70,7 @@
     S.loading = false; draw();
   }
   window.initLearnSupportView = function(){ css(); const v = $('view-learnsupport'); if(v && !v.dataset.lsInit){ v.dataset.lsInit = '1'; } return load(); };
-  const visibleTabs = () => TABS.filter(t => t[0] === 'dash' ? (can('manage') || can('approve')) : t[0] === 'settings' ? can('settings') : t[0] === 'levels' ? can('create') : true);
+  const visibleTabs = () => TABS.filter(t => t[0] === 'dash' ? (can('manage') || can('approve')) : t[0] === 'settings' ? can('settings') : t[0] === 'levels' ? can('create') : t[0] === 'stdtest' ? can('manage') : true);
   function draw(){
     const v = $('view-learnsupport'); if(!v) return;
     const d = S.d;
@@ -95,7 +95,7 @@
   window.lsSwitch = async function(on){ try{ await api('PUT', '/api/learning-support/settings', { enabled: on }); toast(on ? 'Learning Support is ON.' : 'Learning Support is OFF.'); await load(); }catch(e){ toast(e.message); } };
   window.lsTab = function(t){ S.tab = t; draw(); window.scrollTo({ top: 0 }); };
   window.lsGo = function(t, plan){ if(t === 'watch') S.f.wp = plan; else S.f.plan = plan; lsTab(t); };
-  function tabBody(){ return ({ today: tToday, watch: tWatch, plans: tPlans, groups: tGroups, levels: tLevels, dash: tDash, settings: tSettings }[S.tab] || tToday)(); }
+  function tabBody(){ return ({ today: tToday, watch: tWatch, plans: tPlans, groups: tGroups, levels: tLevels, stdtest: tStd, dash: tDash, settings: tSettings }[S.tab] || tToday)(); }
 
   /* ---------- small renderers ---------- */
   const lvPill = n => n == null ? '<span class="ls-muted">—</span>' : `<span class="ls-lv l${n}">${n}</span>`;
@@ -425,10 +425,10 @@
     const name = c ? c.name : w ? w.name : '', focus = L().FOCUS || [];
     const subj = c ? c.subject : (w && w.focus[0]) || 'English';
     const o = modal(`<h3 style="margin:0">${c ? 'Re-test' : 'Skill level check'}</h3><p><b>${esc(name)}</b></p><div class="ls-form"><div class="ls-row"><div style="flex:1;min-width:140px"><label>Subject</label><select id="lvSubj" onchange="lsLvSkill()" ${c ? 'disabled' : ''}>${focus.map(f => `<option ${f.subject === subj ? 'selected' : ''}>${f.subject}</option>`).join('')}</select></div><div style="flex:1;min-width:140px" id="lvSkillBox"></div></div>
-      <div class="ls-guide" id="lvGuide"></div><label>Level (1–5)</label><div class="ls-seg" id="lvSeg">${[1, 2, 3, 4, 5].map(n => `<button type="button" onclick="lsLvPick(${n})">${n}</button>`).join('')}</div>
+      <div id="lvStdBox"></div><div id="lvManual"><div class="ls-guide" id="lvGuide"></div><label>Level (1–5)</label><div class="ls-seg" id="lvSeg">${[1, 2, 3, 4, 5].map(n => `<button type="button" onclick="lsLvPick(${n})">${n}</button>`).join('')}</div>
       <label>Date</label><input type="date" id="lvDate" value="${today()}" max="${today()}"><label>Note (optional)</label><input type="text" id="lvNote" maxlength="300">${errBox('lvErr')}
-      <div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="lvSave">Save level</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div></div>`);
-    o.dataset.sid = studentId; o.dataset.cid = caseId || ''; o.dataset.lv = '';
+      <div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="lvSave">Save level</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div></div></div>`);
+    o.dataset.sid = studentId; o.dataset.cid = caseId || ''; o.dataset.lv = ''; o.dataset.nm = name; o.dataset.cls = c ? c.className : (w ? w.className : '');
     lsLvSkill(c ? c.skill : '');
     $('lvSave').onclick = async () => {
       err('lvErr', '');
@@ -440,7 +440,7 @@
     const f = (L().FOCUS || []).find(x => x.subject === $('lvSubj').value), box = $('lvSkillBox'); if(!f) return;
     const cur = typeof keep === 'string' ? keep : '';
     box.innerHTML = f.skills[0] || f.skills.length > 1 ? `<label>Skill</label><select id="lvSkill" onchange="lsLvGuide()" ${$('lvSubj').disabled ? 'disabled' : ''}>${f.skills.map(s => `<option ${s === cur ? 'selected' : ''}>${s}</option>`).join('')}</select>` : '<input type="hidden" id="lvSkill" value="">';
-    lsLvGuide();
+    lsLvGuide(); if(window.lsLvStd) lsLvStd();
   };
   window.lsLvGuide = function(){ const key = $('lvSubj').value + '|' + ($('lvSkill') ? $('lvSkill').value : ''), g = (L().LEVEL_GUIDE || {})[key] || []; $('lvGuide').innerHTML = g.map((t, i) => `<b>${i + 1}</b> — ${esc(t)}`).join('<br>'); };
   window.lsLvPick = function(n){ const o = $('lsOv'); o.dataset.lv = String(n); [...$('lvSeg').children].forEach((b, i) => b.className = i + 1 === n ? 'on p' : ''); };
@@ -460,8 +460,8 @@
       ${f.skills[0] || f.skills.length > 1 ? `<select onchange="lsScr('skill',this.value)">${f.skills.map(s => `<option ${sc.skill === s ? 'selected' : ''}>${s}</option>`).join('')}</select>` : ''}</div>
       ${guide.length ? `<div class="ls-guide">${guide.map((t, i) => `<b>${i + 1}</b> — ${esc(t)}`).join('<br>')}</div>` : ''}
       ${sc.rows.length ? `<div class="ls-wr"><table class="ls-t"><thead><tr><th>Child</th><th>Last level</th><th>New level</th></tr></thead><tbody>${sc.rows.map((r, i) => `<tr><td>${esc(r.name)} <small>${esc(r.section)}${r.rollNo ? ' · ' + esc(r.rollNo) : ''}</small></td><td>${lvPill(r.level)} <small>${r.assessedOn ? dmy(r.assessedOn) : ''}</small></td>
-        <td><span class="ls-seg">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="${r.pick === n ? 'on p' : ''}" onclick="lsScrPick(${i},${n})">${n}</button>`).join('')}</span></td></tr>`).join('')}</tbody></table></div>
-        <div class="ls-row" style="margin-top:10px"><button class="ls-btn" onclick="lsScrSave()">Save ${sc.rows.filter(r => r.pick).length} levels</button><small class="ls-muted">Only children you tapped are saved.</small></div>` : (sc.cls ? '<div class="ls-empty">No children found.</div>' : '<div class="ls-empty">Choose a class to begin.</div>')}`;
+        <td>${testMode(sc.cls, sc.subj, sc.skill) ? `<button class="ls-btn sm" onclick="lsStdRow(${i})">Start test</button>` : `<span class="ls-seg">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="${r.pick === n ? 'on p' : ''}" onclick="lsScrPick(${i},${n})">${n}</button>`).join('')}</span>`}</td></tr>`).join('')}</tbody></table></div>
+        ${testMode(sc.cls, sc.subj, sc.skill) ? '<p class="ls-muted" style="margin-top:10px">For this class and subject the level comes from the standard test. Tap "Start test" for each child — they each get a different paper.</p>' : ''}<div class="ls-row" style="margin-top:10px;${testMode(sc.cls, sc.subj, sc.skill) ? 'display:none' : ''}"><button class="ls-btn" onclick="lsScrSave()">Save ${sc.rows.filter(r => r.pick).length} levels</button><small class="ls-muted">Only children you tapped are saved.</small></div>` : (sc.cls ? '<div class="ls-empty">No children found.</div>' : '<div class="ls-empty">Choose a class to begin.</div>')}`;
   }
   window.lsScr = async function(k, v){
     const sc = S.screen; sc[k] = v;
@@ -574,6 +574,7 @@
     const s = S.d.settings;
     const num = (k, label, hint, lo, hi) => `<div><label>${label}</label><input type="number" id="st_${k}" value="${s[k]}" min="${lo}" max="${hi}"><div class="ls-muted" style="font-size:.78rem">${hint}</div></div>`;
     return `<div class="ls-card"><div class="ls-row sp"><div><b>Learning Support is ${s.enabled ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">Nothing is sent to parents. Teachers see only the children they teach.</p></div><button class="ls-btn ${s.enabled ? 'red' : ''}" onclick="lsSwitch(${!s.enabled})">Switch ${s.enabled ? 'OFF' : 'ON'}</button></div></div>
+      <div class="ls-card"><div class="ls-row sp"><div><b>Standard level test: ${s.standardTest ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">${s.standardTest ? 'Where a class and subject has an approved question bank, teachers get a fresh test paper for each child and cannot type the level themselves. Elsewhere (and for Speaking and Listening) they still choose 1–5.' : 'OFF: teachers type a level from 1 to 5. Prepare and approve the questions in the Test bank tab first, then switch this ON.'}</p></div><button class="ls-btn ${s.standardTest ? 'red' : ''}" onclick="lsStdSwitch(${!s.standardTest})">Switch ${s.standardTest ? 'OFF' : 'ON'}</button></div></div>
       <div class="ls-card"><div class="ls-row sp"><div><b>Teachers can use Learning Support: ${s.teachersEnabled ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">${s.teachersEnabled ? 'Teachers see the sidebar entry, their watch list and plans.' : 'Only you and the Principal can see and try it. Switch this ON when you are happy for teachers to start.'}</p></div><button class="ls-btn ${s.teachersEnabled ? 'red' : ''}" onclick="lsTeacherSwitch(${!s.teachersEnabled})">Switch ${s.teachersEnabled ? 'OFF' : 'ON'}</button></div></div>
       <div class="ls-card"><div class="ls-row sp"><div><b>Parents see a small "extra help" card: ${s.parentVisible ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">A parent sees only: the subject, the days and the teacher's first name, a gentle word (Just started / Making progress / Doing well / Needs a little more time) and the home note the teacher wrote after telling them. No levels, tiers, marks or watch-list.</p></div><button class="ls-btn ${s.parentVisible ? 'red' : ''}" onclick="lsParentSwitch(${!s.parentVisible})">Switch ${s.parentVisible ? 'OFF' : 'ON'}</button></div></div>
       <h3>First phase — which classes start</h3><div class="ls-card"><p class="ls-muted" style="margin:0 0 8px">Tick the classes that begin now. Teachers, the watch list, goals and the dashboard cover only these classes. Leave all unticked to include the whole school. You can add more classes any time.</p>${(S.d.allClasses || []).map(c => `<label style="display:inline-flex;gap:6px;align-items:center;margin:3px 12px 3px 0;font-weight:600"><input type="checkbox" class="st_pilot" value="${esc(c)}" ${(s.pilotClasses || []).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('') || '<span class="ls-muted">Classes will show here.</span>'}</div>
@@ -633,4 +634,134 @@
     window.renderMyProfileBody.__ls = true;
   }
   wrapPortal(); window.addEventListener('load', wrapPortal);
+
+  /* =====================================================================================================
+     STANDARD LEVEL TEST — the teacher tests one child at a time with a fresh paper; the Admin / Principal keep the question bank
+     ===================================================================================================== */
+  const stdOn = () => !!(S.d && S.d.settings && S.d.settings.standardTest);
+  const NOT_TESTABLE = ['Listening', 'Speaking'];
+  S.rdy = {};                                                                     // class|subject|skill -> true / false (is an approved bank ready?)
+  function stdReady(cls, subj, skill){
+    if(!stdOn() || !cls || NOT_TESTABLE.includes(skill || '')) return false;
+    const k = [cls, subj, skill || ''].join('|');
+    if(S.rdy[k] === undefined){
+      S.rdy[k] = false;
+      api('GET', `/api/learning-support/tests/ready?className=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}&skill=${encodeURIComponent(skill || '')}`)
+        .then(j => { S.rdy[k] = !!j.ready; if(j.ready){ const b = $('lsBody'); if(b && S.tab === 'levels') b.innerHTML = tabBody(); if($('lvStdBox')) lsLvStd(); } }).catch(() => {});
+    }
+    return S.rdy[k];
+  }
+  const testMode = (cls, subj, skill) => stdOn() && !can('manage') && stdReady(cls, subj, skill);
+
+  /* ----- teacher: the test, one question at a time ----- */
+  const T = { id: '', items: [], name: '', subj: '', skill: '', sel: null, busy: false };
+  window.lsStdStart = async function(studentId, name, subj, skill){
+    T.name = name || ''; T.subj = subj; T.skill = skill || ''; T.sel = null;
+    try{ const r = await api('POST', '/api/learning-support/tests/start', { studentId, subject: subj, skill: skill || '' }); T.id = r.test.id; T.items = r.test.items; stdDraw(); }
+    catch(e){ toast(e.message); }
+  };
+  window.lsLvStdGo = function(){ const o = $('lsOv'); closeModal(); lsStdStart(o ? o.dataset.sid : '', o ? o.dataset.nm : '', $('lvSubj') ? $('lvSubj').value : T.subj, $('lvSkill') ? $('lvSkill').value : T.skill); };
+  window.lsLvStd = function(){
+    const o = $('lsOv'), box = $('lvStdBox'); if(!o || !box) return;
+    const on = testMode(o.dataset.cls, $('lvSubj').value, $('lvSkill') ? $('lvSkill').value : '');
+    box.innerHTML = on ? `<div class="ls-guide"><b>This level comes from the standard test.</b><br>The ERP gives this child a fresh question paper. You read each question, tap the option the child chose, and the ERP works out the level. You cannot type a level yourself here.</div><button class="ls-btn" onclick="lsLvStdGo()">Start the standard test</button>` : '';
+    const man = $('lvManual'); if(man) man.style.display = on ? 'none' : '';
+  };
+  function stdDraw(){
+    const nxt = T.items.findIndex(x => x.answered === null), total = T.items.length;
+    if(nxt < 0){
+      modal(`<h3 style="margin:0">All ${total} answers recorded</h3><p><b>${esc(T.name)}</b> · ${esc(focusName(T.subj, T.skill))}</p><p class="ls-muted">Press Finish and the ERP will mark the test and set the level. After that nothing can be changed.</p>${errBox('stErr')}<div class="ls-row"><button class="ls-btn" id="stFin" onclick="lsStdFinish()">Finish the test</button><button class="ls-btn alt" onclick="lsClose0()">Close</button></div>`);
+      return;
+    }
+    const q = T.items[nxt], letters = ['A', 'B', 'C', 'D'];
+    modal(`<div class="ls-row sp"><small class="ls-muted"><b>${esc(T.name)}</b> · ${esc(focusName(T.subj, T.skill))}</small><small class="ls-muted">Question ${nxt + 1} of ${total}</small></div>
+      <div class="ls-bar" style="margin:6px 0 12px"><i style="width:${Math.round(nxt / total * 100)}%;display:block;height:100%;background:#188f86"></i></div>
+      <p style="font-size:1.15rem;font-weight:700;margin:6px 0 12px">${esc(q.text)}</p>
+      <div id="stOpts">${q.options.map((t, i) => `<button type="button" class="ls-btn alt" style="display:block;width:100%;text-align:left;margin:6px 0;padding:12px" data-i="${i}" onclick="lsStdPick(${i})"><b>${letters[i]}.</b> ${esc(t)}</button>`).join('')}</div>
+      <p class="ls-muted" style="font-size:.82rem">Read the question to the child. Then tap the option <b>the child chose</b> (not the one you think is right). Once locked it cannot be changed.</p>${errBox('stErr')}
+      <div class="ls-row"><button class="ls-btn" id="stLock" disabled onclick="lsStdLock()">Lock this answer</button><button class="ls-btn alt" onclick="lsClose0()">Pause (continue later)</button></div>`);
+    T.sel = null;
+  }
+  window.lsStdPick = function(i){ T.sel = i; document.querySelectorAll('#stOpts button').forEach(b => { const on = Number(b.dataset.i) === i; b.style.borderColor = on ? '#188f86' : ''; b.style.background = on ? 'rgba(24,143,134,.14)' : ''; }); const l = $('stLock'); if(l) l.disabled = false; };
+  window.lsStdLock = async function(){
+    if(T.sel === null || T.busy) return; T.busy = true; const nxt = T.items.findIndex(x => x.answered === null);
+    try{ await api('POST', `/api/learning-support/tests/${T.id}/answer`, { qid: T.items[nxt].qid, shown: T.sel }); T.items[nxt].answered = T.sel; T.busy = false; stdDraw(); }
+    catch(e){ T.busy = false; err('stErr', e.message); }
+  };
+  window.lsStdFinish = async function(){
+    const b = $('stFin'); if(b) b.disabled = true;
+    try{
+      const r = (await api('POST', `/api/learning-support/tests/${T.id}/finish`)).result, g = ((L().LEVEL_GUIDE || {})[T.subj + '|' + T.skill] || [])[r.level - 1] || '';
+      modal(`<h3 style="margin:0">Test finished</h3><p><b>${esc(T.name)}</b> · ${esc(focusName(T.subj, T.skill))}</p><div style="text-align:center;margin:10px 0"><div style="font-size:.9rem;opacity:.7">Level</div><div style="font-size:3rem;font-weight:800;color:#188f86">${r.level}</div><div class="ls-muted">${r.right} of ${r.total} answers right</div></div>
+        ${g ? `<div class="ls-guide"><b>Level ${r.level}:</b> ${esc(g)}</div>` : ''}<p class="ls-muted" style="font-size:.84rem">The level is saved and locked. Only the Principal can cancel it. The next child gets a different paper.</p>
+        <div class="ls-row"><button class="ls-btn" onclick="lsClose0();lsStdAfter()">Next child</button></div>`);
+      S.rdy = {};
+    }catch(e){ err('stErr', e.message); if(b) b.disabled = false; }
+  };
+  window.lsStdAfter = async function(){ const sc = S.screen; if(S.tab === 'levels' && sc.cls){ await lsScr('cls', sc.cls); } await load(); };
+  window.lsStdRow = function(i){ const r = S.screen.rows[i]; lsStdStart(r.id, r.name, S.screen.subj, S.screen.skill); };
+
+  /* ----- Admin / Principal: question bank + review ----- */
+  S.bank = { d: null, rev: null, cls: '', subj: 'Maths', skill: '' };
+  const bankSkills = subj => ((L().FOCUS || []).find(x => x.subject === subj) || { skills: [''] }).skills.filter(s => !NOT_TESTABLE.includes(s));
+  async function bankLoad(){
+    const B = S.bank; B.d = null; B.rev = null;
+    try{
+      B.d = await api('GET', `/api/learning-support/qbank?className=${encodeURIComponent(B.cls)}&subject=${encodeURIComponent(B.subj)}&skill=${encodeURIComponent(B.skill)}`);
+      B.rev = await api('GET', '/api/learning-support/tests/review');
+    }catch(e){ B.d = { error: e.message }; }
+    if(S.tab === 'stdtest'){ const b = $('lsBody'); if(b) b.innerHTML = tStd(); }
+  }
+  window.lsBank = function(k, v){ const B = S.bank; B[k] = v; if(k === 'subj') B.skill = bankSkills(v)[0] || ''; bankLoad(); const b = $('lsBody'); if(b) b.innerHTML = tStd(); };
+  const lvLbl = n => `<span class="ls-lv l${n}">${n}</span>`;
+  function tStd(){
+    const B = S.bank, d = B.d;
+    if(!d){ if(!B.loading){ B.loading = true; bankLoad().finally(() => { B.loading = false; }); } return '<div class="ls-empty">Loading…</div>'; }
+    if(d.error) return `<div class="ls-card late"><b>${esc(d.error)}</b></div>`;
+    const subjects = (L().FOCUS || []).map(f => f.subject), skills = bankSkills(B.subj);
+    const cov = d.coverage.length ? `<div class="ls-wr"><table class="ls-t"><thead><tr><th>Class</th><th>Subject</th><th>Level 1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Drafts</th><th></th></tr></thead><tbody>${d.coverage.map(c => `<tr><td>${esc(c.className)}</td><td>${esc(focusName(c.subject, c.skill))}</td>${[1, 2, 3, 4, 5].map(l => `<td style="${c.approved[l] < d.rules.minPool ? 'color:#d63a5a;font-weight:700' : ''}">${c.approved[l]}</td>`).join('')}<td>${c.draft || ''}</td><td>${c.ready ? '<span class="ls-chip g">Ready</span>' : `<span class="ls-chip y">Needs ${d.rules.minPool}+ at each level</span>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="ls-muted">No questions yet. Choose a class and subject below and add the first ones.</p>';
+    const list = B.cls ? `<div class="ls-row sp" style="margin:10px 0"><b>${esc(B.cls)} · ${esc(focusName(B.subj, B.skill))}</b><span class="ls-row">${can('create') ? `<button class="ls-btn sm" onclick="lsQForm()">+ Add a question</button><button class="ls-btn sm alt" onclick="lsQBulk()">Paste many</button>` : ''}${can('approve') && d.list.some(q => q.status === 'draft') ? `<button class="ls-btn sm alt" onclick="lsQApproveAll()">Approve all drafts</button>` : ''}</span></div>
+      ${d.list.length ? d.list.map((q, i) => `<div class="ls-card"><div class="ls-row sp"><span>${lvLbl(q.level)} <span class="ls-chip ${q.status === 'approved' ? 'g' : 'y'}">${q.status === 'approved' ? 'Approved' : 'Draft'}</span> <small class="ls-muted">${esc(q.topic)}</small></span><span class="ls-row">${q.status === 'draft' && can('approve') ? `<button class="ls-btn sm" onclick="lsQAct('${q.id}','approve')">Approve</button>` : ''}${can('edit') ? `<button class="ls-btn sm alt" onclick="lsQForm(${i})">Edit</button>` : ''}${can('approve') ? `<button class="ls-btn sm alt" onclick="lsQAct('${q.id}','retire')">Retire</button>` : ''}</span></div>
+        <div style="margin-top:6px;font-weight:600">${esc(q.text)}</div><div class="ls-muted" style="margin-top:4px">${q.options.map((o, k) => (k === q.correct ? `<b style="color:#188f86">✓ ${'ABCD'[k]}. ${esc(o)}</b>` : `${'ABCD'[k]}. ${esc(o)}`)).join(' &nbsp;·&nbsp; ')}</div></div>`).join('') : '<div class="ls-empty">No questions for this class and subject yet.</div>'}` : '<p class="ls-muted">Choose a class to see and add its questions.</p>';
+    const rv = B.rev, idn = rv && rv.identical && rv.identical.length ? `<div class="ls-banner">⚠ ${rv.identical.map(x => `${esc(x.by)} tested ${x.count} children of ${esc(x.className)} ${esc(x.section)} (${esc(focusName(x.subject, x.skill))}) and every one scored ${x.right}/10 — worth checking`).join('<br>⚠ ')}</div>` : '';
+    const rvt = rv && rv.tests.length ? `<div class="ls-wr"><table class="ls-t"><thead><tr><th>When</th><th>Child</th><th>Class</th><th>Subject</th><th>Level</th><th>Score</th><th>Teacher</th><th>Warnings</th><th></th></tr></thead><tbody>${rv.tests.slice(0, 60).map(t => `<tr style="${t.status === 'void' ? 'opacity:.5' : ''}"><td>${esc(dmy(String(t.at).slice(0, 10)))}</td><td>${esc(t.child)}</td><td>${esc(t.className)} ${esc(t.section)}</td><td>${esc(focusName(t.subject, t.skill))}</td><td>${t.level == null ? '—' : lvLbl(t.level)}</td><td>${t.right}/${t.total}</td><td>${esc(t.by)}</td><td>${t.status === 'void' ? `<span class="ls-chip">Cancelled: ${esc(t.voidReason)}</span>` : t.flags.map(f => `<span class="ls-chip y">${esc(f)}</span>`).join('')}</td><td>${t.status === 'done' && can('approve') ? `<button class="ls-btn sm alt" onclick="lsTestVoid('${t.id}')">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="ls-muted">No tests have been done yet.</p>';
+    return `<div class="ls-card"><b>Standard level test — how it works</b><p class="ls-muted" style="margin:4px 0 0">Each level needs at least ${d.rules.minPool} approved questions for a class and subject. A teacher's test uses ${d.rules.perLevel} random questions from each level (10 in all), a different paper for every child, options in a shuffled order. Teachers never see the questions in advance or the answer key. Write each question from the Board syllabus, and name the chapter or learning outcome it tests. New questions start as <b>drafts</b> and are used only after they are approved.</p></div>
+      <h3>Questions ready, by class</h3>${cov}
+      <h3>Add or review questions</h3><div class="ls-filters"><select onchange="lsBank('cls',this.value)"><option value="">Class…</option>${d.classes.map(c => `<option ${B.cls === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><select onchange="lsBank('subj',this.value)">${subjects.map(s => `<option ${B.subj === s ? 'selected' : ''}>${s}</option>`).join('')}</select>${skills.length > 1 || skills[0] ? `<select onchange="lsBank('skill',this.value)">${skills.map(s => `<option ${B.skill === s ? 'selected' : ''}>${s}</option>`).join('')}</select>` : ''}</div>${list}
+      <h3>Tests done — warnings and checks</h3>${idn}${rvt}`;
+  }
+  window.lsQForm = function(i){
+    const B = S.bank, q = i == null ? null : B.d.list[i]; if(!B.cls) return toast('Choose a class first.');
+    const o = modal(`<h3 style="margin:0">${q ? 'Edit question' : 'Add a question'}</h3><p class="ls-muted">${esc(B.cls)} · ${esc(focusName(B.subj, B.skill))}</p><div class="ls-form">
+      <div class="ls-row"><div><label>Level (1 easiest – 5 class standard)</label><select id="qLv">${[1, 2, 3, 4, 5].map(n => `<option ${q && q.level === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div style="flex:1;min-width:180px"><label>Chapter / learning outcome</label><input type="text" id="qTopic" maxlength="160" value="${q ? esc(q.topic) : ''}" placeholder="e.g. Ch 3 Fractions"></div></div>
+      <label>Question</label><textarea id="qText" rows="2" maxlength="600" style="width:100%">${q ? esc(q.text) : ''}</textarea>
+      <label>Options (tick the correct one)</label>${[0, 1, 2, 3].map(k => `<div class="ls-row" style="margin:3px 0"><input type="radio" name="qCor" value="${k}" ${q ? (q.correct === k ? 'checked' : '') : (k === 0 ? 'checked' : '')}><b>${'ABCD'[k]}</b><input type="text" class="qOpt" maxlength="200" style="flex:1" value="${q && q.options[k] ? esc(q.options[k]) : ''}"></div>`).join('')}
+      <small class="ls-muted">Leave option D empty for a 3-option question. ${q ? 'Saving sends the question back to draft until it is approved again.' : ''}</small>${errBox('qErr')}
+      <div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="qSave">Save as draft</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div></div>`);
+    $('qSave').onclick = async () => {
+      err('qErr', ''); const opts = [...o.querySelectorAll('.qOpt')].map(x => x.value.trim()), cor = Number((o.querySelector('input[name=qCor]:checked') || {}).value || 0);
+      const keep = opts.map((t, k) => ({ t, k })).filter(x => x.t), correct = keep.findIndex(x => x.k === cor);
+      const body = { className: B.cls, subject: B.subj, skill: B.skill, level: Number($('qLv').value), text: $('qText').value, options: keep.map(x => x.t), correct, topic: $('qTopic').value };
+      try{ if(q) await api('PUT', `/api/learning-support/qbank/${q.id}`, body); else await api('POST', '/api/learning-support/qbank', body); closeModal(); toast('Saved as a draft.'); bankLoad(); }catch(e){ err('qErr', e.message); }
+    };
+  };
+  window.lsQBulk = function(){
+    const B = S.bank; if(!B.cls) return toast('Choose a class first.');
+    modal(`<h3 style="margin:0">Paste many questions</h3><p class="ls-muted">${esc(B.cls)} · ${esc(focusName(B.subj, B.skill))}. One question per line, parts separated by <b>|</b>:</p>
+      <div class="ls-guide">level | question | option A | option B | option C | option D | correct letter | chapter<br><small>Example: 2 | What is 9 × 6? | 54 | 45 | 56 | 63 | A | Ch 1 Multiplication</small></div>
+      <textarea id="qBulk" rows="10" style="width:100%"></textarea>${errBox('qErr')}<div class="ls-row" style="margin-top:12px"><button class="ls-btn" id="qBSave">Save as drafts</button><button class="ls-btn alt" onclick="lsClose0()">Cancel</button></div>`, true);
+    $('qBSave').onclick = async () => {
+      err('qErr', '');
+      try{ const r = await api('POST', '/api/learning-support/qbank', { className: B.cls, subject: B.subj, skill: B.skill, bulk: $('qBulk').value }); closeModal(); toast(`${r.saved} saved as drafts.${r.errors && r.errors.length ? ' ' + r.errors.length + ' line(s) skipped.' : ''}`); bankLoad(); }
+      catch(e){ err('qErr', e.message); }
+    };
+  };
+  window.lsQAct = async function(id, act){ try{ await api('POST', `/api/learning-support/qbank/${id}/${act}`, {}); toast(act === 'approve' ? 'Approved.' : 'Retired.'); S.rdy = {}; bankLoad(); }catch(e){ toast(e.message); } };
+  window.lsQApproveAll = async function(){ const ids = S.bank.d.list.filter(q => q.status === 'draft').map(q => q.id); if(!ids.length) return; try{ const r = await api('POST', `/api/learning-support/qbank/${ids[0]}/approve`, { ids }); toast(`${r.done} approved.`); S.rdy = {}; bankLoad(); }catch(e){ toast(e.message); } };
+  window.lsTestVoid = function(id){
+    modal(`<h3 style="margin:0">Cancel this test?</h3><p class="ls-muted">The level it set is removed and the teacher can give the child a fresh paper. The reason is kept in the audit log.</p><label>Reason</label><input type="text" id="tvReason" maxlength="300" placeholder="e.g. child was unwell, teacher read the answers aloud">${errBox('tvErr')}<div class="ls-row" style="margin-top:12px"><button class="ls-btn red" id="tvGo">Cancel the test</button><button class="ls-btn alt" onclick="lsClose0()">Keep it</button></div>`);
+    $('tvGo').onclick = async () => { err('tvErr', ''); try{ await api('POST', `/api/learning-support/tests/${id}/void`, { reason: $('tvReason').value }); closeModal(); toast('Test cancelled.'); bankLoad(); }catch(e){ err('tvErr', e.message); } };
+  };
+  window.lsStdSwitch = async function(on){ try{ await api('PUT', '/api/learning-support/settings', { standardTest: on }); toast(on ? 'Teachers now use the standard test where a question bank is ready.' : 'Standard test is OFF — teachers type levels as before.'); await load(); S.tab = 'settings'; draw(); }catch(e){ toast(e.message); } };
+
 })();
