@@ -30,7 +30,7 @@ function switchView(view){
     else if(adminOnlyPages.includes(view)) permitted = currentUser.role === 'Admin';
     else if(view === 'spoken') permitted = (allowed.includes('spoken_english') || ['Student','Parent'].includes(currentUser.role)) && typeof window.initSpokenView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('spoken')) && (typeof window.seVisible !== 'function' || window.seVisible());
     else if(view === 'admretention') permitted = allowed.includes('adm_retention') && typeof window.initAdmRetentionView === 'function';
-    else if(view === 'learnsupport') permitted = allowed.includes('learn_support') && typeof window.initLearnSupportView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport')) && (typeof window.lsVisible !== 'function' || window.lsVisible());
+    else if(view === 'learnsupport') permitted = (allowed.includes('learn_support') || allowed.includes('question_review')) && typeof window.initLearnSupportView === 'function' && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport')) && (typeof window.lsVisible !== 'function' || window.lsVisible());
     else if(view === 'staffappraisal') permitted = allowed.includes('staff_appraisal') && typeof window.initAppraisalView === 'function';
     else if(STAFF_SUBVIEWS[view]){
       const stab = STAFF_SUBVIEWS[view];

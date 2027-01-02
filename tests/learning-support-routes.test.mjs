@@ -187,7 +187,7 @@ test('wiring: menu entry, view, permissions row, role lists, script tag and serv
   assert.ok(/Admin: \[[^\]]*'learn_support'/.test(roles) && /Principal: \[[^\]]*'learn_support'/.test(roles) && /Teacher: \['learn_support'/.test(roles));
   const srv = read('server.js');
   assert.ok(srv.includes("addons/learning-support-v2.js") && srv.includes('learnAddon.ADDON') && srv.includes('learnAddon.installRoutes'));
-  assert.deepEqual(L.ADDON.scripts, ['94c-learning-support-ui.js']);
+  assert.deepEqual(L.ADDON.scripts, ['94c-learning-support-ui.js', '94d-question-review-ui.js']);
   assert.ok(fs.existsSync(new URL('../public/modules/' + L.ADDON.scripts[0], import.meta.url)));
 });
 
@@ -241,5 +241,5 @@ test('teachers switch: with it OFF a Teacher is kept out (and cannot see the sid
   assert.equal((await call(e.routes, 'PUT /api/learning-support/settings', { user: U.teacher, body: { teachersEnabled: true } })).code, 409);
   assert.equal(L.DEFAULT_SETTINGS.teachersEnabled, false);
   const ui = fs.readFileSync(new URL('../public/modules/94c-learning-support-ui.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('lsTeacherSwitch') && ui.includes('settings.enabled && j.settings.teachersEnabled'));
+  assert.ok(ui.includes('lsTeacherSwitch') && ui.includes('settings.enabled && (j.settings.teachersEnabled || j.settings.reviewOn)'));
 });
