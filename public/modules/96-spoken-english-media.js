@@ -156,7 +156,7 @@
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="se-btn pri" onclick="SEM.guideSay('${part}')">🔊 ${esc(tt('Read the steps to me', 'దశలు చదివి వినిపించు'))}</button></div>`, 'semHow');
     G.timer = setInterval(() => { if(!$('semSteps')){ clearInterval(G.timer); return; } G.k = (G.k + 1) % g.steps.length; g.steps.forEach((_, i) => { const li = $('semS' + i); if(li) li.classList.toggle('on', i === G.k); }); }, 3500);
   }
-  function guideSay(part){ const g = GUIDES[part]; const h = H(); if(!g || !h) return; h.speak(g.steps.map((s, i) => 'Step ' + (i + 1) + '. ' + s[0].replace(/[▶🐢🔊🔴]/gu, '')).join(' ')); }
+  function guideSay(part){ const g = GUIDES[part]; const h = H(); if(!g || !h) return; if(window.SEV) h.speak(SEV.guideText(g)); }
   const howBtn = (part) => `<button type="button" class="se-btn se-sm" onclick="SEM.howTo('${part}')">❓ ${esc(tt('How to do it', 'ఎలా చేయాలి'))}</button>`;
 
   /* ======================= the school's own video ======================= */
@@ -167,7 +167,7 @@
   }
 
   /* ======================= Tune In: the conversation ======================= */
-  const D = { lines: [], i: -1, stop: false, slow: false };
+  const D = { lines: [], i: -1, stop: false, slow: false, run: 0 };
   function dialogueHtml(listen){
     css(); const names = []; (listen.lines || []).forEach(l => { if(l.who && !names.includes(l.who)) names.push(l.who); });
     const h = H(); const te = h && (h.S.te || (h.S.cfg && h.S.cfg.settings.teluguHints));
@@ -176,31 +176,20 @@
       <button type="button" class="se-btn" onclick="SEM.toggleText()" id="semTxtBtn">👁 ${esc(tt('Show the words', 'పదాలు చూపించు'))}</button>${howBtn('listen')}</div>
       <div class="sem-dlg" id="semDlg" style="display:none">${(listen.lines || []).map((l, i) => `<div class="sem-line ${names.indexOf(l.who) % 2 ? 'r' : ''}" id="semL${i}"><b>${esc(l.who || '')}</b><span>${esc(l.text)}${te && l.te ? `<br><small class="se-te">${esc(l.te)}</small>` : ''}</span></div>`).join('')}</div>`;
   }
-  function voicesFor(){
-    let vs = []; try{ vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); }catch(e){}
-    const inV = vs.filter(v => /en[-_]IN/i.test(v.lang)); const pool = inV.length ? inV.concat(vs) : vs;
-    return [pool[0] || null, pool.find(v => pool[0] && v.name !== pool[0].name) || pool[0] || null];
-  }
   function playDlg(slow, listen){
-    const h = H(); const l = listen || (h && h.P && h.P.lesson && h.P.lesson.listen); if(!l) return;
-    if(!('speechSynthesis' in window)){ toast(tt('Sound is not available on this phone.', 'ఈ ఫోన్‌లో శబ్దం అందుబాటులో లేదు.')); return; }
-    try{ speechSynthesis.cancel(); }catch(e){}
-    D.lines = l.lines || []; D.i = -1; D.stop = false; D.slow = !!slow;
-    const names = []; D.lines.forEach(x => { if(x.who && !names.includes(x.who)) names.push(x.who); });
-    const [v1, v2] = voicesFor();
+    const h = H(); const les = h && h.P && h.P.lesson; const l = listen || (les && les.listen); if(!l || !window.SEV) return;
+    D.lines = l.lines || []; D.i = -1; D.slow = !!slow; const run = ++D.run; D.stop = false;
+    const voice = SEV.cast(D.lines, les && les.picture && les.picture.people);
     const next = () => {
+      if(D.stop || run !== D.run) return;
       document.querySelectorAll('.sem-line.on').forEach(e => e.classList.remove('on'));
-      D.i++; if(D.stop || D.i >= D.lines.length) return;
-      const ln = D.lines[D.i]; const el = $('semL' + D.i); if(el) el.classList.add('on');
-      const who = names.indexOf(ln.who); const u = new SpeechSynthesisUtterance(ln.text);
-      const v = who % 2 ? v2 : v1; if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
-      u.rate = D.slow ? 0.62 : 0.92; u.pitch = who % 2 ? 1.25 : 0.9;
-      u.onend = () => setTimeout(next, 350); u.onerror = () => setTimeout(next, 100);
-      speechSynthesis.speak(u);
+      D.i++; if(D.i >= D.lines.length) return;
+      const el = $('semL' + D.i); if(el) el.classList.add('on');
+      SEV.play(D.lines[D.i].text, D.slow, voice[D.i], () => setTimeout(next, D.slow ? 600 : 350));
     };
     next();
   }
-  function stopDlg(){ D.stop = true; try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.sem-line.on').forEach(e => e.classList.remove('on')); }
+  function stopDlg(){ D.stop = true; if(window.SEV) SEV.stop(); document.querySelectorAll('.sem-line.on').forEach(e => e.classList.remove('on')); }
   function toggleText(){ const d = $('semDlg'); if(!d) return; const show = d.style.display === 'none'; d.style.display = show ? 'flex' : 'none'; const b = $('semTxtBtn'); if(b) b.textContent = show ? '🙈 ' + tt('Hide the words', 'పదాలు దాచు') : '👁 ' + tt('Show the words', 'పదాలు చూపించు'); }
 
   /* ======================= status of a part ======================= */
@@ -230,8 +219,8 @@
     if(part === 'read'){
       const words = new Map((l.words || []).map(w => [String(w.en).toLowerCase(), w.te]));
       top = `<p class="se-hint">${esc(tt('Listen first, then read it aloud yourself. Tap a word to hear it.', 'ముందు విని, తర్వాత మీరే పైకి చదవండి. పదాన్ని తాకి వినండి.'))}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${h.sayBtns(l.readAloud.text.replace(/\n/g, ' '))}${howBtn('read')}</div>
-        <div class="se-passage" style="font-size:1.1rem;line-height:1.9">${l.readAloud.text.split(/(\s+)/).map(tok => /\S/.test(tok) ? `<span class="se-word" data-w="${esc(tok.replace(/[^A-Za-z']/g, ''))}" data-te="${esc(words.get(tok.replace(/[^A-Za-z']/g, '').toLowerCase()) || '')}" onclick="SE.word(this)">${esc(tok)}</span>` : (tok.includes('\n') ? '<br>' : esc(tok))).join('')}</div><div id="seWordTe" class="se-te"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${h.sayBtns(l.readAloud.text)}${howBtn('read')}</div>
+        <div class="se-passage" style="font-size:1.1rem;line-height:1.9">${l.readAloud.text.split(/(\s+)/).map(tok => /\S/.test(tok) ? `<span class="se-word" data-w="${esc(tok.replace(/[^A-Za-z']/g, ''))}" data-tap="${esc(window.SEV ? SEV.tapWord(tok) : tok)}" data-te="${esc(words.get(tok.replace(/[^A-Za-z']/g, '').toLowerCase()) || '')}" onclick="SE.word(this)">${esc(tok)}</span>` : (tok.includes('\n') ? '<br>' : esc(tok))).join('')}</div><div id="seWordTe" class="se-te"></div>
         ${(l.readAloud.tips || []).length ? `<div class="se-card"><b>💡 ${esc(tt('Tips', 'సూచనలు'))}</b><ul>${l.readAloud.tips.map((x, i) => `<li>${esc(x)}${te && (l.readAloud.tipsTe || [])[i] ? `<br><span class="se-te">${esc(l.readAloud.tipsTe[i])}</span>` : ''}</li>`).join('')}</ul></div>` : ''}`;
     } else if(part === 'speak'){
       top = `<div class="se-card"><p style="font-size:1.05rem;font-weight:600;margin-top:0">${esc(l.speak.task)}</p>${te && l.speak.taskTe ? `<p class="se-te">${esc(l.speak.taskTe)}</p>` : ''}
@@ -288,6 +277,7 @@
     box.innerHTML = h;
   }
   async function recStart(){
+    stopDlg();   // do not record the lesson voice
     try{ R.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch(e){ toast(tt('Please allow the microphone, then try again.', 'దయచేసి మైక్రోఫోన్ అనుమతించి మళ్ళీ ప్రయత్నించండి.')); return; }
     const mime = pickMime();

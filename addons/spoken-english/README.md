@@ -51,6 +51,20 @@ Telugu, Hindi, PET and similar teachers do not need the course (Venu, 17 Dec 202
 - A skipped teacher does not see the teachers' course, is not counted in any figure or list, and gets no compulsory work. A skipped class teacher still sees their own class.
 - **Teacher Growth (later phase):** Spoken English may only *add* to the Teacher Growth score of teachers who take the course. It must never lower any score, and skipped teachers get no Spoken English line at all.
 
+## The voice that reads the lessons
+
+Every sentence, word and conversation line is recorded once in a clear voice (British pronunciation, steady speed, Indian names said the
+Indian way) and kept in `addons/spoken-english-voice/`. All phones play the same recordings. No outside service is used and nothing is paid per listen.
+
+- Written signs are never read out: "PHO-to-graph", "(pause)", "8.30" and "My name is ..." are said as a person would say them.
+  The rules are in `public/modules/97-spoken-english-voice.js`.
+- A sentence the school has edited has no recording, so the phone's own voice reads it until the recordings are made again.
+- Settings: "Use the clear recorded voice" (on) and "Reading speed". The 🐢 button is slower still.
+- After changing lessons in these files, run `tools/make-spoken-voice.py` (see the top of that file). Only new sentences are recorded.
+  `npm test` fails when a sentence has no recording.
+- The Website Builder's ERP zip does not carry the recordings (they are about 65 MB). Copy the folder `addons/spoken-english-voice` into the new
+  school's ERP; without it the phone's own voice is used.
+
 ## Voice notes
 
 Once a week a learner records a short spoken answer (20 to 60 seconds) to the speaking task of a unit and sends it to the teacher.

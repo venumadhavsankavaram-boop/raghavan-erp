@@ -57,17 +57,9 @@
   const levelName = lv => S.cfg ? tt(S.cfg.levelNames[lv], S.cfg.levelNamesTe[lv]) : lv;
   const skillName = k => { const s = S.cfg && S.cfg.skills.find(x => x.key === k); return s ? tt(s.en, s.te) : k; };
 
-  /* ---------- the phone's own voice ---------- */
-  function speak(text, slow){
-    try{
-      if(!('speechSynthesis' in window)){ toast('Sound is not available on this phone.'); return; }
-      const u = new SpeechSynthesisUtterance(String(text || ''));
-      const vs = speechSynthesis.getVoices();
-      const v = vs.find(x => /en[-_]IN/i.test(x.lang)) || vs.find(x => /^en[-_]GB/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
-      if(v) u.voice = v; u.lang = v ? v.lang : 'en-IN'; u.rate = slow ? 0.6 : 0.95;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    }catch(e){ toast('Sound is not available on this phone.'); }
-  }
+  /* ---------- the voice that reads aloud (97-spoken-english-voice.js) ---------- */
+  function speak(text, slow){ if(window.SEV) SEV.play(text, slow); }
+  const hush = () => { if(window.SEV) SEV.stop(); };
   const sayBtns = (text) => `<span class="se-say"><button type="button" class="se-btn se-sm" data-say="${esc(text)}" onclick="SE.say(this,0)" aria-label="${esc(t('play'))}">🔊 ${esc(t('play'))}</button><button type="button" class="se-btn se-sm" data-say="${esc(text)}" onclick="SE.say(this,1)">🐢 ${esc(t('slow'))}</button></span>`;
 
   /* ---------- look ---------- */
@@ -145,7 +137,7 @@
     o.innerHTML = `<div class="se-box" role="dialog" aria-modal="true"><button class="se-x" onclick="SE.close('${id || 'seOv'}')" aria-label="Close">&times;</button>${html}</div>`;
     document.body.appendChild(o); return o;
   }
-  function closeOv(id){ const o = $(id || 'seOv'); if(o) o.remove(); try{ speechSynthesis.cancel(); }catch(e){} }
+  function closeOv(id){ const o = $(id || 'seOv'); if(o) o.remove(); hush(); }
   const meter = (pct) => `<div class="se-meter"><i style="width:${Math.max(0, Math.min(100, Number(pct) || 0))}%"></i></div>`;
   const kpi = (val, label, onclick, tone) => onclick ? `<button type="button" class="se-kpi ${tone || ''}" onclick="${onclick}"><b>${esc(val)}</b><small>${esc(label)}</small></button>` : `<div class="se-kpi ${tone || ''}"><b>${esc(val)}</b><small>${esc(label)}</small></div>`;
 
@@ -355,8 +347,8 @@
       h += l.words.length ? `<table class="se-table"><tbody>${l.words.map(w => `<tr><td><b>${esc(w.en)}</b> ${sayBtns(w.en)}</td><td class="se-te">${esc(w.te || '')}</td><td>${esc(w.example || '')}</td></tr>`).join('')}</tbody></table>` : `<p class="se-hint">${esc(t('empty'))}</p>`;
     } else if(key === 'read'){
       const words = new Map(l.words.map(w => [String(w.en).toLowerCase(), w.te]));
-      h += l.passage ? `<p class="se-hint">${esc(tt('Tap a word to hear it. Tap again for the Telugu meaning.', 'పదాన్ని వినడానికి తాకండి. తెలుగు అర్థం కోసం మళ్ళీ తాకండి.'))} ${sayBtns(l.passage.replace(/\n/g, ' '))}</p>
-        <div class="se-passage">${l.passage.split(/(\s+)/).map(tok => /\S/.test(tok) ? `<span class="se-word" data-w="${esc(tok.replace(/[^A-Za-z']/g, ''))}" data-te="${esc(words.get(tok.replace(/[^A-Za-z']/g, '').toLowerCase()) || '')}" onclick="SE.word(this)">${esc(tok)}</span>` : esc(tok)).join('')}</div><div id="seWordTe" class="se-te"></div>` : `<p class="se-hint">${esc(t('empty'))}</p>`;
+      h += l.passage ? `<p class="se-hint">${esc(tt('Tap a word to hear it. Tap again for the Telugu meaning.', 'పదాన్ని వినడానికి తాకండి. తెలుగు అర్థం కోసం మళ్ళీ తాకండి.'))} ${sayBtns(l.passage)}</p>
+        <div class="se-passage">${l.passage.split(/(\s+)/).map(tok => /\S/.test(tok) ? `<span class="se-word" data-w="${esc(tok.replace(/[^A-Za-z']/g, ''))}" data-tap="${esc(window.SEV ? SEV.tapWord(tok) : tok)}" data-te="${esc(words.get(tok.replace(/[^A-Za-z']/g, '').toLowerCase()) || '')}" onclick="SE.word(this)">${esc(tok)}</span>` : esc(tok)).join('')}</div><div id="seWordTe" class="se-te"></div>` : `<p class="se-hint">${esc(t('empty'))}</p>`;
     } else if(key === 'listen'){
       h += `<div class="se-card">${SEM.dialogueHtml(l.listen)}</div>`;
       h += items.length ? `<div class="se-hint">${esc(tt('Question', 'ప్రశ్న'))} ${P.idx + 1} / ${items.length}</div>` + itemHtml(items[P.idx]) + `<div id="seFb"></div>` : '';
@@ -383,7 +375,7 @@
   SE.word = el => {
     const w = el.getAttribute('data-w'); const te = el.getAttribute('data-te');
     if(el.dataset.tapped === '1' && te){ $('seWordTe').textContent = w + ' = ' + te; el.dataset.tapped = '0'; }
-    else { speak(w); el.dataset.tapped = '1'; }
+    else { speak(el.getAttribute('data-tap') || w); el.dataset.tapped = '1'; }
   };
   SE.pBack = () => {
     const items = stepItems();
@@ -849,6 +841,9 @@
         <label>Who may mark teachers' voice notes (as well as the Principal and Admin)<select id="seS_assess" multiple size="5" ${canSet ? '' : 'disabled'}>${staff.map(x => `<option value="${esc(x.key.slice(2))}" ${(s.voiceAssessorIds || []).includes(x.key.slice(2)) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
         <p class="se-hint">Who can listen: the learner (for a child, the family login), the child's English teacher, the Principal and the Admin. Every listen is logged. The scores and comments stay after a recording is deleted.</p>
         <b style="font-size:.82rem">Marking rubric</b>${rubricEditor(canSet)}</div></div>
+      <div class="se-card"><h4>🔊 The voice that reads the lessons</h4><div class="se-f">${chk('clearVoice', 'Use the clear recorded voice', 'On (recommended): every phone plays the same clear voice. Off: each phone uses its own built-in voice, which is often hard to understand. A sentence your school has edited is read by the phone\'s own voice.')}
+        <label>Reading speed<select id="seS_readPace" ${canSet ? '' : 'disabled'}>${[[80, 'Slower'], [90, 'A little slower'], [100, 'Normal (clear and steady)'], [110, 'A little faster']].map(([v, n]) => `<option value="${v}" ${Number(s.readPace || 100) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <div><button type="button" class="se-btn se-sm" onclick="SEV.play('Good morning, everyone. Open your books at page 20, please.')">🔊 Hear it</button></div></div></div>
       <div class="se-card"><h4>🎧📖🗣️✍️ Four-part lessons</h4><div class="se-f">${chk('fourParts', 'Lessons in four parts', 'Tune In, Read Out, Talk Time and Pen It Down, each with pictures and a how-to guide. Talk Time and Pen It Down go to the mentor (the English teacher; for teachers, the Principal or the people named above).')}
         ${chk('readAloudReview', 'Read Out also goes to the mentor', 'Off: the learner records, listens back and compares with the model reading; nobody else hears it.')}
         ${chk('partsForStudents', 'Students do Talk Time and Pen It Down too', 'Children still need a parent\'s consent before any recording.')}
@@ -893,6 +888,7 @@
     const b = {};
     ['teachersOpen', 'studentsOpen', 'onlyReviewed', 'dailyLimitOn', 'leaderboard', 'teluguHints', 'reminders', 'teachingStaffOnly', 'includePrePrimary'].forEach(k => { if($('seS_' + k)) b[k] = $('seS_' + k).checked; });
     b.voiceOn = $('seS_voiceOn').checked; b.rubric = readRubric(); b.growthOn = $('seS_growthOn').checked;
+    if($('seS_clearVoice')) b.clearVoice = $('seS_clearVoice').checked; if($('seS_readPace')) b.readPace = Number($('seS_readPace').value);
     ['growthWeight', 'reportMinStudents'].forEach(k => { b[k] = Number($('seS_' + k).value); });
     ['fourParts', 'readAloudReview', 'partsForStudents', 'starterNoTyping', 'speakToComplete', 'approvalBeforeNext'].forEach(k => { if($('seS_' + k)) b[k] = $('seS_' + k).checked; });
     if($('seS_wmT')) b.writeMinWords = { T: Number($('seS_wmT').value), S: Number($('seS_wmS').value) };
@@ -1030,6 +1026,7 @@
   function recCleanup(){ R.cancelled = true; try{ if(R.rec && R.rec.state === 'recording') R.rec.stop(); }catch(e){} stopStream(); }
   SE.recUnit = u => { R.unit = u; drawRec(); };
   SE.recStart = async () => {
+    if(window.SEV) SEV.stop();   // do not record the lesson voice
     try{ R.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch(e){ toast(tt('Please allow the microphone, then try again.', 'దయచేసి మైక్రోఫోన్ అనుమతించి మళ్ళీ ప్రయత్నించండి.')); return; }
     const mime = pickMime();
@@ -1257,5 +1254,4 @@
   SE._h = { get, post, esc, toast, tt, t, overlay, closeOv, speak, sayBtns, repaint: () => paint(), get S(){ return S; }, get P(){ return P; } };
   wrapPortal(); watchRoles();
   window.addEventListener('load', () => { wrapPortal(); });
-  try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}
 })();
