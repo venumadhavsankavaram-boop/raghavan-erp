@@ -113,6 +113,89 @@ function esbExamButtonsHtml(ex){
     : `<button class="btn btn-primary btn-sm" onclick="esbPublishExam('${ex.id}')">Publish schedule</button>`;
 }
 
+/* ---------- 2b. Share a class's exam schedule (WhatsApp / copy / print for the board or diary) ---------- */
+// Only a PUBLISHED schedule can be shared, so a draft that is still changing never reaches parents.
+function esbFmtDate(d){
+  try{ return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' }); }catch(e){ return String(d || ''); }
+}
+function esbShareText(examName, className, section, rows, school){
+  const lines = [];
+  lines.push('📅 *' + examName + ' – Time Table*');
+  if(school) lines.push('🏫 ' + school);
+  lines.push('👩‍🎓 *' + className + (section ? ' – Section ' + section : '') + '*');
+  lines.push('');
+  (rows || []).forEach(r => { lines.push('▪ ' + esbFmtDate(r.date) + ' – *' + r.subject + '*' + (r.time ? ' (' + r.time + ')' : '')); });
+  lines.push('');
+  lines.push('Please make sure your child is prepared and reaches school on time. All the best! 🌟');
+  lines.push('– Class Teacher');
+  return lines.join('\n');
+}
+function esbShareRows(examId, className, section){
+  const ex = (examDefs || []).find(e => e.id === examId);
+  if(!ex || !esbIsPublished(ex)) return { ex: null, rows: [] };
+  return { ex, rows: esbPapers(ex, className, section).map(p => esbRow(ex, className, section, p)) };
+}
+function esbSchoolName(){ try{ return (typeof schoolInfo !== 'undefined' && schoolInfo && schoolInfo.name) || ''; }catch(e){ return ''; } }
+function esbShareBarHtml(ex, block){
+  if(!esbIsPublished(ex)) return '<div style="font-size:0.74rem;color:#8a5a00;margin:-2px 0 8px;">Not published yet — you can share it with parents once the office publishes it.</div>';
+  const a = "'" + encodeURIComponent(ex.id) + "','" + encodeURIComponent(block.className) + "','" + encodeURIComponent(block.section || '') + "'";
+  return '<div class="esb-share" style="display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px;">'
+    + '<button class="btn btn-primary btn-sm" onclick="esbShare(\'wa\',' + a + ')">💬 Send on WhatsApp</button>'
+    + '<button class="btn btn-ghost btn-sm" onclick="esbShare(\'copy\',' + a + ')">📋 Copy text</button>'
+    + '<button class="btn btn-ghost btn-sm" onclick="esbShare(\'print\',' + a + ')">🖨 Print for board / diary</button></div>';
+}
+async function esbCopyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  try{ const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px;top:0;'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return !!ok; }catch(e){ return false; }
+}
+function esbPrintHtml(html){
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(f);
+  f.onload = () => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ showToast('Could not open the print window.'); } setTimeout(() => f.remove(), 180000); };
+  f.srcdoc = html;
+}
+function esbBoardHtml(ex, className, section, rows, school){
+  const tr = rows.map(r => '<tr><td>' + esbEsc(esbFmtDate(r.date)) + '</td><td><b>' + esbEsc(r.subject) + '</b></td><td>' + esbEsc(r.time || '') + '</td></tr>').join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><title>' + esbEsc(ex.name) + '</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#1d1b33;margin:0}.p{padding:14mm}h1{font-size:22pt;margin:0 0 2mm}h2{font-size:14pt;margin:0 0 7mm;color:#444;font-weight:400}table{width:100%;border-collapse:collapse;font-size:16pt}th,td{border:1.5px solid #555;padding:3.5mm 4mm;text-align:left}th{background:#eee}.f{margin-top:8mm;font-size:11pt;color:#555}</style></head><body><div class="p"><h1>' + esbEsc(ex.name) + ' – Time Table</h1><h2>' + esbEsc((school ? school + ' · ' : '') + className + (section ? ' – Section ' + section : '')) + '</h2><table><thead><tr><th>Date</th><th>Subject</th><th>Time</th></tr></thead><tbody>' + tr + '</tbody></table><div class="f">Class Teacher</div></div></body></html>';
+}
+async function esbShare(kind, exId, cls, sec){
+  const examId = decodeURIComponent(exId), className = decodeURIComponent(cls), section = decodeURIComponent(sec);
+  const { ex, rows } = esbShareRows(examId, className, section);
+  if(!ex || !rows.length){ showToast('This schedule is not published yet, or has no dates.'); return; }
+  const school = esbSchoolName();
+  if(kind === 'print'){ esbPrintHtml(esbBoardHtml(ex, className, section, rows, school)); return; }
+  const text = esbShareText(ex.name, className, section, rows, school);
+  if(kind === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); return; }
+  showToast((await esbCopyText(text)) ? 'Copied. Paste it into your class WhatsApp group.' : 'Could not copy. Use "Send on WhatsApp" instead.');
+}
+
+// The class teacher's own card on My Day: the whole time table of THEIR class (published exams only, not finished ones),
+// read-only, with the share buttons. It needs none of the Exams-module permissions.
+function esbMyClassExams(exams, scope, today){
+  const ct = scope && scope.classTeacherOf; if(!ct) return [];
+  const out = [];
+  (exams || []).forEach(ex => {
+    if(!esbIsPublished(ex)) return;
+    const rows = esbPapers(ex, ct.className, ct.section).map(p => esbRow(ex, ct.className, ct.section, p));
+    if(!rows.length) return;
+    const state = esbExamState(rows, today);
+    if(state === 'Finished') return;
+    out.push({ ex, rows, state, first: rows[0].date });
+  });
+  return out.sort((a, b) => a.first.localeCompare(b.first));
+}
+function esbMyClassCardHtml(scope){
+  try{
+    const today = new Date().toISOString().slice(0, 10);
+    const list = esbMyClassExams(examDefs || [], scope, today); if(!list.length) return '';
+    const ct = scope.classTeacherOf;
+    return '<div class="md-card"><h3>📅 Exam time table — ' + esbEsc(ct.className) + ' · Section ' + esbEsc(ct.section) + '</h3>'
+      + list.map(c => '<div style="margin-bottom:14px;"><div style="font-weight:700;font-size:0.88rem;margin-bottom:6px;">' + esbEsc(c.ex.name) + ' <span class="pill" style="font-size:0.62rem;background:' + (c.state === 'Running now' ? '#e53935' : '#2e7d32') + ';color:#fff;">' + c.state + '</span></div>'
+        + esbShareBarHtml(c.ex, { className: ct.className, section: ct.section }) + esbTableHtml(c.rows, false, today) + '</div>').join('') + '</div>';
+  }catch(e){ return ''; }
+}
+
 /* ---------- 3. Exam Schedule tab ---------- */
 let esbClassPick = '';
 function esbEsc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -176,6 +259,7 @@ function renderExamScheduleTab(body){
       ${c.blocks.map(b => `
         <div style="margin-top:10px;">
           <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px;">${b.kind === 'class' ? esbEsc(b.className) + ' — Section ' + esbEsc(b.section) + (scope ? ' <span class="pill" style="font-size:0.6rem;">My class</span>' : '') : 'Papers of my subjects'}</div>
+          ${b.kind === 'class' ? esbShareBarHtml(c.ex, b) : ''}
           ${esbTableHtml(b.rows, b.kind === 'subject', today)}
         </div>`).join('')}
       ${scope && c.state !== 'Upcoming' ? `<div style="margin-top:10px;"><button class="btn btn-ghost btn-sm" onclick="esbOpenMarks('${c.ex.id}')">Enter marks for this exam →</button></div>` : ''}

@@ -211,7 +211,7 @@
   function stateChip(s){ const L = { unreviewed: ['y', 'Not reviewed'], ok: ['g', 'OK'], opinion: ['y', 'Has an opinion'], delete: ['r', 'Marked for deletion'], disagree: ['r', 'Teachers disagree'], changed: ['b', 'Changed since reviewed'], settled: ['g', 'Opinions dealt with'] }[s] || ['', s]; return `<span class="ls-chip ${L[0]}">${L[1]}</span>`; }
   function vItems(){
     const I = R.items, s = R.cur; if(!I) return '';
-    const sug = I.suggestions.length ? `<h3>New questions suggested by teachers</h3>${I.suggestions.map((g, k) => `<div class="ls-card"><div class="ls-row sp"><span><span class="ls-lv l${g.level}">${g.level}</span> <small class="ls-muted">${esc(g.topic)} · from ${esc(g.by)}</small></span><span class="ls-row"><button class="ls-btn sm" onclick="lsRvSug('${g.id}','add')">Add as draft</button><button class="ls-btn sm alt" onclick="lsRvSug('${g.id}','dismiss')">Dismiss</button></span></div>
+    const sug = I.suggestions.length ? `<h3>New questions suggested by teachers</h3>${I.suggestions.map((g, k) => `<div class="ls-card"><div class="ls-row sp"><span><span class="ls-lv l${g.level}">${g.level}</span> <small class="ls-muted">${esc(g.topic)} · from ${esc(g.by)}</small></span><span class="ls-row"><button class="ls-btn sm" onclick="lsRvSug('${g.id}','approve')">✅ Approve into bank</button><button class="ls-btn sm alt" onclick="lsRvSug('${g.id}','add')">Add as draft</button><button class="ls-btn sm" style="background:#d63a5a" onclick="lsRvSug('${g.id}','reject')">❌ Reject</button></span></div>
       <div style="margin-top:6px;font-weight:600">${esc(g.text)}</div><div class="ls-muted">${g.options.map((o, j) => (j === g.correct ? `<b style="color:#188f86">✓ ${LET[j]}. ${esc(o)}</b>` : `${LET[j]}. ${esc(o)}`)).join(' &nbsp;·&nbsp; ')}</div>${g.note ? `<small class="ls-muted">“${esc(g.note)}”</small>` : ''}</div>`).join('')}` : '';
     const cards = R.filter === 'suggestions' ? '' : (I.items.length ? I.items.map((q, k) => itemCard(q, k)).join('') : '<div class="ls-empty">No questions here.</div>');
     return `<div class="ls-row sp"><button class="ls-btn sm alt" onclick="lsRvHome()">◀ Back to all classes</button><b>${esc(setName(s))}</b>${I.counts.readyToApprove ? `<button class="ls-btn sm" onclick="lsRvApproveHere()">Approve ${I.counts.readyToApprove} ready</button>` : '<span></span>'}</div>
@@ -235,7 +235,7 @@
   window.lsRvResolve = async function(qid, action, level){
     try{ await api('POST', '/api/learning-support/review/resolve', { qid, action, level }); R.sure = ''; toast(action === 'retire' ? 'Question removed.' : action === 'apply' ? `Moved to level ${level}.` : 'Kept as it is.'); await refreshItems(); }catch(e){ toast(e.message); }
   };
-  window.lsRvSug = async function(id, act){ try{ await api('POST', `/api/learning-support/review/suggestion/${id}/${act}`, {}); toast(act === 'add' ? 'Added as a draft. Teachers can review it too.' : 'Dismissed.'); await refreshItems(); }catch(e){ toast(e.message); } };
+  window.lsRvSug = async function(id, act){ try{ await api('POST', `/api/learning-support/review/suggestion/${id}/${act}`, {}); toast(act === 'approve' ? 'Approved. It is now in the test bank.' : act === 'add' ? 'Added as a draft. Teachers can review it too.' : 'Rejected.'); await refreshItems(); }catch(e){ toast(e.message); } };
   window.lsRvEdit = function(k){
     const q = R.items.items[k];
     modal(`<h3 style="margin:0">Edit question</h3><p class="ls-muted">It stays a draft. Teachers' earlier opinions will show as "before the question was changed".</p>

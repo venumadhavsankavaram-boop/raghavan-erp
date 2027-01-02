@@ -67,7 +67,8 @@
   async function loadAll(){
     const need = [['md_students', typeof loadStudents === 'function' && loadStudents], ['md_subjects', typeof loadSubjects === 'function' && loadSubjects],
       ['md_tt', typeof loadTimetable === 'function' && loadTimetable], ['md_att', typeof loadAttendanceRecordsData === 'function' && loadAttendanceRecordsData],
-      ['md_hw', typeof loadSyllabusHomework === 'function' && loadSyllabusHomework]];
+      ['md_hw', typeof loadSyllabusHomework === 'function' && loadSyllabusHomework],
+      ['md_exams', typeof loadExams === 'function' && loadExams]];
     await Promise.all(need.filter(x => x[1]).map(([k, fn]) => ensureDataLoaded(k, fn).catch(() => null)));
   }
 
@@ -221,7 +222,7 @@
       el.innerHTML = head +
         `<div class="md-card"><h3>Today's periods <span class="md-sm">${per.length} period${per.length === 1 ? '' : 's'}</span></h3>${perHtml}</div>` +
         `<div class="md-card"><h3>Needs your attention ${items.length + hw.length ? `<span class="md-pill">${items.length + hw.length}</span>` : ''}</h3>${todoHtml || '<div class="md-todo ok"><b>You are all caught up. 🎉</b></div>'}</div>` +
-        classHtml + copiesHtml +
+        classHtml + ((typeof esbMyClassCardHtml === 'function') ? esbMyClassCardHtml(scope) : '') + copiesHtml +
         `<div class="md-card"><h3>Quick actions</h3><div class="md-quick">${quick(scope)}</div></div>`;
     }catch(err){
       console.error('my day', err);
