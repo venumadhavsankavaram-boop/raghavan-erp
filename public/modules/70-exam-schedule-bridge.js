@@ -170,6 +170,32 @@ async function esbShare(kind, exId, cls, sec){
   showToast((await esbCopyText(text)) ? 'Copied. Paste it into your class WhatsApp group.' : 'Could not copy. Use "Send on WhatsApp" instead.');
 }
 
+// The class teacher's own card on My Day: the whole time table of THEIR class (published exams only, not finished ones),
+// read-only, with the share buttons. It needs none of the Exams-module permissions.
+function esbMyClassExams(exams, scope, today){
+  const ct = scope && scope.classTeacherOf; if(!ct) return [];
+  const out = [];
+  (exams || []).forEach(ex => {
+    if(!esbIsPublished(ex)) return;
+    const rows = esbPapers(ex, ct.className, ct.section).map(p => esbRow(ex, ct.className, ct.section, p));
+    if(!rows.length) return;
+    const state = esbExamState(rows, today);
+    if(state === 'Finished') return;
+    out.push({ ex, rows, state, first: rows[0].date });
+  });
+  return out.sort((a, b) => a.first.localeCompare(b.first));
+}
+function esbMyClassCardHtml(scope){
+  try{
+    const today = new Date().toISOString().slice(0, 10);
+    const list = esbMyClassExams(examDefs || [], scope, today); if(!list.length) return '';
+    const ct = scope.classTeacherOf;
+    return '<div class="md-card"><h3>📅 Exam time table — ' + esbEsc(ct.className) + ' · Section ' + esbEsc(ct.section) + '</h3>'
+      + list.map(c => '<div style="margin-bottom:14px;"><div style="font-weight:700;font-size:0.88rem;margin-bottom:6px;">' + esbEsc(c.ex.name) + ' <span class="pill" style="font-size:0.62rem;background:' + (c.state === 'Running now' ? '#e53935' : '#2e7d32') + ';color:#fff;">' + c.state + '</span></div>'
+        + esbShareBarHtml(c.ex, { className: ct.className, section: ct.section }) + esbTableHtml(c.rows, false, today) + '</div>').join('') + '</div>';
+  }catch(e){ return ''; }
+}
+
 /* ---------- 3. Exam Schedule tab ---------- */
 let esbClassPick = '';
 function esbEsc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

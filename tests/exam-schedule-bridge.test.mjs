@@ -139,4 +139,22 @@ test('share buttons are shown only on class blocks and use the existing Exam Sch
   assert.match(rd('10-attendance-exams-part1.js'), /schedule:'exams_schedule'/);
 });
 
+// ---- class teacher's own card on My Day (no Exams-module permission needed)
+const F3 = ['esbIsPublished', 'esbDay', 'esbPapers', 'esbRow', 'esbExamState', 'esbMyClassExams'];
+const ctx3 = load('70-exam-schedule-bridge.js', F3, { getExamSubjects: (ex, c, s3) => (ex.classSubjects || {})[c + '||' + s3] || [], acTimeText: p => p.startTime || '' });
+const E1 = { id: 'a', name: 'FA3', classSubjects: { '6th Class||A': [{ name: 'TELUGU', date: '2027-01-12' }], '7th Class||A': [{ name: 'MATHS', date: '2027-01-12' }] } };
+const E2 = { id: 'b', name: 'Draft exam', scheduleStatus: 'draft', classSubjects: { '6th Class||A': [{ name: 'EVS', date: '2027-01-13' }] } };
+const E3 = { id: 'c', name: 'Old exam', classSubjects: { '6th Class||A': [{ name: 'GK', date: '2026-10-01' }] } };
+test('My Day card: only the class teacher, only own class, only published and not finished', () => {
+  const sc = { classTeacherOf: { className: '6th Class', section: 'A' }, subjectSections: [] };
+  const r = ctx3.esbMyClassExams([E1, E2, E3], sc, '2027-01-05');
+  assert.equal(r.length, 1); assert.equal(r[0].ex.id, 'a'); assert.equal(r[0].rows.length, 1); assert.equal(r[0].rows[0].className, '6th Class');
+  assert.equal(ctx3.esbMyClassExams([E1], { classTeacherOf: null, subjectSections: [{ subject: 'TELUGU', className: '6th Class', section: 'A' }] }, '2027-01-05').length, 0);
+  assert.equal(ctx3.esbMyClassExams([E1], null, '2027-01-05').length, 0);
+});
+test('My Day card is wired into the teacher page and loads the exam list', () => {
+  const md = rd('43-teacher-my-day.js');
+  assert.match(md, /esbMyClassCardHtml\(scope\)/); assert.match(md, /\['md_exams'/);
+});
+
 done();
