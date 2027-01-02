@@ -792,8 +792,11 @@ export function installRoutes(app, d) {
     if (role === 'Student' || role === 'Parent') { res.status(403).json({ error: 'This is for school staff.' }); return null; }
     await ensure();
     const ov = role === 'Admin' ? undefined : await getRoleOverride(role);
-    if (need && !can(role, ov, need)) { res.status(403).json({ error: need === 'view' ? 'Your role does not have access to Learning Support.' : 'Your role does not have permission to do this.' }); return null; }
+    const lsView = !need || can(role, ov, need);
+    if (!lsView && !(opts.review && need === 'view')) { res.status(403).json({ error: need === 'view' ? 'Your role does not have access to Learning Support.' : 'Your role does not have permission to do this.' }); return null; }
     const settings = await readSettings();
+    // Question Review has its own permission line: a role without the wider Learning Support ticks still reaches the review screen once the Admin has switched Question Review ON
+    if (!lsView && !(settings.enabled && settings.reviewOn)) { res.status(403).json({ error: 'Your role does not have access to Learning Support.' }); return null; }
     if (!settings.enabled && !opts.allowOff) { res.status(409).json({ error: 'Learning Support is switched off. The Admin can switch it on in Learning Support → Settings.', off: true }); return null; }
     if (!MANAGERS.includes(role) && !settings.teachersEnabled && !(opts.review && settings.enabled && settings.reviewOn)) { res.status(409).json({ error: 'Learning Support is not switched on for teachers yet. The Admin will switch it on when ready.', off: true, teachersOff: true }); return null; }
     if (need && need !== 'view' && !noImp(req, res)) return null;
@@ -809,7 +812,7 @@ export function installRoutes(app, d) {
         scope = pairs;                                   // a Teacher sees only these class + section pairs (plus plans they own)
       }
     }
-    return { role, ov, mgr, settings, scope, staffId, name: req.authUser.name || '' };
+    return { role, ov, mgr, settings, scope, staffId, name: req.authUser.name || '', reviewAccessOnly: !lsView };
   }
   const pilotOk = (c, st) => { const p = c.settings && c.settings.pilotClasses; return !p || !p.length || p.includes(st.class_name); };
   const inScope = (c, st) => pilotOk(c, st) && (c.mgr || !c.scope || c.scope.has(st.class_name + '|' + st.section));
@@ -937,7 +940,7 @@ export function installRoutes(app, d) {
   app.get('/api/learning-support/overview', async (req, res) => {
     try { const c = await ctx(req, res, 'view', { allowOff: true, review: true }); if (!c) return;
       if (!c.settings.enabled) return res.json({ enabled: false, settings: c.settings, can: canOf(c), lists: lists() });
-      if (!c.mgr && !c.settings.teachersEnabled) return res.json({ enabled: true, reviewOnly: true, settings: c.settings, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, lists: lists() });
+      if (c.reviewAccessOnly || (!c.mgr && !c.settings.teachersEnabled)) return res.json({ enabled: true, reviewOnly: true, settings: c.settings, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, lists: lists() });
       const t = today(), S = c.settings;
       const students = await loadStudents(c);
       const [watch, cases, groups] = await Promise.all([

@@ -611,7 +611,7 @@
     const k = vKey(); if(!k || k === visKey) return;
     const now = await checkVisible(), b = $('navLearnSupport'); if(!b) return;
     if(!now && me().role !== 'Admin') b.style.display = 'none';
-    if(now){ try{ const allowed = getRoleViews(me().role) || []; if(allowed.includes('learn_support') && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport'))) b.style.display = 'flex'; }catch(e){}
+    if(now){ try{ const allowed = getRoleViews(me().role) || []; if((allowed.includes('learn_support') || allowed.includes('question_review')) && (typeof isAddonOn !== 'function' || isAddonOn('learnsupport'))) b.style.display = 'flex'; }catch(e){}
       try{ if(me().role === 'Teacher'){ const m = await fetch('/api/learning-support/mine', { headers: hdr() }).then(r => r.ok ? r.json() : null); if(m && m.on && m.open){ let nb = b.querySelector('.ls-nb'); if(!nb){ nb = document.createElement('span'); b.appendChild(nb); } nb.textContent = m.open; nb.className = 'ls-nb' + (m.blocking ? ' red' : ''); } } }catch(e){} }
   }
   setInterval(applyVisible, 1500);

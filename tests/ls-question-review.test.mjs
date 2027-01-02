@@ -80,7 +80,7 @@ test('suggestions and assignments are checked', () => {
 const U = { admin: { id: 'u-a', role: 'Admin', name: 'Venu' }, principal: { id: 'u-p', role: 'Principal', name: 'Principal' }, t1: { id: 'u-t1', role: 'Teacher', name: 'Ravi Sir' },
   t2: { id: 'u-t2', role: 'Teacher', name: 'Sita Madam' }, imp: { id: 'u-a', role: 'Admin', name: 'Venu', impersonatedBy: 'x' }, acct: { id: 'u-ac', role: 'Accountant', name: 'Acct' } };
 const STAFF_OF = { 'u-t1': 'st1', 'u-t2': 'st2' };
-function boot({ reviewOn = true, teachersEnabled = false, reviewClasses } = {}) {
+function boot({ reviewOn = true, teachersEnabled = false, reviewClasses, override } = {}) {
   const db = { qbank: [], assign: [], review: [], log: [], sug: [], audits: [], subjects: [{ name: 'Mathematics', class_name: '6th Class', section_staff: { A: ['st1'], B: ['st2'] } }, { name: 'Telugu', class_name: '6th Class', section_staff: { A: ['st3'] } }] };
   const mk = (id, level, status = 'draft', cls = '6th Class') => db.qbank.push({ id, class_name: cls, subject: 'Maths', skill: '', level, qtext: `Question ${id}?`, options: JSON.stringify(['a', 'b', 'c', 'd']), correct: 1, topic: 'Ch1', status, created_by: 'Venu', approved_by: null });
   mk('q1', 1); mk('q2', 2); mk('q3', 3); mk('q4', 4, 'approved'); mk('q5', 1, 'draft', '7th Class');
@@ -126,7 +126,7 @@ function boot({ reviewOn = true, teachersEnabled = false, reviewClasses } = {}) 
     return [];
   };
   const routes = {}; const app = {}; ['get', 'post', 'put'].forEach((verb) => { app[verb] = (p, h) => { routes[verb.toUpperCase() + ' ' + p] = h; }; });
-  L.installRoutes(app, { sql, addonOn: () => true, myStudents: async () => [], crypto, log(...a) { if (process.env.QRDEBUG) console.log(...a); }, getRoleOverride: async () => undefined, auditNote: async (...a) => { db.audits.push(a[5]); }, todayInSchoolTz: () => '2027-01-02',
+  L.installRoutes(app, { sql, addonOn: () => true, myStudents: async () => [], crypto, log(...a) { if (process.env.QRDEBUG) console.log(...a); }, getRoleOverride: async () => override, auditNote: async (...a) => { db.audits.push(a[5]); }, todayInSchoolTz: () => '2027-01-02',
     getTeacherScope: async (id) => ({ staffId: STAFF_OF[id] || '', classTeacherOf: null, subjectSections: [] }) });
   return { routes, db };
 }
@@ -311,6 +311,19 @@ test('the class list is a setting only the Admin can change', () => {
   assert.deepEqual(L.normalizeSettings({ reviewClasses: 'x' }).reviewClasses, []);
 });
 
+test('a school whose Teacher role has Learning Support switched off in Roles & Permissions still gets Question Review once it is ON, and nothing else', async () => {
+  const ov = { learn_support: { view: false, create: false, edit: false, approve: false } };
+  const e = boot({ override: ov, teachersEnabled: true });
+  const o = await call(e.routes, 'GET /api/learning-support/overview', { user: U.t1 });
+  assert.equal(o.code, 200); assert.equal(o.body.reviewOnly, true, 'only the review tab, even though teachers are enabled for the rest'); assert.equal(o.body.watch, undefined);
+  assert.equal((await call(e.routes, 'GET /api/learning-support/review/mine', { user: U.t1 })).code, 200);
+  assert.equal((await call(e.routes, 'GET /api/learning-support/mine', { user: U.t1 })).code, 403, 'the rest of Learning Support stays closed');
+  assert.equal((await call(e.routes, 'GET /api/learning-support/qbank', { user: U.t1 })).code, 403);
+  assert.equal((await call(boot({ override: ov, reviewOn: false }).routes, 'GET /api/learning-support/review/mine', { user: U.t1 })).code, 403, 'while OFF, nothing');
+  const off = boot({ override: { ...ov, question_review: { view: false } } });
+  assert.equal((await call(off.routes, 'GET /api/learning-support/review/mine', { user: U.t1 })).code, 403, 'the Question Review matrix line can switch a teacher off');
+});
+
 /* ---------------- settings, permissions matrix and screens ---------------- */
 test('the Admin switch defaults to OFF and is a plain boolean', () => {
   assert.equal(L.DEFAULT_SETTINGS.reviewOn, false);
@@ -321,6 +334,8 @@ test('the Admin switch defaults to OFF and is a plain boolean', () => {
 test('Roles & Permissions lists Question Review under Learning Support; the screens are wired in and load', () => {
   const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(read('public/modules/02-roles-permissions.js').includes("key:'question_review'"));
+  assert.ok(/Teacher: \['learn_support','question_review'/.test(read('public/modules/01-sidebar-search-validation-auth.js')), 'Teachers have the Question Review view by default');
+  assert.ok(read('public/modules/03-view-switching.js').includes("allowed.includes('question_review')"));
   assert.ok(L.ADDON.scripts.includes('94d-question-review-ui.js'));
   assert.ok(read('public/index.html').includes('modules/94d-question-review-ui.js'));
   const ui = read('public/modules/94c-learning-support-ui.js');
