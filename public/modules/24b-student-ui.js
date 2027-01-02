@@ -22,7 +22,7 @@ function renderClassGrid(body){
   const classes = CLASS_LEVELS.filter(cls => visible.some(s => s.className === cls)).length;
   body.innerHTML = `
     <section class="sf-kpis">
-      ${sfKpi('Students', c.total, 'plain', document.getElementById('statusFilter').selectedOptions[0].textContent.toLowerCase())}
+      ${sfKpi('Students', c.total, 'plain', (function(){ var f = document.getElementById('statusFilter'), o = f && f.selectedOptions && f.selectedOptions[0]; return o ? o.textContent.toLowerCase() : 'active'; })())}
       ${sfKpi('Boys', c.boys, 'plain')}
       ${sfKpi('Girls', c.girls, 'plain')}
       ${sfKpi('Classes', classes, 'good')}
