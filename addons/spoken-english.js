@@ -25,7 +25,7 @@ export const ADDON = {
   id: 'spoken',
   moduleKey: 'spoken_english',
   kvKeys: [],
-  scripts: ['95-spoken-english-ui.js', '96-spoken-english-media.js'],
+  scripts: ['95-spoken-english-ui.js', '96-spoken-english-media.js', '97-spoken-english-voice.js'],
 };
 
 /* ---------- fixed lists ---------- */
@@ -143,6 +143,8 @@ export const DEFAULT_SETTINGS = {
   partNames: { listen: '', read: '', speak: '', write: '' },
   board: 'CBSE',                // the school's board for the student course links (CBSE, AP, TS ...); a per-school setting
   levelNames: { F: '', L1: '', L2: '', L3: '' },  // a school's own names for the four levels (empty = Starter, Explorer, Achiever, Leader)  // a school's own names for the four parts (empty = the built-in names)
+  clearVoice: true,             // lessons are read by the recorded clear voice (addons/spoken-english-voice); off = the phone's own voice
+  readPace: 100,                // reading speed in per cent of the recorded (steady) speed
   introVideo: '',               // a school's own welcome video for the course (YouTube or an https video link)
 };
 
@@ -220,6 +222,7 @@ export function normalizeSettings(raw) {
     rubric: normalizeRubric(s.rubric),
     growthOn: bool('growthOn'), growthWeight: intIn(s.growthWeight, 1, 50, d.growthWeight),
     reportMinStudents: intIn(s.reportMinStudents, 5, 500, d.reportMinStudents),
+    clearVoice: bool('clearVoice'), readPace: intIn(s.readPace, 70, 110, d.readPace),
     fourParts: bool('fourParts'), readAloudReview: bool('readAloudReview'), partsForStudents: bool('partsForStudents'), approvalBeforeNext: bool('approvalBeforeNext'), speakToComplete: bool('speakToComplete'), starterNoTyping: bool('starterNoTyping'), includePrePrimary: bool('includePrePrimary'),
     writeMinWords: perLevel(s.writeMinWords, d.writeMinWords, 1, 400),
     board: Object.keys(BOARDS.boards).includes(String(s.board || '')) ? String(s.board) : (Object.keys(BOARDS.boards)[0] || 'CBSE'),
@@ -509,6 +512,25 @@ export function prepareCourse(c) {
   });
   return course;
 }
+/* ---------- the recorded voice ----------
+   addons/spoken-english-voice holds every sentence of the lessons, recorded once by tools/make-spoken-voice.py. The sounds sit in a few
+   .pack files; index.json says where each one starts. A school without the folder simply hears the phone's own voice. */
+const VOICE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'spoken-english-voice');
+let _voiceIx;
+export function voiceIndex(dir = VOICE_DIR) {
+  if (dir === VOICE_DIR && _voiceIx !== undefined) return _voiceIx;
+  let ix = null; try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); if (j && j.version && j.sounds && Array.isArray(j.packs)) ix = j; } catch (_) { /* not installed */ }
+  if (dir === VOICE_DIR) _voiceIx = ix;
+  return ix;
+}
+/** One recorded sound (mp3) by its key, or null. */
+export async function voiceSound(key, dir = VOICE_DIR) {
+  const ix = voiceIndex(dir); if (!ix || !Object.prototype.hasOwnProperty.call(ix.sounds, key)) return null;
+  const [pack, at, size] = ix.sounds[key]; const buf = Buffer.alloc(size);
+  const f = await fs.promises.open(path.join(dir, path.basename(ix.packs[pack])), 'r');
+  try { const { bytesRead } = await f.read(buf, 0, size, at); return bytesRead === size ? buf : null; } finally { await f.close(); }
+}
+
 export function loadCourseFiles(dir) {
   const out = {};
   for (const k of COURSE_KEYS) {
@@ -1271,7 +1293,7 @@ export function installRoutes(app, d) {
       if (c.hidden) return res.json({ hidden: true });
       return res.json({ settings: c.settings, matrix: c.matrix, caps: c.caps, audiences: c.audiences, skills: SKILLS, levels: LEVELS, levelNames: levelNamesFor(c.settings).en, levelNamesTe: levelNamesFor(c.settings).te, cefr: CEFR, canDo: CAN_DO, introVideo: videoEmbed(c.settings.introVideo), parts: PART_NAMES,
         boards: Object.fromEntries(Object.entries(BOARDS.boards).map(([k, b]) => [k, b.name])), board: BOARDS.boards[c.settings.board] || null,
-        capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin', recommended: c.caps.settings ? recommendedSettings(c.settings) : null });
+        capList: CAPS, audienceList: AUDIENCES, myKeys: myKeys(c), isAdmin: c.role === 'Admin', soundVersion: (voiceIndex() || {}).version || null, recommended: c.caps.settings ? recommendedSettings(c.settings) : null });
     } catch (e) { return fail(res, e, 'settings'); }
   });
   app.put('/api/spoken/settings', async (req, res) => {
@@ -1302,6 +1324,22 @@ export function installRoutes(app, d) {
   });
 
   /* the learners this login practises as, with a short summary each */
+  /* a sentence of the lessons in the recorded voice. The address carries the version, so a phone keeps the sound and does not ask twice. */
+  app.get('/api/spoken/sound/:key', async (req, res) => {
+    try {
+      const c = await ctx(req, res); if (!c) return;
+      const b = await voiceSound(String(req.params.key)); if (!b) return res.status(404).json({ error: 'No recording for this sentence.' });
+      res.set('Content-Type', 'audio/mpeg'); res.set('Accept-Ranges', 'bytes'); res.set('Cache-Control', 'private, max-age=31536000, immutable');
+      // iPhones ask for a sound in parts
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (m && (m[1] || m[2])) {
+        const from = m[1] ? Number(m[1]) : Math.max(0, b.length - Number(m[2])); const to = m[1] && m[2] ? Math.min(Number(m[2]), b.length - 1) : b.length - 1;
+        if (from > to) { res.set('Content-Range', 'bytes */' + b.length); return res.status(416).end(); }
+        res.set('Content-Range', `bytes ${from}-${to}/${b.length}`); return res.status(206).end(b.subarray(from, to + 1));
+      }
+      return res.end(b);
+    } catch (e) { return fail(res, e, 'sound'); }
+  });
   app.get('/api/spoken/me', async (req, res) => {
     try {
       const c = await ctx(req, res); if (!c) return;

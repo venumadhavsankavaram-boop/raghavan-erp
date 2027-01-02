@@ -742,7 +742,7 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   const server = read('server.js');
   assert.ok(/import \* as spokenAddon from '\.\/addons\/spoken-english\.js'/.test(server));
   assert.ok(/spokenAddon\.ADDON\]/.test(server) || /spokenAddon\.ADDON,/.test(server)); assert.ok(/spokenAddon\.installRoutes\(app/.test(server));
-  assert.deepEqual(S.ADDON.scripts, ['95-spoken-english-ui.js', '96-spoken-english-media.js']); assert.equal(S.ADDON.id, 'spoken'); assert.equal(S.ADDON.moduleKey, 'spoken_english');
+  assert.deepEqual(S.ADDON.scripts, ['95-spoken-english-ui.js', '96-spoken-english-media.js', '97-spoken-english-voice.js']); assert.equal(S.ADDON.id, 'spoken'); assert.equal(S.ADDON.moduleKey, 'spoken_english');
   const html = read('public/index.html');
   assert.ok(html.includes('id="navSpoken"')); assert.ok(html.includes('id="view-spoken"')); assert.ok(html.includes('src="modules/95-spoken-english-ui.js"'));
   assert.ok(read('public/modules/00-core-ui-shell.js').includes("spoken:'academics'"));
@@ -758,7 +758,7 @@ test('wiring: server, menu, permissions, view switching, teacher portal and the 
   assert.ok(html.includes('src="modules/96-spoken-english-media.js"')); assert.ok(html.indexOf('96-spoken-english-media.js') > html.indexOf('95-spoken-english-ui.js'), 'the media file loads after the screens');
   assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(media), 'pictures and guides are drawn here: no outside services'); assert.ok(media.includes('/api/spoken/writing') && media.includes("part: R.part"), 'parts send to the server');
   assert.ok(ui.includes('SE._h') && ui.includes('SEM.partStep') && ui.includes('SEM.writingQueue'), 'the screens use the media file');
-  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/extra FROM staff[^`]*ORDER BY/.test(read('addons/spoken-english.js')), 'never sort staff rows (with their photo) in MySQL'); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(/speechSynthesis/.test(ui)); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(ui.includes('SE.report') && ui.includes('window.seAdmissionsCard'), 'parent report and admissions page'); assert.ok(read('public/modules/94b-admissions-retention-ui.js').includes('window.seAdmissionsCard')); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
+  assert.ok(ui.includes('window.initSpokenView')); assert.ok(!/extra FROM staff[^`]*ORDER BY/.test(read('addons/spoken-english.js')), 'never sort staff rows (with their photo) in MySQL'); assert.ok(!/window\.currentUser/.test(ui), 'currentUser is a top-level let, never on window'); assert.ok(ui.includes('SEV.play') && media.includes('SEV.play') && !/speechSynthesis/.test(ui + media), 'all reading aloud goes through the voice file'); assert.ok(/MediaRecorder/.test(ui) && ui.includes('/api/spoken/voice') && ui.includes('/api/spoken/consent'), 'voice-note screens'); assert.ok(ui.includes('SE.report') && ui.includes('window.seAdmissionsCard'), 'parent report and admissions page'); assert.ok(read('public/modules/94b-admissions-retention-ui.js').includes('window.seAdmissionsCard')); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ui), 'no outside services');
 });
 
 done('Spoken English' + (routeFails ? ' (route tests failed)' : ''));
