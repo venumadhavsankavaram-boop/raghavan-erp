@@ -108,4 +108,35 @@ test('new exams are created as drafts; the new tab, permission row and My Day ro
   assert.match(rd('02-roles-permissions.js'), /key:'exams_schedule'/);
   assert.match(rd('43-teacher-my-day.js'), /esbMyDayRows\(scope\)/);
 });
+// ---- share a class's schedule (WhatsApp / copy / print)
+const F2 = ['esbIsPublished', 'esbDay', 'esbPapers', 'esbRow', 'esbFmtDate', 'esbShareText', 'esbShareRows', 'esbShareBarHtml', 'esbBoardHtml'];
+const pub = { id: 'e1', name: 'Half Yearly', classSubjects: { '6th Class||A': [{ name: 'TELUGU', date: '2027-01-12', startTime: '09:30', endTime: '12:00' }, { name: 'MATHS', date: '2027-01-14', startTime: '09:30', endTime: '12:00' }, { name: 'EVS', date: '' }] } };
+const drf = Object.assign({}, pub, { id: 'e2', scheduleStatus: 'draft' });
+const ctx2 = load('70-exam-schedule-bridge.js', F2, { esbEsc: v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), examDefs: [pub, drf], getExamSubjects: (ex, c, s2) => (ex.classSubjects || {})[c + '||' + s2] || [], acTimeText: p => p.startTime ? p.startTime + ' – ' + p.endTime : '' });
+test('share text: exam, school, class, one line per dated paper, no undated paper', () => {
+  const rows = ctx2.esbShareRows('e1', '6th Class', 'A').rows;
+  const t = ctx2.esbShareText('Half Yearly', '6th Class', 'A', rows, 'Raghavan School');
+  assert.match(t, /\*Half Yearly – Time Table\*/); assert.match(t, /Raghavan School/); assert.match(t, /\*6th Class – Section A\*/);
+  assert.match(t, /\*TELUGU\*/); assert.match(t, /\*MATHS\*/); assert.doesNotMatch(t, /EVS/);
+  assert.match(t, /09:30 – 12:00/); assert.ok(t.indexOf('TELUGU') < t.indexOf('MATHS'));
+});
+test('a draft schedule can never be shared; a published one can', () => {
+  assert.equal(ctx2.esbShareRows('e2', '6th Class', 'A').rows.length, 0);
+  assert.equal(ctx2.esbShareRows('e1', '6th Class', 'A').rows.length, 2);
+  assert.equal(ctx2.esbShareRows('missing', '6th Class', 'A').rows.length, 0);
+  assert.match(ctx2.esbShareBarHtml(drf, { className: '6th Class', section: 'A' }), /Not published yet/);
+  const bar = ctx2.esbShareBarHtml(pub, { className: '6th Class', section: 'A' });
+  assert.match(bar, /esbShare\('wa'/); assert.match(bar, /esbShare\('copy'/); assert.match(bar, /esbShare\('print'/);
+});
+test('board/diary print page lists each paper and escapes names', () => {
+  const rows = [{ date: '2027-01-12', subject: '<b>X</b>', time: '09:30' }];
+  const h = ctx2.esbBoardHtml({ name: 'FA1' }, '6th Class', 'A', rows, 'S&S');
+  assert.match(h, /&lt;b&gt;X&lt;\/b&gt;/); assert.match(h, /S&amp;S/); assert.doesNotMatch(h, /<b>X<\/b>/);
+});
+test('share buttons are shown only on class blocks and use the existing Exam Schedule permission tab', () => {
+  const f = rd('70-exam-schedule-bridge.js');
+  assert.match(f, /b\.kind === 'class' \? esbShareBarHtml\(c\.ex, b\)/);
+  assert.match(rd('10-attendance-exams-part1.js'), /schedule:'exams_schedule'/);
+});
+
 done();
