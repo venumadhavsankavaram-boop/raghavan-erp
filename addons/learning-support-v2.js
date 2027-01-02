@@ -8,9 +8,10 @@
 // Everything that DECIDES something is a plain exported function here so it can be tested without a database.
 // Roles & Permissions key: 'learn_support' (view / create / edit / approve). A Teacher sees only the children they teach.
 
-export const ADDON = { id: 'learnsupport', moduleKey: 'learn_support', kvKeys: [], scripts: ['94c-learning-support-ui.js'] };
+export const ADDON = { id: 'learnsupport', moduleKey: 'learn_support', kvKeys: [], scripts: ['94c-learning-support-ui.js', '94d-question-review-ui.js'] };
 
 import * as ST from './ls-standard-test.js';
+import * as QR from './ls-question-review.js';
 
 const DAY = 86400000;
 export const ACTIONS = ['view', 'create', 'edit', 'approve'];
@@ -46,6 +47,8 @@ export const DEFAULT_SETTINGS = {
   pilotClasses: [],       // first phase: only these classes are in the programme (empty = the whole school)
   standardTest: false,    // teachers must use the standard level test (fresh paper per child) wherever an approved question bank exists; OFF until the Admin switches it on
   teachersEnabled: false, // teachers can use it (OFF until the Admin has tried it out; Admin and Principal always can while the add-on is ON)
+  reviewClasses: [],      // Question Review: only these classes are open to teachers (empty = every class)
+  reviewOn: false,        // Question Review: assigned teachers check the draft test questions once (OFF until the Admin switches it on)
   parentVisible: false,   // parents see a small "extra support" card in their portal (OFF until the Admin decides)
   maxPlansPerTeacher: 12, // above this a teacher is overloaded
   parentTellDays: 7,      // a teacher must tell the parents within this many days of starting a plan
@@ -67,6 +70,8 @@ export function normalizeSettings(b) {
   o.enabled = o.enabled === true || o.enabled === 1 || o.enabled === 'true';
   o.standardTest = o.standardTest === true || o.standardTest === 1 || o.standardTest === 'true';
   o.teachersEnabled = o.teachersEnabled === true || o.teachersEnabled === 1 || o.teachersEnabled === 'true';
+  o.reviewClasses = Array.isArray(o.reviewClasses) ? [...new Set(o.reviewClasses.map((x) => String(x).trim().slice(0, 60)).filter(Boolean))].slice(0, 60) : [];
+  o.reviewOn = o.reviewOn === true || o.reviewOn === 1 || o.reviewOn === 'true';
   o.parentVisible = o.parentVisible === true || o.parentVisible === 1 || o.parentVisible === 'true';
   ['screenBy', 'planBy'].forEach((k) => { o[k] = /^\d{4}-\d{2}-\d{2}$/.test(String(o[k] || '')) ? String(o[k]) : ''; });
   r('maxPlansPerTeacher', 3, 40); r('parentTellDays', 1, 30);
@@ -790,7 +795,7 @@ export function installRoutes(app, d) {
     if (need && !can(role, ov, need)) { res.status(403).json({ error: need === 'view' ? 'Your role does not have access to Learning Support.' : 'Your role does not have permission to do this.' }); return null; }
     const settings = await readSettings();
     if (!settings.enabled && !opts.allowOff) { res.status(409).json({ error: 'Learning Support is switched off. The Admin can switch it on in Learning Support → Settings.', off: true }); return null; }
-    if (!MANAGERS.includes(role) && !settings.teachersEnabled) { res.status(409).json({ error: 'Learning Support is not switched on for teachers yet. The Admin will switch it on when ready.', off: true, teachersOff: true }); return null; }
+    if (!MANAGERS.includes(role) && !settings.teachersEnabled && !(opts.review && settings.enabled && settings.reviewOn)) { res.status(409).json({ error: 'Learning Support is not switched on for teachers yet. The Admin will switch it on when ready.', off: true, teachersOff: true }); return null; }
     if (need && need !== 'view' && !noImp(req, res)) return null;
     const mgr = MANAGERS.includes(role);
     let scope = null, staffId = '';
@@ -873,7 +878,7 @@ export function installRoutes(app, d) {
       cases: cs.map((x) => ({ studentId: x.student_id, status: x.status })), dismissed: dis.map((x) => ({ studentId: x.student_id, subject: x.subject, until: x.until || '' })),
     });
   }
-  const canOf = (c) => ({ view: can(c.role, c.ov, 'view'), create: can(c.role, c.ov, 'create'), edit: can(c.role, c.ov, 'edit'), approve: can(c.role, c.ov, 'approve'), settings: c.role === 'Admin', manage: c.mgr });
+  const canOf = (c) => ({ view: can(c.role, c.ov, 'view'), create: can(c.role, c.ov, 'create'), edit: can(c.role, c.ov, 'edit'), approve: can(c.role, c.ov, 'approve'), settings: c.role === 'Admin', manage: c.mgr, review: !!(c.mgr || c.settings.reviewOn) && QR.qcan(c.role, c.ov, 'view') });
 
   /** Who has to screen which children: class teachers screen English + Maths for their section; subject teachers their own subject. */
   async function responsibilities() {
@@ -913,7 +918,7 @@ export function installRoutes(app, d) {
 
   /* ---- settings ---- */
   app.get('/api/learning-support/settings', async (req, res) => {
-    try { const c = await ctx(req, res, 'view', { allowOff: true }); if (!c) return;
+    try { const c = await ctx(req, res, 'view', { allowOff: true, review: true }); if (!c) return;
       return res.json({ settings: c.settings, can: canOf(c), lists: lists() });
     } catch (e) { return fail(res, e, 'settings'); }
   });
@@ -923,15 +928,16 @@ export function installRoutes(app, d) {
       if (!noImp(req, res)) return;
       const before = c.settings, next = normalizeSettings(Object.assign({}, before, req.body || {}));
       for (const k of Object.keys(next)) await sql`INSERT INTO ls_settings (k, v) VALUES (${k}, ${JSON.stringify(next[k])}) ON DUPLICATE KEY UPDATE v = VALUES(v)`;
-      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.standardTest !== next.standardTest ? `Learning Support standard level test switched ${next.standardTest ? 'ON' : 'OFF'}` : before.teachersEnabled !== next.teachersEnabled ? `Learning Support for teachers switched ${next.teachersEnabled ? 'ON' : 'OFF'}` : JSON.stringify(before.pilotClasses) !== JSON.stringify(next.pilotClasses) ? `Learning Support first-phase classes: ${next.pilotClasses.length ? next.pilotClasses.join(', ') : 'whole school'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
+      if (JSON.stringify(before) !== JSON.stringify(next)) await auditNote(req.authUser.name, c.role, 'PUT', 'learning-support-settings', null, before.enabled !== next.enabled ? `Learning Support switched ${next.enabled ? 'ON' : 'OFF'}` : before.standardTest !== next.standardTest ? `Learning Support standard level test switched ${next.standardTest ? 'ON' : 'OFF'}` : before.teachersEnabled !== next.teachersEnabled ? `Learning Support for teachers switched ${next.teachersEnabled ? 'ON' : 'OFF'}` : JSON.stringify(before.pilotClasses) !== JSON.stringify(next.pilotClasses) ? `Learning Support first-phase classes: ${next.pilotClasses.length ? next.pilotClasses.join(', ') : 'whole school'}` : JSON.stringify(before.reviewClasses) !== JSON.stringify(next.reviewClasses) ? `Question Review classes: ${next.reviewClasses.length ? next.reviewClasses.join(', ') : 'all classes'}` : before.reviewOn !== next.reviewOn ? `Learning Support Question Review switched ${next.reviewOn ? 'ON' : 'OFF'}` : before.parentVisible !== next.parentVisible ? `Learning Support parent card switched ${next.parentVisible ? 'ON' : 'OFF'}` : 'Learning Support settings changed', req.ip);
       return res.json({ settings: next });
     } catch (e) { return fail(res, e, 'settings save'); }
   });
 
   /* ---- the one screen's data ---- */
   app.get('/api/learning-support/overview', async (req, res) => {
-    try { const c = await ctx(req, res, 'view', { allowOff: true }); if (!c) return;
+    try { const c = await ctx(req, res, 'view', { allowOff: true, review: true }); if (!c) return;
       if (!c.settings.enabled) return res.json({ enabled: false, settings: c.settings, can: canOf(c), lists: lists() });
+      if (!c.mgr && !c.settings.teachersEnabled) return res.json({ enabled: true, reviewOnly: true, settings: c.settings, can: canOf(c), me: { staffId: c.staffId, name: c.name, role: c.role }, lists: lists() });
       const t = today(), S = c.settings;
       const students = await loadStudents(c);
       const [watch, cases, groups] = await Promise.all([
@@ -1448,5 +1454,8 @@ export function installRoutes(app, d) {
       return res.json({ tests, identical: ST.identicalScores(recent) });
     } catch (e) { return fail(res, e, 'tests review'); }
   });
+
+  /* ---- Question Review (teachers check the draft questions once; own file, own switch) ---- */
+  QR.installReviewRoutes(app, { sql, ctx, fail, rnd, auditNote, noImp, ST, validFocus, qOut, readSettings, focusSubjectOf });
 
 }

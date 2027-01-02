@@ -17,7 +17,7 @@
     return j;
   }
   const S = { tab: 'today', d: null, loading: false, f: { sev: '', cls: '', q: '', subj: '', plan: 'open', wp: 'none' }, dash: null, roster: null, screen: { cls: '', sec: '', subj: 'English', skill: 'Reading', rows: [] } };
-  const TABS = [['today', '🏠 Today'], ['watch', '👀 Watch list'], ['plans', '📋 Plans'], ['groups', '👥 Groups'], ['levels', '🎯 Level checks'], ['stdtest', '🧪 Test bank'], ['dash', '📊 Dashboard'], ['settings', '⚙ Settings']];
+  const TABS = [['today', '🏠 Today'], ['watch', '👀 Watch list'], ['plans', '📋 Plans'], ['groups', '👥 Groups'], ['levels', '🎯 Level checks'], ['stdtest', '🧪 Test bank'], ['review', '✅ Question Review'], ['dash', '📊 Dashboard'], ['settings', '⚙ Settings']];
   const SUBJ_ICON = { English: '🔤', Maths: '➗', Science: '🔬', Telugu: '📖', Hindi: '📖', Social: '🌏' };
   const focusName = (s, k) => s + (k ? ' ' + k : '');
   const L = () => (S.d && S.d.lists) || {};
@@ -69,8 +69,9 @@
     catch(e){ S.d = { error: e.message, off: e.off }; }
     S.loading = false; draw();
   }
+  window.lsReload = () => load();
   window.initLearnSupportView = function(){ css(); const v = $('view-learnsupport'); if(v && !v.dataset.lsInit){ v.dataset.lsInit = '1'; } return load(); };
-  const visibleTabs = () => TABS.filter(t => t[0] === 'dash' ? (can('manage') || can('approve')) : t[0] === 'settings' ? can('settings') : t[0] === 'levels' ? can('create') : t[0] === 'stdtest' ? can('manage') : true);
+  const visibleTabs = () => (S.d && S.d.reviewOnly) ? TABS.filter(t => t[0] === 'review') : TABS.filter(t => t[0] === 'dash' ? (can('manage') || can('approve')) : t[0] === 'settings' ? can('settings') : t[0] === 'levels' ? can('create') : t[0] === 'stdtest' ? can('manage') : t[0] === 'review' ? can('review') : true);
   function draw(){
     const v = $('view-learnsupport'); if(!v) return;
     const d = S.d;
@@ -80,7 +81,7 @@
     else if(d.error && !d.settings) body = `<div class="ls-card late"><b>${esc(d.error)}</b></div>`;
     else if(d.enabled === false) body = offCard();
     else {
-      if(!visibleTabs().some(t => t[0] === S.tab)) S.tab = 'today';
+      if(!visibleTabs().some(t => t[0] === S.tab)) S.tab = d.reviewOnly ? 'review' : 'today';
       body = `<div class="ls-tabs">${visibleTabs().map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="lsTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="lsBody">${tabBody()}</div>`;
     }
     v.innerHTML = `<div class="ls-wrap"><h2>🌱 Learning Support</h2><p class="ls-sub">Spot early · find the real gap · small groups with a plan · one-tap follow-up · prove it with a re-test.</p>${body}</div>`;
@@ -95,7 +96,7 @@
   window.lsSwitch = async function(on){ try{ await api('PUT', '/api/learning-support/settings', { enabled: on }); toast(on ? 'Learning Support is ON.' : 'Learning Support is OFF.'); await load(); }catch(e){ toast(e.message); } };
   window.lsTab = function(t){ S.tab = t; draw(); window.scrollTo({ top: 0 }); };
   window.lsGo = function(t, plan){ if(t === 'watch') S.f.wp = plan; else S.f.plan = plan; lsTab(t); };
-  function tabBody(){ return ({ today: tToday, watch: tWatch, plans: tPlans, groups: tGroups, levels: tLevels, stdtest: tStd, dash: tDash, settings: tSettings }[S.tab] || tToday)(); }
+  function tabBody(){ return ({ today: tToday, watch: tWatch, plans: tPlans, groups: tGroups, levels: tLevels, stdtest: tStd, review: () => (window.lsReviewBody ? window.lsReviewBody(S.d) : ''), dash: tDash, settings: tSettings }[S.tab] || tToday)(); }
 
   /* ---------- small renderers ---------- */
   const lvPill = n => n == null ? '<span class="ls-muted">—</span>' : `<span class="ls-lv l${n}">${n}</span>`;
@@ -575,6 +576,7 @@
     const num = (k, label, hint, lo, hi) => `<div><label>${label}</label><input type="number" id="st_${k}" value="${s[k]}" min="${lo}" max="${hi}"><div class="ls-muted" style="font-size:.78rem">${hint}</div></div>`;
     return `<div class="ls-card"><div class="ls-row sp"><div><b>Learning Support is ${s.enabled ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">Nothing is sent to parents. Teachers see only the children they teach.</p></div><button class="ls-btn ${s.enabled ? 'red' : ''}" onclick="lsSwitch(${!s.enabled})">Switch ${s.enabled ? 'OFF' : 'ON'}</button></div></div>
       <div class="ls-card"><div class="ls-row sp"><div><b>Standard level test: ${s.standardTest ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">${s.standardTest ? 'Where a class and subject has an approved question bank, teachers get a fresh test paper for each child and cannot type the level themselves. Elsewhere (and for Speaking and Listening) they still choose 1–5.' : 'OFF: teachers type a level from 1 to 5. Prepare and approve the questions in the Test bank tab first, then switch this ON.'}</p></div><button class="ls-btn ${s.standardTest ? 'red' : ''}" onclick="lsStdSwitch(${!s.standardTest})">Switch ${s.standardTest ? 'OFF' : 'ON'}</button></div></div>
+      ${window.lsReviewSettingsCard ? window.lsReviewSettingsCard(s) : ''}
       <div class="ls-card"><div class="ls-row sp"><div><b>Teachers can use Learning Support: ${s.teachersEnabled ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">${s.teachersEnabled ? 'Teachers see the sidebar entry, their watch list and plans.' : 'Only you and the Principal can see and try it. Switch this ON when you are happy for teachers to start.'}</p></div><button class="ls-btn ${s.teachersEnabled ? 'red' : ''}" onclick="lsTeacherSwitch(${!s.teachersEnabled})">Switch ${s.teachersEnabled ? 'OFF' : 'ON'}</button></div></div>
       <div class="ls-card"><div class="ls-row sp"><div><b>Parents see a small "extra help" card: ${s.parentVisible ? 'ON' : 'OFF'}</b><p class="ls-muted" style="margin:2px 0 0">A parent sees only: the subject, the days and the teacher's first name, a gentle word (Just started / Making progress / Doing well / Needs a little more time) and the home note the teacher wrote after telling them. No levels, tiers, marks or watch-list.</p></div><button class="ls-btn ${s.parentVisible ? 'red' : ''}" onclick="lsParentSwitch(${!s.parentVisible})">Switch ${s.parentVisible ? 'OFF' : 'ON'}</button></div></div>
       <h3>First phase — which classes start</h3><div class="ls-card"><p class="ls-muted" style="margin:0 0 8px">Tick the classes that begin now. Teachers, the watch list, goals and the dashboard cover only these classes. Leave all unticked to include the whole school. You can add more classes any time.</p>${(S.d.allClasses || []).map(c => `<label style="display:inline-flex;gap:6px;align-items:center;margin:3px 12px 3px 0;font-weight:600"><input type="checkbox" class="st_pilot" value="${esc(c)}" ${(s.pilotClasses || []).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('') || '<span class="ls-muted">Classes will show here.</span>'}</div>
@@ -602,7 +604,7 @@
   async function checkVisible(){
     const k = vKey(); if(!k) return false; const u = me(); if(u.role === 'Admin') return true;
     if(visKey === k) return visible;
-    if(!visAsk) visAsk = fetch('/api/learning-support/settings', { headers: hdr() }).then(r => r.ok ? r.json() : null).then(j => !!(j && j.settings && j.settings.enabled && j.settings.teachersEnabled)).catch(() => false).then(v => { visKey = k; visible = v; visAsk = null; return v; });
+    if(!visAsk) visAsk = fetch('/api/learning-support/settings', { headers: hdr() }).then(r => r.ok ? r.json() : null).then(j => !!(j && j.settings && j.settings.enabled && (j.settings.teachersEnabled || j.settings.reviewOn))).catch(() => false).then(v => { visKey = k; visible = v; visAsk = null; return v; });
     return visAsk;
   }
   async function applyVisible(){

@@ -133,6 +133,7 @@ const CUSTOM_ROLES_KEY = "custom-roles";
     { key:'staff_reports',    label:'Staff Reports',    icon:'📈', category:'Staff' },
     { key:'adm_retention', label:'Admissions & Retention (enquiry tracker, reasons for leaving, referrals, strength, parent survey)', icon:'🎯', category:'Academics', isNew:true },
     { key:'learn_support', label:'Learning Support (add-on: watch list, skill levels, plans, groups, follow-up; approve = close a plan, approve test questions, cancel a test)', icon:'🌱', category:'Academics', isNew:true },
+    { key:'question_review', label:'Question Review (one-time teacher check of draft test questions). View = review the questions assigned to you · Create = suggest a new question · Edit = assign teachers, apply or keep opinions · Approve = approve reviewed questions (never a Teacher). The Admin switches it ON in Learning Support → Settings', icon:'✅', category:'Academics', parent:'learn_support', isNew:true },
     { key:'spoken_english', label:'Spoken English (add-on; who can do what inside it: Spoken English → Settings)', icon:'🗣️', category:'Academics', isNew:true },
     { key:'staff_appraisal',  label:'Teacher Profiles & Growth (class visits, feedback, training, plans)', icon:'🌱', category:'Staff', isNew:true },
     { key:'staff_appraisal_all', label:'Teacher Profiles: see every teacher (others see only their own)', icon:'👥', category:'Staff', parent:'staff_appraisal', isNew:true },
