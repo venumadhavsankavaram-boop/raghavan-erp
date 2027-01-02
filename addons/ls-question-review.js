@@ -337,14 +337,19 @@ export function installReviewRoutes(app, d) {
 
   /* ---- Admin / Principal: turn a teacher's suggestion into a DRAFT question, or dismiss it ---- */
   app.post('/api/learning-support/review/suggestion/:id/:action', async (req, res) => {
-    try { const c = await gate(req, res, 'edit', { write: true }); if (!c) return; if (!c.mgr) return res.status(403).json({ error: 'Only the Admin or Principal can do this.' });
-      const act = req.params.action; if (!['add', 'dismiss'].includes(act)) return res.status(404).json({ error: 'Not found.' });
+    try {
+      const act0 = req.params.action; if (!['add', 'approve', 'reject', 'dismiss'].includes(act0)) return res.status(404).json({ error: 'Not found.' });
+      const act = act0 === 'dismiss' ? 'reject' : act0;
+      // "approve" puts the question straight into the bank, so it needs the approve permission, not just edit.
+      const c = await gate(req, res, act === 'approve' ? 'approve' : 'edit', { write: true }); if (!c) return; if (!c.mgr) return res.status(403).json({ error: 'Only the Admin or Principal can do this.' });
       const [r] = await sql.query(`SELECT * FROM ls_qsuggest WHERE id = $1`, [clip(req.params.id, 40)]); if (!r || r.status !== 'open') return res.status(404).json({ error: 'That suggestion is already dealt with.' });
-      if (act === 'add') {
-        await sql`INSERT INTO ls_qbank (id, class_name, subject, skill, level, qtext, options, correct, topic, status, created_by) VALUES (${'qb_' + rnd(8)}, ${r.class_name}, ${r.subject}, ${r.skill}, ${r.level}, ${r.qtext}, ${r.options}, ${r.correct}, ${r.topic}, ${'draft'}, ${(r.staff_name || 'Teacher') + ' (suggested)'})`;
+      if (act === 'add' || act === 'approve') {
+        const st = act === 'approve' ? 'approved' : 'draft';
+        if (act === 'approve') await sql`INSERT INTO ls_qbank (id, class_name, subject, skill, level, qtext, options, correct, topic, status, created_by, approved_by) VALUES (${'qb_' + rnd(8)}, ${r.class_name}, ${r.subject}, ${r.skill}, ${r.level}, ${r.qtext}, ${r.options}, ${r.correct}, ${r.topic}, ${st}, ${(r.staff_name || 'Teacher') + ' (suggested)'}, ${c.name})`;
+        else await sql`INSERT INTO ls_qbank (id, class_name, subject, skill, level, qtext, options, correct, topic, status, created_by) VALUES (${'qb_' + rnd(8)}, ${r.class_name}, ${r.subject}, ${r.skill}, ${r.level}, ${r.qtext}, ${r.options}, ${r.correct}, ${r.topic}, ${st}, ${(r.staff_name || 'Teacher') + ' (suggested)'})`;
       }
-      await sql`UPDATE ls_qsuggest SET status = ${act === 'add' ? 'added' : 'dismissed'}, resolved_by = ${c.name} WHERE id = ${r.id}`;
-      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-question-review', null, act === 'add' ? 'A teacher-suggested question was added as a draft' : 'A teacher-suggested question was dismissed', req.ip);
+      await sql`UPDATE ls_qsuggest SET status = ${act === 'reject' ? 'dismissed' : 'added'}, resolved_by = ${c.name} WHERE id = ${r.id}`;
+      await auditNote(req.authUser.name, c.role, 'POST', 'learning-support-question-review', null, act === 'approve' ? 'A teacher-suggested question was approved into the test bank' : act === 'add' ? 'A teacher-suggested question was added as a draft' : 'A teacher-suggested question was rejected', req.ip);
       return res.json({ ok: true });
     } catch (e) { return fail(res, e, 'review suggestion'); }
   });

@@ -98,7 +98,7 @@ function boot({ reviewOn = true, teachersEnabled = false, reviewClasses, overrid
     if (/INSERT INTO ls_qreview_log/.test(t)) { db.log.push({ qid: v[1], by: v[2], verdict: v[3] }); return []; }
     if (/INSERT INTO ls_qsuggest/.test(t)) { db.sug.push({ id: v[0], class_name: v[1], subject: v[2], skill: v[3], level: v[4], qtext: v[5], options: v[6], correct: v[7], topic: v[8], note: v[9], staff_id: v[10], staff_name: v[11], status: 'open' }); return []; }
     if (/INSERT INTO ls_qassign/.test(t)) { db.assign.push({ id: v[0], class_name: v[1], subject: v[2], skill: v[3], staff_id: v[4], staff_name: v[5] }); return []; }
-    if (/INSERT INTO ls_qbank/.test(t)) { db.qbank.push({ id: v[0], class_name: v[1], subject: v[2], skill: v[3], level: v[4], qtext: v[5], options: v[6], correct: v[7], topic: v[8], status: v[9], created_by: v[10] }); return []; }
+    if (/INSERT INTO ls_qbank/.test(t)) { db.qbank.push({ id: v[0], class_name: v[1], subject: v[2], skill: v[3], level: v[4], qtext: v[5], options: v[6], correct: v[7], topic: v[8], status: v[9], created_by: v[10], approved_by: v[11] }); return []; }
     if (/UPDATE ls_qbank SET status = \?, approved_by = \? WHERE id/.test(t)) { const r = db.qbank.find((x) => x.id === v[2] && x.status === 'draft'); if (r) Object.assign(r, { status: v[0], approved_by: v[1] }); return []; }
     if (/UPDATE ls_qbank SET status = \? WHERE id/.test(t)) { Object.assign(db.qbank.find((x) => x.id === v[1]), { status: v[0] }); return []; }
     if (/UPDATE ls_qbank SET level/.test(t)) { Object.assign(db.qbank.find((x) => x.id === v[3]), { level: v[0], status: v[1], approved_by: v[2] }); return []; }
@@ -251,6 +251,22 @@ test('a teacher suggests a new question; it waits until the Admin adds it as a D
   assert.equal((await call(e.routes, 'POST /api/learning-support/review/suggestion/x/add', { user: U.admin, params: { id, action: 'add' } })).code, 200);
   const added = e.db.qbank[e.db.qbank.length - 1]; assert.equal(added.status, 'draft'); assert.equal(added.qtext, 'What is 7+8?'); assert.match(added.created_by, /Ravi Sir \(suggested\)/);
   assert.equal(e.db.sug[0].status, 'added');
+});
+test('a suggested question can be APPROVED straight into the bank (Admin/Principal only) or REJECTED; neither can be done twice', async () => {
+  const e = boot();
+  const sg = { ...SET, level: 3, text: 'What is 9+9?', options: ['17', '18', '19'], correct: 1, topic: 'Addition' };
+  await call(e.routes, 'POST /api/learning-support/review/suggest', { user: U.t1, body: sg });
+  await call(e.routes, 'POST /api/learning-support/review/suggest', { user: U.t1, body: { ...sg, text: 'What is 5+5?', options: ['9', '10', '11'] } });
+  const [a, b] = e.db.sug.map((x) => x.id), n0 = e.db.qbank.length;
+  assert.equal((await call(e.routes, 'POST /api/learning-support/review/suggestion/x/approve', { user: U.t1, params: { id: a, action: 'approve' } })).code, 403, 'a teacher cannot approve');
+  assert.equal(e.db.qbank.length, n0);
+  assert.equal((await call(e.routes, 'POST /api/learning-support/review/suggestion/x/approve', { user: U.admin, params: { id: a, action: 'approve' } })).code, 200);
+  const q = e.db.qbank[e.db.qbank.length - 1]; assert.equal(q.status, 'approved'); assert.equal(q.qtext, 'What is 9+9?'); assert.ok(q.approved_by);
+  assert.equal((await call(e.routes, 'POST /api/learning-support/review/suggestion/x/approve', { user: U.admin, params: { id: a, action: 'approve' } })).code, 404, 'not twice');
+  assert.equal((await call(e.routes, 'POST /api/learning-support/review/suggestion/x/reject', { user: U.admin, params: { id: b, action: 'reject' } })).code, 200);
+  assert.equal(e.db.qbank.length, n0 + 1, 'a rejected question never enters the bank');
+  assert.equal(e.db.sug.find((x) => x.id === b).status, 'dismissed');
+  assert.ok(e.db.audits.some((m) => /approved into the test bank/.test(m)) && e.db.audits.some((m) => /was rejected/.test(m)));
 });
 test('assigning teachers replaces the list for that class and subject and is audited', async () => {
   const e = boot();
